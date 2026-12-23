@@ -36,12 +36,14 @@ test('sin escribir se ve un ejemplo, que no se confunde con el propio', async ({
   await expect(page.getByRole('button', { name: 'SVG para imprimir' })).toBeDisabled();
 
   const stage = page.locator('.qr-stage');
-  const before = await stage.boundingBox();
+  // Medido desde el inicio de la página: elegir «Normal» pudo dejarla aún deslizándose.
+  const place = () => stage.evaluate((element) => { const { top, height, width } = element.getBoundingClientRect(); return { top: Math.round(top + scrollY), height, width }; });
+  const before = await place();
   await page.getByLabel('Tu enlace o texto').fill(LINK);
   await expect(hint).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
   // Al desaparecer el aviso, el código no salta.
-  expect(await stage.boundingBox()).toEqual(before);
+  expect(await place()).toEqual(before);
 });
 
 test('en una computadora se escribe, se ve y se descarga sin bajar la página', async ({ page, isMobile }) => {
