@@ -1,14 +1,17 @@
 import { ArrowLeft } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { dragHasFiles, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
+import { recordVisit } from '../shared/recents';
 import { texts as sharedTexts } from '../shared/texts';
 import { categories, type Category, type Tool } from '../shared/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
+import { useFavorites } from './favorites';
 import { texts } from './texts';
+import ToolCard from './ToolCard';
 import { searchTools } from './tools';
 import './catalog.css';
 
@@ -43,8 +46,35 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const heading = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const filters = useRef<HTMLDivElement>(null);
+  const { favorites, loaded, toggle } = useFavorites();
+  const favoritesBox = useRef<HTMLElement>(null);
+  /** La estrella recién pulsada en el listado y su altura en pantalla. */
+  const pressed = useRef<{ star: HTMLElement; top: number } | null>(null);
+  /** El lugar de la estrella recién quitada en la sección de favoritos. */
+  const removed = useRef<number | null>(null);
   const matches = searchTools(query, locale);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
+
+  // Favoritos está encima del listado: al crecer o encogerse no debe mover lo que se está mirando.
+  useLayoutEffect(() => {
+    if (!pressed.current) return;
+    const { star, top } = pressed.current;
+    pressed.current = null;
+    window.scrollBy({ top: star.getBoundingClientRect().top - top, behavior: 'instant' });
+  }, [favorites.length]);
+  useLayoutEffect(() => {
+    const box = favoritesBox.current?.getBoundingClientRect();
+    // Al volver atrás, la página puede abrirse ya más abajo de donde aparece la sección.
+    if (box && box.top < -1) window.scrollBy({ top: box.height, behavior: 'instant' });
+  }, [loaded]);
+
+  // La tarjeta quitada desaparece de la sección: el foco pasa a la siguiente, o al listado si era la última.
+  useEffect(() => {
+    if (removed.current === null) return;
+    const stars = favoritesBox.current?.querySelectorAll<HTMLElement>('.star');
+    (stars?.[Math.min(removed.current, stars.length - 1)] ?? search.current)?.focus({ preventScroll: true });
+    removed.current = null;
+  }, [favorites.length]);
 
   // El filtro vive en la dirección (?tipo=pdf): se conserva al volver atrás y se puede compartir.
   useEffect(() => {
@@ -83,6 +113,10 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });
     }
   }
+
+  useEffect(() => {
+    if (opened?.tool) recordVisit(opened.tool.id);
+  }, [opened]);
 
   // Soltar un archivo en cualquier punto de la portada lo abre.
   useEffect(() => {
@@ -128,7 +162,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
         {!tool && (
           <ul className="catalog">
             {pdfTools.map((option) => (
-              <li key={option[locale].path}>
+              <li key={option.id}>
                 <button type="button" className="card" data-category={option.category} onClick={() => setOpened({ files, tool: option })}>
                   <option.icon aria-hidden="true" strokeWidth={2.5} />
                   <strong>{option[locale].name}</strong>
@@ -164,82 +198,107 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
         </div>
       </section>
 
-      <section className="wrap tools" id={sharedTexts[locale].toolsAnchor} aria-labelledby="tools-title">
-        <h2 id="tools-title">{t.tools}</h2>
-
-        <div className="tools-bar">
-          <div className="filters" ref={filters} role="group" aria-label={t.filterLabel}>
-            {[null, ...categories].map((category) => {
-              const count = category
-                ? matches.filter((tool) => tool.category === category).length
-                : matches.length;
-              return (
-                <button
-                  key={category ?? 'all'}
-                  type="button"
-                  aria-pressed={filter === category}
-                  onClick={() => choose(category)}
-                >
-                  {category ? t.categories[category] : t.all} <span>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-          <input
-            ref={search}
-            type="search"
-            aria-label={t.searchLabel}
-            placeholder={t.search}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && query.trim() && results[0]) location.assign(results[0][locale].path);
-            }}
-          />
-        </div>
-
-        <p className="visually-hidden" role="status">{t.count(results.length)}</p>
-
-        <ul className="catalog">
-          {results.map((tool) => (
-            <li key={tool[locale].path}>
-              <a className="card" data-category={tool.category} href={tool[locale].path}>
-                <tool.icon aria-hidden="true" strokeWidth={2.5} />
-                <strong>{tool[locale].name}</strong>
-                <span>{tool[locale].summary}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        {results.length === 0 && (
-          <div className="tools-empty">
-            <p>{t.noResults(query.trim(), filter ? t.categories[filter] : undefined)}</p>
-            <button type="button" className="button" onClick={showAll}>{t.showAll}</button>
-          </div>
+      <div className="wrap" id={sharedTexts[locale].toolsAnchor}>
+        {favorites.length > 0 && (
+          <section className="tools-favorites" ref={favoritesBox} aria-labelledby="favorites-title">
+            <h2 id="favorites-title">{t.favorites}</h2>
+            <ul className="catalog">
+              {favorites.map((tool, index) => (
+                <ToolCard
+                  key={tool.id}
+                  tool={tool}
+                  locale={locale}
+                  favorite
+                  onToggle={() => {
+                    removed.current = index;
+                    toggle(tool);
+                  }}
+                />
+              ))}
+            </ul>
+          </section>
         )}
 
-        <p className="tools-open" id="abrir-archivo">
-          {t.haveFile}{' '}
-          <button type="button" className="link" onClick={() => picker.current?.click()}>
-            {t.openFile}
-          </button>{' '}
-          {t.openFileEnd}
-        </p>
-        {error && <p className="notice-error" role="alert">{error}</p>}
-        <input
-          ref={picker}
-          type="file"
-          accept=".pdf,.txt,.md,application/pdf,text/plain"
-          multiple
-          hidden
-          onChange={(event) => {
-            const files = Array.from(event.target.files ?? []);
-            event.target.value = '';
-            open(files);
-          }}
-        />
-      </section>
+        <section className="tools" aria-labelledby="tools-title">
+          <h2 id="tools-title">{sharedTexts[locale].tools}</h2>
+
+          <div className="tools-bar">
+            <div className="filters" ref={filters} role="group" aria-label={t.filterLabel}>
+              {[null, ...categories].map((category) => {
+                const count = category
+                  ? matches.filter((tool) => tool.category === category).length
+                  : matches.length;
+                return (
+                  <button
+                    key={category ?? 'all'}
+                    type="button"
+                    aria-pressed={filter === category}
+                    onClick={() => choose(category)}
+                  >
+                    {category ? t.categories[category] : t.all} <span>{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              ref={search}
+              type="search"
+              aria-label={t.searchLabel}
+              placeholder={t.search}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && query.trim() && results[0]) location.assign(results[0][locale].path);
+              }}
+            />
+          </div>
+
+          <p className="visually-hidden" role="status">{t.count(results.length)}</p>
+
+          <ul className="catalog">
+            {results.map((tool) => (
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                locale={locale}
+                favorite={favorites.includes(tool)}
+                onToggle={(star) => {
+                  pressed.current = { star, top: star.getBoundingClientRect().top };
+                  toggle(tool);
+                }}
+              />
+            ))}
+          </ul>
+
+          {results.length === 0 && (
+            <div className="tools-empty">
+              <p>{t.noResults(query.trim(), filter ? t.categories[filter] : undefined)}</p>
+              <button type="button" className="button" onClick={showAll}>{t.showAll}</button>
+            </div>
+          )}
+
+          <p className="tools-open" id="abrir-archivo">
+            {t.haveFile}{' '}
+            <button type="button" className="link" onClick={() => picker.current?.click()}>
+              {t.openFile}
+            </button>{' '}
+            {t.openFileEnd}
+          </p>
+          {error && <p className="notice-error" role="alert">{error}</p>}
+          <input
+            ref={picker}
+            type="file"
+            accept=".pdf,.txt,.md,application/pdf,text/plain"
+            multiple
+            hidden
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = '';
+              open(files);
+            }}
+          />
+        </section>
+      </div>
     </>
   );
 }

@@ -1,0 +1,30 @@
+---
+import { localize, type Locale } from '../shared/i18n';
+import BackLink from '../shared/layouts/BackLink.astro';
+import Base from '../shared/layouts/Base.astro';
+import { texts as sharedTexts } from '../shared/texts';
+import Recents from './Recents';
+import { texts } from './texts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { recents: title } = sharedTexts[locale];
+const { recentsHelp } = texts[locale];
+---
+
+<Base
+  locale={locale}
+  paths={localize((item) => sharedTexts[item].recentsPath)}
+  current="recents"
+  title={`${title} | Makits`}
+  description={recentsHelp}
+>
+  <div class="wrap tool">
+    <BackLink locale={locale} />
+    <h1>{title}</h1>
+    <p class="tool-summary">{recentsHelp}</p>
+    <Recents client:load locale={locale} />
+  </div>
+</Base>

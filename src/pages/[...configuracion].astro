@@ -1,0 +1,11 @@
+---
+import SettingsPage from '../settings/SettingsPage.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import { texts } from '../shared/texts';
+
+export const getStaticPaths = () => localizedPaths('configuracion', (locale) => texts[locale].settingsPath);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<SettingsPage locale={locale} />

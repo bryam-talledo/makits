@@ -54,9 +54,9 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
     databases: (await indexedDB.databases()).length,
     caches: (await caches.keys()).length,
   }));
-  // Solo recuerda opciones y el historial de contraseñas; nunca los textos ni los nombres de archivo.
+  // Solo recuerda opciones, las herramientas usadas y el historial de contraseñas; nunca los textos ni los nombres de archivo.
   const saved = await page.evaluate(() => ({ ...localStorage }));
-  expect(Object.keys(saved).sort()).toEqual(['makits-color', 'makits-password-history']);
+  expect(Object.keys(saved).sort()).toEqual(['makits-color', 'makits-password-history', 'makits-recents']);
   expect(JSON.stringify(saved)).not.toContain(SECRET);
   expect(stored).toEqual({ session: 0, cookies: '', databases: 0, caches: 0 });
 });

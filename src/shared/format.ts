@@ -1,6 +1,13 @@
 import type { Locale, Localized } from './i18n';
 
-const REGIONS: Localized<string> = { es: 'es-PE', en: 'en-US' };
+const REGIONS: Localized<string> = {
+  es: 'es-PE',
+  en: 'en-US',
+  pt: 'pt-BR',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  it: 'it-IT',
+};
 
 export const formatNumber = (locale: Locale, value: number, maximumFractionDigits = 0) =>
   new Intl.NumberFormat(REGIONS[locale], { maximumFractionDigits }).format(value);
@@ -13,5 +20,6 @@ export function formatBytes(locale: Locale, bytes: number): string {
   return `${formatNumber(locale, bytes / 1024 ** 2, 1)} MB`;
 }
 
+/** Cada idioma decide cuándo usa el singular: en francés y portugués, también con cero. */
 export const plural = (locale: Locale, count: number, one: string, many: string) =>
-  `${formatNumber(locale, count)} ${count === 1 ? one : many}`;
+  `${formatNumber(locale, count)} ${new Intl.PluralRules(REGIONS[locale]).select(count) === 'one' ? one : many}`;

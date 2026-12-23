@@ -59,8 +59,16 @@ strong { font-weight: 700; }
 /* El logo tiene una versión de letras claras para el modo oscuro */
 .logo-dark, [data-theme='dark'] .logo-light { display: none; }
 [data-theme='dark'] .logo-dark { display: block; }
-/* En móvil no cabe junto a los controles: la promesa está también en el pie */
-.site-header p { display: none; margin-left: auto; font-size: var(--letra-nota); font-weight: 700; }
+/* La promesa solo sale si sobra sitio: está también en el pie */
+.site-header p { display: none; font-size: var(--letra-nota); font-weight: 700; }
+/* Navegación: en móvil, solo el icono de recientes, junto a los controles */
+.site-nav { display: flex; margin-left: auto; margin-right: -0.75rem; }
+.site-nav a { justify-content: center; font-weight: 700; text-decoration: none; }
+.nav-recents span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.site-header .nav-tools { display: none; }
+.nav-recents { width: var(--toque); border-radius: 50%; }
+.nav-recents[aria-current] { background: var(--fondo); }
+.nav-recents svg { flex: none; width: 1.625rem; height: 1.625rem; }
 /* El margen alinea el dibujo del engranaje, no su zona táctil, con el borde del contenido */
 .site-controls { display: flex; align-items: center; gap: 0.25rem; margin-right: -0.5rem; }
 .site-controls a { justify-content: center; width: var(--toque); border-radius: 50%; }
@@ -80,8 +88,6 @@ strong { font-weight: 700; }
 .site-footer p { max-width: 58ch; }
 .site-footer p:first-child { font-weight: 700; }
 .site-options { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.25rem; }
-.site-footer .choices a { background: var(--fondo); }
-.site-footer .choices [aria-current] { background: var(--tinta); color: var(--fondo); }
 .github { display: inline-flex; align-items: center; gap: 0.5rem; }
 .github svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
 
@@ -146,17 +152,52 @@ input::placeholder, textarea::placeholder { color: var(--gris); opacity: 1; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weight: 700; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.choices :is(label, a) {
+.choices label {
   position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
   border: 2.5px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none;
 }
 @media (hover: hover) {
-  .choices :is(label, a):hover { background: var(--marca-suave); }
+  .choices label:hover { background: var(--marca-suave); }
 }
-.choices :is(label:has(:checked), [aria-current]) { background: var(--marca); color: var(--sobre-marca); }
+.choices label:has(:checked) { background: var(--marca); color: var(--sobre-marca); }
 .choices label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
 /* La casilla sigue ahí para el teclado y los lectores de pantalla */
 .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* Lista desplegable dibujada, para el idioma */
+.picker { position: relative; width: 13rem; max-width: 100%; }
+.picker summary {
+  display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0 1rem; border: var(--trazo); border-radius: 99rem;
+  background: var(--fondo); font-weight: 700; list-style: none; cursor: pointer; user-select: none; touch-action: manipulation;
+  --caida: 3px; box-shadow: var(--caida) var(--caida) 0 var(--sombra);
+}
+.picker summary::-webkit-details-marker { display: none; }
+.picker summary:active { --caida: 0; translate: 3px 3px; }
+.picker svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.picker svg:last-child { margin-left: auto; transition: rotate 0.15s; }
+.picker[open] summary { background: var(--marca); color: var(--sobre-marca); }
+.picker[open] summary svg:last-child { rotate: 180deg; }
+/* Si algún día hay muchos idiomas, la lista se desplaza por dentro */
+.picker ul {
+  position: absolute; z-index: 2; inset-inline: 0; max-height: 19rem; margin: 0; padding: 0.375rem; overflow-y: auto; overscroll-behavior: contain;
+  border: var(--trazo); border-radius: var(--mano); background: var(--fondo); list-style: none; box-shadow: 4px 4px 0 var(--sombra);
+}
+.picker[data-opens='down'] ul { top: calc(100% + 0.625rem); }
+.picker[data-opens='up'] ul { bottom: calc(100% + 0.5rem); }
+.label:has(+ .picker[data-opens='up'][open]) { visibility: hidden; }
+.picker a {
+  display: flex; align-items: center; min-height: var(--toque); padding: 0 0.875rem; border-radius: 1.125rem;
+  color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
+}
+.picker a:active { background: var(--marca-suave); }
+.picker a:focus-visible { outline-offset: -3px; }
+.picker [aria-current] { background: var(--marca); color: var(--sobre-marca); }
+@media (hover: hover) {
+  .picker a:not([aria-current]):hover, .picker:not([open]) summary:hover { background: var(--marca-suave); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picker[open] ul { animation: picker 0.14s ease-out; }
+  @keyframes picker { from { opacity: 0; scale: 0.96; } }
+}
 /* La ayuda va debajo de lo que explica */
 .help { margin-top: 0.625rem; color: var(--gris); font-size: var(--letra-nota); }
 .help.notice-error { color: var(--error); }
@@ -174,7 +215,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 }
 .tool-back svg { width: 1.375rem; height: 1.375rem; transition: transform 0.15s; }
 @media (hover: hover) {
-  .site-controls a:hover { background: var(--marca-suave); }
+  :is(.site-controls, .site-nav) a:hover { background: var(--marca-suave); }
   .tool-back:hover svg { transform: translateX(-0.25rem); }
   .tool-back:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 }
@@ -196,8 +237,15 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 @media (width >= 46rem) {
   .site-header { padding-block: 0.75rem; }
   .site-header img { width: 8.5rem; }
-  .site-header p { display: block; }
+  .site-nav { gap: 0.25rem; margin: 0 auto 0 0.5rem; }
+  .site-nav a, .site-header .nav-tools { display: flex; width: auto; padding-inline: 0.875rem; border-radius: 99rem; }
+  .site-nav [aria-current] { background: var(--fondo); }
+  .nav-recents svg { display: none; }
+  .nav-recents span { position: static; width: auto; height: auto; clip-path: none; }
   .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
   .tool { padding-top: 2rem; }
   .tool-summary { margin-bottom: 2rem; }
+}
+@media (width >= 64rem) {
+  .site-header p { display: block; }
 }

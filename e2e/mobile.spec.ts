@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { pages, pdf } from './helpers';
+import { localeNames, locales } from '../src/shared/i18n';
+import { openPdf, pagesIn, pdf } from './helpers';
 
 test.beforeEach(({ isMobile }) => test.skip(!isMobile, 'solo aplica a pantallas táctiles'));
 
@@ -22,37 +23,27 @@ for (const width of [320, 390]) {
     await download;
     await expect(page.getByText('PDF unido: 12 páginas')).toBeInViewport({ ratio: 1 });
   });
+}
 
-  test(`a ${width} px todo lo que se toca mide al menos 44 px de alto`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 640 });
-    for (const path of pages.flat()) {
-      await page.goto(path);
-      if (/-pdf/.test(path)) await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
-      if (/ordenar|organize|separar|split/.test(path)) await expect(page.locator('.pdf-pages li')).toHaveCount(1);
-      const small = await page.evaluate(() =>
-        [...document.querySelectorAll('a, button, textarea, input[type=number], input[type=search], input[type=text], input[type=range], input[type=color], label:has(input)')]
-          .filter((element) => element.getBoundingClientRect().height < 44)
-          .map((element) => element.outerHTML),
-      );
-      expect(small, path).toEqual([]);
+const longName = `${'nombre-larguisimo'.repeat(8)}.pdf`;
+
+// Cada idioma por separado: los textos tienen otro largo, y así las pruebas corren a la vez.
+for (const locale of locales) {
+  test(`en ${localeNames[locale]} todo lo que se toca mide al menos 44 px y nada se desborda`, async ({ page }) => {
+    for (const path of pagesIn(locale)) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await openPdf(page, path, [await pdf(longName, [100, 200, 300]), await pdf('b.pdf', [1])]);
+      for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({ width, height: 640 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} a ${width}`).toBeLessThanOrEqual(0);
+        if (width > 390) continue;
+        const small = await page.evaluate(() =>
+          [...document.querySelectorAll('a, button, summary, textarea, input[type=number], input[type=search], input[type=text], input[type=range], input[type=color], label:has(input)')]
+            .filter((element) => element.checkVisibility() && element.getBoundingClientRect().height < 44)
+            .map((element) => element.outerHTML),
+        );
+        expect(small, `${path} a ${width}`).toEqual([]);
+      }
     }
   });
 }
-
-test('ninguna página se desborda a lo ancho', async ({ page }) => {
-  for (const path of pages.flat()) {
-    await page.goto(path);
-    if (/(unir|merge)-pdf/.test(path)) {
-      await page.setInputFiles('input[type=file]', [await pdf(`${'nombre-larguisimo'.repeat(8)}.pdf`, [100]), await pdf('b.pdf', [1])]);
-      await expect(page.locator('.merge-list li')).toHaveCount(2);
-    }
-    if (/ordenar|organize|separar|split/.test(path)) {
-      await page.setInputFiles('input[type=file]', await pdf(`${'nombre-larguisimo'.repeat(8)}.pdf`, [100, 200, 300]));
-      await expect(page.locator('.pdf-pages li')).toHaveCount(3);
-    }
-    for (const width of [320, 390, 768, 1280]) {
-      await page.setViewportSize({ width, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    }
-  }
-});

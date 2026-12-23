@@ -2,6 +2,7 @@ import { WholeWord } from 'lucide-react';
 import type { Tool } from '../../shared/tool';
 
 export const wordCounter: Tool = {
+  id: 'word-counter',
   category: 'text',
   icon: WholeWord,
   es: {
@@ -15,5 +16,29 @@ export const wordCounter: Tool = {
     name: 'Word counter',
     summary: 'Words, characters, sentences and paragraphs in a text.',
     keywords: 'count letters spaces characters text length',
+  },
+  pt: {
+    path: '/pt/contador-de-palavras/',
+    name: 'Contador de palavras',
+    summary: 'Palavras, caracteres, frases e parágrafos de um texto.',
+    keywords: 'contar letras espacos oracoes tamanho texto word count',
+  },
+  fr: {
+    path: '/fr/compteur-de-mots/',
+    name: 'Compteur de mots',
+    summary: 'Mots, caractères, phrases et paragraphes d’un texte.',
+    keywords: 'compter lettres espaces longueur texte word count',
+  },
+  de: {
+    path: '/de/woerter-zaehlen/',
+    name: 'Wörter zählen',
+    summary: 'Wörter, Zeichen, Sätze und Absätze eines Textes.',
+    keywords: 'zaehler buchstaben leerzeichen textlaenge word count',
+  },
+  it: {
+    path: '/it/contare-parole/',
+    name: 'Contare parole',
+    summary: 'Parole, caratteri, frasi e paragrafi di un testo.',
+    keywords: 'contatore lettere spazi lunghezza testo word count',
   },
 };

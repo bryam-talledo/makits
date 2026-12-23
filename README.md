@@ -23,8 +23,9 @@
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
 
-Está en español e inglés, y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando
-más herramientas.
+Con la estrella de cada tarjeta puedes guardar tus favoritos, y en Recientes están las últimas que usaste.
+Está en seis idiomas y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando más
+herramientas.
 
 ![Página de Datos de prueba, con las columnas, la cantidad y el formato a elegir](docs/datos-de-prueba.png)
 
@@ -75,7 +76,7 @@ src/
 ├── tools/                       una carpeta por herramienta
 │   ├── merge-pdf/
 │   │   ├── tool.ts              ficha: categoría, icono, y nombre, ruta y búsqueda en cada idioma
-│   │   ├── texts.ts             textos en español e inglés
+│   │   ├── texts.ts             textos en cada idioma
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
 │   │   └── merge-pdf.e2e.ts     prueba en el navegador
@@ -89,14 +90,14 @@ src/
 │   │   ├── processor.test.ts    prueba de la lógica
 │   │   └── ...
 │   └── word-counter/
-├── catalog/                     portada, listado, filtros y buscador
+├── catalog/                     portada, listado, filtros, buscador, favoritos y recientes
 ├── settings/                    página de configuración
 ├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas,
 │   │                            memoria y funciones comunes
 │   └── pdf/                     lo que comparten las herramientas de PDF; trabajan en un worker
 │                                para no congelar la página
 ├── assets/                      logo y mascota
-└── pages/                       solo rutas: Astro crea una página por archivo; en/ es el inglés
+└── pages/                       solo rutas: un archivo por página, que Astro crea en cada idioma
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 public/_headers                  cabeceras de seguridad para Netlify
 ```
@@ -107,20 +108,23 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 ### Agregar una herramienta
 
 1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
-   partida. En su ficha, elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
+   partida. En su ficha, pon como `id` el nombre de la carpeta y no lo cambies después: con él se guardan
+   los favoritos y las recientes. También elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
-3. Crea sus rutas en `src/pages/` y `src/pages/en/`, con el mismo nombre que el `path` de cada idioma.
+3. Crea su página copiando una de `src/pages/`. El nombre del archivo debe coincidir con el primer dato de
+   `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha.
 
 Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`, y ponle nombre en
 `src/catalog/texts.ts`.
 
 ### Idiomas
 
-Cada idioma tiene sus propias direcciones: `/unir-pdf/` y `/en/merge-pdf/`. Los textos están en archivos
-`texts.ts`, junto a lo que describen. Si falta una traducción, `npm run check` lo señala.
+Hay seis: español, inglés, portugués, francés, alemán e italiano. Cada uno tiene sus propias direcciones,
+como `/unir-pdf/` y `/fr/fusionner-pdf/`. Los textos están en archivos `texts.ts`, junto a lo que
+describen. Si falta una traducción, `npm run check` lo señala.
 
-Para sumar un idioma, agrégalo en `src/shared/i18n.ts`, completa lo que señale `npm run check` y crea sus
-rutas en `src/pages/`.
+Para sumar un idioma, agrégalo en `src/shared/i18n.ts` y completa lo que señale `npm run check`. Sus
+páginas y su opción en el selector salen solas.
 
 ### Cambiar los colores
 
@@ -133,7 +137,8 @@ volver a «Sistema».
 
 ### Memoria
 
-Makits recuerda en `localStorage` el modo elegido, las opciones de algunas herramientas y, si está
+Makits recuerda en `localStorage` el modo elegido, los favoritos, las herramientas usadas hace poco (sin
+hora ni contenido), las opciones de algunas herramientas y, si está
 activado, el historial de contraseñas, que queda sin cifrar. Los textos y los archivos no se guardan. En
 Configuración se puede borrar todo.
 

@@ -1,0 +1,11 @@
+---
+import HomePage from '../catalog/HomePage.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import { texts } from '../shared/texts';
+
+export const getStaticPaths = () => localizedPaths('portada', (locale) => texts[locale].home);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<HomePage locale={locale} />

@@ -43,7 +43,7 @@ test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él
 
   await page.getByLabel('Sistema').check();
   expect(await theme(page)).toBe('light');
-  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem('makits-theme'))).toBeNull();
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(toggle).toBeChecked();
 });

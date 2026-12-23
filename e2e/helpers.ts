@@ -1,20 +1,25 @@
 import { readFile } from 'node:fs/promises';
-import type { Download } from '@playwright/test';
+import { expect, type Download, type Page } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { tools } from '../src/catalog/tools';
+import { localize, type Locale } from '../src/shared/i18n';
+import { texts } from '../src/shared/texts';
 
-/** Cada página en español y en inglés. */
-export const pages = [
-  ['/', '/en/'],
-  ['/unir-pdf/', '/en/merge-pdf/'],
-  ['/contar-palabras/', '/en/word-counter/'],
-  ['/datos-de-prueba/', '/en/test-data/'],
-  ['/comparar-textos/', '/en/compare-texts/'],
-  ['/generar-contrasenas/', '/en/password-generator/'],
-  ['/convertir-colores/', '/en/color-converter/'],
-  ['/separar-pdf/', '/en/split-pdf/'],
-  ['/ordenar-pdf/', '/en/organize-pdf/'],
-  ['/configuracion/', '/en/settings/'],
-] as const;
+/** Todas las páginas de un idioma. Salen de las fichas: una herramienta nueva se prueba sola. */
+export const pagesIn = (locale: Locale) => [
+  texts[locale].home,
+  texts[locale].recentsPath,
+  texts[locale].settingsPath,
+  ...tools.map((tool) => tool[locale].path),
+];
+
+/** Pone un archivo si la página es una herramienta de PDF, para revisarla con contenido. */
+export async function openPdf(page: Page, path: string, files: Awaited<ReturnType<typeof pdf>>[]) {
+  const tool = tools.find((item) => Object.values(localize((locale) => item[locale].path)).includes(path));
+  if (tool?.category !== 'pdf') return;
+  await page.setInputFiles('input[type=file]', tool.id === 'merge-pdf' ? files : files[0]!);
+  await expect(page.locator('.pdf-pages li, .merge-list li').first()).toBeVisible();
+}
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */
 export async function pdf(name: string, widths: number[], userPassword?: string) {

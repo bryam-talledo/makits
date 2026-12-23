@@ -41,4 +41,84 @@ const en: typeof es = {
   createFailed: 'The file could not be created. Try with fewer pages.',
 };
 
-export const texts: Localized<typeof es> = { es, en };
+const pt: typeof es = {
+  encrypted: 'Está protegido por senha. Salve uma cópia sem proteção e adicione-a de novo.',
+  damaged: 'Não foi possível ler. Verifique se o PDF abre bem no seu dispositivo.',
+  readFailed: 'Não foi possível ler os arquivos. Verifique sua conexão, recarregue a página e tente de novo.',
+  onePdf: 'Abra um único arquivo PDF.',
+  dropOne: 'Arraste seu PDF para cá',
+  chooseOne: 'Escolha um PDF',
+  chooseFile: 'Escolher PDF',
+  changeFile: 'Trocar de PDF',
+  readingFile: 'Lendo o arquivo',
+  newSigned: 'Tem assinatura digital: ela deixará de ser válida no novo PDF.',
+  newForm: 'Tem campos preenchíveis: talvez não seja possível editá-los no novo PDF.',
+  pages: (count) => plural('pt', count, 'página', 'páginas'),
+  page: (number) => `Página ${number}`,
+  cancel: 'Cancelar',
+  preparing: 'Preparando o download',
+  downloadAgain: 'Baixar de novo',
+  createFailed: 'Não foi possível criar o arquivo. Tente com menos páginas.',
+};
+
+const fr: typeof es = {
+  encrypted: 'Il est protégé par un mot de passe. Enregistrez une copie sans protection et ajoutez-la à nouveau.',
+  damaged: 'Lecture impossible. Vérifiez que le PDF s’ouvre bien sur votre appareil.',
+  readFailed: 'Les fichiers n’ont pas pu être lus. Vérifiez votre connexion, rechargez la page et réessayez.',
+  onePdf: 'Ouvrez un seul fichier PDF.',
+  dropOne: 'Glissez votre PDF ici',
+  chooseOne: 'Choisissez un PDF',
+  chooseFile: 'Choisir un PDF',
+  changeFile: 'Changer de PDF',
+  readingFile: 'Lecture du fichier',
+  newSigned: 'Il a une signature numérique, qui ne sera plus valable dans le nouveau PDF.',
+  newForm: 'Il a des champs à remplir, qui ne seront peut-être plus modifiables dans le nouveau PDF.',
+  pages: (count) => plural('fr', count, 'page', 'pages'),
+  page: (number) => `Page ${number}`,
+  cancel: 'Annuler',
+  preparing: 'Préparation du téléchargement',
+  downloadAgain: 'Télécharger à nouveau',
+  createFailed: 'Le fichier n’a pas pu être créé. Essayez avec moins de pages.',
+};
+
+const de: typeof es = {
+  encrypted: 'Es ist mit einem Passwort geschützt. Speichere eine Kopie ohne Schutz und füge sie erneut hinzu.',
+  damaged: 'Es konnte nicht gelesen werden. Prüfe, ob sich das PDF auf deinem Gerät öffnen lässt.',
+  readFailed: 'Die Dateien konnten nicht gelesen werden. Prüfe deine Verbindung, lade die Seite neu und versuche es noch einmal.',
+  onePdf: 'Öffne nur eine PDF-Datei.',
+  dropOne: 'Zieh dein PDF hierher',
+  chooseOne: 'Wähle ein PDF',
+  chooseFile: 'PDF auswählen',
+  changeFile: 'PDF wechseln',
+  readingFile: 'Datei wird gelesen',
+  newSigned: 'Es hat eine digitale Signatur, die im neuen PDF nicht mehr gültig ist.',
+  newForm: 'Es hat ausfüllbare Felder, die sich im neuen PDF vielleicht nicht mehr bearbeiten lassen.',
+  pages: (count) => plural('de', count, 'Seite', 'Seiten'),
+  page: (number) => `Seite ${number}`,
+  cancel: 'Abbrechen',
+  preparing: 'Download wird vorbereitet',
+  downloadAgain: 'Erneut herunterladen',
+  createFailed: 'Die Datei konnte nicht erstellt werden. Versuche es mit weniger Seiten.',
+};
+
+const it: typeof es = {
+  encrypted: 'È protetto da password. Salva una copia senza protezione e aggiungila di nuovo.',
+  damaged: 'Non è stato possibile leggerlo. Controlla che il PDF si apra bene sul tuo dispositivo.',
+  readFailed: 'Non è stato possibile leggere i file. Controlla la connessione, ricarica la pagina e riprova.',
+  onePdf: 'Apri un solo file PDF.',
+  dropOne: 'Trascina qui il tuo PDF',
+  chooseOne: 'Scegli un PDF',
+  chooseFile: 'Scegli PDF',
+  changeFile: 'Cambia PDF',
+  readingFile: 'Lettura del file',
+  newSigned: 'Ha una firma digitale, che non sarà più valida nel nuovo PDF.',
+  newForm: 'Ha campi compilabili, che forse non si potranno modificare nel nuovo PDF.',
+  pages: (count) => plural('it', count, 'pagina', 'pagine'),
+  page: (number) => `Pagina ${number}`,
+  cancel: 'Annulla',
+  preparing: 'Preparazione del download',
+  downloadAgain: 'Scarica di nuovo',
+  createFailed: 'Non è stato possibile creare il file. Prova con meno pagine.',
+};
+
+export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

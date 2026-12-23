@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import CompareTexts from '../tools/compare-texts/CompareTexts';
+import { compareTexts } from '../tools/compare-texts/tool';
+
+export const getStaticPaths = () => localizedPaths('compararTextos', (locale) => compareTexts[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={compareTexts} locale={locale}><CompareTexts client:load locale={locale} /></Tool>

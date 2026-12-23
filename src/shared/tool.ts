@@ -8,6 +8,8 @@ export type Category = (typeof categories)[number];
 
 /** Ficha de una herramienta. Solo datos y su icono: el catálogo las carga todas y no debe arrastrar su código. */
 export interface Tool extends Localized<ToolTexts> {
+  /** El nombre de su carpeta. Con él se guardan favoritos y recientes: no debe cambiar. */
+  id: string;
   category: Category;
   /** De https://lucide.dev/icons: uno que cuente lo que hace la herramienta. */
   icon: LucideIcon;

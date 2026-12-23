@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import TestData from '../tools/test-data/TestData';
+import { testData } from '../tools/test-data/tool';
+
+export const getStaticPaths = () => localizedPaths('datosDePrueba', (locale) => testData[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={testData} locale={locale}><TestData client:load locale={locale} /></Tool>

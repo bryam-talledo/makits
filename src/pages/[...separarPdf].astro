@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import SplitPdf from '../tools/split-pdf/SplitPdf';
+import { splitPdf } from '../tools/split-pdf/tool';
+
+export const getStaticPaths = () => localizedPaths('separarPdf', (locale) => splitPdf[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={splitPdf} locale={locale}><SplitPdf client:load locale={locale} /></Tool>

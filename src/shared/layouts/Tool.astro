@@ -1,7 +1,7 @@
 ---
 import BackLink from './BackLink.astro';
 import Base from './Base.astro';
-import type { Locale } from '../i18n';
+import { localize, type Locale } from '../i18n';
 import { texts } from '../texts';
 import type { Tool } from '../tool';
 
@@ -12,14 +12,20 @@ interface Props {
 const { tool, locale } = Astro.props;
 const { name, summary } = tool[locale];
 const t = texts[locale];
-const paths = { es: tool.es.path, en: tool.en.path };
+const paths = localize((item) => tool[item].path);
 ---
 
 <Base locale={locale} paths={paths} title={`${name} | Makits`} description={`${summary} ${t.toolDescription}`}>
-  <div class="wrap tool">
+  <div class="wrap tool" data-tool={tool.id}>
     <BackLink locale={locale} />
     <h1>{name}</h1>
     <p class="tool-summary">{summary}</p>
     <slot />
   </div>
 </Base>
+
+<script>
+  import { recordVisit } from '../recents';
+
+  recordVisit(document.querySelector<HTMLElement>('[data-tool]')!.dataset.tool!);
+</script>

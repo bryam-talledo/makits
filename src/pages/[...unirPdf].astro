@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import MergePdf from '../tools/merge-pdf/MergePdf';
+import { mergePdf } from '../tools/merge-pdf/tool';
+
+export const getStaticPaths = () => localizedPaths('unirPdf', (locale) => mergePdf[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={mergePdf} locale={locale}><MergePdf client:load locale={locale} /></Tool>

@@ -1,0 +1,11 @@
+---
+import RecentsPage from '../catalog/RecentsPage.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import { texts } from '../shared/texts';
+
+export const getStaticPaths = () => localizedPaths('recientes', (locale) => texts[locale].recentsPath);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<RecentsPage locale={locale} />

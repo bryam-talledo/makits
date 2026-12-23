@@ -1,0 +1,79 @@
+---
+import { Check, ChevronDown, Languages } from 'lucide-react';
+import { localeNames, locales, type Locale, type Localized } from '../i18n';
+import { texts } from '../texts';
+
+interface Props {
+  locale: Locale;
+  /** La misma página en cada idioma. */
+  paths: Localized<string>;
+  /** Hacia dónde se abre la lista: en el pie no hay sitio debajo. */
+  opens?: 'up' | 'down';
+}
+const { locale, paths, opens = 'down' } = Astro.props;
+const { language } = texts[locale];
+// En Configuración ya está el del pie: dos zonas de navegación iguales confunden a un lector de pantalla.
+const Wrapper = opens === 'up' ? 'nav' : 'div';
+---
+
+{/* El <select> del navegador no deja dibujar su lista. Con <details> y enlaces funciona hasta sin JavaScript. */}
+<Wrapper aria-label={language} role={Wrapper === 'div' ? 'group' : undefined}>
+  <p class="label" aria-hidden="true">{language}</p>
+  <details class="picker" data-opens={opens}>
+    <summary aria-label={`${language}: ${localeNames[locale]}`}>
+      <Languages aria-hidden="true" />
+      {localeNames[locale]}
+      <ChevronDown aria-hidden="true" strokeWidth={3} />
+    </summary>
+    <ul>
+      {locales.map((item) => (
+        <li>
+          <a href={paths[item]} hreflang={item} lang={item} aria-current={item === locale ? 'true' : undefined}>
+            {localeNames[item]}
+            {item === locale && <Check aria-hidden="true" strokeWidth={3.5} />}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+</Wrapper>
+
+<script>
+  for (const picker of document.querySelectorAll<HTMLDetailsElement>('.picker')) {
+    const summary = picker.querySelector('summary')!;
+    const links = [...picker.querySelectorAll('a')];
+
+    picker.addEventListener('toggle', () => {
+      // La lista puede ser larga: se abre con el idioma actual a la vista.
+      const list = picker.querySelector('ul')!;
+      const current = picker.querySelector<HTMLElement>('[aria-current]')!;
+      list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
+    });
+
+    // Con teclado se comporta como un select: flechas para moverse y Escape para salir.
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && picker.open) {
+        picker.open = false;
+        summary.focus();
+        return;
+      }
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      const edge = { Home: 0, End: links.length - 1 }[event.key];
+      if (step === undefined && (edge === undefined || !picker.open)) return;
+      event.preventDefault();
+      const from = links.indexOf(document.activeElement as HTMLAnchorElement);
+      const current = links.findIndex((link) => link.ariaCurrent);
+      const next = edge ?? (from < 0 ? current : (from + step! + links.length) % links.length);
+      picker.open = true;
+      links[next]!.focus();
+    });
+
+    const closeOutside = (event: Event) => {
+      if (!picker.contains(event.target as Node)) picker.open = false;
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    // Al volver atrás, la página no debe aparecer con la lista abierta.
+    window.addEventListener('pagehide', () => (picker.open = false));
+  }
+</script>

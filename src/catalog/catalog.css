@@ -1,7 +1,7 @@
 /* Portada: el borde ondulado repite la silueta de arroz de Maki, con el mismo contorno */
 .hero {
   /* Se monta 1 px sobre la cabecera: con zoom, el redondeo dejaba ver una línea entre las dos */
-  position: relative; margin: -1px 0 2.25rem; padding-block: 2rem 1.75rem;
+  position: relative; margin: -1px 0 2.25rem; padding-block: 2rem 3rem;
   background: radial-gradient(circle, var(--puntos) 1.5px, #0000 2px) 50% 0 / 1rem 1rem var(--banda);
 }
 .hero::after {
@@ -31,6 +31,9 @@
 /* Listado: buscador y filtros por tipo */
 /* La altura mínima evita que la página salte cuando un filtro acorta la lista */
 .tools { container-type: inline-size; min-height: calc(100svh - 11rem); padding-top: 1.5rem; }
+.tools-favorites { container-type: inline-size; padding-top: 1.5rem; }
+/* Home.tsx ya compensa lo que crece Favoritos: si el navegador también lo hiciera, se movería el doble */
+main { overflow-anchor: none; }
 .tools-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-top: 1rem; }
 /* Una sola fila que se desliza hasta el borde: no crece al sumar categorías */
 .filters {
@@ -60,6 +63,18 @@
   --caida: 4px; box-shadow: var(--caida) var(--caida) 0 var(--sombra);
 }
 li:nth-child(even) > .card { border-radius: var(--mano-2); }
+/* El nombre deja sitio a la estrella, que va encima de la tarjeta */
+.catalog li { position: relative; }
+.card:not(:only-child) strong { padding-right: 2rem; }
+.star {
+  position: absolute; top: 0.625rem; right: 0.5rem; display: grid; place-items: center; width: var(--toque); height: var(--toque); padding: 0;
+  border: 0; border-radius: 50%; background: none; touch-action: manipulation;
+}
+.star svg { width: 1.5rem; height: 1.5rem; }
+.star[data-favorite='true'] svg { fill: #ffc933; }
+.star:active svg { scale: 0.85; }
+.card:active + .star { translate: 4px 4px; }
+.recents-clear { margin-top: 1.75rem; }
 .card:active { --caida: 0; translate: 4px 4px; background: var(--marca-suave); }
 /* Un color de Maki por tipo de herramienta */
 .card svg {
@@ -74,6 +89,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 @media (hover: hover) {
   .filters button[aria-pressed='false']:hover { background: var(--marca-suave); }
   .card:hover { background: var(--marca-suave); }
+  .star:hover { background: var(--marca); color: var(--sobre-marca); }
 }
 @container (width >= 42rem) {
   .tools-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
@@ -81,10 +97,11 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .tools-bar input { width: 15rem; }
   .catalog { gap: 1.25rem; margin-top: 1.5rem; }
   .card { padding: 1.375rem 1.5rem; }
+  .star { top: 1rem; right: 0.75rem; }
 }
 
 @media (width >= 46rem) {
-  .hero { padding-block: clamp(1.5rem, 5vw, 3.5rem) 2.75rem; }
+  .hero { padding-block: clamp(1.5rem, 5vw, 3.5rem) 4.5rem; }
   .hero h1 { padding: 1.375rem 1.875rem 1.125rem; }
   .hero h1::after { inset: calc(50% - 1.125rem) auto auto 100%; width: 2.5rem; height: 2.25rem; clip-path: polygon(0 0, 100% 60%, 0 100%); }
   .hero h1::before { inset: calc(50% - 1.125rem + 5px) auto auto calc(100% - 4px); width: calc(2.5rem - 5px); height: calc(2.25rem - 9px); clip-path: polygon(0 0, 100% 62%, 0 100%); }
@@ -92,5 +109,5 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .hero-intro { margin-top: 1rem; }
   .hero-action { margin-top: 2rem; padding-inline: 2rem; }
   .hero img { display: block; }
-  .tools { padding-top: 2.5rem; }
+  :is(.tools, .tools-favorites) { padding-top: 2.5rem; }
 }

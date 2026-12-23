@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import Passwords from '../tools/passwords/Passwords';
+import { passwords } from '../tools/passwords/tool';
+
+export const getStaticPaths = () => localizedPaths('generarContrasenas', (locale) => passwords[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={passwords} locale={locale}><Passwords client:load locale={locale} /></Tool>

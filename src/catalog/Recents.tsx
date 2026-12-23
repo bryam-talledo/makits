@@ -1,0 +1,55 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Locale } from '../shared/i18n';
+import { RECENTS } from '../shared/recents';
+import { texts as sharedTexts } from '../shared/texts';
+import { useFavorites } from './favorites';
+import { texts } from './texts';
+import ToolCard from './ToolCard';
+import { useToolList } from './useToolList';
+import './catalog.css';
+
+export default function Recents({ locale }: { locale: Locale }) {
+  const t = texts[locale];
+  const shared = sharedTexts[locale];
+  const [recents, setRecents] = useToolList(RECENTS);
+  const { favorites, toggle } = useFavorites();
+  const [cleared, setCleared] = useState(false);
+  const link = useRef<HTMLAnchorElement>(null);
+
+  // El botón que se pulsó desaparece: el foco pasa a lo que queda.
+  useEffect(() => {
+    if (cleared) link.current?.focus();
+  }, [cleared]);
+
+  return (
+    <>
+      <p className="visually-hidden" role="status">{cleared ? t.recentsCleared : ''}</p>
+      {/* Mientras se lee la lista no se muestra nada, para no decir que está vacía */}
+      {recents && recents.length > 0 && (
+        <>
+          <ul className="catalog">
+            {recents.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} locale={locale} favorite={favorites.includes(tool)} onToggle={() => toggle(tool)} />
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="button recents-clear"
+            onClick={() => {
+              setRecents([]);
+              setCleared(true);
+            }}
+          >
+            {t.clearRecents}
+          </button>
+        </>
+      )}
+      {recents?.length === 0 && (
+        <div className="tools-empty">
+          <p>{t.recentsEmpty}</p>
+          <a className="button button-primary" ref={link} href={`${shared.home}#${shared.toolsAnchor}`}>{t.action}</a>
+        </div>
+      )}
+    </>
+  );
+}

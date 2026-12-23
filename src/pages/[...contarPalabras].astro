@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import WordCounter from '../tools/word-counter/WordCounter';
+import { wordCounter } from '../tools/word-counter/tool';
+
+export const getStaticPaths = () => localizedPaths('contarPalabras', (locale) => wordCounter[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={wordCounter} locale={locale}><WordCounter client:load locale={locale} /></Tool>
