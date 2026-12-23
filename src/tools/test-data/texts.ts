@@ -63,9 +63,7 @@ const es = {
   copyFailed: 'El navegador no permitió copiar. Usa el botón de descarga.',
   preview: 'Vista previa',
   regenerate: 'Generar otros',
-  swipe: 'Desliza hacia el lado para ver todo.',
-  partial: (shown: number, total: number) =>
-    `Ves ${shown} de ${formatNumber('es', total)}. Al copiar o descargar van todas.`,
+  scroll: 'Desplázate dentro del cuadro para ver todo.',
   total: (count: number) => `${plural('es', count, 'persona', 'personas')} en total.`,
   chooseData: 'Elige al menos un dato para ver el resultado.',
   fixAmount: 'Corrige la cantidad para ver el resultado.',
@@ -91,9 +89,7 @@ const en: typeof es = {
   copyFailed: 'The browser did not allow copying. Use the download button.',
   preview: 'Preview',
   regenerate: 'Generate new ones',
-  swipe: 'Swipe sideways to see everything.',
-  partial: (shown, total) =>
-    `Showing ${shown} of ${formatNumber('en', total)}. Copying or downloading includes them all.`,
+  scroll: 'Scroll inside the box to see everything.',
   total: (count) => `${plural('en', count, 'person', 'people')} in total.`,
   chooseData: 'Choose at least one type of data to see the result.',
   fixAmount: 'Correct the number to see the result.',

@@ -5,7 +5,8 @@
 .data-preview { margin-top: 0.75rem; max-height: 32rem; overflow: auto; border: var(--trazo); border-radius: var(--mano); }
 .data-preview table { width: 100%; border-collapse: collapse; font-size: var(--letra-nota); font-variant-numeric: tabular-nums; }
 .data-preview :is(th, td) { padding: 0.625rem; text-align: left; white-space: nowrap; }
-.data-preview th { background: var(--marca-suave); font-weight: 700; }
+/* Los nombres de las columnas siguen a la vista al bajar */
+.data-preview th { position: sticky; top: 0; background: var(--marca-suave); font-weight: 700; }
 .data-preview :is(th, td):first-child { padding-left: 1.25rem; }
 .data-preview td { border-top: 1px solid var(--linea); }
 .data-preview pre { margin: 0; padding: 1.125rem 1.25rem; font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }

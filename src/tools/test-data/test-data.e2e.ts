@@ -10,10 +10,22 @@ async function download(page: Page, name: string) {
   return { name: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
 }
 
-test('descarga todas las filas aunque la vista previa muestre 10', async ({ page }) => {
+test('la tabla y el archivo tienen tantas personas como se piden', async ({ page }) => {
   await open(page);
-  await page.getByLabel('Cantidad de personas').fill('250');
-  await expect(page.locator('.data-preview tbody tr')).toHaveCount(10);
+  const amount = page.getByLabel('Cantidad de personas');
+  const rows = page.locator('.data-preview tbody tr');
+  await expect(rows).toHaveCount(10);
+  await amount.fill('1000');
+  await expect(rows).toHaveCount(1000);
+  await amount.fill('250');
+  await expect(rows).toHaveCount(250);
+  await expect(page.getByText('250 personas en total. Desplázate dentro del cuadro')).toBeVisible();
+  // Al llegar a la última fila, los nombres de las columnas siguen arriba del cuadro.
+  const gap = await page.locator('.data-preview').evaluate((box) => {
+    box.scrollTop = box.scrollHeight;
+    return box.querySelector('th')!.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  });
+  expect(gap).toBeLessThan(5);
   const file = await download(page, 'Descargar CSV');
   expect(file.name).toBe('datos-de-prueba.csv');
   const lines = file.text.split('\r\n');

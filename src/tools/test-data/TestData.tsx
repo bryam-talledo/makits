@@ -7,7 +7,6 @@ import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type Fi
 import { texts } from './texts';
 import './test-data.css';
 
-const PREVIEW_ROWS = 10;
 const DEFAULT_FIELDS: FieldKey[] = ['nombres', 'apellidos', 'correo', 'celular', 'dni'];
 
 const FORMATS: Record<Format, string> = {
@@ -42,7 +41,7 @@ export default function TestData({ locale }: { locale: Locale }) {
   const { format, selected, amount, withTable } = choices;
   const change = (changes: Partial<Choices>) => setChoices({ ...choices, ...changes });
   const { copied, failed, copy, reset } = useCopy();
-  const [hidden, setHidden] = useState(false);
+  const [overflow, setOverflow] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
   // El HTML ya viene con unos datos fijos; al abrir la página se cambian por otros al azar.
@@ -58,13 +57,13 @@ export default function TestData({ locale }: { locale: Locale }) {
   const people = useMemo(() => (validCount ? generatePeople(count, seed) : []), [count, seed, validCount]);
   const keys = fieldKeys.filter((key) => selected.includes(key));
   const columns = keys.map((key) => ({ key, name: t.fields[key].column }));
-  const preview = people.slice(0, PREVIEW_ROWS);
 
-  // En una pantalla angosta no se nota que hay más columnas: se avisa solo si no caben.
+  // Muchos equipos esconden la barra de desplazamiento: se avisa si quedan filas o columnas sin ver.
   useEffect(() => {
     const element = box.current;
     if (!element) return;
-    const measure = () => setHidden(element.scrollWidth > element.clientWidth);
+    const measure = () =>
+      setOverflow(element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -166,7 +165,10 @@ export default function TestData({ locale }: { locale: Locale }) {
               <h2>{t.preview}</h2>
               <button type="button" className="link" onClick={() => setSeed(newSeed())}>{t.regenerate}</button>
             </div>
-            {hidden && <p className="help">{t.swipe}</p>}
+            {/* Va arriba para que se note el cambio aunque las filas nuevas queden más abajo */}
+            <p className="help">
+              {t.total(count)} {overflow && t.scroll}
+            </p>
             <div className="data-preview" ref={box} role="region" aria-label={t.preview} tabIndex={0}>
               {format === 'csv' ? (
                 <table>
@@ -174,18 +176,15 @@ export default function TestData({ locale }: { locale: Locale }) {
                     <tr>{keys.map((key) => <th key={key} scope="col">{t.fields[key].label}</th>)}</tr>
                   </thead>
                   <tbody>
-                    {preview.map((person) => (
+                    {people.map((person) => (
                       <tr key={person.id}>{keys.map((key) => <td key={key}>{person[key]}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
               ) : (
-                <pre>{write(preview)}</pre>
+                <pre>{write(people)}</pre>
               )}
             </div>
-            <p className="help">
-              {count > PREVIEW_ROWS ? t.partial(PREVIEW_ROWS, count) : t.total(count)}
-            </p>
           </>
         ) : (
           <p className="notice">
