@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import PdfPassword from '../tools/pdf-password/PdfPassword';
+import { pdfPassword } from '../tools/pdf-password/tool';
+
+export const getStaticPaths = () => localizedPaths('contrasenaPdf', (locale) => pdfPassword[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={pdfPassword} locale={locale}><PdfPassword client:load locale={locale} /></Tool>

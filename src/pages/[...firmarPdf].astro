@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import SignPdf from '../tools/sign-pdf/SignPdf';
+import { signPdf } from '../tools/sign-pdf/tool';
+
+export const getStaticPaths = () => localizedPaths('firmarPdf', (locale) => signPdf[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={signPdf} locale={locale}><SignPdf client:load locale={locale} /></Tool>

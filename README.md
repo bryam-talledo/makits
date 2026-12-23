@@ -21,12 +21,17 @@
 | **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento y el teléfono de cada uno, para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
+| **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como un maki en 3D que muestra el código al verlo desde arriba. |
 | **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
 | **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |
 | **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
+| **Girar PDF** | Endereza las páginas de un PDF, una a una o todas a la vez. |
+| **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto. |
+| **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
+| **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
 | **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
 
 Con la estrella de cada tarjeta puedes guardar tus favoritos, y en Recientes están las últimas que usaste.
@@ -123,11 +128,16 @@ src/
 │   ├── colors/
 │   ├── compare-texts/
 │   ├── compress-images/
+│   ├── compress-pdf/
 │   ├── convert-markdown/
 │   ├── images-to-pdf/
 │   ├── organize-pdf/
 │   ├── passwords/
+│   ├── pdf-password/
 │   ├── photo-colors/
+│   ├── qr-code/
+│   ├── rotate-pdf/
+│   ├── sign-pdf/
 │   ├── split-pdf/
 │   ├── test-data/
 │   │   ├── processor.ts         lógica, sin nada de interfaz
@@ -177,7 +187,8 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Subir, bajar o quitar una fila | `RowButtons.tsx` |
 | Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
 | Reducir una imagen o cambiar su formato | `image/canvas.ts` |
-| Crear un PDF, con avance y cancelar | `pdf/useJob.ts` y `pdf/Downloaded.tsx` |
+| Abrir un solo PDF | `pdf/OnePdf.tsx` |
+| Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` o, si la barra es distinta, `pdf/useJob.ts` |
 
 Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
 cada una se queda con lo suyo.
@@ -266,7 +277,9 @@ Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit
 
 ## Límites de las herramientas de PDF
 
-- No abren PDF con contraseña.
+- Solo «Contraseña de PDF» abre PDF con contraseña, y hay que saberla. Las demás piden quitarla antes.
+- «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado.
+- «Comprimir PDF» solo reduce imágenes: un PDF que solo tiene texto casi no baja.
 - Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.
 - No se conservan los marcadores (el índice lateral). Al separar u ordenar, tampoco los enlaces internos.

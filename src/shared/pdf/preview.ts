@@ -4,8 +4,8 @@ import PdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker';
 const WIDTH = 320;
 
 export interface Preview {
-  /** Dibuja una página (desde 0) y devuelve la imagen. */
-  draw(index: number): Promise<string>;
+  /** Dibuja una página (desde 0) y devuelve la imagen. `size` es su lado mayor en píxeles. */
+  draw(index: number, size?: number): Promise<string>;
   close(): void;
 }
 
@@ -29,10 +29,10 @@ export async function openPreview(file: File): Promise<Preview> {
   // De una en una y en el mismo lienzo: cientos de lienzos agotarían la memoria de un teléfono.
   let queue: Promise<unknown> = Promise.resolve();
 
-  async function render(index: number) {
+  async function render(index: number, size: number) {
     const page = await document.getPage(index + 1);
     const { width, height } = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: WIDTH / Math.max(width, height) });
+    const viewport = page.getViewport({ scale: size / Math.max(width, height) });
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     await page.render({ canvas, viewport, background: '#ffffff' }).promise;
@@ -41,8 +41,8 @@ export async function openPreview(file: File): Promise<Preview> {
   }
 
   return {
-    draw(index) {
-      const image = queue.then(() => render(index));
+    draw(index, size = WIDTH) {
+      const image = queue.then(() => render(index, size));
       queue = image.catch(() => {});
       return image;
     },

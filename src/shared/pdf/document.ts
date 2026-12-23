@@ -1,13 +1,6 @@
 import { EncryptedPDFError, ParseSpeeds, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from '@cantoo/pdf-lib';
-
-export type PdfProblem = 'encrypted' | 'damaged';
-
-export class PdfError extends Error {
-  constructor(readonly problem: PdfProblem) {
-    super(problem);
-    this.name = 'PdfError';
-  }
-}
+import type { PageSize } from './options';
+import { PdfError } from './problem';
 
 export interface PdfInfo {
   pages: number;
@@ -17,7 +10,7 @@ export interface PdfInfo {
   form: boolean;
 }
 
-async function load(bytes: Uint8Array): Promise<PDFDocument> {
+export async function load(bytes: Uint8Array): Promise<PDFDocument> {
   try {
     const document = await PDFDocument.load(bytes, {
       parseSpeed: ParseSpeeds.Fastest,
@@ -46,9 +39,6 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInfo> {
   }
   return { pages: document.getPageCount(), signed, form };
 }
-
-export const pageSizes = ['a4', 'letter', 'image'] as const;
-export type PageSize = (typeof pageSizes)[number];
 
 export interface PdfImage {
   type: 'jpeg' | 'png';

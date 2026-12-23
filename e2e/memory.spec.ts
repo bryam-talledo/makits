@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openMenu, pagesIn } from './helpers';
+import { openMenu, pagesIn, pdf } from './helpers';
 
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
@@ -63,6 +63,8 @@ const savedToday = {
   'makits-photo-colors': '{"format":"HSL"}',
   'makits-compress-images': '{"format":"jpeg","size":"other","side":"640","mode":"weight","quality":60,"weight":"300"}',
   'makits-images-to-pdf': '{"size":"letter","margin":false}',
+  'makits-compress-pdf': '{"strength":"strong"}',
+  'makits-qr-code': '{"look":"maki"}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
@@ -102,6 +104,11 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
   await expect(page.getByRole('radio', { name: 'Carta' })).toBeChecked();
   await expect(page.getByLabel('Dejar un margen')).not.toBeChecked();
+  await page.goto('/comprimir-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
+  await expect(page.getByRole('radio', { name: 'Mucho' })).toBeChecked();
+  await page.goto('/codigo-qr/');
+  await expect(page.getByRole('radio', { name: 'Maki en 3D' })).toBeChecked();
 });
 
 for (const broken of ['{roto', 'null', '7', '"texto"', '[null]', '{"format":"otro","keys":7,"selected":7,"items":7}']) {

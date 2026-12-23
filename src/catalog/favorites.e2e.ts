@@ -11,7 +11,7 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
   await list(page).getByRole('button', { name: 'Agregar Contar palabras a favoritos' }).click();
   await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF', 'Contar palabras']);
   // Siguen en el listado completo
-  await expect(list(page).locator('.card')).toHaveCount(14);
+  await expect(list(page).locator('.card')).toHaveCount(19);
 
   await page.goto('/en/');
   await expect(page.getByRole('region', { name: 'Favorites' }).locator('strong')).toHaveText(['Merge PDF', 'Word counter']);

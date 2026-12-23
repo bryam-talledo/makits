@@ -11,6 +11,10 @@ import { compressImages } from '../tools/compress-images/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
 import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
+import { pdfPassword } from '../tools/pdf-password/tool';
+import { compressPdf } from '../tools/compress-pdf/tool';
+import { signPdf } from '../tools/sign-pdf/tool';
+import { rotatePdf } from '../tools/rotate-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { photoColors } from '../tools/photo-colors/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
@@ -22,6 +26,10 @@ const CleanPhotos = lazy(() => import('../tools/clean-photos/CleanPhotos'));
 const CompressImages = lazy(() => import('../tools/compress-images/CompressImages'));
 const ConvertMarkdown = lazy(() => import('../tools/convert-markdown/ConvertMarkdown'));
 const ImagesToPdf = lazy(() => import('../tools/images-to-pdf/ImagesToPdf'));
+const RotatePdf = lazy(() => import('../tools/rotate-pdf/RotatePdf'));
+const SignPdf = lazy(() => import('../tools/sign-pdf/SignPdf'));
+const CompressPdf = lazy(() => import('../tools/compress-pdf/CompressPdf'));
+const PdfPassword = lazy(() => import('../tools/pdf-password/PdfPassword'));
 const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
 const OrganizePdf = lazy(() => import('../tools/organize-pdf/OrganizePdf'));
 const PhotoColors = lazy(() => import('../tools/photo-colors/PhotoColors'));
@@ -29,7 +37,7 @@ const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
 /** Lo que se puede hacer con cada tipo de archivo: se pregunta cuál. */
-const pdfTools = [mergePdf, splitPdf, organizePdf];
+const pdfTools = [mergePdf, splitPdf, organizePdf, rotatePdf, signPdf, compressPdf, pdfPassword];
 const markdownTools = [convertMarkdown, wordCounter];
 const imageTools = [compressImages, cleanPhotos, imagesToPdf];
 
@@ -97,6 +105,10 @@ export default function OpenedFiles({
         {tool === cleanPhotos && <CleanPhotos locale={locale} initialFiles={files} />}
         {tool === compressImages && <CompressImages locale={locale} initialFiles={files} />}
         {tool === imagesToPdf && <ImagesToPdf locale={locale} initialFiles={files} />}
+        {tool === rotatePdf && <RotatePdf locale={locale} initialFile={file} />}
+        {tool === signPdf && <SignPdf locale={locale} initialFile={file} />}
+        {tool === compressPdf && <CompressPdf locale={locale} initialFile={file} />}
+        {tool === pdfPassword && <PdfPassword locale={locale} initialFile={file} />}
         {tool === convertMarkdown && <ConvertMarkdown locale={locale} initialFile={file} />}
         {tool === photoColors && <PhotoColors locale={locale} initialFile={file} />}
         {tool === wordCounter && <WordCounter locale={locale} initialFile={file} />}

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { degrees, PDFDocument, PDFName, PDFPageLeaf, PDFString } from '@cantoo/pdf-lib';
-import { createFromImages, extractPages, inspectPdf, mergePdfs, type PageSize } from './document';
+import { createFromImages, extractPages, inspectPdf, mergePdfs } from './document';
+import type { PageSize } from './options';
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */
 async function makePdf(widths: number[]): Promise<Uint8Array> {

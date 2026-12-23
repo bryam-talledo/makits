@@ -61,6 +61,36 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
     await expect(page.locator('.pdf-thumb img')).toHaveCount(2);
   }
 
+  const saved = async (action: string) => {
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: action }).click();
+    await event;
+  };
+  await page.goto('/girar-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.getByRole('button', { name: 'Girar todas' }).click();
+  await saved('Descargar PDF');
+
+  await page.goto('/contrasena-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.getByLabel('Contraseña nueva').fill(SECRET);
+  await saved('Proteger y descargar');
+
+  await page.goto('/firmar-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.locator('.sign-pad canvas').click();
+  await page.getByRole('button', { name: 'Usar esta firma' }).click();
+  await saved('Firmar y descargar');
+
+  await page.goto('/comprimir-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.getByRole('button', { name: 'Comprimir y descargar' }).click();
+  await expect(page.locator('.action-bar').getByText(/PDF comprimido|ya está muy ajustado/)).toBeVisible();
+
+  await page.goto('/codigo-qr/');
+  await page.getByLabel('Tu enlace o texto').fill(SECRET);
+  await saved('Descargar imagen');
+
   await page.goto('/unir-pdf/');
   await page.setInputFiles('input[type=file]', [await pdf(`${SECRET}.pdf`, [100]), await pdf('b.pdf', [200])]);
   const download = page.waitForEvent('download');
@@ -84,9 +114,9 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
     caches: (await caches.keys()).length,
   }));
   // Solo recuerda opciones y las herramientas usadas. Las contraseñas, únicamente si se activa su historial; nunca los textos ni los nombres de archivo.
-  const saved = await page.evaluate(() => ({ ...localStorage }));
-  expect(Object.keys(saved).sort()).toEqual(['makits-color', 'makits-recents']);
-  expect(JSON.stringify(saved)).not.toContain(SECRET);
+  const kept = await page.evaluate(() => ({ ...localStorage }));
+  expect(Object.keys(kept).sort()).toEqual(['makits-color', 'makits-recents']);
+  expect(JSON.stringify(kept)).not.toContain(SECRET);
   expect(stored).toEqual({ session: { 'makits-visited': '1' }, cookies: '', databases: 0, caches: 0 });
 });
 

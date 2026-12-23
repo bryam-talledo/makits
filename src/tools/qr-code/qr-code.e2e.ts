@@ -1,0 +1,102 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Download, type Page } from '@playwright/test';
+import { encodeQr } from './encoder';
+
+const LINK = 'https://makits.netlify.app/';
+
+/** Lee de una imagen qué cuadritos son oscuros, mirando el centro de cada uno. */
+async function modulesIn(page: Page, bytes: Buffer, count: number, margin: number) {
+  return page.evaluate(async ({ data, count, margin }) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(data)]));
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const side = bitmap.width / (count + margin * 2);
+    return Array.from({ length: count }, (_, y) =>
+      Array.from({ length: count }, (_, x) => {
+        const [red, green, blue] = context.getImageData((x + margin + 0.5) * side, (y + margin + 0.5) * side, 1, 1).data;
+        return 0.3 * red! + 0.59 * green! + 0.11 * blue! < 128;
+      }),
+    );
+  }, { data: [...bytes], count, margin });
+}
+const contentOf = async (download: Download) => readFile(await download.path());
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/codigo-qr/', { waitUntil: 'networkidle' });
+});
+
+test('crea el código de un enlace y lo descarga', async ({ page }) => {
+  const save = page.getByRole('button', { name: 'Descargar imagen' });
+  await expect(save).toBeDisabled();
+  await page.getByLabel('Tu enlace o texto').fill(LINK);
+  await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
+  let event = page.waitForEvent('download');
+  await save.click();
+  expect((await event).suggestedFilename()).toBe('codigo-qr.png');
+  const matrix = encodeQr(LINK)!;
+  expect(await modulesIn(page, await contentOf(await event), matrix.length, 4)).toEqual(matrix);
+
+  event = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'SVG para imprimir' }).click();
+  expect((await event).suggestedFilename()).toBe('codigo-qr.svg');
+  expect(String(await contentOf(await event))).toMatch(/^<svg .*<\/svg>$/);
+});
+
+test('el maki en 3D enseña el mismo código visto desde arriba', async ({ page }) => {
+  await page.getByLabel('Tu enlace o texto').fill(LINK);
+  await page.getByLabel('Maki en 3D').check();
+  await expect(page.getByRole('img', { name: 'Un maki en 3D visto de lado' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver desde arriba' }).click();
+  await expect(page.getByRole('img', { name: 'El maki visto desde arriba' })).toHaveAttribute('data-settled', 'true');
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar imagen' }).click();
+
+  const matrix = encodeQr(LINK)!;
+  // Del borde de la imagen al código hay arroz, alga y plato: se mide en cuadritos.
+  const plate = Math.ceil((matrix.length / 2) * Math.SQRT2 + 2.5) + 5;
+  const margin = (plate + 0.5) * 1.04 - matrix.length / 2;
+  expect(await modulesIn(page, await contentOf(await event), matrix.length, margin)).toEqual(matrix);
+
+  await page.getByRole('button', { name: 'Ver de lado' }).click();
+  await expect(page.getByRole('img', { name: 'Un maki en 3D visto de lado' })).toHaveAttribute('data-settled', 'true');
+});
+
+test('crea el código de una red wifi', async ({ page }) => {
+  await page.getByLabel('Red wifi').check();
+  await expect(page.getByText('Escribe algo y aquí saldrá tu código.')).toBeVisible();
+  await page.getByLabel('Nombre de la red').fill('Casa');
+  await page.getByLabel('Contraseña').fill('clave123');
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar imagen' }).click();
+  const matrix = encodeQr('WIFI:T:WPA;S:Casa;P:clave123;;')!;
+  expect(await modulesIn(page, await contentOf(await event), matrix.length, 4)).toEqual(matrix);
+});
+
+test('avisa si el texto es largo o no cabe', async ({ page }) => {
+  await page.getByLabel('Tu enlace o texto').fill('x'.repeat(700));
+  await expect(page.getByText('Con tanto texto, los cuadritos salen muy pequeños')).toBeVisible();
+  await page.getByLabel('Tu enlace o texto').fill('x'.repeat(2400));
+  await expect(page.getByText('Es demasiado largo para un código QR')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descargar imagen' })).toBeDisabled();
+});
+
+test('sin 3D en el navegador, queda el código normal', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByLabel('Tu enlace o texto').fill('hola');
+  await page.getByLabel('Maki en 3D').click();
+  await expect(page.getByText('Tu navegador no puede dibujar en 3D ahora mismo.')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
+});
+
+test('nada se desborda y todo se puede tocar', async ({ page }) => {
+  await page.getByLabel('Tu enlace o texto').fill(LINK);
+  await page.getByLabel('Maki en 3D').check();
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `a ${width}`).toBeLessThanOrEqual(0);
+    for (const button of await page.locator('.qr button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});

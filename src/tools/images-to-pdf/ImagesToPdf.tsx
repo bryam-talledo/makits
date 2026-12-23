@@ -6,7 +6,7 @@ import { texts as imageTexts } from '../../shared/image/texts';
 import { useImages } from '../../shared/image/useImages';
 import { ErrorNotice } from '../../shared/Notices';
 import { discardWorker, imagesToPdf, prepareWorker } from '../../shared/pdf/client';
-import { pageSizes, type PageSize } from '../../shared/pdf/document';
+import { pageSizes, type PageSize } from '../../shared/pdf/options';
 import Downloaded from '../../shared/pdf/Downloaded';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useJob } from '../../shared/pdf/useJob';
