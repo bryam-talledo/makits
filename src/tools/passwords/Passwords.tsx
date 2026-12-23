@@ -6,8 +6,9 @@ import { CopyNotice } from '../../shared/Notices';
 import { load, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import History from './History';
+import Meter from './Meter';
 import { addToHistory, restoreHistory, type SavedHistory } from './saved-history';
-import { DEFAULTS, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, restoreOptions, setKeys, strength, type Options } from './processor';
+import { DEFAULTS, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, restoreOptions, setKeys, type Options } from './processor';
 import { texts } from './texts';
 import './passwords.css';
 
@@ -53,7 +54,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
           <h2 className="label">{t.password}</h2>
           <p className="password-value" translate="no" onCopy={() => remember(password)}>{password}</p>
           {ready ? (
-            <p className="password-strength" data-strength={strength(options)}>{t.strength[strength(options)]}</p>
+            <Meter locale={locale} options={options} />
           ) : (
             <p className="notice-error" role="alert">{t.chooseSet}</p>
           )}
@@ -129,7 +130,10 @@ export default function Passwords({ locale }: { locale: Locale }) {
           })}
         </div>
 
-        <p className="password-note">{t.note}</p>
+        <div className="password-note">
+          {ready && <p>{t.crackHelp}</p>}
+          <p>{t.note}</p>
+        </div>
 
         <div className="action-bar">
           <div className="actions">

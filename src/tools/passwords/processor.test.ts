@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULTS as all, fitMinimums, generatePassword, MIN_LENGTH, randomInt, restoreOptions, setKeys, sets, strength } from './processor';
+import { combinations, crackSeconds, DEFAULTS as all, fitMinimums, generatePassword, MIN_LENGTH, randomInt, restoreOptions, setKeys, sets, strength } from './processor';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -54,10 +54,24 @@ it('randomInt descarta los valores que harían unos números más probables que 
 });
 
 it('la seguridad depende del largo y de los tipos', () => {
-  expect(strength({ ...all, length: 8 })).toBe('weak');
+  expect(strength({ ...all, length: 10 })).toBe('weak');
   expect(strength({ ...all, length: 12 })).toBe('fair');
   expect(strength(all)).toBe('strong');
   expect(strength({ ...all, keys: ['numbers'] })).toBe('weak');
+});
+
+it('cuenta las contraseñas posibles', () => {
+  expect(combinations({ ...all, length: 8, keys: ['numbers'] })).toBe(10 ** 8);
+  // Con dos tipos: todas, menos las que llevan uno solo.
+  expect(combinations({ ...all, length: 8, keys: ['upper', 'lower'] })).toBe(52 ** 8 - 2 * 26 ** 8);
+  // Siete números y una letra: ocho lugares para la letra.
+  expect(combinations({ ...all, length: 8, keys: ['lower', 'numbers'], minNumbers: 7 })).toBe(8 * 26 * 10 ** 7);
+  expect(combinations({ ...all, keys: [] })).toBe(0);
+});
+
+it('el tiempo es el de probar la mitad, a un billón por segundo', () => {
+  expect(crackSeconds({ ...all, length: 16, keys: ['numbers'] })).toBe(5000);
+  expect(Number.isFinite(crackSeconds({ ...all, length: 64 }))).toBe(true);
 });
 
 it('los mínimos se ajustan a lo que cabe', () => {

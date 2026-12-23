@@ -40,6 +40,28 @@ test('la contraseña más larga no mueve los controles', async ({ page }) => {
   expect(await page.locator(value).evaluate((element) => element.clientHeight)).toBe(before);
 });
 
+test('el medidor cambia con las opciones, sin mover los controles', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  const meter = page.locator('.password-meter');
+  const width = () => meter.locator('rect').evaluate((bar) => Number.parseInt(bar.getAttribute('width')!));
+  await expect(meter).toContainText('Fuerte');
+  await expect(meter).toContainText('más que la edad del universo');
+  const height = await meter.evaluate((element) => element.clientHeight);
+  const strong = await width();
+
+  await page.getByLabel('Largo').fill('12');
+  await expect(meter).toContainText('Aceptable');
+  await expect(meter).toContainText(/\d años/);
+  expect(await meter.evaluate((element) => element.clientHeight)).toBe(height);
+
+  await page.getByLabel('Largo').fill('8');
+  await expect(meter).toContainText('Débil');
+  await expect(meter).toContainText(/\d minutos/);
+  expect(await meter.evaluate((element) => element.clientHeight)).toBe(height);
+  expect(await width()).toBeLessThan(strong);
+});
+
 test('respeta los mínimos y no deja pedir más de lo que cabe', async ({ page }) => {
   await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByLabel('Largo').fill('8');
@@ -78,4 +100,25 @@ test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', 
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(rows).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('makits-password-history'))).toBe('{"enabled":false,"items":[]}');
+});
+
+test('del historial se copia o se borra una sola, y copiar dos veces no la repite', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  const rows = page.locator('.password-history li');
+  const first = (await page.locator(value).textContent())!;
+  await page.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await page.getByRole('button', { name: 'Copiado' }).click();
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('button', { name: 'Generar otra' }).click();
+  const second = (await page.locator(value).textContent())!;
+  await expect(rows).toHaveCount(2);
+
+  await rows.nth(1).getByRole('button', { name: 'Copiar contraseña' }).click();
+  await expect(page.getByText('Contraseña copiada')).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(first);
+  await rows.nth(1).getByRole('button', { name: 'Borrar contraseña' }).click();
+  await expect(rows).toHaveCount(1);
+  await rows.getByRole('button', { name: 'Mostrar contraseña' }).click();
+  await expect(rows).toContainText(second);
 });

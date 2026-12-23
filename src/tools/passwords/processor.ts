@@ -91,19 +91,47 @@ export function generatePassword(options: Options): string {
 
 export type Strength = 'weak' | 'fair' | 'strong';
 
-/**
- * Bits: cuántas veces habría que duplicar los intentos para probar todas las
- * combinaciones. Un mínimo resta, porque de esos caracteres ya se sabe el tipo.
- */
-export function entropy(options: Options): number {
-  const chosen = groups(options);
-  const all = chosen.reduce((total, { characters }) => total + characters.length, 0);
-  const fixed = chosen.reduce((total, { minimum }) => total + minimum, 0);
-  const bits = chosen.reduce((total, { characters, minimum }) => total + minimum * Math.log2(characters.length), 0);
-  return all ? bits + (options.length - fixed) * Math.log2(all) : 0;
+/** De cuántas maneras se pueden elegir `count` posiciones entre `total`. */
+function choose(total: number, count: number): number {
+  let result = 1;
+  for (let i = 1; i <= count; i++) result = (result * (total - count + i)) / i;
+  return result;
 }
+
+/**
+ * Cuántas contraseñas distintas pueden salir con estas opciones. Se suma un tipo
+ * de carácter a la vez: `ways[n]` guarda cuántas hay de largo n con los tipos ya
+ * vistos. Para sumar otro con `count` caracteres suyos, se eligen sus posiciones
+ * y qué carácter va en cada una. Los mínimos descartan los casos que no cumplen.
+ */
+export function combinations(options: Options): number {
+  let ways = Array.from({ length: options.length + 1 }, (_, length) => Number(length === 0));
+  for (const { characters, minimum } of groups(options)) {
+    ways = ways.map((_, length) => {
+      let total = 0;
+      for (let count = minimum; count <= length; count++) {
+        total += choose(length, count) * characters.length ** count * ways[length - count]!;
+      }
+      return total;
+    });
+  }
+  return ways[options.length]!;
+}
+
+/** Bits: cuántas veces hay que duplicar un solo intento para llegar a todas las combinaciones. */
+export const entropy = (options: Options) => Math.log2(Math.max(1, combinations(options)));
 
 export function strength(options: Options): Strength {
   const bits = entropy(options);
-  return bits < 60 ? 'weak' : bits < 80 ? 'fair' : 'strong';
+  return bits < 70 ? 'weak' : bits < 80 ? 'fair' : 'strong';
 }
+
+/**
+ * Un billón: unas cinco tarjetas RTX 5090 (220 mil millones cada una con hashcat)
+ * contra claves robadas y guardadas con MD5, que es rápido de probar. Es un caso
+ * malo a propósito: con bcrypt o Argon2 el ataque es muchísimo más lento.
+ */
+export const GUESSES_PER_SECOND = 1e12;
+
+/** Segundos, en promedio: quien prueba todas acierta a mitad de camino. */
+export const crackSeconds = (options: Options) => combinations(options) / 2 / GUESSES_PER_SECOND;
