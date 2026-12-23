@@ -1,0 +1,68 @@
+# Revisa cada PR antes de unirlo: tipos, lógica y la web entera en un navegador.
+name: Pruebas
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Al subir otro cambio al mismo PR, lo que aún corría del anterior ya no hace falta.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
+
+jobs:
+  codigo:
+    name: Tipos y lógica
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  # Repartidas en tres equipos a la vez, para no esperar tanto.
+  navegador:
+    name: Navegador (${{ matrix.parte }} de 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.parte }}/3 --forbid-only --reporter=github,list
+
+  # Un solo resultado que GitHub puede exigir para unir, aunque cambie el reparto de arriba.
+  listo:
+    name: Listo para unir
+    if: always()
+    needs: [codigo, navegador]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comprobar que todo pasó
+        run: test "$CODIGO" = success && test "$NAVEGADOR" = success
+        env:
+          CODIGO: ${{ needs.codigo.result }}
+          NAVEGADOR: ${{ needs.navegador.result }}

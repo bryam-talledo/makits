@@ -87,8 +87,10 @@ npm run test:e2e -- src/tools/split-pdf
 npm run test:e2e -- --ui
 ```
 
-El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check`, `npm test` y
-`npm run test:e2e`.
+El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check` y `npm test`.
+
+En cada PR, GitHub vuelve a correr todo, también la suite completa de navegador (`.github/workflows/tests.yml`).
+Si «Listo para unir» sale en rojo, abre la prueba que falló y no unas el PR hasta corregirla.
 
 Si una prueba falla, lee su nombre: dice qué dejó de cumplirse. Si no querías cambiar eso, corrige el código.
 Si lo cambiaste a propósito, actualiza lo que espera la prueba en el mismo commit. Dos piden más cuidado,
