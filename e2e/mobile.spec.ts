@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { localeNames, locales } from '../src/shared/i18n';
-import { openPdf, pagesIn, pdf } from './helpers';
+import { openFiles, pagesIn, pdf } from './helpers';
 
 test.beforeEach(({ isMobile }) => test.skip(!isMobile, 'solo aplica a pantallas táctiles'));
 
@@ -32,7 +32,7 @@ for (const locale of locales) {
   test(`en ${localeNames[locale]} todo lo que se toca mide al menos 44 px y nada se desborda`, async ({ page }) => {
     for (const path of pagesIn(locale)) {
       await page.goto(path, { waitUntil: 'networkidle' });
-      await openPdf(page, path, [await pdf(longName, [100, 200, 300]), await pdf('b.pdf', [1])]);
+      await openFiles(page, path, [await pdf(longName, [100, 200, 300]), await pdf('b.pdf', [1])]);
       for (const width of [320, 390, 768, 1280]) {
         await page.setViewportSize({ width, height: 640 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} a ${width}`).toBeLessThanOrEqual(0);

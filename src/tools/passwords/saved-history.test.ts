@@ -12,7 +12,11 @@ it('la más reciente va primero, sin repetir y con un tope de 20', () => {
 });
 
 it('descarta lo guardado que no se entiende', () => {
-  const saved = JSON.parse('{"items":[null,{"password":1,"time":2},{"password":"a","time":3}]}');
+  const saved = JSON.parse('{"enabled":true,"items":[null,{"password":1,"time":2},{"password":"a","time":3}]}');
   expect(restoreHistory(saved)).toEqual({ enabled: true, items: [{ password: 'a', time: 3 }] });
-  expect(restoreHistory({ enabled: false })).toEqual({ enabled: false, items: [] });
+});
+
+it('sin haberlo activado, el historial está apagado y vacío', () => {
+  const items = [{ password: 'a', time: 3 }];
+  for (const saved of [{}, { items }, { enabled: false, items }]) expect(restoreHistory(saved)).toEqual({ enabled: false, items: [] });
 });

@@ -91,8 +91,19 @@ test('respeta los mínimos y no deja pedir más de lo que cabe', async ({ page }
   await expect(more).toBeEnabled();
 });
 
+const historyBox = 'Guardar historial en este navegador';
+
+test('el historial empieza apagado y no guarda nada hasta activarlo', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await expect(page.getByLabel(historyBox)).not.toBeChecked();
+  await page.getByRole('button', { name: 'Generar otra' }).click();
+  await expect(page.locator('.password-history li')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('makits-password-history'))).toBeNull();
+});
+
 test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', async ({ page }) => {
   await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByLabel(historyBox).check();
   const rows = page.locator('.password-history li');
   await page.getByRole('slider', { name: 'Largo' }).fill('20');
   await expect(rows).toHaveCount(0);
@@ -113,7 +124,7 @@ test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', 
 
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(rows).toHaveCount(1);
-  await page.getByLabel('Guardar historial en este navegador').uncheck();
+  await page.getByLabel(historyBox).uncheck();
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(rows).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('makits-password-history'))).toBe('{"enabled":false,"items":[]}');
@@ -122,6 +133,7 @@ test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', 
 test('del historial se copia o se borra una sola, y copiar dos veces no la repite', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByLabel(historyBox).check();
   const rows = page.locator('.password-history li');
   const first = (await page.locator(value).textContent())!;
   await page.getByRole('button', { name: 'Copiar', exact: true }).click();

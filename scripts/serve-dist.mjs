@@ -1,4 +1,4 @@
-// Sirve dist/ aplicando public/_headers como lo hará Netlify. `astro preview`
+// Sirve dist/ aplicando public/_headers y public/_redirects como lo hará Netlify. `astro preview`
 // ignora ese archivo, y sin él no se puede comprobar la política del worker.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -27,6 +27,13 @@ for (const line of (await readFile(join(root, '_headers'), 'utf8')).split('\n'))
   }
 }
 
+/** La página que se muestra si una dirección no existe: la de su idioma o, si no, 404.html. */
+const notFound = (await readFile(join(root, '_redirects'), 'utf8'))
+  .split('\n')
+  .filter((line) => line.startsWith('/'))
+  .map((line) => line.split(/\s+/))
+  .map(([from, to]) => ({ prefix: from.replace(/\*$/, ''), to }));
+
 createServer(async (request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
   for (const rule of rules) {
@@ -39,6 +46,7 @@ createServer(async (request, response) => {
     response.end(body);
   } catch {
     response.statusCode = 404;
-    response.end('No encontrado');
+    response.setHeader('Content-Type', types['.html']);
+    response.end(await readFile(join(root, notFound.find(({ prefix }) => path.startsWith(prefix))?.to ?? '404.html')));
   }
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));

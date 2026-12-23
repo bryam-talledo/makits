@@ -13,8 +13,10 @@ import Header, { type Props as HeaderProps } from './Header.astro';
 interface Props extends HeaderProps {
   title: string;
   description: string;
+  /** Para páginas que no deben salir en los buscadores. */
+  hidden?: boolean;
 }
-const { locale, paths, title, description, current } = Astro.props;
+const { locale, paths, title, description, current, hidden } = Astro.props;
 const t = texts[locale];
 ---
 
@@ -25,6 +27,7 @@ const t = texts[locale];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#c9b3f7" />
     {/* Los usa language.js, y le dicen a los buscadores que es la misma página */}
     {locales.map((item) => <link rel="alternate" hreflang={item} href={paths[item]} />)}

@@ -4,8 +4,14 @@ const hasExtension = (file: File, extensions: string[]) =>
 export const isPdf = (file: File) =>
   file.type === 'application/pdf' || hasExtension(file, ['.pdf']);
 
+export const isMarkdown = (file: File) =>
+  file.type === 'text/markdown' || hasExtension(file, ['.md', '.markdown']);
+
 export const isPlainText = (file: File) =>
-  file.type === 'text/plain' || hasExtension(file, ['.txt', '.md']);
+  file.type === 'text/plain' || hasExtension(file, ['.txt']) || isMarkdown(file);
+
+export const isImage = (file: File) =>
+  file.type.startsWith('image/') || hasExtension(file, ['.heic', '.heif']);
 
 /** Para nombrar lo que se descarga: el nombre del original más lo que se hizo con él. */
 export const withoutExtension = (name: string) => name.replace(/(.)\.[^.]*$/, '$1');

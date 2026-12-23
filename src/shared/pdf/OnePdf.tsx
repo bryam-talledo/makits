@@ -1,9 +1,11 @@
+import { FileUp } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import DropZone from '../DropZone';
 import FilePicker from '../FilePicker';
 import { isPdf, withoutExtension } from '../files';
 import type { Locale } from '../i18n';
 import { ErrorNotice } from '../Notices';
+import SoftButton from '../SoftButton';
 import { useFileDrop } from '../useFileDrop';
 import { discardWorker, inspectFiles, prepareWorker } from './client';
 import type { PdfInfo } from './document';
@@ -17,20 +19,27 @@ export interface OpenedPdf {
   name: string;
   pages: number;
   preview: Preview | null;
+  /** Pide contraseña: aún no se sabe nada más de él. Solo llega con `allowLocked`. */
+  locked: boolean;
 }
 
 /** Abre un PDF, comprueba que se pueda usar y se lo entrega a la herramienta. */
 export default function OnePdf({
   locale,
   initialFile,
+  allowLocked = false,
+  inPlace = false,
   children,
 }: {
   locale: Locale;
   initialFile?: File;
+  allowLocked?: boolean;
+  /** Cambia el mismo PDF en vez de copiar sus páginas a otro: los campos siguen funcionando. */
+  inPlace?: boolean;
   children: (pdf: OpenedPdf) => ReactNode;
 }) {
   const t = texts[locale];
-  const [opened, setOpened] = useState<{ id: number; file: File; info: PdfInfo } | null>(null);
+  const [opened, setOpened] = useState<{ id: number; file: File; info: PdfInfo; locked: boolean } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState('');
@@ -63,13 +72,18 @@ export default function OnePdf({
     setReading(true);
     try {
       let found: PdfInfo | undefined;
+      let locked = false;
       await inspectFiles([file], signal, (message) => {
         if (message.type === 'inspected') found = message.info;
-        if (message.type === 'rejected') setError(t[message.problem]);
+        if (message.type !== 'rejected') return;
+        locked = allowLocked && message.problem === 'encrypted';
+        if (locked) found = { pages: 0, signed: false, form: false };
+        else setError(t[message.problem]);
       });
       if (!found) return;
       setPreview(null);
-      setOpened({ id: ++lastId.current, file, info: found });
+      setOpened({ id: ++lastId.current, file, info: found, locked });
+      if (locked) return;
       openPreview(file).then(
         (next) => (signal.aborted ? next.close() : setPreview(next)),
         () => {},
@@ -81,11 +95,7 @@ export default function OnePdf({
     }
   }
 
-  const button = (label: string, className: string) => (
-    <button type="button" className={className} disabled={reading} onClick={() => picker.current?.click()}>
-      {label}
-    </button>
-  );
+  const choose = () => picker.current?.click();
 
   return (
     <div className={dropping ? 'is-dragging' : undefined} {...dropProps}>
@@ -94,23 +104,23 @@ export default function OnePdf({
         <>
           <div className="pdf-file">
             <p>
-              <strong>{opened.file.name}</strong> <span>{t.pages(opened.info.pages)}</span>
+              <strong>{opened.file.name}</strong> {!opened.locked && <span>{t.pages(opened.info.pages)}</span>}
             </p>
-            {button(t.changeFile, 'link')}
+            <SoftButton icon={FileUp} disabled={reading} onClick={choose}>{t.changeFile}</SoftButton>
           </div>
           {opened.info.signed && <p className="help">{t.newSigned}</p>}
-          {opened.info.form && <p className="help">{t.newForm}</p>}
+          {opened.info.form && !inPlace && <p className="help">{t.newForm}</p>}
         </>
       ) : (
         <DropZone locale={locale} mouse={t.dropOne} touch={t.chooseOne} opening={reading && t.readingFile}>
-          {button(t.chooseFile, 'button button-primary')}
+          <button type="button" className="button button-primary" disabled={reading} onClick={choose}>{t.chooseFile}</button>
         </DropZone>
       )}
       <ErrorNotice>{error}</ErrorNotice>
       {/* La clave reinicia la herramienta al cambiar de archivo */}
       {opened && (
         <div key={opened.id}>
-          {children({ file: opened.file, name: withoutExtension(opened.file.name), pages: opened.info.pages, preview })}
+          {children({ file: opened.file, name: withoutExtension(opened.file.name), pages: opened.info.pages, preview, locked: opened.locked })}
         </div>
       )}
     </div>

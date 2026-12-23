@@ -1,0 +1,3 @@
+.compress-number { margin-top: 1rem; }
+.compress-number input[type='range'] { display: block; width: 100%; height: var(--toque); margin: 0; accent-color: var(--marca); cursor: pointer; }
+.images-name .compress-result, .images-name .compress-result strong { color: var(--tinta); }

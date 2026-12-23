@@ -1,9 +1,10 @@
 import { formatNumber, plural } from '../../shared/format';
 import type { Localized } from '../../shared/i18n';
+import type { Country } from './countries';
 import type { FieldKey, Format } from './processor';
 
-/** `column` es el nombre en el archivo: sin espacios ni tildes, para usarlo en código y SQL. */
-type Fields = Record<FieldKey, { label: string; column: string }>;
+/** `column` es el nombre en el archivo: sin espacios ni tildes, para usarlo en código y SQL. El del documento está en countries.ts. */
+type Fields = Record<Exclude<FieldKey, 'dni'>, { label: string; column: string }>;
 
 const esFields: Fields = {
   id: { label: 'ID', column: 'id' },
@@ -11,7 +12,6 @@ const esFields: Fields = {
   apellidos: { label: 'Apellidos', column: 'apellidos' },
   correo: { label: 'Correo', column: 'correo' },
   celular: { label: 'Celular', column: 'celular' },
-  dni: { label: 'DNI', column: 'dni' },
   fecha_nacimiento: { label: 'Fecha de nacimiento', column: 'fecha_nacimiento' },
   ciudad: { label: 'Ciudad', column: 'ciudad' },
 };
@@ -22,7 +22,6 @@ const enFields: Fields = {
   apellidos: { label: 'Last name', column: 'last_name' },
   correo: { label: 'Email', column: 'email' },
   celular: { label: 'Phone', column: 'phone' },
-  dni: { label: 'DNI', column: 'dni' },
   fecha_nacimiento: { label: 'Date of birth', column: 'birth_date' },
   ciudad: { label: 'City', column: 'city' },
 };
@@ -44,12 +43,18 @@ const enFormatHelp: Record<Format, string> = {
   sql: 'For running in your database.',
 };
 
+const esCountries: Record<Country, string> = {
+  PE: 'Perú', MX: 'México', ES: 'España', US: 'Estados Unidos', BR: 'Brasil', FR: 'Francia', DE: 'Alemania', IT: 'Italia',
+};
+
 const es = {
   formats: esFormats,
   formatHelp: esFormatHelp,
   fields: esFields,
   table: 'personas',
   fileName: 'datos-de-prueba',
+  country: 'País',
+  countries: esCountries,
   data: 'Datos',
   amount: 'Cantidad de personas',
   maximum: (max: number) => `Máximo ${formatNumber('es', max)}`,
@@ -65,7 +70,7 @@ const es = {
   total: (count: number) => `${plural('es', count, 'persona', 'personas')} en total.`,
   chooseData: 'Elige al menos un dato para ver el resultado.',
   fixAmount: 'Corrige la cantidad para ver el resultado.',
-  note: 'Son personas inventadas. Los correos no existen, pero un celular o un DNI puede coincidir por azar con uno real: no llames ni envíes mensajes a esos números.',
+  note: 'Son personas inventadas. Los correos no existen, pero un celular o un documento puede coincidir por azar con uno real: no llames ni envíes mensajes a esos números.',
 };
 
 const en: typeof es = {
@@ -74,6 +79,8 @@ const en: typeof es = {
   fields: enFields,
   table: 'people',
   fileName: 'test-data',
+  country: 'Country',
+  countries: { PE: 'Peru', MX: 'Mexico', ES: 'Spain', US: 'United States', BR: 'Brazil', FR: 'France', DE: 'Germany', IT: 'Italy' },
   data: 'Data',
   amount: 'Number of people',
   maximum: (max) => `Up to ${formatNumber('en', max)}`,
@@ -89,7 +96,7 @@ const en: typeof es = {
   total: (count) => `${plural('en', count, 'person', 'people')} in total.`,
   chooseData: 'Choose at least one type of data to see the result.',
   fixAmount: 'Correct the number to see the result.',
-  note: 'These people are made up, with Peruvian names, phone numbers and ID numbers (DNI). The email addresses do not exist, but a phone or DNI may match a real one by chance: do not call or message those numbers.',
+  note: 'These people are made up. The email addresses do not exist, but a phone or ID number may match a real one by chance: do not call or message those numbers.',
 };
 
 const pt: typeof es = {
@@ -105,12 +112,13 @@ const pt: typeof es = {
     apellidos: { label: 'Sobrenome', column: 'sobrenome' },
     correo: { label: 'E-mail', column: 'email' },
     celular: { label: 'Celular', column: 'celular' },
-    dni: { label: 'DNI', column: 'dni' },
     fecha_nacimiento: { label: 'Data de nascimento', column: 'data_nascimento' },
     ciudad: { label: 'Cidade', column: 'cidade' },
   },
   table: 'pessoas',
   fileName: 'dados-de-teste',
+  country: 'País',
+  countries: { PE: 'Peru', MX: 'México', ES: 'Espanha', US: 'Estados Unidos', BR: 'Brasil', FR: 'França', DE: 'Alemanha', IT: 'Itália' },
   data: 'Dados',
   amount: 'Quantidade de pessoas',
   maximum: (max) => `Máximo de ${formatNumber('pt', max)}`,
@@ -126,7 +134,7 @@ const pt: typeof es = {
   total: (count) => `${plural('pt', count, 'pessoa', 'pessoas')} no total.`,
   chooseData: 'Escolha pelo menos um dado para ver o resultado.',
   fixAmount: 'Corrija a quantidade para ver o resultado.',
-  note: 'São pessoas inventadas, com nomes, celulares e números de documento (DNI) do Peru. Os e-mails não existem, mas um celular ou um DNI pode coincidir por acaso com um real: não ligue nem envie mensagens a esses números.',
+  note: 'São pessoas inventadas. Os e-mails não existem, mas um celular ou um documento pode coincidir por acaso com um real: não ligue nem envie mensagens a esses números.',
 };
 
 const fr: typeof es = {
@@ -142,12 +150,13 @@ const fr: typeof es = {
     apellidos: { label: 'Nom', column: 'nom' },
     correo: { label: 'E-mail', column: 'email' },
     celular: { label: 'Téléphone', column: 'telephone' },
-    dni: { label: 'DNI', column: 'dni' },
     fecha_nacimiento: { label: 'Date de naissance', column: 'date_naissance' },
     ciudad: { label: 'Ville', column: 'ville' },
   },
   table: 'personnes',
   fileName: 'donnees-de-test',
+  country: 'Pays',
+  countries: { PE: 'Pérou', MX: 'Mexique', ES: 'Espagne', US: 'États-Unis', BR: 'Brésil', FR: 'France', DE: 'Allemagne', IT: 'Italie' },
   data: 'Données',
   amount: 'Nombre de personnes',
   maximum: (max) => `Maximum ${formatNumber('fr', max)}`,
@@ -163,7 +172,7 @@ const fr: typeof es = {
   total: (count) => `${plural('fr', count, 'personne', 'personnes')} au total.`,
   chooseData: 'Choisissez au moins une donnée pour voir le résultat.',
   fixAmount: 'Corrigez le nombre pour voir le résultat.',
-  note: 'Ces personnes sont inventées, avec des noms, téléphones et numéros d’identité (DNI) du Pérou. Les adresses e-mail n’existent pas, mais un téléphone ou un DNI peut correspondre par hasard à un vrai : n’appelez pas ces numéros et n’y envoyez pas de messages.',
+  note: 'Ces personnes sont inventées. Les adresses e-mail n’existent pas, mais un téléphone ou un numéro d’identité peut correspondre par hasard à un vrai : n’appelez pas ces numéros et n’y envoyez pas de messages.',
 };
 
 const de: typeof es = {
@@ -179,12 +188,13 @@ const de: typeof es = {
     apellidos: { label: 'Nachname', column: 'nachname' },
     correo: { label: 'E-Mail', column: 'email' },
     celular: { label: 'Telefon', column: 'telefon' },
-    dni: { label: 'DNI', column: 'dni' },
     fecha_nacimiento: { label: 'Geburtsdatum', column: 'geburtsdatum' },
     ciudad: { label: 'Stadt', column: 'stadt' },
   },
   table: 'personen',
   fileName: 'testdaten',
+  country: 'Land',
+  countries: { PE: 'Peru', MX: 'Mexiko', ES: 'Spanien', US: 'USA', BR: 'Brasilien', FR: 'Frankreich', DE: 'Deutschland', IT: 'Italien' },
   data: 'Daten',
   amount: 'Anzahl der Personen',
   maximum: (max) => `Höchstens ${formatNumber('de', max)}`,
@@ -200,7 +210,7 @@ const de: typeof es = {
   total: (count) => `${plural('de', count, 'Person', 'Personen')} insgesamt.`,
   chooseData: 'Wähle mindestens eine Angabe, um das Ergebnis zu sehen.',
   fixAmount: 'Korrigiere die Anzahl, um das Ergebnis zu sehen.',
-  note: 'Diese Personen sind erfunden, mit Namen, Telefon- und Ausweisnummern (DNI) aus Peru. Die E-Mail-Adressen gibt es nicht, aber eine Telefonnummer oder DNI kann zufällig echt sein: Ruf diese Nummern nicht an und schick keine Nachrichten dorthin.',
+  note: 'Diese Personen sind erfunden. Die E-Mail-Adressen gibt es nicht, aber eine Telefon- oder Ausweisnummer kann zufällig echt sein: Ruf diese Nummern nicht an und schick keine Nachrichten dorthin.',
 };
 
 const it: typeof es = {
@@ -216,12 +226,13 @@ const it: typeof es = {
     apellidos: { label: 'Cognome', column: 'cognome' },
     correo: { label: 'E-mail', column: 'email' },
     celular: { label: 'Telefono', column: 'telefono' },
-    dni: { label: 'DNI', column: 'dni' },
     fecha_nacimiento: { label: 'Data di nascita', column: 'data_nascita' },
     ciudad: { label: 'Città', column: 'citta' },
   },
   table: 'persone',
   fileName: 'dati-di-prova',
+  country: 'Paese',
+  countries: { PE: 'Perù', MX: 'Messico', ES: 'Spagna', US: 'Stati Uniti', BR: 'Brasile', FR: 'Francia', DE: 'Germania', IT: 'Italia' },
   data: 'Dati',
   amount: 'Numero di persone',
   maximum: (max) => `Massimo ${formatNumber('it', max)}`,
@@ -237,7 +248,7 @@ const it: typeof es = {
   total: (count) => `${plural('it', count, 'persona', 'persone')} in totale.`,
   chooseData: 'Scegli almeno un dato per vedere il risultato.',
   fixAmount: 'Correggi il numero per vedere il risultato.',
-  note: 'Sono persone inventate, con nomi, telefoni e numeri di documento (DNI) del Perù. Le e-mail non esistono, ma un telefono o un DNI potrebbe coincidere per caso con uno vero: non chiamare e non inviare messaggi a quei numeri.',
+  note: 'Sono persone inventate. Le e-mail non esistono, ma un telefono o un documento potrebbe coincidere per caso con uno vero: non chiamare e non inviare messaggi a quei numeri.',
 };
 
 export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

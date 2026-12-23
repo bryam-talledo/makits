@@ -52,6 +52,38 @@ const published: Record<string, string[]> = {
     '/ordenar-pdf/', '/en/organize-pdf/', '/pt/organizar-pdf/',
     '/fr/organiser-pdf/', '/de/pdf-ordnen/', '/it/riordinare-pdf/',
   ],
+  'compress-images': [
+    '/comprimir-imagenes/', '/en/compress-images/', '/pt/comprimir-imagens/',
+    '/fr/compresser-images/', '/de/bilder-komprimieren/', '/it/comprimere-immagini/',
+  ],
+  'clean-photos': [
+    '/quitar-datos-de-fotos/', '/en/remove-photo-data/', '/pt/remover-dados-de-fotos/',
+    '/fr/supprimer-donnees-photos/', '/de/fotodaten-entfernen/', '/it/rimuovere-dati-foto/',
+  ],
+  'images-to-pdf': [
+    '/imagenes-a-pdf/', '/en/images-to-pdf/', '/pt/imagens-para-pdf/',
+    '/fr/images-en-pdf/', '/de/bilder-zu-pdf/', '/it/immagini-in-pdf/',
+  ],
+  'rotate-pdf': [
+    '/girar-pdf/', '/en/rotate-pdf/', '/pt/girar-pdf/',
+    '/fr/pivoter-pdf/', '/de/pdf-drehen/', '/it/ruotare-pdf/',
+  ],
+  'sign-pdf': [
+    '/firmar-pdf/', '/en/sign-pdf/', '/pt/assinar-pdf/',
+    '/fr/signer-pdf/', '/de/pdf-unterschreiben/', '/it/firmare-pdf/',
+  ],
+  'compress-pdf': [
+    '/comprimir-pdf/', '/en/compress-pdf/', '/pt/comprimir-pdf/',
+    '/fr/compresser-pdf/', '/de/pdf-komprimieren/', '/it/comprimere-pdf/',
+  ],
+  'pdf-password': [
+    '/contrasena-pdf/', '/en/pdf-password/', '/pt/senha-pdf/',
+    '/fr/mot-de-passe-pdf/', '/de/pdf-passwort/', '/it/password-pdf/',
+  ],
+  'qr-code': [
+    '/codigo-qr/', '/en/qr-code/', '/pt/codigo-qr/',
+    '/fr/code-qr/', '/de/qr-code/', '/it/codice-qr/',
+  ],
 };
 
 it('las herramientas publicadas conservan su id y sus direcciones', () => {

@@ -110,8 +110,8 @@ for (const path of ['/', '/configuracion/']) {
 
 test('en inglés, el listado busca, filtra y no sale del idioma', async ({ page }) => {
   await page.goto('/en/?type=pdf', { waitUntil: 'networkidle' });
-  await expect(page.getByRole('button', { name: 'PDF 3' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'All 11' }).click();
+  await expect(page.getByRole('button', { name: 'PDF 8' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'All 19' }).click();
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('sentences');
   await page.getByRole('link', { name: 'Word counter' }).click();
   await expect(page).toHaveURL('/en/word-counter/');
@@ -126,7 +126,7 @@ test('en inglés, los archivos descargados también van en inglés', async ({ pa
   await page.getByRole('button', { name: 'Download CSV' }).click();
   const csv = await event;
   expect(csv.suggestedFilename()).toBe('test-data.csv');
-  expect((await readFile(await csv.path(), 'utf8')).split('\r\n')[0]).toBe('\uFEFFfirst_name,last_name,email,phone,dni');
+  expect((await readFile(await csv.path(), 'utf8')).split('\r\n')[0]).toBe('\uFEFFfirst_name,last_name,email,phone,ssn');
 
   await page.goto('/en/');
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);

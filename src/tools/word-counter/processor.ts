@@ -1,9 +1,17 @@
+import { commonWordsOf, withoutElision } from './common-words';
+
+export interface RepeatedWord {
+  word: string;
+  count: number;
+}
+
 export interface TextStats {
   words: number;
   characters: number;
   charactersNoSpaces: number;
   sentences: number;
   paragraphs: number;
+  repeated: RepeatedWord[];
 }
 
 const wordSegmenter = new Intl.Segmenter('es', { granularity: 'word' });
@@ -18,22 +26,56 @@ const JOINER = /^[-‐‑'’]$/;
  * texto cuentan una, así que unimos los segmentos que solo separa un guion o
  * apóstrofo.
  */
-function countWords(text: string): number {
-  let count = 0;
+function splitWords(text: string): string[] {
+  const words: string[] = [];
+  let joiner = '';
   let previousWasWord = false;
-  let joinNext = false;
   for (const { segment, isWordLike } of wordSegmenter.segment(text)) {
     if (isWordLike) {
-      if (!joinNext) count++;
-      previousWasWord = true;
-      joinNext = false;
+      if (joiner) words[words.length - 1] += joiner + segment;
+      else words.push(segment);
+      joiner = '';
     } else {
-      joinNext = previousWasWord && JOINER.test(segment);
-      previousWasWord = false;
+      joiner = previousWasWord && JOINER.test(segment) ? segment : '';
     }
+    previousWasWord = Boolean(isWordLike);
   }
-  return count;
+  return words;
 }
+
+const MAX_REPEATED = 10;
+
+/** Las que más salen, sin las comunes («de», «que») ni los números. «Casa» y «casa» son la misma. */
+function findRepeated(words: string[]): RepeatedWord[] {
+  const counts = new Map<string, number>();
+  /** Cómo se muestra cada una: en minúsculas si alguna vez salió así, para no cambiar los nombres propios. */
+  const shown = new Map<string, string>();
+  for (const word of words) {
+    const written = word.normalize('NFC').replaceAll('’', "'");
+    const key = written.toLowerCase();
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (!shown.has(key) || written === key) shown.set(key, written);
+  }
+
+  const common = commonWordsOf(counts);
+  const repeated = new Map<string, RepeatedWord>();
+  for (const [key, count] of counts) {
+    if (common.has(key)) continue;
+    const bare = withoutElision(key);
+    if (common.has(bare) || !/\p{L}{2}/u.test(bare)) continue;
+    const same = repeated.get(bare);
+    if (same) same.count += count;
+    else repeated.set(bare, { word: withoutElision(shown.get(key)!), count });
+  }
+  // Con el mismo número, va antes la que aparece primero en el texto.
+  return [...repeated.values()].filter(({ count }) => count > 1).sort((a, b) => b.count - a.count).slice(0, MAX_REPEATED);
+}
+
+/** Palabras por minuto de un adulto que lee en silencio: 238 de media en 190 estudios (Brysbaert, 2019). */
+const READING_SPEED = 238;
+
+/** Minutos de lectura, redondeados. Cero significa «menos de uno». */
+export const readingMinutes = (words: number) => (words < READING_SPEED ? 0 : Math.round(words / READING_SPEED));
 
 export function analyzeText(text: string): TextStats {
   // Un carácter es un grafema: lo que la persona ve como un solo símbolo.
@@ -52,5 +94,6 @@ export function analyzeText(text: string): TextStats {
 
   const paragraphs = text.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '').length;
 
-  return { words: countWords(text), characters, charactersNoSpaces, sentences, paragraphs };
+  const words = splitWords(text);
+  return { words: words.length, characters, charactersNoSpaces, sentences, paragraphs, repeated: findRepeated(words) };
 }

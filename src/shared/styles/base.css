@@ -125,7 +125,6 @@ a.github { color: inherit; gap: 0.75rem; margin-top: 1.25rem; padding-inline: 0.
 }
 a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .button-primary { --color-sombra: var(--sombra-marca); background: var(--tinta); color: var(--fondo); }
-.button-quiet { border-color: transparent; box-shadow: none; }
 /* Al pulsar, el botón se hunde sobre su sombra */
 .button:active:not(:disabled) { --caida: 0; translate: 3px 3px; background: var(--marca); color: var(--sobre-marca); }
 /* Solo con ratón: en táctil, el hover se queda pegado después de tocar */
@@ -134,8 +133,17 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
   .button-primary:hover:not(:disabled) { background: var(--marca-suave); color: var(--tinta); }
 }
 .button:disabled { box-shadow: none; cursor: not-allowed; color: var(--apagado); background: var(--apagado-fondo); border-color: var(--apagado-borde); }
-.button-quiet:disabled { background: none; border-color: transparent; }
-.link { color: inherit; border: 0; padding: 0.625rem 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+/* Acciones secundarias, como borrar o deshacer. El subrayado queda para lo que lleva a otra página */
+.button-soft {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.25rem 1rem 0.25rem 0.875rem; border: 0; border-radius: 99rem;
+  background: var(--marca-suave); font-weight: 700; text-align: left; touch-action: manipulation;
+}
+.button-soft svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.button-soft:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+@media (hover: hover) {
+  .button-soft:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+}
+.button-soft:disabled { background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .actions .button { flex: 1 1 auto; padding-inline: 0.75rem; }
 @container (width < 21rem) {
@@ -151,6 +159,18 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .icon-buttons button:is(:disabled, [aria-disabled='true']) { color: var(--apagado-borde); background: none; cursor: not-allowed; }
 .icon-buttons svg { width: 1.375rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Una caja de texto con su nombre y sus botones dentro del contorno */
+.text-box { overflow: clip; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
+.text-box:has(textarea:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.text-box-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding: 0.1875rem 0.375rem 0.1875rem 1.125rem;
+  border-bottom: 1px solid var(--linea); background: inherit; font-weight: 700;
+}
+/* El resultado no se escribe: el fondo lo distingue del texto de entrada */
+.text-box.is-result { border-radius: var(--mano-2); background: var(--marca-suave); }
+.text-box.is-result .text-box-head { border-color: var(--apagado-borde); }
+.text-box textarea { display: block; width: 100%; padding: 0.875rem 1.125rem 1rem; border: 0; border-radius: 0; background: none; outline: none; line-height: 1.6; }
 
 /*
  * La acción principal, siempre al alcance del pulgar: se queda abajo mientras

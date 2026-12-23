@@ -1,3 +1,7 @@
+import { PdfError } from './problem';
+import type { PageOptions, PdfImage } from './document';
+import type { Strength } from './options';
+import type { Stamp } from './edit';
 import type { Part, WorkerRequest, WorkerResponse } from './pdf.worker';
 
 const createWorker = () =>
@@ -51,7 +55,7 @@ function run(
         resolve(data.bytes);
       } else if (data.type === 'failed') {
         close();
-        reject(new Error('worker-failed'));
+        reject(data.problem ? new PdfError(data.problem) : new Error('worker-failed'));
       } else {
         onMessage(data);
       }
@@ -80,3 +84,20 @@ export const extractParts = (file: File, parts: Part[], signal: AbortSignal, onP
 
 export const mergeFiles = (files: File[], signal: AbortSignal, onProgress: OnProgress) =>
   create({ type: 'merge', files }, 'application/pdf', signal, onProgress);
+
+export const imagesToPdf = (images: PdfImage[], options: PageOptions, signal: AbortSignal) =>
+  create({ type: 'images', images, options }, 'application/pdf', signal, () => {});
+
+/** Lo que hacen las herramientas que cambian un solo PDF. */
+const edit = (request: WorkerRequest, signal: AbortSignal, onProgress: OnProgress = () => {}) =>
+  create(request, 'application/pdf', signal, onProgress);
+
+export const rotateFile = (file: File, turns: number[], signal: AbortSignal) => edit({ type: 'rotate', file, turns }, signal);
+export const protectFile = (file: File, password: string, signal: AbortSignal) => edit({ type: 'protect', file, password }, signal);
+/** Falla con PdfError «password» si no es la contraseña. */
+export const unlockFile = (file: File, password: string, signal: AbortSignal) => edit({ type: 'unlock', file, password }, signal);
+export const stampFile = (file: File, image: Uint8Array<ArrayBuffer>, stamps: Stamp[], signal: AbortSignal) =>
+  edit({ type: 'stamp', file, image, stamps }, signal);
+/** El avance va de 0 a 1. */
+export const compressFile = (file: File, strength: Strength, signal: AbortSignal, onProgress: OnProgress) =>
+  edit({ type: 'compress', file, strength }, signal, onProgress);

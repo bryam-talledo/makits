@@ -14,17 +14,25 @@
 
 | Herramienta | Qué hace |
 | --- | --- |
-| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
+| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. También abre archivos `.txt` y `.md`. |
 | **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
 | **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. El resultado se copia o se descarga. |
 | **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
-| **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
-| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
+| **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento y el teléfono de cada uno, para probar tus programas, en CSV, JSON o un script SQL. |
+| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
+| **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como una ciudad en 3D cuyos techos son el código al verla desde arriba. |
+| **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
+| **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |
 | **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
+| **Girar PDF** | Endereza las páginas de un PDF, una a una o todas a la vez. |
+| **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto. |
+| **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
+| **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
+| **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
 
 Con la estrella de cada tarjeta puedes guardar tus favoritos, y en Recientes están las últimas que usaste.
 Está en seis idiomas y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando más
@@ -79,8 +87,10 @@ npm run test:e2e -- src/tools/split-pdf
 npm run test:e2e -- --ui
 ```
 
-El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check`, `npm test` y
-`npm run test:e2e`.
+El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check` y `npm test`.
+
+En cada PR, GitHub vuelve a correr todo, también la suite completa de navegador (`.github/workflows/tests.yml`).
+Si «Listo para unir» sale en rojo, abre la prueba que falló y no unas el PR hasta corregirla.
 
 Si una prueba falla, lee su nombre: dice qué dejó de cumplirse. Si no querías cambiar eso, corrige el código.
 Si lo cambiaste a propósito, actualiza lo que espera la prueba en el mismo commit. Dos piden más cuidado,
@@ -116,12 +126,20 @@ src/
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
 │   │   └── merge-pdf.e2e.ts     prueba en el navegador
+│   ├── clean-photos/
 │   ├── colors/
 │   ├── compare-texts/
+│   ├── compress-images/
+│   ├── compress-pdf/
 │   ├── convert-markdown/
+│   ├── images-to-pdf/
 │   ├── organize-pdf/
 │   ├── passwords/
+│   ├── pdf-password/
 │   ├── photo-colors/
+│   ├── qr-code/
+│   ├── rotate-pdf/
+│   ├── sign-pdf/
 │   ├── split-pdf/
 │   ├── test-data/
 │   │   ├── processor.ts         lógica, sin nada de interfaz
@@ -133,12 +151,15 @@ src/
 ├── settings/                    página de configuración
 ├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas,
 │   │                            memoria y funciones comunes
+│   ├── image/                   lo que comparten las herramientas de imágenes: abrirlas, limpiarlas
+│   │                            y volver a guardarlas
 │   └── pdf/                     lo que comparten las herramientas de PDF; trabajan en un worker
 │                                para no congelar la página
 ├── assets/                      logo y mascota
 └── pages/                       solo rutas: un archivo por página, que Astro crea en cada idioma
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 public/_headers                  cabeceras de seguridad para Netlify
+public/_redirects                página 404 de cada idioma, también para Netlify
 ```
 
 Una herramienta no importa código de otra, y `shared/` no importa herramientas. Así puedes cambiar o
@@ -163,9 +184,15 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
 | Elegir una opción entre varias | `RadioChoices.tsx` |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
+| Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `TextBox.tsx` |
+| Un botón secundario, como borrar o cambiar de archivo | `SoftButton.tsx` |
 | Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
 | Ordenar una lista arrastrando | `reorder.ts` |
-| Crear un PDF, con avance y cancelar | `pdf/useJob.ts` y `pdf/Downloaded.tsx` |
+| Subir, bajar o quitar una fila | `RowButtons.tsx` |
+| Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
+| Reducir una imagen o cambiar su formato | `image/canvas.ts` |
+| Abrir un solo PDF | `pdf/OnePdf.tsx` |
+| Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` o, si la barra es distinta, `pdf/useJob.ts` |
 
 Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
 cada una se queda con lo suyo.
@@ -184,7 +211,7 @@ retroceder. Quien nunca eligió y llega a la portada la ve en el primer idioma d
 inglés; los demás enlaces abren en el idioma de su dirección.
 
 Para sumar un idioma, agrégalo en `src/shared/i18n.ts` y completa lo que señale `npm run check`. Sus
-páginas y su opción en el selector salen solas.
+páginas y su opción en el selector salen solas. Falta a mano su línea en `public/_redirects`, para la página 404.
 
 ### Cambiar los colores
 
@@ -245,9 +272,18 @@ los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; par
 Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit*. Al unirlo,
 `.github/workflows/sync-develop.yml` pone `develop` al día. Antes de seguir trabajando, ejecuta `git pull` en `develop`.
 
+## Límites de las herramientas de imágenes
+
+- Solo se abre lo que el navegador entiende: las fotos HEIC de un iPhone, por ahora, solo en Safari.
+- Safari no sabe crear WebP, así que ahí esa opción no sale.
+- De una imagen animada se conserva solo el primer cuadro al comprimirla o convertirla.
+- «Quitar datos de fotos» limpia JPG, PNG y WebP. Para otros formatos, conviértelos primero: también se quitan.
+
 ## Límites de las herramientas de PDF
 
-- No abren PDF con contraseña.
+- Solo «Contraseña de PDF» abre PDF con contraseña, y hay que saberla. Las demás piden quitarla antes.
+- «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado.
+- «Comprimir PDF» solo reduce imágenes: un PDF que solo tiene texto casi no baja.
 - Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.
 - No se conservan los marcadores (el índice lateral). Al separar u ordenar, tampoco los enlaces internos.

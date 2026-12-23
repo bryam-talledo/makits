@@ -32,6 +32,11 @@
 /* La altura mínima evita que la página salte cuando un filtro acorta la lista */
 .tools { container-type: inline-size; min-height: calc(100svh - 11rem); padding-top: 1.5rem; }
 .tools-favorites { container-type: inline-size; padding-top: 1.5rem; }
+/* Una onda separa lo propio de todo lo demás. Va dentro de la sección: Home.tsx compensa su altura completa */
+.tools-favorites::after {
+  content: ''; display: block; height: 0.75rem; margin-block: 2.75rem 1rem; background: var(--marca);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 12' preserveAspectRatio='none'%3E%3Cpath d='M-24 6Q-12 -2 0 6T24 6T48 6T72 6T96 6T120 6' fill='none' stroke='%23000' stroke-width='3.5'/%3E%3C/svg%3E") 0 0 / 6rem 100% round;
+}
 /* Home.tsx ya compensa lo que crece Favoritos: si el navegador también lo hiciera, se movería el doble */
 main { overflow-anchor: none; }
 .tools-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-top: 1rem; }
@@ -88,6 +93,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 }
 .card[data-category='data'] svg { --relleno: #ffdc8c; }
 .card[data-category='utilities'] svg { --relleno: #bfe07a; }
+.card[data-category='images'] svg { --relleno: #9edcf2; }
 .card[data-category='pdf'] svg { --relleno: #ffbe5c; }
 .card strong { align-self: center; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; letter-spacing: -0.005em; line-height: 1.2; }
 @media (hover: hover) {
@@ -116,4 +122,5 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .hero-action { margin-top: 2rem; padding-inline: 2rem; }
   .hero img { display: block; }
   :is(.tools, .tools-favorites) { padding-top: 2.5rem; }
+  .tools-favorites::after { margin-block: 3.75rem 1.25rem; }
 }

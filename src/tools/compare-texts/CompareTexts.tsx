@@ -1,14 +1,15 @@
-import { ArrowLeftRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import FilePicker from '../../shared/FilePicker';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
+import SoftButton from '../../shared/SoftButton';
 import Differences from './Differences';
 import Pane from './Pane';
 import { compareTexts, toSegments, type SideName } from './processor';
-import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
 import { texts } from './texts';
 import { toUnifiedDiff } from './unified-diff';
 import './compare-texts.css';
@@ -67,7 +68,10 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   );
   const segments = useMemo(() => result && toSegments(result.rows), [result]);
   const differences = result?.differences ?? 0;
-  const totals = { before: result?.removed && t.removed(result.removed), after: result?.added && t.added(result.added) };
+  const changes = {
+    before: !!result?.removed && <ChangeCount short={`−${t.lines(result.removed)}`} full={t.removed(result.removed)} />,
+    after: !!result?.added && <ChangeCount short={`+${t.lines(result.added)}`} full={t.added(result.added)} />,
+  };
 
   function put(changes: Partial<Record<SideName, Source>>) {
     setSources({ ...sources, ...changes });
@@ -147,17 +151,19 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   );
 
   const openButton = (side: SideName) => (
-    <button
-      type="button"
-      className="link"
-      aria-label={`${t.open}: ${t[side]}`}
-      onClick={() => {
-        picking.current = side;
-        picker.current?.click();
-      }}
-    >
-      {t.open}
-    </button>
+    <div className="compare-open icon-buttons">
+      <button
+        type="button"
+        aria-label={`${t.open}: ${t[side]}`}
+        title={t.open}
+        onClick={() => {
+          picking.current = side;
+          picker.current?.click();
+        }}
+      >
+        <FolderOpen aria-hidden="true" />
+      </button>
+    </div>
   );
 
   return (
@@ -182,38 +188,43 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
       <FilePicker ref={picker} multiple onFiles={(files) => void openFiles(files, picking.current)} />
 
       <div className="compare-inputs">
-        {SIDES.map((side) => (
-          <div key={side} data-side={side} className={dropping === side ? 'is-dropping' : undefined}>
-            <label htmlFor={`compare-${side}`}>{t[side]}</label>
-            {side === 'before' && openButton(side)}
-            <Pane
-              id={`compare-${side}`}
-              side={side}
-              text={sources[side].text}
-              segments={segments}
-              current={current}
-              placeholder={t.placeholder}
-              box={boxes[side]}
-              field={fields[side]}
-              onChange={(text) => put({ [side]: { text, file: text && sources[side].file } })}
-              onScroll={() => follow(side)}
-            />
-            {/* Se ve arriba, pero va después de la caja: así Tab pasa directo de un texto al otro */}
-            {side === 'after' && openButton(side)}
-            <p className="compare-foot">
-              {totals[side] && <strong>{totals[side]}</strong>} <span>{sources[side].file}</span>
-            </p>
-          </div>
-        ))}
+        <div className="compare-boxes">
+          {SIDES.map((side) => (
+            <div key={side} data-side={side} className={dropping === side ? 'is-dropping' : undefined}>
+              <div className="compare-head">
+                <div className="compare-name">
+                  <label htmlFor={`compare-${side}`}>{t[side]}</label>
+                  {sources[side].file && <span title={sources[side].file}>{sources[side].file}</span>}
+                </div>
+                {changes[side]}
+              </div>
+              {side === 'before' && openButton(side)}
+              <Pane
+                id={`compare-${side}`}
+                side={side}
+                text={sources[side].text}
+                segments={segments}
+                current={current}
+                placeholder={t.placeholder}
+                box={boxes[side]}
+                field={fields[side]}
+                onChange={(text) => put({ [side]: { text, file: text && sources[side].file } })}
+                onScroll={() => follow(side)}
+              />
+              {/* Se ve arriba, pero va después de la caja: así Tab pasa directo de un texto al otro */}
+              {side === 'after' && openButton(side)}
+            </div>
+          ))}
+        </div>
         <button
           type="button"
           className="compare-swap"
           aria-label={t.swapTexts}
+          title={t.swapTexts}
           disabled={!sources.before.text && !sources.after.text}
           onClick={() => put({ before: sources.after, after: sources.before })}
         >
           <ArrowLeftRight aria-hidden="true" strokeWidth={2.75} />
-          <span>{t.swap}</span>
         </button>
       </div>
       <ErrorNotice>{error}</ErrorNotice>
@@ -241,21 +252,28 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
       <div className="compare-end">
         <p className="help">{t.files}</p>
         {(sources.before.text || sources.after.text) && (
-          <button
-            type="button"
-            className="link"
+          <SoftButton
+            icon={Trash2}
             onClick={() => {
               put(EMPTY);
               fields.before.current?.focus();
             }}
           >
             {t.clear}
-          </button>
+          </SoftButton>
         )}
       </div>
     </div>
   );
 }
+
+/** Cuántas líneas cambian en un texto: corto a la vista, completo para un lector de pantalla. */
+const ChangeCount = ({ short, full }: { short: string; full: string }) => (
+  <strong title={full}>
+    <span aria-hidden="true">{short}</span>
+    <span className="visually-hidden">{full}</span>
+  </strong>
+);
 
 /** Los tramos de una caja: los mismos, y en el mismo orden, en las dos. */
 const partsOf = (box: HTMLElement) => box.querySelector('.compare-mirror')!.children as HTMLCollectionOf<HTMLElement>;

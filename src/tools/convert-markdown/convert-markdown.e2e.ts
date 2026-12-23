@@ -57,7 +57,7 @@ test('el PDF lleva solo el documento, en claro, y el nombre del archivo', async 
   expect(await page.title()).toBe(title);
 
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
-  for (const selector of ['.site-header', '.site-footer', '.tool > h1', '.markdown-input', '.markdown-actions', '.help']) {
+  for (const selector of ['.site-header', '.site-footer', '.tool > h1', '.markdown-input', '.markdown-result .text-box-head', '.help']) {
     await expect(page.locator(selector).first()).toBeHidden();
   }
   await expect(preview(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');

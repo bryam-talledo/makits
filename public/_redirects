@@ -1,0 +1,7 @@
+# Netlify lee este archivo. Si una dirección no existe, muestra la página 404 de su idioma;
+# las demás usan 404.html, en español. Lo que sí existe no se toca.
+/en/*  /en/404/index.html  404
+/pt/*  /pt/404/index.html  404
+/fr/*  /fr/404/index.html  404
+/de/*  /de/404/index.html  404
+/it/*  /it/404/index.html  404

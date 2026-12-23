@@ -1,12 +1,14 @@
-import { Check, Copy, Download } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { CopyNotice } from '../../shared/Notices';
 import RadioChoices from '../../shared/RadioChoices';
+import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import TextBox, { ResultButtons } from '../../shared/TextBox';
 import { codeFormats, isCodeFormat, proseFormats, spaceModes, transform, type SpaceMode, type TextFormat } from './processor';
 import { texts } from './texts';
 import './transform-text.css';
@@ -56,22 +58,23 @@ export default function TransformText({ locale }: { locale: Locale }) {
 
   return (
     <div className="transform">
-      <div className="transform-input">
-        <div className="transform-head">
-          <label htmlFor="transform-text">{t.label}</label>
-          {text && (
-            <button
-              type="button"
-              className="link"
+      <TextBox
+        className="transform-input"
+        label={<label htmlFor="transform-text">{t.label}</label>}
+        actions={
+          text && (
+            <SoftButton
+              icon={Trash2}
               onClick={() => {
                 setText('');
                 textarea.current?.focus();
               }}
             >
               {t.clear}
-            </button>
-          )}
-        </div>
+            </SoftButton>
+          )
+        }
+      >
         <textarea
           id="transform-text"
           ref={textarea}
@@ -81,36 +84,25 @@ export default function TransformText({ locale }: { locale: Locale }) {
           spellCheck={false}
           autoComplete="off"
         />
-      </div>
+      </TextBox>
 
       <div className="transform-result">
-        <div className="transform-head">
-          <label htmlFor="transform-result">{t.result}</label>
-          <div className="transform-actions">
-            <button
-              type="button"
-              className="button button-primary"
-              aria-label={copied ? shared.copied : t.copy}
-              disabled={!result}
-              onClick={() => copy(result)}
-            >
-              {copied ? <Check aria-hidden="true" strokeWidth={3} /> : <Copy aria-hidden="true" strokeWidth={2.5} />}
-              {copied ? shared.copied : shared.copy}
-            </button>
-            <button
-              type="button"
-              className="button"
-              aria-label={t.downloadResult}
-              disabled={!result}
-              onClick={() => downloadBlob(new Blob([result], { type: 'text/plain;charset=utf-8' }), `${t.fileName}.txt`)}
-            >
-              <Download aria-hidden="true" strokeWidth={2.5} />
-              {t.download}
-            </button>
-          </div>
-        </div>
         <CopyNotice done={copied && shared.copied} error={failed && shared.copyFailed} />
-        <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellCheck={false} autoComplete="off" />
+        <TextBox
+          className="is-result"
+          label={<label htmlFor="transform-result">{t.result}</label>}
+          actions={
+            <ResultButtons
+              labels={{ copy: t.copy, copied: shared.copied, download: t.downloadResult }}
+              disabled={!result}
+              copied={copied !== null}
+              onCopy={() => copy(result)}
+              onDownload={() => downloadBlob(new Blob([result], { type: 'text/plain;charset=utf-8' }), `${t.fileName}.txt`)}
+            />
+          }
+        >
+          <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellCheck={false} autoComplete="off" />
+        </TextBox>
       </div>
 
       <div className="transform-options">

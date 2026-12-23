@@ -1,13 +1,21 @@
 import type { Locale } from '../shared/i18n';
 import { withoutAccents } from '../shared/plain-text';
 import type { Tool } from '../shared/tool';
+import { cleanPhotos } from '../tools/clean-photos/tool';
 import { colors } from '../tools/colors/tool';
 import { compareTexts } from '../tools/compare-texts/tool';
+import { compressImages } from '../tools/compress-images/tool';
+import { compressPdf } from '../tools/compress-pdf/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
+import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
+import { pdfPassword } from '../tools/pdf-password/tool';
 import { photoColors } from '../tools/photo-colors/tool';
+import { qrCode } from '../tools/qr-code/tool';
+import { rotatePdf } from '../tools/rotate-pdf/tool';
+import { signPdf } from '../tools/sign-pdf/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
 import { testData } from '../tools/test-data/tool';
 import { transformText } from '../tools/transform-text/tool';
@@ -23,10 +31,18 @@ export const tools: Tool[] = [
   testData,
   passwords,
   colors,
+  qrCode,
+  compressImages,
+  cleanPhotos,
   photoColors,
   mergePdf,
   splitPdf,
   organizePdf,
+  rotatePdf,
+  signPdf,
+  compressPdf,
+  pdfPassword,
+  imagesToPdf,
 ];
 
 const normalize = (text: string) => withoutAccents(text.toLowerCase());

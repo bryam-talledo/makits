@@ -1,0 +1,44 @@
+import { MapPinOff } from 'lucide-react';
+import type { Tool } from '../../shared/tool';
+
+export const cleanPhotos: Tool = {
+  id: 'clean-photos',
+  category: 'images',
+  icon: MapPinOff,
+  es: {
+    path: '/quitar-datos-de-fotos/',
+    name: 'Quitar datos de fotos',
+    summary: 'Mira qué datos ocultos llevan tus fotos, como el lugar o la cámara, y quítalos.',
+    keywords: 'metadatos exif ubicacion gps privacidad borrar limpiar imagen',
+  },
+  en: {
+    path: '/en/remove-photo-data/',
+    name: 'Remove photo data',
+    summary: 'See the hidden data in your photos, such as the place or the camera, and remove it.',
+    keywords: 'metadata exif location gps privacy delete clean strip image',
+  },
+  pt: {
+    path: '/pt/remover-dados-de-fotos/',
+    name: 'Remover dados de fotos',
+    summary: 'Veja que dados ocultos suas fotos têm, como o lugar ou a câmera, e remova-os.',
+    keywords: 'metadados exif localizacao gps privacidade apagar limpar imagem',
+  },
+  fr: {
+    path: '/fr/supprimer-donnees-photos/',
+    name: 'Supprimer les données des photos',
+    summary: 'Voyez les données cachées de vos photos, comme le lieu ou l’appareil, et supprimez-les.',
+    keywords: 'metadonnees exif localisation gps vie privee effacer nettoyer image',
+  },
+  de: {
+    path: '/de/fotodaten-entfernen/',
+    name: 'Fotodaten entfernen',
+    summary: 'Sieh, welche versteckten Daten deine Fotos enthalten, etwa Ort oder Kamera, und entferne sie.',
+    keywords: 'metadaten exif standort gps datenschutz loeschen bereinigen bild',
+  },
+  it: {
+    path: '/it/rimuovere-dati-foto/',
+    name: 'Rimuovere dati dalle foto',
+    summary: 'Guarda quali dati nascosti hanno le tue foto, come il luogo o la fotocamera, e toglili.',
+    keywords: 'metadati exif posizione gps privacy cancellare pulire immagine',
+  },
+};
