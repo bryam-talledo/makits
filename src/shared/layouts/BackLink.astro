@@ -1,0 +1,12 @@
+---
+import { ArrowLeft } from 'lucide-react';
+import type { Locale } from '../i18n';
+import { texts } from '../texts';
+
+interface Props {
+  locale: Locale;
+}
+const t = texts[Astro.props.locale];
+---
+
+<a class="tool-back" href={`${t.home}#${t.toolsAnchor}`}><ArrowLeft aria-hidden="true" strokeWidth={2.75} /><span>{t.back}</span></a>

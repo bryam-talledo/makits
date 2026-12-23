@@ -17,7 +17,7 @@ test('sin elegir nada sigue al sistema, también si cambia con la página abiert
   await page.goto('/');
   expect(await theme(page)).toBe('dark');
   expect(await barMatches(page)).toBe(true);
-  await expect(page.getByLabel('Sistema')).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Modo oscuro' })).toBeChecked();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 18, 31)');
 
   await page.emulateMedia({ colorScheme: 'light' });
@@ -26,19 +26,26 @@ test('sin elegir nada sigue al sistema, también si cambia con la página abiert
   expect(await barMatches(page)).toBe(true);
 });
 
-test('la elección manda sobre el sistema y se recuerda en todas las páginas', async ({ page }) => {
+test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await page.getByLabel('Oscuro').check();
+  const toggle = page.getByRole('switch', { name: 'Modo oscuro' });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
   expect(await theme(page)).toBe('dark');
 
   await page.goto('/unir-pdf/');
   expect(await theme(page)).toBe('dark');
-  await expect(page.getByLabel('Oscuro')).toBeChecked();
+  await page.getByRole('link', { name: 'Configuración' }).click();
+  await expect(page).toHaveURL('/configuracion/');
+  await expect(page.getByLabel('Oscuro', { exact: true })).toBeChecked();
 
   await page.getByLabel('Sistema').check();
   expect(await theme(page)).toBe('light');
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(toggle).toBeChecked();
 });
 
 test('el modo se aplica antes de pintar la página', async ({ page }) => {

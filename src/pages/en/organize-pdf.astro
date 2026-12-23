@@ -1,0 +1,7 @@
+---
+import Tool from '../../shared/layouts/Tool.astro';
+import OrganizePdf from '../../tools/organize-pdf/OrganizePdf';
+import { organizePdf } from '../../tools/organize-pdf/tool';
+---
+
+<Tool tool={organizePdf} locale="en"><OrganizePdf client:load locale="en" /></Tool>

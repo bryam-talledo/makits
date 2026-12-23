@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
+import { useSaved } from '../../shared/storage';
 import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
@@ -15,15 +16,31 @@ const FORMATS: Record<Format, string> = {
   sql: 'application/sql',
 };
 
+interface Choices {
+  format: Format;
+  selected: FieldKey[];
+  amount: string;
+  withTable: boolean;
+}
+
+const DEFAULTS: Choices = { format: 'csv', selected: DEFAULT_FIELDS, amount: '10', withTable: true };
+
+/** Lo guardado puede ser de una versión anterior: lo que no se reconozca vuelve a lo normal. */
+const restore = ({ format, selected, amount, withTable }: Partial<Choices>): Choices => ({
+  format: format && Object.hasOwn(FORMATS, format) ? format : DEFAULTS.format,
+  selected: Array.isArray(selected) ? fieldKeys.filter((key) => selected.includes(key)) : DEFAULTS.selected,
+  amount: typeof amount === 'string' ? amount : DEFAULTS.amount,
+  withTable: withTable !== false,
+});
+
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 export default function TestData({ locale }: { locale: Locale }) {
   const t = texts[locale];
   const [seed, setSeed] = useState(1);
-  const [amount, setAmount] = useState('10');
-  const [selected, setSelected] = useState<FieldKey[]>(DEFAULT_FIELDS);
-  const [format, setFormat] = useState<Format>('csv');
-  const [withTable, setWithTable] = useState(true);
+  const [choices, setChoices] = useSaved('test-data', DEFAULTS, restore);
+  const { format, selected, amount, withTable } = choices;
+  const change = (changes: Partial<Choices>) => setChoices({ ...choices, ...changes });
   const { copied, failed, copy, reset } = useCopy();
   const [hidden, setHidden] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -75,15 +92,15 @@ export default function TestData({ locale }: { locale: Locale }) {
           <div className="choices">
             {(Object.keys(FORMATS) as Format[]).map((key) => (
               <label key={key}>
-                <input type="radio" name="format" autoComplete="off" checked={format === key} onChange={() => setFormat(key)} />
+                <input type="radio" name="format" autoComplete="off" checked={format === key} onChange={() => change({ format: key })} />
                 {t.formats[key]}
               </label>
             ))}
           </div>
           <p className="help">{t.formatHelp[format]}</p>
           {format === 'sql' && (
-            <label className="data-create">
-              <input type="checkbox" checked={withTable} onChange={(event) => setWithTable(event.target.checked)} />
+            <label className="check">
+              <input type="checkbox" checked={withTable} onChange={(event) => change({ withTable: event.target.checked })} />
               {t.createTable}
             </label>
           )}
@@ -98,9 +115,7 @@ export default function TestData({ locale }: { locale: Locale }) {
                   type="checkbox"
                   checked={selected.includes(key)}
                   onChange={(event) =>
-                    setSelected((current) =>
-                      event.target.checked ? [...current, key] : current.filter((item) => item !== key),
-                    )
+                    change({ selected: event.target.checked ? [...selected, key] : selected.filter((item) => item !== key) })
                   }
                 />
                 {t.fields[key].label}
@@ -121,7 +136,7 @@ export default function TestData({ locale }: { locale: Locale }) {
             value={amount}
             aria-invalid={!validCount}
             aria-describedby="data-amount-help"
-            onChange={(event) => setAmount(event.target.value)}
+            onChange={(event) => change({ amount: event.target.value })}
           />
           <p id="data-amount-help" className={validCount ? 'help' : 'help notice-error'}>
             {validCount ? t.maximum(MAX_ROWS) : t.invalidAmount(MAX_ROWS)}

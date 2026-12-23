@@ -1,0 +1,15 @@
+.split-options { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+#split-pages { width: 100%; }
+.split-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-weight: 700; }
+.split .pdf-pages { margin-top: 0.25rem; }
+.split-page {
+  display: grid; gap: 0.375rem; width: 100%; padding: 0.375rem 0.375rem 0.5rem; border: 2px solid var(--linea); border-radius: 1.125rem;
+  background: none; font-weight: 700; touch-action: manipulation;
+}
+.split-page[aria-pressed='true'] { border-color: var(--tinta); background: var(--marca); color: var(--sobre-marca); }
+@media (hover: hover) {
+  .split-page:hover { border-color: var(--tinta); }
+}
+@container (width >= 42rem) {
+  .split-options { grid-template-columns: minmax(0, 1fr) auto; gap: 2.5rem; }
+}

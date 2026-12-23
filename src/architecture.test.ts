@@ -14,3 +14,9 @@ it('las herramientas no dependen entre sí y lo compartido no depende de ellas',
   );
   expect(broken).toEqual([]);
 });
+
+it('dos archivos no se distinguen solo por mayúsculas o por la extensión', () => {
+  // En Mac y Windows, History.tsx y history.ts chocan: importar './History' puede abrir el otro.
+  const names = globSync('src/**/*.{ts,tsx}').map((file) => file.replace(/\.tsx?$/, '').toLowerCase());
+  expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+});

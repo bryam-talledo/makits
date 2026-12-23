@@ -29,6 +29,7 @@ const es = {
   cannotOpen: 'Por ahora puedes abrir uno o varios PDF, o un solo archivo de texto (.txt o .md).',
   drop: 'Suelta el archivo para abrirlo',
   opening: 'Abriendo la herramienta',
+  whatToDo: '¿Qué quieres hacer con tu PDF?',
 };
 
 const en: typeof es = {
@@ -54,6 +55,7 @@ const en: typeof es = {
   cannotOpen: 'For now you can open one or more PDFs, or a single text file (.txt or .md).',
   drop: 'Drop the file to open it',
   opening: 'Opening the tool',
+  whatToDo: 'What do you want to do with your PDF?',
 };
 
 export const texts: Localized<typeof es> = { es, en };

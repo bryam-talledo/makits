@@ -1,4 +1,5 @@
 ---
+import BackLink from './BackLink.astro';
 import Base from './Base.astro';
 import type { Locale } from '../i18n';
 import { texts } from '../texts';
@@ -16,7 +17,7 @@ const paths = { es: tool.es.path, en: tool.en.path };
 
 <Base locale={locale} paths={paths} title={`${name} | Makits`} description={`${summary} ${t.toolDescription}`}>
   <div class="wrap tool">
-    <a class="link tool-back" href={`${t.home}#${t.toolsAnchor}`}>{t.back}</a>
+    <BackLink locale={locale} />
     <h1>{name}</h1>
     <p class="tool-summary">{summary}</p>
     <slot />

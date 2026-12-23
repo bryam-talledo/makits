@@ -54,17 +54,34 @@ strong { font-weight: 700; }
 /* Cabecera y pie */
 .site-header { background: var(--banda); padding-block: 0.625rem; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.site-header a { flex: none; display: flex; align-items: center; min-height: var(--toque); }
+.site-header a { flex: none; display: flex; align-items: center; min-height: var(--toque); color: inherit; }
 .site-header img { width: 7rem; height: auto; }
 /* El logo tiene una versión de letras claras para el modo oscuro */
 .logo-dark, [data-theme='dark'] .logo-light { display: none; }
 [data-theme='dark'] .logo-dark { display: block; }
-.site-header p { max-width: 11rem; font-size: var(--letra-nota); line-height: 1.25; font-weight: 700; text-align: right; text-wrap: balance; }
-.site-footer { padding-block: 3rem max(2rem, env(safe-area-inset-bottom)); color: var(--gris); }
+/* En móvil no cabe junto a los controles: la promesa está también en el pie */
+.site-header p { display: none; margin-left: auto; font-size: var(--letra-nota); font-weight: 700; }
+/* El margen alinea el dibujo del engranaje, no su zona táctil, con el borde del contenido */
+.site-controls { display: flex; align-items: center; gap: 0.25rem; margin-right: -0.5rem; }
+.site-controls a { justify-content: center; width: var(--toque); border-radius: 50%; }
+.site-controls a svg { width: 1.625rem; height: 1.625rem; }
+
+/* Interruptor de claro y oscuro: el dedo tiene 44 px aunque el dibujo sea menor */
+.theme-switch { display: grid; place-items: center; min-height: var(--toque); padding: 0 0.25rem; border: 0; border-radius: 99rem; background: none; touch-action: manipulation; }
+.theme-track { display: block; width: 3.5rem; padding: 0.125rem; border: 2px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
+.theme-thumb { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tinta); color: var(--fondo); }
+.theme-thumb svg { width: 1rem; height: 1rem; }
+[data-theme='dark'] .theme-thumb { margin-left: auto; }
+.theme-thumb svg:last-child, [data-theme='dark'] .theme-thumb svg:first-child { display: none; }
+[data-theme='dark'] .theme-thumb svg:last-child { display: block; }
+
+/* El pie repite la banda de la cabecera, con una línea que lo separa del contenido */
+.site-footer { margin-top: 3.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); background: var(--banda); }
 .site-footer p { max-width: 58ch; }
-.site-footer :is(.link, .choices) { color: var(--tinta); }
-.site-footer > p:first-child { color: var(--tinta); font-weight: 700; }
-.site-options { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.5rem; }
+.site-footer p:first-child { font-weight: 700; }
+.site-options { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.25rem; }
+.site-footer .choices a { background: var(--fondo); }
+.site-footer .choices [aria-current] { background: var(--tinta); color: var(--fondo); }
 .github { display: inline-flex; align-items: center; gap: 0.5rem; }
 .github svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
 
@@ -90,6 +107,16 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 @container (width < 21rem) {
   .actions .button { padding-inline: 0.5rem; }
 }
+
+/* Botones que son solo un icono */
+.icon-buttons { display: flex; }
+.icon-buttons button { width: var(--toque); height: var(--toque); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
+.icon-buttons button:active { background: var(--marca); color: var(--sobre-marca); }
+@media (hover: hover) {
+  .icon-buttons button:hover { background: var(--marca); color: var(--sobre-marca); }
+}
+.icon-buttons button:is(:disabled, [aria-disabled='true']) { color: var(--apagado-borde); background: none; cursor: not-allowed; }
+.icon-buttons svg { width: 1.375rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 /*
  * La acción principal, siempre al alcance del pulgar: se queda abajo mientras
@@ -131,12 +158,24 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 /* La ayuda va debajo de lo que explica */
 .help { margin-top: 0.625rem; color: var(--gris); font-size: var(--letra-nota); }
 .help.notice-error { color: var(--error); }
+/* Casilla normal, para un sí o no */
+.check { display: flex; align-items: center; gap: 0.625rem; min-height: var(--toque); cursor: pointer; }
+.check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--marca); cursor: inherit; }
 .field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }
-.tool-back { display: inline-block; margin-bottom: 0.25rem; }
+.tool-back {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--toque); margin-bottom: 0.25rem; padding: 0;
+  border: 0; background: none; color: inherit; font-weight: 700; text-decoration: none;
+}
+.tool-back svg { width: 1.375rem; height: 1.375rem; transition: transform 0.15s; }
+@media (hover: hover) {
+  .site-controls a:hover { background: var(--marca-suave); }
+  .tool-back:hover svg { transform: translateX(-0.25rem); }
+  .tool-back:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+}
 .tool h1 { font-size: var(--letra-titulo); }
 .tool-summary { margin: 0.5rem 0 1.5rem; color: var(--gris); }
 
@@ -150,8 +189,8 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 @media (width >= 46rem) {
   .site-header { padding-block: 0.75rem; }
   .site-header img { width: 8.5rem; }
-  .site-header p { max-width: none; }
-  .site-footer { padding-block: 4rem 2.5rem; }
+  .site-header p { display: block; }
+  .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
   .tool { padding-top: 2rem; }
   .tool-summary { margin-bottom: 2rem; }
 }

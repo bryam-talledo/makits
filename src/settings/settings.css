@@ -1,0 +1,5 @@
+.settings section { max-width: 40rem; margin-top: 2rem; }
+.settings section + section { padding-top: 2rem; border-top: 1px solid var(--linea); }
+.settings :is(h2, legend) { margin-bottom: 0.75rem; font-size: var(--letra-seccion); font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+.settings ul { margin-block: 0.75rem; padding-left: 1.25rem; list-style: disc; }
+.settings .button { margin-top: 1.25rem; }

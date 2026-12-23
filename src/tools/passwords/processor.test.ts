@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generatePassword, MIN_LENGTH, randomInt, setKeys, sets, strength, type Options } from './processor';
-
-const all: Options = { length: 16, keys: setKeys, avoidLookalikes: false };
+import { DEFAULTS as all, fitMinimums, generatePassword, MIN_LENGTH, randomInt, restoreOptions, setKeys, sets, strength } from './processor';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -16,6 +14,21 @@ describe('generatePassword', () => {
 
   it('usa solo los tipos elegidos', () => {
     expect(generatePassword({ ...all, length: 64, keys: ['numbers'] })).toMatch(/^\d{64}$/);
+  });
+
+  it('cumple los mínimos de números y símbolos', () => {
+    for (let i = 0; i < 300; i++) {
+      const password = generatePassword({ ...all, minNumbers: 6, minSymbols: 4 });
+      expect(password).toHaveLength(16);
+      expect(password.match(/\d/g)!.length).toBeGreaterThanOrEqual(6);
+      expect(password.match(/[^A-Za-z\d]/g)!.length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('baraja: los números no caen siempre en el mismo sitio', () => {
+    const first = Array.from({ length: 300 }, () => generatePassword({ ...all, length: 8, minNumbers: 5 })[0]!);
+    expect(first.some((character) => /\d/.test(character))).toBe(true);
+    expect(first.some((character) => /\D/.test(character))).toBe(true);
   });
 
   it('evita los caracteres que se confunden', () => {
@@ -45,4 +58,15 @@ it('la seguridad depende del largo y de los tipos', () => {
   expect(strength({ ...all, length: 12 })).toBe('fair');
   expect(strength(all)).toBe('strong');
   expect(strength({ ...all, keys: ['numbers'] })).toBe('weak');
+});
+
+it('los mínimos se ajustan a lo que cabe', () => {
+  expect(fitMinimums({ ...all, length: 8, minNumbers: 9, minSymbols: 9 })).toMatchObject({ minNumbers: 1, minSymbols: 5 });
+  expect(fitMinimums({ ...all, length: 10, keys: ['numbers'], minNumbers: 12 })).toMatchObject({ minNumbers: 10 });
+});
+
+it('unas opciones guardadas rotas no rompen la herramienta', () => {
+  const broken = JSON.parse('{"length":9999,"keys":["numbers","otra"],"minNumbers":"dos"}');
+  expect(restoreOptions(broken)).toEqual({ length: 64, keys: ['numbers'], avoidLookalikes: false, minNumbers: 1, minSymbols: 1 });
+  expect(restoreOptions({})).toEqual(all);
 });

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
+import { load, save } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { formatColor, formats, parseColor, toHex, type Rgb } from './processor';
 import { texts } from './texts';
@@ -17,11 +18,21 @@ export default function Colors({ locale }: { locale: Locale }) {
   const { copied, failed, copy, reset } = useCopy();
   const invalid = code.trim() !== '' && !parseColor(code);
 
+  // Vuelve al último color usado.
+  useEffect(() => {
+    const saved = load('color');
+    const last = typeof saved === 'string' ? parseColor(saved) : null;
+    if (!last) return;
+    setColor(last);
+    setCode(toHex(last));
+  }, []);
+
   function change(text: string) {
     setCode(text);
     const parsed = parseColor(text);
     if (!parsed) return;
     setColor(parsed);
+    save('color', toHex(parsed));
     reset();
   }
 

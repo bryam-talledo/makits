@@ -26,6 +26,12 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.goto('/convertir-colores/');
   await page.getByLabel('O escribe su código').fill('#ff0000');
 
+  for (const path of ['/separar-pdf/', '/ordenar-pdf/']) {
+    await page.goto(path);
+    await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100, 200]));
+    await expect(page.locator('.pdf-thumb img')).toHaveCount(2);
+  }
+
   await page.goto('/unir-pdf/');
   await page.setInputFiles('input[type=file]', [await pdf(`${SECRET}.pdf`, [100]), await pdf('b.pdf', [200])]);
   const download = page.waitForEvent('download');
@@ -43,13 +49,16 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   expect(problems).toEqual([]);
 
   const stored = await page.evaluate(async () => ({
-    local: localStorage.length,
     session: sessionStorage.length,
     cookies: document.cookie,
     databases: (await indexedDB.databases()).length,
     caches: (await caches.keys()).length,
   }));
-  expect(stored).toEqual({ local: 0, session: 0, cookies: '', databases: 0, caches: 0 });
+  // Solo recuerda opciones y el historial de contraseñas; nunca los textos ni los nombres de archivo.
+  const saved = await page.evaluate(() => ({ ...localStorage }));
+  expect(Object.keys(saved).sort()).toEqual(['makits-color', 'makits-password-history']);
+  expect(JSON.stringify(saved)).not.toContain(SECRET);
+  expect(stored).toEqual({ session: 0, cookies: '', databases: 0, caches: 0 });
 });
 
 test('el navegador bloquea cualquier envío, en la página y en el worker', async ({ page }) => {

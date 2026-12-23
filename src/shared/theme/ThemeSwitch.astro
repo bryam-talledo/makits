@@ -1,0 +1,28 @@
+---
+import { Moon, Sun } from 'lucide-react';
+import type { Locale } from '../i18n';
+import { texts } from '../texts';
+
+interface Props {
+  locale: Locale;
+}
+---
+
+<button type="button" role="switch" aria-checked="false" class="theme-switch" id="theme-switch" aria-label={texts[Astro.props.locale].darkMode}>
+  <span class="theme-track">
+    <span class="theme-thumb"><Sun strokeWidth={2.75} /><Moon strokeWidth={2.75} /></span>
+  </span>
+</button>
+
+<script>
+  const button = document.getElementById('theme-switch')!;
+  const root = document.documentElement;
+  // El dibujo depende de data-theme, así que sale bien antes de que esto cargue.
+  const sync = () => button.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
+  button.addEventListener('click', () => {
+    const detail = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.dispatchEvent(new CustomEvent('theme-chosen', { detail }));
+  });
+  document.addEventListener('theme-applied', sync);
+  sync();
+</script>

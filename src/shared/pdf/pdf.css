@@ -1,0 +1,26 @@
+/* Lo que comparten las herramientas de PDF */
+.pdf-empty {
+  display: grid; place-items: center; align-content: center; gap: 1.25rem;
+  min-height: 16rem; padding: 2rem 1rem; text-align: center;
+  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: 2rem;
+}
+.pdf-empty-title { font-size: var(--letra-seccion); font-weight: 700; }
+.is-dragging .pdf-empty { background: var(--marca); color: var(--sobre-marca); }
+
+/* El archivo abierto, con la opción de cambiarlo */
+.pdf-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding-block: 0.25rem; border-block: 1px solid var(--linea); }
+.pdf-file strong { overflow-wrap: anywhere; }
+.pdf-file p span { color: var(--gris); font-size: var(--letra-nota); white-space: nowrap; }
+
+/* Miniaturas de las páginas */
+.pdf-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+.pdf-thumb {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0.5rem; overflow: hidden;
+  border-radius: 0.75rem; background: var(--marca-suave); color: var(--gris); font-weight: 700;
+}
+/* La hoja se ve blanca también en modo oscuro: así es el PDF */
+.pdf-thumb img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; background: #ffffff; box-shadow: 0 0 0 1px var(--linea); }
+
+@media (width >= 46rem) {
+  .pdf-empty { min-height: 19rem; }
+}

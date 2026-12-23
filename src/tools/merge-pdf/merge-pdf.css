@@ -7,13 +7,6 @@
   --arroz: #fff3dd;
 }
 
-.merge-empty {
-  display: grid; place-items: center; align-content: center; gap: 1.25rem;
-  min-height: 16rem; padding: 2rem 1rem; text-align: center;
-  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: 2rem;
-}
-.merge-empty p { font-size: var(--letra-seccion); font-weight: 700; }
-.is-dragging .merge-empty { background: var(--marca); color: var(--sobre-marca); }
 .merge.is-dragging .merge-list { outline: 3px dashed var(--tinta); outline-offset: 0.5rem; }
 
 /* El rollo: cada tramo es un archivo y su largo, el número de páginas */
@@ -36,15 +29,4 @@
 .merge-file strong { overflow-wrap: anywhere; line-height: 1.3; }
 .merge-file span { color: var(--gris); font-size: var(--letra-nota); }
 .merge-file .merge-problem { color: var(--error); font-weight: 700; }
-.merge-controls { flex: none; display: flex; margin-left: auto; }
-.merge-controls button { width: var(--toque); height: var(--toque); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
-.merge-controls button:active { background: var(--marca); color: var(--sobre-marca); }
-@media (hover: hover) {
-  .merge-controls button:hover { background: var(--marca); color: var(--sobre-marca); }
-}
-.merge-controls button:is(:disabled, [aria-disabled='true']) { color: var(--apagado-borde); background: none; cursor: not-allowed; }
-.merge-controls svg { width: 1.375rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-
-@media (width >= 46rem) {
-  .merge-empty { min-height: 19rem; }
-}
+.merge-list .icon-buttons { flex: none; margin-left: auto; }

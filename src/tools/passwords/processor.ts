@@ -18,10 +18,42 @@ export interface Options {
   length: number;
   keys: SetKey[];
   avoidLookalikes: boolean;
+  /** Cuántos debe llevar como mínimo, si ese tipo está elegido. */
+  minNumbers: number;
+  minSymbols: number;
 }
 
-const alphabets = ({ keys, avoidLookalikes }: Options) =>
-  keys.map((key) => (avoidLookalikes ? sets[key].replace(LOOKALIKES, '') : sets[key]));
+export const DEFAULTS: Options = { length: 16, keys: setKeys, avoidLookalikes: false, minNumbers: 1, minSymbols: 1 };
+
+/** Los mínimos no pueden pedir más caracteres de los que caben. De cada tipo elegido va al menos uno. */
+export function fitMinimums(options: Options): Options {
+  const has = (key: SetKey) => options.keys.includes(key);
+  const letters = Number(has('upper')) + Number(has('lower'));
+  const room = options.length - letters;
+  const minSymbols = Math.max(1, Math.min(options.minSymbols, room - Number(has('numbers'))));
+  const minNumbers = Math.max(1, Math.min(options.minNumbers, room - (has('symbols') ? minSymbols : 0)));
+  return { ...options, minNumbers, minSymbols };
+}
+
+/** Lo guardado puede estar incompleto o ser de otra versión: cada dato se revisa por separado. */
+export function restoreOptions(saved: Partial<Options>): Options {
+  const count = (value: unknown, min: number, fallback: number) =>
+    Number.isInteger(value) ? Math.min(Math.max(value as number, min), MAX_LENGTH) : fallback;
+  return fitMinimums({
+    length: count(saved.length, MIN_LENGTH, DEFAULTS.length),
+    keys: Array.isArray(saved.keys) ? setKeys.filter((key) => saved.keys!.includes(key)) : DEFAULTS.keys,
+    avoidLookalikes: saved.avoidLookalikes === true,
+    minNumbers: count(saved.minNumbers, 1, 1),
+    minSymbols: count(saved.minSymbols, 1, 1),
+  });
+}
+
+/** Los caracteres de cada tipo elegido y cuántos van seguro. */
+const groups = ({ keys, avoidLookalikes, minNumbers, minSymbols }: Options) =>
+  keys.map((key) => ({
+    characters: avoidLookalikes ? sets[key].replace(LOOKALIKES, '') : sets[key],
+    minimum: key === 'numbers' ? minNumbers : key === 'symbols' ? minSymbols : 1,
+  }));
 
 /**
  * Entero al azar entre 0 y max - 1. Math.random es predecible, así que se usa el
@@ -37,25 +69,39 @@ export function randomInt(max: number): number {
   return buffer[0]! % max;
 }
 
+const pick = (characters: string, count: number) =>
+  Array.from({ length: count }, () => characters[randomInt(characters.length)]!);
+
 /**
- * Debe llevar al menos un carácter de cada tipo elegido. Si no lo cumple se
- * descarta entera: forzar uno en una posición la haría menos aleatoria.
+ * Primero salen los mínimos de cada tipo, después el resto entre todos, y al
+ * final se barajan: sin barajar, se sabría qué tipo va en cada posición.
  */
 export function generatePassword(options: Options): string {
-  const groups = alphabets(options);
-  const alphabet = groups.join('');
-  if (!alphabet) return '';
-  for (;;) {
-    const characters = Array.from({ length: options.length }, () => alphabet[randomInt(alphabet.length)]!);
-    if (groups.every((group) => characters.some((character) => group.includes(character)))) return characters.join('');
+  const chosen = groups(options);
+  if (!chosen.length) return '';
+  const result = chosen.flatMap(({ characters, minimum }) => pick(characters, minimum));
+  result.push(...pick(chosen.map(({ characters }) => characters).join(''), options.length - result.length));
+  // Fisher-Yates: cada orden posible sale con la misma probabilidad.
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [result[i], result[j]] = [result[j]!, result[i]!];
   }
+  return result.join('');
 }
 
 export type Strength = 'weak' | 'fair' | 'strong';
 
-/** Bits: cuántas veces habría que duplicar los intentos para probar todas las combinaciones. */
-export const entropy = (options: Options) =>
-  options.length * Math.log2(Math.max(1, alphabets(options).join('').length));
+/**
+ * Bits: cuántas veces habría que duplicar los intentos para probar todas las
+ * combinaciones. Un mínimo resta, porque de esos caracteres ya se sabe el tipo.
+ */
+export function entropy(options: Options): number {
+  const chosen = groups(options);
+  const all = chosen.reduce((total, { characters }) => total + characters.length, 0);
+  const fixed = chosen.reduce((total, { minimum }) => total + minimum, 0);
+  const bits = chosen.reduce((total, { characters, minimum }) => total + minimum * Math.log2(characters.length), 0);
+  return all ? bits + (options.length - fixed) * Math.log2(all) : 0;
+}
 
 export function strength(options: Options): Strength {
   const bits = entropy(options);

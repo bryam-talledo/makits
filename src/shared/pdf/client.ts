@@ -1,7 +1,7 @@
-import type { WorkerRequest, WorkerResponse } from './merge.worker';
+import type { Part, WorkerRequest, WorkerResponse } from './pdf.worker';
 
 const createWorker = () =>
-  new Worker(new URL('./merge.worker.ts', import.meta.url), { type: 'module' });
+  new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' });
 
 let spare: Worker | null = null;
 
@@ -65,6 +65,18 @@ export const inspectFiles = (
   signal: AbortSignal,
   onMessage: (message: WorkerResponse) => void,
 ) => run({ type: 'inspect', files }, signal, onMessage);
+
+export async function extractParts(
+  file: File,
+  parts: Part[],
+  signal: AbortSignal,
+  onProgress: (done: number) => void,
+): Promise<Blob> {
+  const bytes = await run({ type: 'extract', file, parts }, signal, (message) => {
+    if (message.type === 'progress') onProgress(message.done);
+  });
+  return new Blob([bytes!], { type: parts.length === 1 ? 'application/pdf' : 'application/zip' });
+}
 
 export async function mergeFiles(
   files: File[],

@@ -1,9 +1,12 @@
+import { ArrowLeft } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { dragHasFiles, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
 import { texts as sharedTexts } from '../shared/texts';
-import { categories, type Category } from '../shared/tool';
+import { categories, type Category, type Tool } from '../shared/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
+import { organizePdf } from '../tools/organize-pdf/tool';
+import { splitPdf } from '../tools/split-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { texts } from './texts';
 import { searchTools } from './tools';
@@ -11,9 +14,18 @@ import './catalog.css';
 
 // El código de cada herramienta se descarga solo si hace falta.
 const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
+const OrganizePdf = lazy(() => import('../tools/organize-pdf/OrganizePdf'));
+const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
-type Opened = { tool: 'merge-pdf'; files: File[] } | { tool: 'word-counter'; file: File };
+/** Con un solo PDF se puede hacer cualquiera de estas tres cosas: se pregunta cuál. */
+const pdfTools = [mergePdf, splitPdf, organizePdf];
+
+interface Opened {
+  files: File[];
+  /** Sin herramienta todavía: falta elegir qué hacer con el archivo. */
+  tool?: Tool;
+}
 
 /**
  * Los archivos elegidos viven en la memoria de esta página y se perderían al
@@ -64,8 +76,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   function open(files: File[]) {
     if (!files.length) return;
     setError('');
-    if (files.every(isPdf)) setOpened({ tool: 'merge-pdf', files });
-    else if (files.length === 1 && isPlainText(files[0]!)) setOpened({ tool: 'word-counter', file: files[0]! });
+    if (files.every(isPdf)) setOpened({ files, tool: files.length > 1 ? mergePdf : undefined });
+    else if (files.length === 1 && isPlainText(files[0]!)) setOpened({ files, tool: wordCounter });
     else {
       setError(t.cannotOpen);
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });
@@ -103,20 +115,34 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   }, [opened]);
 
   if (opened) {
-    const tool = (opened.tool === 'merge-pdf' ? mergePdf : wordCounter)[locale];
+    const { files, tool } = opened;
+    const file = files[0]!;
     return (
       <div className="wrap tool">
-        <button type="button" className="link tool-back" onClick={() => setOpened(null)}>
-          {sharedTexts[locale].back}
+        <button type="button" className="tool-back" onClick={() => setOpened(null)}>
+          <ArrowLeft aria-hidden="true" strokeWidth={2.75} />
+          <span>{sharedTexts[locale].back}</span>
         </button>
-        <h1 ref={heading} tabIndex={-1}>{tool.name}</h1>
-        <p className="tool-summary">{tool.summary}</p>
+        <h1 ref={heading} tabIndex={-1}>{tool ? tool[locale].name : t.whatToDo}</h1>
+        <p className="tool-summary">{tool ? tool[locale].summary : file.name}</p>
+        {!tool && (
+          <ul className="catalog">
+            {pdfTools.map((option) => (
+              <li key={option[locale].path}>
+                <button type="button" className="card" onClick={() => setOpened({ files, tool: option })}>
+                  <option.icon aria-hidden="true" strokeWidth={2.25} />
+                  <strong>{option[locale].name}</strong>
+                  <span>{option[locale].summary}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <Suspense fallback={<p className="notice">{t.opening}</p>}>
-          {opened.tool === 'merge-pdf' ? (
-            <MergePdf locale={locale} initialFiles={opened.files} />
-          ) : (
-            <WordCounter locale={locale} initialFile={opened.file} />
-          )}
+          {tool === mergePdf && <MergePdf locale={locale} initialFiles={files} />}
+          {tool === splitPdf && <SplitPdf locale={locale} initialFile={file} />}
+          {tool === organizePdf && <OrganizePdf locale={locale} initialFile={file} />}
+          {tool === wordCounter && <WordCounter locale={locale} initialFile={file} />}
         </Suspense>
       </div>
     );
@@ -174,26 +200,17 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
 
         <p className="visually-hidden" role="status">{t.count(results.length)}</p>
 
-        <dl className="catalog">
-          {categories.map((category) => {
-            const group = results.filter((tool) => tool.category === category);
-            if (!group.length) return null;
-            return (
-              <div key={category}>
-                <dt>{t.categories[category]}</dt>
-                {group.map((tool) => (
-                  <dd key={tool[locale].path}>
-                    <a href={tool[locale].path}>
-                      <tool.icon aria-hidden="true" strokeWidth={2.25} />
-                      <strong>{tool[locale].name}</strong>
-                      <span>{tool[locale].summary}</span>
-                    </a>
-                  </dd>
-                ))}
-              </div>
-            );
-          })}
-        </dl>
+        <ul className="catalog">
+          {results.map((tool) => (
+            <li key={tool[locale].path}>
+              <a className="card" href={tool[locale].path}>
+                <tool.icon aria-hidden="true" strokeWidth={2.25} />
+                <strong>{tool[locale].name}</strong>
+                <span>{tool[locale].summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
 
         {results.length === 0 && (
           <div className="tools-empty">

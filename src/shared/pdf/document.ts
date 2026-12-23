@@ -1,0 +1,138 @@
+import { EncryptedPDFError, ParseSpeeds, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from '@cantoo/pdf-lib';
+
+export type PdfProblem = 'encrypted' | 'damaged';
+
+export class PdfError extends Error {
+  constructor(readonly problem: PdfProblem) {
+    super(problem);
+    this.name = 'PdfError';
+  }
+}
+
+export interface PdfInfo {
+  pages: number;
+  /** Aquí siempre se escribe un archivo nuevo, así que una firma digital deja de ser válida. */
+  signed: boolean;
+  /** Los campos rellenables pueden dejar de ser editables al copiarse. */
+  form: boolean;
+}
+
+async function load(bytes: Uint8Array): Promise<PDFDocument> {
+  try {
+    const document = await PDFDocument.load(bytes, {
+      parseSpeed: ParseSpeeds.Fastest,
+      updateMetadata: false,
+    });
+    if (document.getPageCount() === 0) throw new PdfError('damaged');
+    return document;
+  } catch (error) {
+    throw new PdfError(error instanceof EncryptedPDFError ? 'encrypted' : 'damaged');
+  }
+}
+
+export async function inspectPdf(bytes: Uint8Array): Promise<PdfInfo> {
+  const document = await load(bytes);
+  let signed = false;
+  let form = false;
+  try {
+    const acroForm = document.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+    if (acroForm) {
+      const flags = acroForm.lookupMaybe(PDFName.of('SigFlags'), PDFNumber)?.asNumber() ?? 0;
+      signed = (flags & 1) === 1;
+      form = !signed && document.getForm().getFields().length > 0;
+    }
+  } catch {
+    // Un formulario mal construido no impide copiar las páginas.
+  }
+  return { pages: document.getPageCount(), signed, form };
+}
+
+async function createDocument() {
+  const document = await PDFDocument.create();
+  document.setProducer('Makits');
+  document.setCreator('Makits');
+  return document;
+}
+
+/**
+ * Lee cada documento justo antes de copiarlo en vez de cargarlos todos juntos:
+ * así el original puede liberarse de la memoria antes de abrir el siguiente.
+ */
+export async function mergePdfs(
+  sources: Array<() => Promise<Uint8Array>>,
+  onProgress: (done: number) => void = () => {},
+): Promise<Uint8Array> {
+  const result = await createDocument();
+
+  for (const [index, read] of sources.entries()) {
+    const source = await load(await read());
+    try {
+      const pages = await result.copyPages(source, source.getPageIndices());
+      for (const page of pages) result.addPage(page);
+    } catch {
+      throw new PdfError('damaged');
+    }
+    onProgress(index + 1);
+  }
+
+  return result.save({ objectsPerTick: Infinity });
+}
+
+const INHERITED_BY_FIELDS = ['FT', 'Ff', 'V', 'DA', 'MaxLen', 'Opt'].map((name) => PDFName.of(name));
+
+/**
+ * Un enlace interno o un campo de formulario apunta a otras páginas, y al copiar
+ * la suya se las llevaría escondidas dentro del archivo. Aquí se cortan esos hilos.
+ */
+function isolatePages(document: PDFDocument) {
+  for (const { node } of document.getPages()) {
+    node.delete(PDFName.of('B'));
+    const annotations = node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+    if (!annotations) continue;
+    for (let index = annotations.size() - 1; index >= 0; index--) {
+      const annotation = annotations.lookup(index);
+      if (!(annotation instanceof PDFDict)) continue;
+      const action = annotation.lookup(PDFName.of('A'));
+      const goesToPage =
+        annotation.has(PDFName.of('Dest')) || (action instanceof PDFDict && action.lookup(PDFName.of('S')) === PDFName.of('GoTo'));
+      if (goesToPage) {
+        annotations.remove(index);
+        continue;
+      }
+      annotation.delete(PDFName.of('P'));
+      if (annotation.lookup(PDFName.of('Subtype')) !== PDFName.of('Widget')) continue;
+      // El campo guarda su valor en un nivel superior que comparte con otras páginas: se copia y se suelta.
+      let parent = annotation.lookup(PDFName.of('Parent'));
+      for (let level = 0; parent instanceof PDFDict && level < 32; level++) {
+        for (const name of INHERITED_BY_FIELDS) {
+          const value = parent.get(name);
+          if (value && !annotation.has(name)) annotation.set(name, value);
+        }
+        parent = parent.lookup(PDFName.of('Parent'));
+      }
+      annotation.delete(PDFName.of('Parent'));
+    }
+  }
+}
+
+/** Crea un PDF por cada lista de páginas (desde 0), en el orden de la lista. */
+export async function extractPages(
+  bytes: Uint8Array,
+  parts: number[][],
+  onProgress: (done: number) => void = () => {},
+): Promise<Uint8Array[]> {
+  const source = await load(bytes);
+  const results: Uint8Array[] = [];
+  try {
+    isolatePages(source);
+    for (const [index, pages] of parts.entries()) {
+      const result = await createDocument();
+      for (const page of await result.copyPages(source, pages)) result.addPage(page);
+      results.push(await result.save({ objectsPerTick: Infinity }));
+      onProgress(index + 1);
+    }
+  } catch {
+    throw new PdfError('damaged');
+  }
+  return results;
+}

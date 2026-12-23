@@ -1,0 +1,34 @@
+---
+import type { Locale } from '../shared/i18n';
+import Base from '../shared/layouts/Base.astro';
+import BackLink from '../shared/layouts/BackLink.astro';
+import ThemePicker from '../shared/theme/ThemePicker.astro';
+import ClearMemory from './ClearMemory';
+import './settings.css';
+import { texts } from './texts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = texts[locale];
+const paths = { es: texts.es.path, en: texts.en.path };
+---
+
+<Base locale={locale} paths={paths} title={`${t.title} | Makits`} description={t.description}>
+  <div class="wrap tool settings">
+    <BackLink locale={locale} />
+    <h1>{t.title}</h1>
+    <section>
+      <ThemePicker locale={locale} />
+      <p class="help">{t.appearanceHelp}</p>
+    </section>
+    <section>
+      <h2>{t.memory}</h2>
+      <p>{t.memoryHelp}</p>
+      <ul>{t.remembered.map((item) => <li>{item}</li>)}</ul>
+      <p>{t.never}</p>
+      <ClearMemory client:load locale={locale} />
+    </section>
+  </div>
+</Base>

@@ -20,6 +20,8 @@
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
+| **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
+| **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
 
 Está en español e inglés, y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando
 más herramientas.
@@ -59,8 +61,9 @@ Antes de la primera prueba en el navegador, ejecuta `npx playwright install chro
 ## Cómo está hecho
 
 [Astro](https://astro.build) genera las páginas estáticas, [React](https://react.dev) da vida a cada
-herramienta y todo está escrito en TypeScript. Los PDF se unen con
-[`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`.
+herramienta y todo está escrito en TypeScript. Los PDF se crean con
+[`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`, y
+sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
 Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
 [Lucide](https://lucide.dev/icons).
 
@@ -75,18 +78,23 @@ src/
 │   │   ├── texts.ts             textos en español e inglés
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
-│   │   ├── processor.ts         lógica, sin nada de interfaz
-│   │   ├── processor.test.ts    prueba de la lógica
-│   │   ├── merge-pdf.e2e.ts     prueba en el navegador
-│   │   └── client.ts, merge.worker.ts   unen los PDF sin congelar la página
+│   │   └── merge-pdf.e2e.ts     prueba en el navegador
 │   ├── colors/
 │   ├── compare-texts/
+│   ├── organize-pdf/
 │   ├── passwords/
+│   ├── split-pdf/
 │   ├── test-data/
+│   │   ├── processor.ts         lógica, sin nada de interfaz
+│   │   ├── processor.test.ts    prueba de la lógica
+│   │   └── ...
 │   └── word-counter/
 ├── catalog/                     portada, listado, filtros y buscador
-├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas y
-│                                funciones comunes
+├── settings/                    página de configuración
+├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas,
+│   │                            memoria y funciones comunes
+│   └── pdf/                     lo que comparten las herramientas de PDF; trabajan en un worker
+│                                para no congelar la página
 ├── assets/                      logo y mascota
 └── pages/                       solo rutas: Astro crea una página por archivo; en/ es el inglés
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
@@ -120,8 +128,17 @@ La paleta es un fondo, una tinta y un color de marca, con una versión clara y o
 `src/shared/styles/tokens.css`. Si cambias `--banda`, cambia también `BAR` en `src/shared/theme/theme.js`,
 que colorea la barra del navegador.
 
-El modo sigue al sistema hasta que alguien elige otro en el pie de página. Esa elección es lo único que
-Makits guarda, y se queda en el navegador.
+El modo sigue al sistema hasta que alguien usa el interruptor de la cabecera. En Configuración se puede
+volver a «Sistema».
+
+### Memoria
+
+Makits recuerda en `localStorage` el modo elegido, las opciones de algunas herramientas y, si está
+activado, el historial de contraseñas, que queda sin cifrar. Los textos y los archivos no se guardan. En
+Configuración se puede borrar todo.
+
+Para que una herramienta recuerde sus opciones, usa `useSaved`, de `src/shared/storage.ts`, en lugar de
+`useState`. Pide una función que revise lo guardado, porque puede ser de una versión anterior.
 
 ### Tamaños de letra
 
@@ -142,13 +159,16 @@ escriben tamaños sueltos en otros estilos: una prueba lo comprueba.
 ### Al publicar
 
 Un worker no hereda la CSP del `<meta>` de la página: obedece las cabeceras de su propio archivo. Por
-eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo ignora, el worker que une
+eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo ignora, el worker de
 los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; para comprobarlas usa
 `npm run build` y luego `npm run serve`.
 
-## Límites de Unir PDF
+## Límites de las herramientas de PDF
 
-- No abre PDF con contraseña.
+- No abren PDF con contraseña.
 - Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.
-- No conserva los marcadores (el índice lateral) de los originales.
+- No se conservan los marcadores (el índice lateral). Al separar u ordenar, tampoco los enlaces internos.
+- Separar no sirve para ocultar información: si el original comparte imágenes o fuentes entre páginas,
+  el archivo nuevo puede llevar algunas que no se ven.
+- En algunos PDF escaneados la miniatura puede salir en blanco. El archivo descargado no cambia.

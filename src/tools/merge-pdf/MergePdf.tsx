@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { downloadBlob, dragHasFiles, isPdf } from '../../shared/files';
 import { formatBytes } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
-import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from './client';
-import type { PdfInfo, PdfProblem } from './processor';
+import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
+import type { PdfInfo, PdfProblem } from '../../shared/pdf/document';
+import { texts as pdfTexts } from '../../shared/pdf/texts';
+import { texts as sharedTexts } from '../../shared/texts';
+import '../../shared/pdf/pdf.css';
 import { texts } from './texts';
 import './merge-pdf.css';
 
@@ -21,7 +24,7 @@ const TONES = 5;
 let nextId = 0;
 
 export default function MergePdf({ locale, initialFiles }: { locale: Locale; initialFiles?: File[] }) {
-  const t = texts[locale];
+  const t = { ...pdfTexts[locale], ...texts[locale] };
   const [items, setItems] = useState<Item[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Blob | null>(null);
@@ -181,12 +184,13 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
 
       {items.length === 0 ? (
         <>
-          <div className="merge-empty">
-            <p>
+          <div className="pdf-empty">
+            <p className="pdf-empty-title">
               <span className="only-mouse">{t.dropHere}</span>
               <span className="only-touch">{t.chooseHere}</span>
             </p>
             {addButton(t.choose, 'button button-primary')}
+            <p>{sharedTexts[locale].privacy}</p>
           </div>
           {failure}
         </>
@@ -245,7 +249,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
                       <span>{t.form}</span>
                     )}
                   </div>
-                  <div className="merge-controls">
+                  <div className="icon-buttons">
                     {([-1, 1] as const).map((step) => (
                       <button
                         key={step}

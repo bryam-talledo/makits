@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { degrees, PDFDocument, PDFName } from '@cantoo/pdf-lib';
-import { inspectPdf, mergePdfs } from './processor';
+import { degrees, PDFDocument, PDFName, PDFPageLeaf, PDFString } from '@cantoo/pdf-lib';
+import { extractPages, inspectPdf, mergePdfs } from './document';
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */
 async function makePdf(widths: number[]): Promise<Uint8Array> {
@@ -86,5 +86,38 @@ describe('inspectPdf', () => {
     ['cortado a la mitad', async () => (await makePdf([1, 2, 3])).slice(0, 300)],
   ])('rechaza un archivo %s', async (_, bytes) => {
     await expect(inspectPdf(await bytes())).rejects.toMatchObject({ problem: 'damaged' });
+  });
+});
+
+describe('extractPages', () => {
+  it('crea un PDF por parte, con las páginas en el orden pedido', async () => {
+    const parts = await extractPages(await makePdf([101, 102, 103, 104]), [[2, 0], [3]]);
+    expect(await Promise.all(parts.map(widthsOf))).toEqual([[103, 101], [104]]);
+  });
+
+  it('no se lleva escondidas las páginas que quedaron fuera', async () => {
+    const document = await PDFDocument.create();
+    const [first, second] = [document.addPage([101, 400]), document.addPage([102, 400])];
+    second.drawText('Secreto');
+    const link = (extra: object) =>
+      document.context.register(document.context.obj({ Type: 'Annot', Subtype: 'Link', Rect: [0, 0, 9, 9], P: second.ref, ...extra }));
+    first.node.set(
+      PDFName.of('Annots'),
+      document.context.obj([
+        link({ Dest: [second.ref, 'Fit'] }),
+        link({ A: { S: 'GoTo', D: [second.ref, 'Fit'] } }),
+        link({ A: { S: 'URI', URI: PDFString.of('https://example.com') } }),
+      ]),
+    );
+    const field = document.getForm().createTextField('nombre');
+    field.addToPage(first);
+    field.addToPage(second);
+
+    const [bytes] = await extractPages(await document.save(), [[0]]);
+    const result = await PDFDocument.load(bytes!);
+    const leaves = result.context.enumerateIndirectObjects().filter(([, object]) => object instanceof PDFPageLeaf);
+    expect(leaves).toHaveLength(1);
+    // Se conservan el enlace a la web y el campo.
+    expect(result.getPage(0).node.Annots()!.size()).toBe(2);
   });
 });

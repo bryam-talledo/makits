@@ -11,6 +11,9 @@ export const pages = [
   ['/comparar-textos/', '/en/compare-texts/'],
   ['/generar-contrasenas/', '/en/password-generator/'],
   ['/convertir-colores/', '/en/color-converter/'],
+  ['/separar-pdf/', '/en/split-pdf/'],
+  ['/ordenar-pdf/', '/en/organize-pdf/'],
+  ['/configuracion/', '/en/settings/'],
 ] as const;
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */
