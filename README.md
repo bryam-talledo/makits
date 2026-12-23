@@ -42,7 +42,7 @@ Necesitas [Node.js](https://nodejs.org) 22.23.4 o posterior.
 ```sh
 git clone https://github.com/bryamjesus/makits.git
 cd makits
-npm install
+npm ci
 npm run dev
 ```
 
@@ -58,6 +58,12 @@ Abre <http://localhost:4321>.
 | `npm run test:e2e` | Probar en el navegador las funciones, la privacidad y el uso sin conexión. |
 
 Antes de la primera prueba en el navegador, ejecuta `npx playwright install chromium`.
+
+### Librerías
+
+Las versiones son exactas, sin `^`, y `package-lock.json` fija también las que traen las demás. `npm ci` instala
+justo esas. Ninguna se actualiza sola, tampoco para corregir una falla: revisa de vez en cuando con `npm audit` y
+`npm outdated`, y sube una por una con `npm install nombre@versión`, leyendo sus cambios y corriendo las pruebas.
 
 ## Cómo está hecho
 
