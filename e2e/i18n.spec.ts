@@ -38,6 +38,26 @@ test('el idioma elegido se mantiene al retroceder, avanzar y volver otro día', 
   await expect(other).toHaveURL('/contar-palabras/');
 });
 
+test('Configuración vuelve en el idioma elegido después en la portada', async ({ page }) => {
+  await page.goto('/configuracion/');
+  await page.locator('header a[href="/"]:visible').first().click();
+  await expect(page).toHaveURL('/');
+  await chooseLanguage(page, 'English');
+  await expect(page).toHaveURL('/en/');
+  await page.goBack();
+  await expect(page).toHaveURL('/en/settings/');
+});
+
+test('una página que el navegador guardó viva también cambia de idioma al volver', async ({ page }) => {
+  await page.goto('/configuracion/');
+  // Playwright desactiva esa caché: se imita el aviso que da el navegador al restaurarla.
+  await page.evaluate(() => {
+    localStorage.setItem('makits-language', '"en"');
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(page).toHaveURL('/en/settings/');
+});
+
 test('sin haber elegido, manda el idioma de la dirección', async ({ page }) => {
   await page.goto('/fr/');
   await expect(page).toHaveURL('/fr/');
