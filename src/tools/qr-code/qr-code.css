@@ -1,23 +1,24 @@
-/* Móvil: lo que se escribe y debajo el código. Con sitio, uno al lado del otro */
-.qr { display: grid; gap: 1.5rem; }
+/* Una sola columna centrada: lo que se escribe y, debajo, el código a lo grande */
+.qr { display: grid; gap: 1.5rem; max-width: 44rem; margin-inline: auto; }
 .qr .action-bar { margin-top: 0; }
-.qr-options { display: grid; align-content: start; gap: 1.5rem; }
+.qr-options { display: grid; gap: 1.5rem; }
 .qr textarea { display: block; width: 100%; padding: 0.75rem 1rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); resize: vertical; }
 .qr .field { width: 100%; }
-.qr-stage { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border: var(--trazo); border-radius: var(--mano); background: var(--marca-suave); text-align: center; }
+/* Casi todo el ancho, pero entero a la vista: así se puede escanear sin mover la página */
+.qr-stage { display: grid; place-items: center; width: min(100%, max(18rem, 85svh)); margin-inline: auto; aspect-ratio: 1; overflow: hidden; border: var(--trazo); border-radius: var(--mano); background: var(--marca-suave); text-align: center; }
 .qr-stage > p { max-width: 24ch; padding: 1rem; color: var(--gris); }
+.qr-stage.is-flat, .qr-stage.is-city { border: 0; border-radius: 0; background: none; }
 /* Blanco también en modo oscuro: muchos lectores no entienden un código invertido */
-.qr-stage.is-flat:has(svg) { background: #ffffff; }
+.qr-stage.is-flat { background: #ffffff; }
 .qr-stage svg, .qr-stage canvas { width: 100%; height: 100%; }
 .qr-stage canvas { display: block; }
 /* A los lados gira; hacia arriba y abajo, la página se sigue moviendo */
 .qr-movable { cursor: grab; touch-action: pan-y; }
 .qr-movable:active { cursor: grabbing; }
-.qr-move { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; }
-.qr-move .help { flex: 1 1 12rem; margin: 0; }
+.qr-move { display: grid; justify-items: center; gap: 0.5rem; margin-top: 1rem; text-align: center; }
+.qr-result > .help { text-align: center; }
+.qr-move .help { margin: 0; }
 
-@container (width >= 52rem) {
-  .qr { grid-template: auto 1fr / minmax(0, 1fr) 26rem; column-gap: 3rem; }
-  .qr-result { grid-area: 1 / 2 / span 2; }
-  .qr .action-bar { align-self: start; }
+@container (width >= 40rem) {
+  .qr .actions { justify-content: center; }
 }

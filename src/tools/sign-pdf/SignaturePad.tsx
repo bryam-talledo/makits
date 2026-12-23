@@ -39,11 +39,9 @@ export default function SignaturePad({ locale, onDone }: { locale: Locale; onDon
     return [(clientX - left) / width, (clientY - top) / width];
   }
 
-  async function finish(work: Promise<Signature | null>, empty: string) {
-    setError('');
-    const signature = await work.catch(() => null);
+  function finish(signature: Signature | null) {
+    setError(signature ? '' : t.photoFailed);
     if (signature) onDone(signature);
-    else setError(empty);
   }
 
   return (
@@ -80,13 +78,13 @@ export default function SignaturePad({ locale, onDone }: { locale: Locale; onDon
           type="button"
           className="button button-primary"
           disabled={!strokes.length}
-          onClick={() => void finish(signatureFromStrokes(strokes, inks[ink]), t.photoFailed)}
+          onClick={() => finish(signatureFromStrokes(strokes, inks[ink]))}
         >
           {t.use}
         </button>
         <button type="button" className="button" onClick={() => picker.current?.click()}>{t.photo}</button>
       </div>
-      <FilePicker ref={picker} accept="image/*" onFiles={([file]) => file && void finish(signatureFromPhoto(file), t.photoFailed)} />
+      <FilePicker ref={picker} accept="image/*" onFiles={([file]) => file && void signatureFromPhoto(file).catch(() => null).then(finish)} />
       <ErrorNotice>{error}</ErrorNotice>
       <p className="help">{t.photoHelp}</p>
     </div>

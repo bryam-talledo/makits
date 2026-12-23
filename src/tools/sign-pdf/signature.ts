@@ -1,4 +1,4 @@
-import { encode, shrink } from '../../shared/image/canvas';
+import { shrink } from '../../shared/image/canvas';
 import { boundsOf, inkBounds, keepInk, type Stroke } from './processor';
 
 /** Una firma lista para usar: PNG transparente y sin márgenes. */
@@ -34,12 +34,14 @@ export function drawStrokes(context: CanvasRenderingContext2D, strokes: Stroke[]
   }
 }
 
-async function finish(canvas: HTMLCanvasElement): Promise<Signature> {
-  const blob = await encode(canvas, 'image/png');
-  return { url: canvas.toDataURL('image/png'), bytes: new Uint8Array(await blob.arrayBuffer()), ratio: canvas.height / canvas.width };
+// Sin `toBlob`: con el equipo ocupado puede tardar segundos en empezar, y el botón parecería no responder.
+function finish(canvas: HTMLCanvasElement): Signature {
+  const url = canvas.toDataURL('image/png');
+  const bytes = Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (character) => character.charCodeAt(0));
+  return { url, bytes, ratio: canvas.height / canvas.width };
 }
 
-export async function signatureFromStrokes(strokes: Stroke[], color: string): Promise<Signature | null> {
+export function signatureFromStrokes(strokes: Stroke[], color: string): Signature | null {
   const bounds = boundsOf(strokes.flat());
   if (!bounds) return null;
   const canvas = document.createElement('canvas');

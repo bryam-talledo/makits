@@ -4,15 +4,15 @@ import type { Locale } from '../../shared/i18n';
 import { encode } from '../../shared/image/canvas';
 import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
+import { buildCity } from './city';
+import CityView from './CityView';
 import { encodeQr, type Matrix } from './encoder';
-import { buildMaki } from './maki';
-import MakiView from './MakiView';
 import { contents, isDense, MARGIN, pathOf, toSvg, wifiText, type Content } from './processor';
 import { openScene, SIDE, type View } from './scene';
 import { texts } from './texts';
 import './qr-code.css';
 
-const looks = ['flat', 'maki'] as const;
+const looks = ['flat', 'city'] as const;
 type Look = (typeof looks)[number];
 
 interface Options {
@@ -39,11 +39,11 @@ async function flatImage(matrix: Matrix): Promise<Blob> {
   return encode(canvas, 'image/png');
 }
 
-async function makiImage(matrix: Matrix, view: View): Promise<Blob> {
+async function cityImage(matrix: Matrix, view: View): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = DOWNLOAD;
   const scene = openScene(canvas);
-  scene?.show(buildMaki(matrix));
+  scene?.show(buildCity(matrix));
   scene?.draw(view);
   const image = encode(canvas, 'image/png');
   return image.finally(() => scene?.close());
@@ -64,7 +64,7 @@ export default function QrCode({ locale }: { locale: Locale }) {
   const look = no3d ? 'flat' : chosen;
 
   async function download() {
-    downloadBlob(look === 'flat' ? await flatImage(matrix!) : await makiImage(matrix!, view.current), `${t.fileName}.png`);
+    downloadBlob(look === 'flat' ? await flatImage(matrix!) : await cityImage(matrix!, view.current), `${t.fileName}.png`);
   }
 
   return (
@@ -100,7 +100,7 @@ export default function QrCode({ locale }: { locale: Locale }) {
       </div>
 
       <div className="qr-result">
-        <div className={`qr-stage is-${look}`}>
+        <div className={`qr-stage${matrix ? ` is-${look}` : ''}`}>
           {!matrix ? (
             <p>{value ? t.tooLong : t.empty}</p>
           ) : look === 'flat' ? (
@@ -108,10 +108,10 @@ export default function QrCode({ locale }: { locale: Locale }) {
               <path d={pathOf(matrix)} />
             </svg>
           ) : (
-            <MakiView matrix={matrix} fromTop={fromTop} label={fromTop ? t.topLabel : t.sideLabel} onView={(next) => (view.current = next)} onFail={() => setNo3d(true)} />
+            <CityView matrix={matrix} fromTop={fromTop} label={fromTop ? t.topLabel : t.sideLabel} onView={(next) => (view.current = next)} onFail={() => setNo3d(true)} />
           )}
         </div>
-        {matrix && look === 'maki' && (
+        {matrix && look === 'city' && (
           <div className="qr-move">
             <button type="button" className="button" onClick={() => setFromTop(!fromTop)}>{fromTop ? t.toSide : t.toTop}</button>
             <p className="help">{fromTop ? t.topHelp : t.sideHelp}</p>

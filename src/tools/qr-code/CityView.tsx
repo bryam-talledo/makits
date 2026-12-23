@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Matrix } from './encoder';
-import { buildMaki } from './maki';
-import { between, openScene, SIDE, TOP, type Scene, type View } from './scene';
+import { buildCity } from './city';
+import { between, MAX_TILT, openScene, SIDE, TOP, type Scene, type View } from './scene';
 
 const DURATION = 1100;
-const TILTS = [12, 70] as const;
+const MIN_TILT = 12;
 
-/** El maki en 3D. Se gira arrastrando y `fromTop` lleva la mirada justo arriba, donde se lee el código. */
-export default function MakiView({
+/** La ciudad en 3D. Se gira arrastrando y `fromTop` lleva la mirada justo arriba, donde se lee el código. */
+export default function CityView({
   matrix,
   fromTop,
   label,
@@ -24,10 +24,12 @@ export default function MakiView({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<Scene | null>(null);
-  const maki = useMemo(() => buildMaki(matrix), [matrix]);
+  const city = useMemo(() => buildCity(matrix), [matrix]);
   const view = useRef<View>(fromTop ? TOP : SIDE);
   const grabbed = useRef<{ x: number; y: number; view: View } | null>(null);
-  const [settled, setSettled] = useState(true);
+  /** Dónde terminó de llegar la cámara: null mientras se mueve. */
+  const [arrived, setArrived] = useState<boolean | null>(fromTop);
+  const settled = arrived === fromTop;
 
   const look = (next: View) => {
     view.current = next;
@@ -51,7 +53,7 @@ export default function MakiView({
   useEffect(() => {
     if (!scene) return;
     const element = canvas.current!;
-    scene.show(maki);
+    scene.show(city);
     const fit = () => {
       const side = Math.round(element.clientWidth * Math.max(1, devicePixelRatio));
       if (element.width !== side) element.width = element.height = side;
@@ -61,15 +63,18 @@ export default function MakiView({
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [scene, maki]);
+  }, [scene, city]);
 
   useEffect(() => {
     if (!scene) return;
     const target = fromTop ? TOP : SIDE;
     const from = { ...view.current, turn: ((((view.current.turn + 180) % 360) + 360) % 360) - 180 };
-    if (from.turn === target.turn && from.tilt === target.tilt) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return look(target);
-    setSettled(false);
+    if (from.turn === target.turn && from.tilt === target.tilt) return setArrived(fromTop);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      look(target);
+      return setArrived(fromTop);
+    }
+    setArrived(null);
     let frame = 0;
     let start = 0;
     const step = (now: number) => {
@@ -77,7 +82,7 @@ export default function MakiView({
       const progress = Math.min(1, (now - start) / DURATION);
       look(between(from, target, progress));
       if (progress < 1) frame = requestAnimationFrame(step);
-      else setSettled(true);
+      else setArrived(fromTop);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
@@ -99,8 +104,8 @@ export default function MakiView({
         if (!grabbed.current) return;
         const { x, y, view: from } = grabbed.current;
         look({
-          turn: from.turn - (event.clientX - x) * 0.5,
-          tilt: Math.max(TILTS[0], Math.min(TILTS[1], from.tilt + (event.clientY - y) * 0.3)),
+          turn: from.turn + (event.clientX - x) * 0.5,
+          tilt: Math.max(MIN_TILT, Math.min(MAX_TILT, from.tilt + (event.clientY - y) * 0.3)),
         });
       }}
       onPointerUp={() => (grabbed.current = null)}

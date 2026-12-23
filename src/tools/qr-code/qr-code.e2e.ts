@@ -42,23 +42,47 @@ test('crea el código de un enlace y lo descarga', async ({ page }) => {
   expect(String(await contentOf(await event))).toMatch(/^<svg .*<\/svg>$/);
 });
 
-test('el maki en 3D enseña el mismo código visto desde arriba', async ({ page }) => {
+test('la ciudad en 3D enseña el mismo código vista desde arriba', async ({ page }) => {
   await page.getByLabel('Tu enlace o texto').fill(LINK);
-  await page.getByLabel('Maki en 3D').check();
-  await expect(page.getByRole('img', { name: 'Un maki en 3D visto de lado' })).toBeVisible();
+  await page.getByLabel('Ciudad en 3D').check();
+  await expect(page.getByRole('img', { name: 'Una ciudad en 3D vista de lado' })).toBeVisible();
   await page.getByRole('button', { name: 'Ver desde arriba' }).click();
-  await expect(page.getByRole('img', { name: 'El maki visto desde arriba' })).toHaveAttribute('data-settled', 'true');
+  await expect(page.getByRole('img', { name: 'La ciudad vista desde arriba' })).toHaveAttribute('data-settled', 'true');
   const event = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar imagen' }).click();
-
   const matrix = encodeQr(LINK)!;
-  // Del borde de la imagen al código hay arroz, alga y plato: se mide en cuadritos.
-  const plate = Math.ceil((matrix.length / 2) * Math.SQRT2 + 2.5) + 5;
-  const margin = (plate + 0.5) * 1.04 - matrix.length / 2;
-  expect(await modulesIn(page, await contentOf(await event), matrix.length, margin)).toEqual(matrix);
+  expect(await modulesIn(page, await contentOf(await event), matrix.length, 4)).toEqual(matrix);
 
   await page.getByRole('button', { name: 'Ver de lado' }).click();
-  await expect(page.getByRole('img', { name: 'Un maki en 3D visto de lado' })).toHaveAttribute('data-settled', 'true');
+  await expect(page.getByRole('img', { name: 'Una ciudad en 3D vista de lado' })).toHaveAttribute('data-settled', 'true');
+});
+
+test('la ciudad gira hacia donde se arrastra', async ({ page }) => {
+  await page.getByLabel('Tu enlace o texto').fill(LINK);
+  await page.getByLabel('Ciudad en 3D').check();
+  /** Dónde queda la esquina del suelo más cercana: de 0 a 1, de izquierda a derecha. La descarga sale como se está viendo. */
+  const nearest = async () => {
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Descargar imagen' }).click();
+    return page.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(data)]));
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      const last = pixels.findLastIndex((value, index) => index % 4 === 3 && value > 128);
+      return (((last - 3) / 4) % bitmap.width) / bitmap.width;
+    }, [...(await contentOf(await event))]);
+  };
+  const before = await nearest();
+  const city = page.getByRole('img', { name: 'Una ciudad en 3D vista de lado' });
+  await city.scrollIntoViewIfNeeded();
+  const box = (await city.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 3];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 40, y);
+  await page.mouse.up();
+  expect(await nearest()).toBeGreaterThan(before + 0.05);
 });
 
 test('crea el código de una red wifi', async ({ page }) => {
@@ -86,14 +110,14 @@ test('sin 3D en el navegador, queda el código normal', async ({ page }) => {
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByLabel('Tu enlace o texto').fill('hola');
-  await page.getByLabel('Maki en 3D').click();
+  await page.getByLabel('Ciudad en 3D').click();
   await expect(page.getByText('Tu navegador no puede dibujar en 3D ahora mismo.')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
 });
 
 test('nada se desborda y todo se puede tocar', async ({ page }) => {
   await page.getByLabel('Tu enlace o texto').fill(LINK);
-  await page.getByLabel('Maki en 3D').check();
+  await page.getByLabel('Ciudad en 3D').check();
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 640 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `a ${width}`).toBeLessThanOrEqual(0);

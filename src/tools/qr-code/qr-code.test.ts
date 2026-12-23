@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { buildCity } from './city';
 import { encodeQr, multiply } from './encoder';
-import { buildMaki } from './maki';
-import { toSvg, wifiText } from './processor';
-import { between, SIDE, TOP } from './scene';
+import { MARGIN, toSvg, wifiText } from './processor';
+import { between, reach, SIDE, TOP } from './scene';
 
 /** Comprobado con un lector de códigos QR independiente (jsQR), que lee «https://makits.netlify.app/». */
 const KNOWN = `
@@ -66,33 +66,39 @@ describe('wifiText', () => {
   });
 });
 
-describe('buildMaki', () => {
+describe('buildCity', () => {
   const light = ([red, green, blue]: number[]) => 0.3 * red! + 0.59 * green! + 0.11 * blue!;
 
-  it('visto desde arriba es el código, con su margen claro', () => {
+  it('vista desde arriba es el código, con su margen claro', () => {
     for (const text of ['hola', 'x'.repeat(400)]) {
       const matrix = encodeQr(text)!;
-      const { boxes } = buildMaki(matrix);
-      const top = new Map<string, (typeof boxes)[number]>();
-      for (const box of boxes) {
-        const key = `${box.x},${box.z}`;
-        const current = top.get(key);
-        // La cara va pegada por delante de la pared: no tapa nada desde arriba.
-        if (box.depth === 1 && (!current || box.y + box.height > current.y + current.height)) top.set(key, box);
-      }
-      const offset = (matrix.length - 1) / 2;
-      for (let y = -4; y < matrix.length + 4; y++) {
-        for (let x = -4; x < matrix.length + 4; x++) {
-          const color = light(top.get(`${x - offset},${y - offset}`)!.color);
-          const corner = (x < 0 || x >= matrix.length) && (y < 0 || y >= matrix.length);
-          if (matrix[y]?.[x]) expect(color).toBeLessThan(0.45);
-          else if (!corner) expect(color).toBeGreaterThan(0.9);
+      const { boxes, half } = buildCity(matrix);
+      expect(half * 2).toBe(matrix.length + MARGIN * 2);
+      for (let y = -MARGIN; y < matrix.length + MARGIN; y++) {
+        for (let x = -MARGIN; x < matrix.length + MARGIN; x++) {
+          const [left, top] = [x + MARGIN + 0.5 - half, y + MARGIN + 0.5 - half];
+          const above = boxes.filter((box) => Math.abs(box.x - left) < box.width / 2 && Math.abs(box.z - top) < box.depth / 2);
+          const highest = above.reduce((best, box) => (box.y + box.height > best.y + best.height ? box : best));
+          if (matrix[y]?.[x]) expect(light(highest.roof)).toBeLessThan(0.3);
+          else expect(light(highest.roof)).toBeGreaterThan(0.9);
         }
       }
     }
   });
 
-  it('es siempre igual para el mismo código', () => expect(buildMaki(encodeQr('hola')!)).toEqual(buildMaki(encodeQr('hola')!)));
+  it('ningún edificio se sale de sus cuadritos', () => {
+    const matrix = encodeQr('https://makits.netlify.app/')!;
+    const covered = buildCity(matrix).boxes.filter((box) => box.y === 0).reduce((sum, box) => sum + box.width * box.depth, 0);
+    expect(covered).toBe(matrix.flat().filter(Boolean).length);
+  });
+
+  it('es siempre igual para el mismo código', () => expect(buildCity(encodeQr('hola')!)).toEqual(buildCity(encodeQr('hola')!)));
+
+  it('desde arriba llena la imagen, y al girarla no cambia de tamaño', () => {
+    const city = buildCity(encodeQr('hola')!);
+    expect(reach(city, TOP)).toBeCloseTo(city.half);
+    expect(reach(city, { ...SIDE, turn: 100 })).toBe(reach(city, SIDE));
+  });
 });
 
 it('la cámara va de un sitio a otro sin pasarse', () => {
