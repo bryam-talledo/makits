@@ -277,14 +277,14 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
             </div>
           )}
 
-          <p className="tools-open" id="abrir-archivo">
-            {t.haveFile}{' '}
-            <button type="button" className="link" onClick={() => picker.current?.click()}>
-              {t.openFile}
-            </button>{' '}
-            {t.openFileEnd}
-          </p>
-          {error && <p className="notice-error" role="alert">{error}</p>}
+          <div className="tools-open" id="abrir-archivo">
+            <div>
+              <h3>{t.unsure}</h3>
+              <p>{t.unsureHelp}</p>
+              {error && <p className="notice-error" role="alert">{error}</p>}
+            </div>
+            <button type="button" className="button" onClick={() => picker.current?.click()}>{t.openFile}</button>
+          </div>
           <input
             ref={picker}
             type="file"

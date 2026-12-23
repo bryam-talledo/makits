@@ -2,7 +2,7 @@ import { plural } from '../../shared/format';
 import type { Localized } from '../../shared/i18n';
 
 const es = {
-  fileName: 'pdf-unido.pdf',
+  suffix: 'unido',
   onlyPdf: 'Aquí solo se pueden unir archivos PDF.',
   skipped: (count: number) =>
     `Se añadieron solo los PDF. ${plural('es', count, 'archivo quedó', 'archivos quedaron')} fuera.`,
@@ -28,7 +28,7 @@ const es = {
 };
 
 const en: typeof es = {
-  fileName: 'merged.pdf',
+  suffix: 'merged',
   onlyPdf: 'Only PDF files can be merged here.',
   skipped: (count) => `Only the PDFs were added. ${plural('en', count, 'file was', 'files were')} left out.`,
   mergeFailed: 'The merge could not be completed. Try fewer or smaller files.',
@@ -53,7 +53,7 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  fileName: 'pdf-unido.pdf',
+  suffix: 'unido',
   onlyPdf: 'Aqui só é possível juntar arquivos PDF.',
   skipped: (count) => `Só os PDFs foram adicionados. ${plural('pt', count, 'arquivo ficou', 'arquivos ficaram')} de fora.`,
   mergeFailed: 'Não foi possível concluir a união. Tente com menos arquivos ou com arquivos mais leves.',
@@ -78,7 +78,7 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  fileName: 'pdf-fusionne.pdf',
+  suffix: 'fusionne',
   onlyPdf: 'Seuls les fichiers PDF peuvent être fusionnés ici.',
   skipped: (count) => `Seuls les PDF ont été ajoutés. ${plural('fr', count, 'fichier a été ignoré', 'fichiers ont été ignorés')}.`,
   mergeFailed: 'La fusion n’a pas pu aboutir. Essayez avec moins de fichiers ou des fichiers plus légers.',
@@ -103,7 +103,7 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  fileName: 'zusammengefuegt.pdf',
+  suffix: 'zusammengefuegt',
   onlyPdf: 'Hier lassen sich nur PDF-Dateien zusammenfügen.',
   skipped: (count) => `Nur die PDFs wurden hinzugefügt. ${plural('de', count, 'Datei wurde', 'Dateien wurden')} ausgelassen.`,
   mergeFailed: 'Das Zusammenfügen hat nicht geklappt. Versuche es mit weniger oder kleineren Dateien.',
@@ -128,7 +128,7 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  fileName: 'pdf-unito.pdf',
+  suffix: 'unito',
   onlyPdf: 'Qui si possono unire solo file PDF.',
   skipped: (count) => `Sono stati aggiunti solo i PDF. ${plural('it', count, 'file è rimasto', 'file sono rimasti')} fuori.`,
   mergeFailed: 'Non è stato possibile completare l’unione. Prova con meno file o con file più leggeri.',

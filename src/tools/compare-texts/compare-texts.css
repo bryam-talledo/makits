@@ -53,6 +53,9 @@
 .compare-steps { align-items: center; }
 .compare-steps span { margin-left: 0.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+.compare-bar .compare-download { margin-left: auto; }
+.compare > .compare-download { width: 100%; margin-bottom: 1.25rem; }
+
 .compare-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; margin-top: 0.5rem; }
 .compare-end .help { flex: 1 1 20rem; }
 .compare-end .link { min-height: var(--toque); }

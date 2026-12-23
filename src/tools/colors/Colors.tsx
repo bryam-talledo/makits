@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { formatColor, formats, toHex, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
 import { load, save } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
-import { formatColor, formats, parseColor, toHex, type Rgb } from './processor';
+import { parseColor } from './processor';
 import { texts } from './texts';
 import './colors.css';
 

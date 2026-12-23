@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { downloadBlob, dragHasFiles, isPdf } from '../../shared/files';
+import { downloadBlob, dragHasFiles, isPdf, withoutExtension } from '../../shared/files';
 import { formatBytes } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
@@ -53,6 +53,8 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
   const reading = items.some((item) => !item.info && !item.problem);
   const blocked = items.some((item) => item.problem);
   const pages = usable.reduce((total, item) => total + item.info!.pages, 0);
+  /** El del primer archivo de la lista, más la acción. */
+  const fileName = items[0] ? `${withoutExtension(items[0].file.name)}-${t.suffix}.pdf` : '';
   const ready = items.length >= 2 && !reading && !blocked;
 
   /** Cualquier cambio en la lista deja obsoleto el PDF ya generado. */
@@ -125,7 +127,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     try {
       const blob = await mergeFiles(items.map((item) => item.file), controller.signal, setProgress);
       setResult(blob);
-      downloadBlob(blob, t.fileName);
+      downloadBlob(blob, fileName);
     } catch {
       if (!controller.signal.aborted) {
         setError(t.mergeFailed);
@@ -299,7 +301,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             {result && (
               <p className="notice notice-done" role="status">
                 <span>{t.done}: {t.pages(pages)}, {formatBytes(locale, result.size)}.</span>
-                <button type="button" className="link" onClick={() => downloadBlob(result, t.fileName)}>
+                <button type="button" className="link" onClick={() => downloadBlob(result, fileName)}>
                   {t.downloadAgain}
                 </button>
               </p>

@@ -25,7 +25,7 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const ranges = parseRanges(text, pdf.pages);
   const chosen = pagesOf(ranges ?? []);
   const selected = new Set(chosen);
-  const parts = toParts(ranges ?? [], mode, pdf.name, t.pagesSuffix, pdf.pages);
+  const parts = toParts(ranges ?? [], mode, `${pdf.name}-${t.suffix}`, pdf.pages);
   const numbers = Array.from({ length: pdf.pages }, (_, index) => index + 1);
 
   function toggle(page: number) {
@@ -90,7 +90,7 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         locale={locale}
         file={pdf.file}
         parts={parts}
-        fileName={parts.length > 1 ? `${pdf.name}-${t.zipSuffix}.zip` : (parts[0]?.name ?? '')}
+        fileName={parts.length > 1 ? `${pdf.name}-${t.suffix}.zip` : (parts[0]?.name ?? '')}
         label={t.separate(parts.length)}
         done={t.done(parts.length)}
         disabled={!parts.length}

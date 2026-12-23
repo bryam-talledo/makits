@@ -5,13 +5,26 @@ import { compareTexts } from '../tools/compare-texts/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
+import { photoColors } from '../tools/photo-colors/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
 import { testData } from '../tools/test-data/tool';
+import { transformText } from '../tools/transform-text/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { texts } from './texts';
 
 /** De aquí salen el listado, los filtros y el buscador. */
-export const tools: Tool[] = [wordCounter, compareTexts, testData, passwords, colors, mergePdf, splitPdf, organizePdf];
+export const tools: Tool[] = [
+  wordCounter,
+  compareTexts,
+  transformText,
+  testData,
+  passwords,
+  colors,
+  photoColors,
+  mergePdf,
+  splitPdf,
+  organizePdf,
+];
 
 const normalize = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');

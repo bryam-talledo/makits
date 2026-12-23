@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const before = (page: Page) => page.getByRole('textbox', { name: 'Texto original' });
@@ -90,6 +91,27 @@ test('abre archivos de texto y explica por qué rechaza los demás', async ({ pa
   await expect(after(page)).toHaveValue('id,ciudad\n1,Junín');
   await choose('Texto cambiado', file('c.txt', 'id,ciudad\n1,Lima'));
   await expect(page.getByText('Los dos textos son iguales')).toBeVisible();
+});
+
+test('descarga las diferencias en el formato de Git', async ({ page }) => {
+  const download = async () => {
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Descargar diferencias' }).click();
+    const file = await event;
+    return { name: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
+  };
+  await before(page).fill('uno\ndos\n');
+  await expect(page.getByRole('button', { name: 'Descargar diferencias' })).toHaveCount(0);
+  await after(page).fill('uno\ntrés\n');
+  expect(await download()).toEqual({
+    name: 'diferencias.diff',
+    text: '--- a/texto.txt\n+++ b/texto.txt\n@@ -1,2 +1,2 @@\n uno\n-dos\n+trés\n',
+  });
+  await page.locator('input[type=file]').setInputFiles([file('datos.csv', 'a\n'), file('nuevo.csv', 'b\n')]);
+  await expect(page.locator('.compare-foot span')).toHaveText(['datos.csv', 'nuevo.csv']);
+  const { name, text } = await download();
+  expect(name).toBe('datos-diferencias.diff');
+  expect(text).toMatch(/^--- a\/datos\.csv\n\+\+\+ b\/nuevo\.csv\n/);
 });
 
 test('salta de una diferencia a otra en las dos cajas', async ({ page, isMobile }) => {

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Request } from '@playwright/test';
 import { pdf, widthsOf } from './helpers';
 
@@ -18,6 +19,18 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByRole('textbox', { name: 'Texto original' }).fill(SECRET);
   await page.getByRole('textbox', { name: 'Texto cambiado' }).fill(`${SECRET} más`);
   await expect(page.locator('.compare-pane ins')).toBeVisible();
+
+  await page.goto('/transformar-texto/');
+  await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
+  await expect(page.getByLabel('Resultado')).toHaveValue(`Hola ${SECRET}`);
+
+  await page.goto('/colores-de-una-foto/');
+  await page.setInputFiles('input[type=file]', {
+    name: `${SECRET}.png`,
+    mimeType: 'image/png',
+    buffer: await readFile('public/favicon.png'),
+  });
+  await expect(page.locator('.photo-code').first()).toBeVisible();
 
   await page.goto('/generar-contrasenas/');
   await expect(page.locator('.password-value')).not.toBeEmpty();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { dragHasFiles, isPdf } from '../files';
+import { dragHasFiles, isPdf, withoutExtension } from '../files';
 import type { Locale } from '../i18n';
 import { texts as sharedTexts } from '../texts';
 import { discardWorker, inspectFiles, prepareWorker } from './client';
@@ -144,7 +144,7 @@ export default function OnePdf({
       {/* La clave reinicia la herramienta al cambiar de archivo */}
       {opened && (
         <div key={opened.id}>
-          {children({ file: opened.file, name: opened.file.name.replace(/\.pdf$/i, ''), pages: opened.info.pages, preview })}
+          {children({ file: opened.file, name: withoutExtension(opened.file.name), pages: opened.info.pages, preview })}
         </div>
       )}
     </div>

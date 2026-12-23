@@ -1,13 +1,14 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { dragHasFiles } from '../../shared/files';
+import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import Differences from './Differences';
 import Pane from './Pane';
 import { compareTexts, toSegments, type SideName } from './processor';
 import { decodeText, MAX_FILE_BYTES } from './read-text';
 import { texts } from './texts';
+import { toUnifiedDiff } from './unified-diff';
 import './compare-texts.css';
 
 interface Source {
@@ -131,6 +132,18 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
     put(changes);
   }
 
+  function downloadDiff() {
+    // Con un solo archivo abierto, el otro texto es otra versión suya.
+    const names = { before: before.file || after.file || t.textFile, after: after.file || before.file || t.textFile };
+    const opened = before.file || after.file;
+    const blob = new Blob([toUnifiedDiff(result!, names)], { type: 'text/x-diff;charset=utf-8' });
+    downloadBlob(blob, `${opened ? `${withoutExtension(opened)}-` : ''}${t.diffFile}.diff`);
+  }
+
+  const download = differences > 0 && (
+    <button type="button" className="button compare-download" onClick={downloadDiff}>{t.download}</button>
+  );
+
   return (
     <div
       className="compare"
@@ -214,7 +227,10 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
             <span role="status">{current !== null && t.position(current + 1, differences)}</span>
           </div>
         )}
+        {!narrow && download}
       </div>
+      {/* En el celular no cabe en la barra, que acompaña mientras se recorre la lista */}
+      {narrow && download}
       {narrow && differences > 0 && <Differences locale={locale} result={result!} current={current} />}
       <div className="compare-end">
         <p className="help">{t.files}</p>

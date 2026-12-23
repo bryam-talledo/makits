@@ -16,7 +16,7 @@ test('separa las páginas tocadas o escritas en un solo PDF', async ({ page }) =
 
   let download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Separar y descargar' }).click();
-  expect((await download).suggestedFilename()).toBe('tesis-paginas.pdf');
+  expect((await download).suggestedFilename()).toBe('tesis-separado.pdf');
   expect(await widthsOf(await download)).toEqual([101, 102, 105]);
   await expect(page.getByText('PDF listo')).toBeVisible();
 
@@ -38,8 +38,8 @@ test('separa en varios PDF dentro de un ZIP', async ({ page }) => {
   const download = await event;
   expect(download.suggestedFilename()).toBe('tesis-separado.zip');
   const files = unzipSync(await readFile(await download.path()));
-  expect(Object.keys(files)).toEqual(['tesis-1-2.pdf', 'tesis-3-5.pdf']);
-  expect((await PDFDocument.load(files['tesis-3-5.pdf']!)).getPages().map((item) => item.getWidth())).toEqual([103, 104, 105]);
+  expect(Object.keys(files)).toEqual(['tesis-separado-1-2.pdf', 'tesis-separado-3-5.pdf']);
+  expect((await PDFDocument.load(files['tesis-separado-3-5.pdf']!)).getPages().map((item) => item.getWidth())).toEqual([103, 104, 105]);
   await page.getByLabel('Un PDF por página').check();
   await expect(page.getByRole('button', { name: 'Separar en 5 PDF' })).toBeEnabled();
 });

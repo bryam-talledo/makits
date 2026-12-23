@@ -7,6 +7,9 @@ export const isPdf = (file: File) =>
 export const isPlainText = (file: File) =>
   file.type === 'text/plain' || hasExtension(file, ['.txt', '.md']);
 
+/** Para nombrar lo que se descarga: el nombre del original más lo que se hizo con él. */
+export const withoutExtension = (name: string) => name.replace(/(.)\.[^.]*$/, '$1');
+
 /** Distingue arrastrar archivos desde el sistema de arrastrar algo de la propia página. */
 export const dragHasFiles = (event: { dataTransfer: DataTransfer | null }) =>
   Array.from(event.dataTransfer?.types ?? []).includes('Files');

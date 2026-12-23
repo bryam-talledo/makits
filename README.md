@@ -15,10 +15,12 @@
 | Herramienta | Qué hace |
 | --- | --- |
 | **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
-| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. También abre archivos de texto de hasta 2 MB. |
+| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
+| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
+| **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
@@ -90,11 +92,13 @@ src/
 │   ├── compare-texts/
 │   ├── organize-pdf/
 │   ├── passwords/
+│   ├── photo-colors/
 │   ├── split-pdf/
 │   ├── test-data/
 │   │   ├── processor.ts         lógica, sin nada de interfaz
 │   │   ├── processor.test.ts    prueba de la lógica
 │   │   └── ...
+│   ├── transform-text/
 │   └── word-counter/
 ├── catalog/                     portada, listado, filtros, buscador, favoritos y recientes
 ├── settings/                    página de configuración

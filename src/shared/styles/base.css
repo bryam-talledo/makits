@@ -239,7 +239,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }
 .tool-back {
-  display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--toque); margin-bottom: 0.25rem; padding: 0;
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--toque); margin-bottom: 1.25rem; padding: 0;
   border: 0; background: none; color: inherit; font-weight: 700; text-decoration: none;
 }
 .tool-back svg { width: 1.375rem; height: 1.375rem; transition: transform 0.15s; }
@@ -275,6 +275,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   :is(.site-nav, .site-controls) > [aria-current] { background: var(--fondo); }
   .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
   .tool { padding-top: 2rem; }
+  .tool-back { margin-bottom: 2rem; }
   .tool-summary { margin-bottom: 2rem; }
 }
 /* La promesa solo sale si sobra sitio: está también en el pie */

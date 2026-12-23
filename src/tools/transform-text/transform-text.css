@@ -1,0 +1,21 @@
+/* En móvil el resultado va junto al texto: así se ve cambiar al tocar un formato */
+.transform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.transform-options { display: grid; gap: 1.25rem; }
+.transform .action-bar { margin-top: 0; }
+.transform textarea {
+  display: block; width: 100%; min-height: 7rem; max-height: 30svh; padding: 1rem; resize: vertical; field-sizing: content;
+  border: var(--trazo); border-radius: var(--mano); background: var(--fondo); line-height: 1.6;
+}
+/* El resultado no se escribe: el fondo lo distingue del texto de entrada */
+.transform .transform-result textarea { border-radius: var(--mano-2); background: var(--marca-suave); }
+.transform fieldset:disabled .choices label { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
+.transform fieldset:disabled input { cursor: not-allowed; }
+
+@container (width >= 52rem) {
+  /* A la izquierda lo que se elige; a la derecha, el resultado a la misma altura */
+  .transform { grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; }
+  .transform textarea { min-height: 13rem; max-height: none; padding: 1.125rem 1.25rem; field-sizing: fixed; }
+  .transform-result { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
+  .transform .transform-result textarea { flex: 1; resize: none; }
+  .transform .action-bar { grid-column: 2; }
+}

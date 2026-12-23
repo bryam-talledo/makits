@@ -18,8 +18,7 @@ const es = {
   done: (files: number) => (files > 1 ? `${formatNumber('es', files)} PDF en un archivo ZIP` : 'PDF listo'),
   choose: 'Elige al menos una página.',
   selected: (count: number) => plural('es', count, 'página elegida', 'páginas elegidas'),
-  pagesSuffix: 'paginas',
-  zipSuffix: 'separado',
+  suffix: 'separado',
 };
 
 const en: typeof es = {
@@ -35,8 +34,7 @@ const en: typeof es = {
   done: (files) => (files > 1 ? `${formatNumber('en', files)} PDFs in a ZIP file` : 'PDF ready'),
   choose: 'Choose at least one page.',
   selected: (count) => plural('en', count, 'page chosen', 'pages chosen'),
-  pagesSuffix: 'pages',
-  zipSuffix: 'split',
+  suffix: 'split',
 };
 
 const pt: typeof es = {
@@ -52,8 +50,7 @@ const pt: typeof es = {
   done: (files) => (files > 1 ? `${formatNumber('pt', files)} PDFs em um arquivo ZIP` : 'PDF pronto'),
   choose: 'Escolha pelo menos uma página.',
   selected: (count) => plural('pt', count, 'página escolhida', 'páginas escolhidas'),
-  pagesSuffix: 'paginas',
-  zipSuffix: 'dividido',
+  suffix: 'dividido',
 };
 
 const fr: typeof es = {
@@ -69,8 +66,7 @@ const fr: typeof es = {
   done: (files) => (files > 1 ? `${formatNumber('fr', files)} PDF dans un fichier ZIP` : 'PDF prêt'),
   choose: 'Choisissez au moins une page.',
   selected: (count) => plural('fr', count, 'page choisie', 'pages choisies'),
-  pagesSuffix: 'pages',
-  zipSuffix: 'divise',
+  suffix: 'divise',
 };
 
 const de: typeof es = {
@@ -86,8 +82,7 @@ const de: typeof es = {
   done: (files) => (files > 1 ? `${formatNumber('de', files)} PDFs in einer ZIP-Datei` : 'PDF fertig'),
   choose: 'Wähle mindestens eine Seite.',
   selected: (count) => plural('de', count, 'Seite gewählt', 'Seiten gewählt'),
-  pagesSuffix: 'seiten',
-  zipSuffix: 'geteilt',
+  suffix: 'geteilt',
 };
 
 const it: typeof es = {
@@ -103,8 +98,7 @@ const it: typeof es = {
   done: (files) => (files > 1 ? `${formatNumber('it', files)} PDF in un file ZIP` : 'PDF pronto'),
   choose: 'Scegli almeno una pagina.',
   selected: (count) => plural('it', count, 'pagina scelta', 'pagine scelte'),
-  pagesSuffix: 'pagine',
-  zipSuffix: 'diviso',
+  suffix: 'diviso',
 };
 
 export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

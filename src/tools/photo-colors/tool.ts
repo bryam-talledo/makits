@@ -1,0 +1,44 @@
+import { Pipette } from 'lucide-react';
+import type { Tool } from '../../shared/tool';
+
+export const photoColors: Tool = {
+  id: 'photo-colors',
+  category: 'utilities',
+  icon: Pipette,
+  es: {
+    path: '/colores-de-una-foto/',
+    name: 'Colores de una foto',
+    summary: 'Abre una foto o imagen y copia los colores que tiene.',
+    keywords: 'extraer obtener sacar cuentagotas imagen logo hex rgb hsl paleta',
+  },
+  en: {
+    path: '/en/photo-colors/',
+    name: 'Photo colors',
+    summary: 'Open a photo or image and copy the colors in it.',
+    keywords: 'extract get colour eyedropper picture logo hex rgb hsl palette',
+  },
+  pt: {
+    path: '/pt/cores-de-uma-foto/',
+    name: 'Cores de uma foto',
+    summary: 'Abra uma foto ou imagem e copie as cores que ela tem.',
+    keywords: 'extrair obter conta-gotas imagem logo hex rgb hsl paleta',
+  },
+  fr: {
+    path: '/fr/couleurs-d-une-photo/',
+    name: 'Couleurs d’une photo',
+    summary: 'Ouvrez une photo ou une image et copiez ses couleurs.',
+    keywords: 'extraire obtenir pipette image logo hex rgb hsl palette',
+  },
+  de: {
+    path: '/de/farben-aus-foto/',
+    name: 'Farben aus einem Foto',
+    summary: 'Öffne ein Foto oder Bild und kopiere seine Farben.',
+    keywords: 'auslesen extrahieren pipette logo hex rgb hsl palette',
+  },
+  it: {
+    path: '/it/colori-di-una-foto/',
+    name: 'Colori di una foto',
+    summary: 'Apri una foto o un’immagine e copia i suoi colori.',
+    keywords: 'estrarre ottenere contagocce logo hex rgb hsl tavolozza',
+  },
+};

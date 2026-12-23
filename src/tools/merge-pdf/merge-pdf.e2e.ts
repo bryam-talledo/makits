@@ -15,7 +15,7 @@ test('une en el orden elegido y descarga el resultado', async ({ page }) => {
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();
-  expect((await download).suggestedFilename()).toBe('pdf-unido.pdf');
+  expect((await download).suggestedFilename()).toBe('c-unido.pdf');
   expect(await widthsOf(await download)).toEqual([301, 101, 102]);
   await expect(page.getByText('PDF unido: 3 páginas')).toBeVisible();
 });

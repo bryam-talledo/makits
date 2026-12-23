@@ -15,18 +15,18 @@ it('formatPages junta las seguidas', () => {
 
 describe('toParts', () => {
   const ranges = parseRanges('1-2, 5, 2-3, 5', 12)!;
-  const names = (mode: 'one' | 'groups' | 'pages') => toParts(ranges, mode, 'tesis', 'paginas', 12);
+  const names = (mode: 'one' | 'groups' | 'pages') => toParts(ranges, mode, 'tesis-separado', 12);
 
   it('todo junto, sin repetir páginas', () =>
-    expect(names('one')).toEqual([{ name: 'tesis-paginas.pdf', pages: [0, 1, 4, 2] }]));
+    expect(names('one')).toEqual([{ name: 'tesis-separado.pdf', pages: [0, 1, 4, 2] }]));
   it('un archivo por grupo, sin repetir grupos', () =>
     expect(names('groups')).toEqual([
-      { name: 'tesis-01-02.pdf', pages: [0, 1] },
-      { name: 'tesis-05.pdf', pages: [4] },
-      { name: 'tesis-02-03.pdf', pages: [1, 2] },
+      { name: 'tesis-separado-01-02.pdf', pages: [0, 1] },
+      { name: 'tesis-separado-05.pdf', pages: [4] },
+      { name: 'tesis-separado-02-03.pdf', pages: [1, 2] },
     ]));
   it('un archivo por página', () => expect(names('pages').map(({ name }) => name)).toEqual(
-    ['01', '02', '05', '03'].map((page) => `tesis-${page}.pdf`),
+    ['01', '02', '05', '03'].map((page) => `tesis-separado-${page}.pdf`),
   ));
-  it('sin páginas no hay archivos', () => expect(toParts([], 'one', 'tesis', 'paginas', 12)).toEqual([]));
+  it('sin páginas no hay archivos', () => expect(toParts([], 'one', 'tesis', 12)).toEqual([]));
 });

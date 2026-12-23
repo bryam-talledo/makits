@@ -1,0 +1,44 @@
+import { CaseSensitive } from 'lucide-react';
+import type { Tool } from '../../shared/tool';
+
+export const transformText: Tool = {
+  id: 'transform-text',
+  category: 'text',
+  icon: CaseSensitive,
+  es: {
+    path: '/transformar-texto/',
+    name: 'Transformar texto',
+    summary: 'Cambia entre mayúsculas, minúsculas, snake_case, camelCase y más, y quita espacios.',
+    keywords: 'convertir formato pascal kebab constant case titulo variables eliminar espacios limpiar',
+  },
+  en: {
+    path: '/en/transform-text/',
+    name: 'Transform text',
+    summary: 'Switch between uppercase, lowercase, snake_case, camelCase and more, and remove spaces.',
+    keywords: 'convert case converter format pascal kebab constant title variables whitespace trim clean',
+  },
+  pt: {
+    path: '/pt/transformar-texto/',
+    name: 'Transformar texto',
+    summary: 'Mude entre maiúsculas, minúsculas, snake_case, camelCase e mais, e remova espaços.',
+    keywords: 'converter formato pascal kebab constant case titulo variaveis eliminar espacos limpar',
+  },
+  fr: {
+    path: '/fr/transformer-texte/',
+    name: 'Transformer un texte',
+    summary: 'Passez en majuscules, minuscules, snake_case, camelCase et plus, et retirez des espaces.',
+    keywords: 'convertir format casse pascal kebab constant case titre variables supprimer espaces nettoyer',
+  },
+  de: {
+    path: '/de/text-umwandeln/',
+    name: 'Text umwandeln',
+    summary: 'Wechsle zwischen Großbuchstaben, Kleinbuchstaben, snake_case, camelCase und mehr, und entferne Leerzeichen.',
+    keywords: 'konvertieren format gross klein schreibung pascal kebab constant case titel variablen bereinigen',
+  },
+  it: {
+    path: '/it/trasformare-testo/',
+    name: 'Trasformare testo',
+    summary: 'Passa tra maiuscole, minuscole, snake_case, camelCase e altri, e togli gli spazi.',
+    keywords: 'convertire formato pascal kebab constant case titolo variabili eliminare spazi pulire',
+  },
+};

@@ -51,9 +51,13 @@ main { overflow-anchor: none; }
   border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo);
 }
 .tools-empty { display: grid; justify-items: start; gap: 1rem; padding-block: 1.75rem; overflow-wrap: anywhere; }
-.tools-open { margin-top: 1.5rem; }
-/* Crece la zona que se toca sin separar las líneas del párrafo */
-.tools-open .link { margin-block: -0.625rem; }
+/* Para quien tiene un archivo y no sabe qué herramienta usar: aparte del listado, para que no parezca una más */
+.tools-open {
+  display: grid; justify-items: start; gap: 1rem; margin-top: 3rem; padding: 1.25rem;
+  border: 2.5px dashed var(--tinta); border-radius: var(--mano-2); background: var(--marca-suave);
+}
+.tools-open h3 { margin: 0 0 0.25rem; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; line-height: 1.2; }
+.tools-open .notice-error { margin-top: 0.5rem; }
 
 /* Catálogo: una tarjeta por herramienta, todas con la misma forma */
 .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1rem; }
@@ -99,6 +103,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .catalog { gap: 1.25rem; margin-top: 1.5rem; }
   .card { padding: 1.375rem 1.5rem; }
   .star { top: 1rem; right: 0.75rem; }
+  .tools-open { grid-template-columns: 1fr auto; align-items: center; gap: 2rem; margin-top: 4rem; padding: 1.5rem 1.75rem; }
 }
 
 @media (width >= 46rem) {

@@ -69,6 +69,8 @@ test('en pantallas grandes todo está en la barra, y en Configuración el idioma
   await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   await expect(page.locator('.site-header .picker:visible')).toHaveCount(1);
   await expect(page.locator('.site-footer .picker')).toHaveCount(0);
+  // El listado ya tiene su botón en la portada: en la barra sobraba.
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Recientes']);
   await page.goto('/configuracion/');
   await expect(page.locator('.picker')).toHaveCount(1);
 });

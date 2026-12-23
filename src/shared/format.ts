@@ -12,6 +12,9 @@ const REGIONS: Localized<string> = {
 export const formatNumber = (locale: Locale, value: number, maximumFractionDigits = 0) =>
   new Intl.NumberFormat(REGIONS[locale], { maximumFractionDigits }).format(value);
 
+export const formatPercent = (locale: Locale, value: number) =>
+  new Intl.NumberFormat(REGIONS[locale], { style: 'percent' }).format(value);
+
 export const formatDate = (locale: Locale, time: number) =>
   new Intl.DateTimeFormat(REGIONS[locale], { dateStyle: 'medium', timeStyle: 'short' }).format(time);
 
