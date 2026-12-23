@@ -1,0 +1,25 @@
+---
+name: nueva-herramienta
+description: Pasos para agregar una herramienta nueva a Makits, de la ficha a las pruebas. Úsala cuando pidan crear o sumar una herramienta al catálogo.
+---
+
+# Agregar una herramienta a Makits
+
+1. Si no está claro qué entra, qué sale o qué queda fuera, pregúntalo antes de escribir código.
+2. Lee la herramienta que más se parezca, no todas: `word-counter` (texto), `test-data` (opciones y descarga), `photo-colors` (abrir una imagen), `split-pdf` (PDF). Lee también la tabla «Antes de escribir algo común» del README.
+3. Crea `src/tools/<id>/`, con el `id` en inglés y con guiones:
+   - `tool.ts`: ficha con categoría, icono de Lucide que ninguna otra use, y nombre, dirección, resumen y búsqueda en cada idioma. No importa el código de la herramienta.
+   - `processor.ts` y `processor.test.ts`: lógica sin interfaz y su prueba.
+   - `texts.ts`, `<Nombre>.tsx` y `<id>.css`.
+   - `<id>.e2e.ts`: el uso normal, un error y lo que se copia o descarga.
+4. Súmala a la lista de `src/catalog/tools.ts`.
+5. Copia una página de `src/pages/`. El nombre del archivo, `[...nombre].astro`, coincide con el primer dato de `localizedPaths`.
+6. Si estrena categoría: `categories` en `src/shared/tool.ts` y su nombre en `src/catalog/texts.ts`.
+7. Completa lo que no se prueba solo:
+   - `src/catalog/addresses.test.ts`: su `id` y sus direcciones.
+   - `e2e/privacy.spec.ts`: úsala ahí con el texto secreto.
+   - `e2e/memory.spec.ts`: si recuerda opciones, un ejemplo en `savedToday`.
+   - `README.md`: la tabla de herramientas y el árbol de carpetas.
+8. Comprueba: `npm run check`, `npm test`, `npm run test:e2e -- src/tools/<id> e2e/` y que `npm run dev` abra la página.
+
+Al terminar, di qué decidiste por tu cuenta (nombre, categoría, límites) para que Bryam lo revise.

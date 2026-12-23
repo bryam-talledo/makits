@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import PhotoColors from '../tools/photo-colors/PhotoColors';
+import { photoColors } from '../tools/photo-colors/tool';
+
+export const getStaticPaths = () => localizedPaths('coloresDeFoto', (locale) => photoColors[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={photoColors} locale={locale}><PhotoColors client:load locale={locale} /></Tool>

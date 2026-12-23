@@ -15,10 +15,13 @@
 | Herramienta | Qué hace |
 | --- | --- |
 | **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
-| **Comparar textos** | Muestra qué líneas y palabras cambiaron entre dos textos, al estilo de Git. |
+| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
+| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. El resultado se copia o se descarga. |
+| **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
+| **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
@@ -42,7 +45,7 @@ Necesitas [Node.js](https://nodejs.org) 22.23.4 o posterior.
 ```sh
 git clone https://github.com/bryamjesus/makits.git
 cd makits
-npm install
+npm ci
 npm run dev
 ```
 
@@ -59,6 +62,37 @@ Abre <http://localhost:4321>.
 
 Antes de la primera prueba en el navegador, ejecuta `npx playwright install chromium`.
 
+### Pruebas
+
+Describen cómo funciona Makits hoy, para que un cambio no rompa algo sin que nadie lo note.
+
+| Prueba | Dónde está | Qué cuida |
+| --- | --- | --- |
+| De lógica, con Vitest | `*.test.ts`, junto al código | Cálculos y reglas: contar, comparar, leer rangos de páginas, unir PDF. Tardan segundos. |
+| De navegador, con Playwright | `*.e2e.ts` en cada herramienta y `e2e/` para toda la web | Lo que hace una persona: abrir, tocar, copiar y descargar, en escritorio y en móvil. |
+
+Mientras trabajas, ejecuta solo lo que estás cambiando:
+
+```sh
+npx vitest src/tools/split-pdf
+npm run test:e2e -- src/tools/split-pdf
+npm run test:e2e -- --ui
+```
+
+El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check`, `npm test` y
+`npm run test:e2e`.
+
+Si una prueba falla, lee su nombre: dice qué dejó de cumplirse. Si no querías cambiar eso, corrige el código.
+Si lo cambiaste a propósito, actualiza lo que espera la prueba en el mismo commit. Dos piden más cuidado,
+porque afectan a quien ya usa Makits: `src/catalog/addresses.test.ts` (enlaces compartidos, favoritos y
+recientes) y «lo que la gente ya tiene guardado se sigue leyendo», en `e2e/memory.spec.ts`.
+
+### Librerías
+
+Las versiones son exactas, sin `^`, y `package-lock.json` fija también las que traen las demás. `npm ci` instala
+justo esas. Ninguna se actualiza sola, tampoco para corregir una falla: revisa de vez en cuando con `npm audit` y
+`npm outdated`, y sube una por una con `npm install nombre@versión`, leyendo sus cambios y corriendo las pruebas.
+
 ## Cómo está hecho
 
 [Astro](https://astro.build) genera las páginas estáticas, [React](https://react.dev) da vida a cada
@@ -67,6 +101,8 @@ herramienta y todo está escrito en TypeScript. Los PDF se crean con
 sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
 Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
 [Lucide](https://lucide.dev/icons).
+El Markdown se lee con código propio, sin librería: cubre lo más usado, y lo que no, se queda como texto. La lista
+está al inicio de `src/tools/convert-markdown/parser.ts`.
 
 El código se organiza por lo que hace Makits, no por tipo de archivo: todo lo de una herramienta vive en
 su carpeta.
@@ -82,13 +118,16 @@ src/
 │   │   └── merge-pdf.e2e.ts     prueba en el navegador
 │   ├── colors/
 │   ├── compare-texts/
+│   ├── convert-markdown/
 │   ├── organize-pdf/
 │   ├── passwords/
+│   ├── photo-colors/
 │   ├── split-pdf/
 │   ├── test-data/
 │   │   ├── processor.ts         lógica, sin nada de interfaz
 │   │   ├── processor.test.ts    prueba de la lógica
 │   │   └── ...
+│   ├── transform-text/
 │   └── word-counter/
 ├── catalog/                     portada, listado, filtros, buscador, favoritos y recientes
 ├── settings/                    página de configuración
@@ -113,6 +152,23 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
 3. Crea su página copiando una de `src/pages/`. El nombre del archivo debe coincidir con el primer dato de
    `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha.
+
+Antes de escribir algo común, mira si ya está en `src/shared/`:
+
+| Para | Usa |
+| --- | --- |
+| Elegir archivos con un botón | `FilePicker.tsx` |
+| Soltar archivos sobre la herramienta | `useFileDrop.ts` |
+| El recuadro cuando aún no hay archivos | `DropZone.tsx` |
+| Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
+| Elegir una opción entre varias | `RadioChoices.tsx` |
+| Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
+| Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
+| Ordenar una lista arrastrando | `reorder.ts` |
+| Crear un PDF, con avance y cancelar | `pdf/useJob.ts` y `pdf/Downloaded.tsx` |
+
+Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
+cada una se queda con lo suyo.
 
 Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`, y ponle nombre en
 `src/catalog/texts.ts`.

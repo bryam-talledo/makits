@@ -1,14 +1,25 @@
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
+import { CopyNotice } from '../../shared/Notices';
 import { load, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import History from './History';
+import Meter from './Meter';
 import { addToHistory, restoreHistory, type SavedHistory } from './saved-history';
-import { DEFAULTS, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, restoreOptions, setKeys, strength, type Options } from './processor';
+import { DEFAULTS, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, restoreOptions, setKeys, type Options } from './processor';
 import { texts } from './texts';
 import './passwords.css';
+
+/** Botón redondo que suma o resta uno. */
+function StepButton({ icon: Icon, label, disabled, onClick }: { icon: LucideIcon; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="password-step" aria-label={label} disabled={disabled} onClick={onClick}>
+      <Icon aria-hidden="true" strokeWidth={3} />
+    </button>
+  );
+}
 
 export default function Passwords({ locale }: { locale: Locale }) {
   const t = texts[locale];
@@ -52,7 +63,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
           <h2 className="label">{t.password}</h2>
           <p className="password-value" translate="no" onCopy={() => remember(password)}>{password}</p>
           {ready ? (
-            <p className="password-strength" data-strength={strength(options)}>{t.strength[strength(options)]}</p>
+            <Meter locale={locale} options={options} />
           ) : (
             <p className="notice-error" role="alert">{t.chooseSet}</p>
           )}
@@ -63,15 +74,19 @@ export default function Passwords({ locale }: { locale: Locale }) {
             <label className="label" htmlFor="password-length">
               {t.length}: <output htmlFor="password-length">{options.length}</output>
             </label>
-            <input
-              id="password-length"
-              type="range"
-              autoComplete="off"
-              min={MIN_LENGTH}
-              max={MAX_LENGTH}
-              value={options.length}
-              onChange={(event) => change({ length: event.target.valueAsNumber })}
-            />
+            <div className="password-length">
+              <StepButton icon={Minus} label={t.less(t.length)} disabled={options.length <= MIN_LENGTH} onClick={() => change({ length: options.length - 1 })} />
+              <input
+                id="password-length"
+                type="range"
+                autoComplete="off"
+                min={MIN_LENGTH}
+                max={MAX_LENGTH}
+                value={options.length}
+                onChange={(event) => change({ length: event.target.valueAsNumber })}
+              />
+              <StepButton icon={Plus} label={t.more(t.length)} disabled={options.length >= MAX_LENGTH} onClick={() => change({ length: options.length + 1 })} />
+            </div>
           </div>
 
           <fieldset>
@@ -111,24 +126,23 @@ export default function Passwords({ locale }: { locale: Locale }) {
             return (
               <div className="password-minimum" key={field} role="group" aria-label={label}>
                 <span>{label}</span>
-                <button type="button" aria-label={t.less(label)} disabled={value <= 1} onClick={() => set(value - 1)}>
-                  <Minus aria-hidden="true" strokeWidth={3} />
-                </button>
+                <StepButton icon={Minus} label={t.less(label)} disabled={value <= 1} onClick={() => set(value - 1)} />
                 <output>{value}</output>
-                <button
-                  type="button"
-                  aria-label={t.more(label)}
+                <StepButton
+                  icon={Plus}
+                  label={t.more(label)}
                   disabled={fitMinimums({ ...options, [field]: value + 1 })[field] === value}
                   onClick={() => set(value + 1)}
-                >
-                  <Plus aria-hidden="true" strokeWidth={3} />
-                </button>
+                />
               </div>
             );
           })}
         </div>
 
-        <p className="password-note">{t.note}</p>
+        <div className="password-note">
+          {ready && <p>{t.crackHelp}</p>}
+          <p>{t.note}</p>
+        </div>
 
         <div className="action-bar">
           <div className="actions">
@@ -137,8 +151,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
             </button>
             <button type="button" className="button" disabled={!ready} onClick={() => remember(generate())}>{t.regenerate}</button>
           </div>
-          <p className="visually-hidden" role="status">{copied ? t.copiedStatus : ''}</p>
-          {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
+          <CopyNotice done={copied && t.copiedStatus} error={failed && shared.copyFailed} />
         </div>
       </div>
       <History locale={locale} history={history} onChange={setHistory} />

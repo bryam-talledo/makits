@@ -1,0 +1,28 @@
+# Makits
+
+Web de herramientas (PDF, texto, datos, utilidades) que funcionan enteras en el navegador. Astro genera las páginas, React da vida a cada herramienta y todo va en TypeScript.
+
+## Lo que no se negocia
+
+- Nada sale del equipo de quien la usa: sin servidor, analítica, fuentes ni scripts externos. No aflojes la CSP (`connect-src 'none'`) de `astro.config.mjs` y `public/_headers`, aunque algo falle por ella.
+- En `localStorage` solo van opciones y preferencias, siempre con `src/shared/storage.ts`. Nunca textos, archivos ni sus nombres.
+- El `id`, las direcciones y el formato de lo guardado de una herramienta publicada no cambian: hay enlaces, favoritos y opciones que dependen de ellos.
+- Librerías en versión exacta, sin `^`. No agregues ni actualices ninguna sin analizarla antes con Bryam. No uses `npm audit fix --force`: baja Astro a la 5.
+
+## Dónde va cada cosa
+
+- `src/tools/<herramienta>/`: todo lo de una herramienta. La lógica va en `processor.ts`, sin nada de interfaz. Una herramienta no importa de otra.
+- `src/shared/`: lo común; no importa herramientas. Míralo antes de escribir algo. Algo pasa aquí cuando dos herramientas lo necesitan por la misma razón; si solo se parecen, cada una se queda con lo suyo.
+- `src/catalog/`: portada, listado, favoritos y recientes. `src/settings/`: configuración.
+- `src/pages/`: solo rutas.
+- No crees capas `domain`, `application` o `infrastructure`.
+- Dos archivos de una carpeta no pueden distinguirse solo por mayúsculas o extensión (`History.tsx` y `history.ts`): en Mac chocan.
+
+Código en inglés; comentarios, pruebas y variables CSS en español.
+
+## Comprobar
+
+- Mientras trabajas, solo lo que tocas: `npx vitest run src/tools/<herramienta>` y `npm run test:e2e -- src/tools/<herramienta>`.
+- Al terminar: `npm run check` y `npm test`. La suite completa de navegador (`npm run test:e2e`) es larga: solo antes de un PR o si cambiaste algo de `src/shared/`.
+
+Los commits y el push los hace Bryam, en la rama `develop`.

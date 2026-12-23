@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Request } from '@playwright/test';
 import { pdf, widthsOf } from './helpers';
 
@@ -15,9 +16,25 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await expect(page.locator('.counter-main dd')).toHaveText('2');
 
   await page.goto('/comparar-textos/');
-  await page.getByLabel('Texto original').fill(SECRET);
-  await page.getByLabel('Texto cambiado').fill(`${SECRET} más`);
-  await expect(page.locator('.compare-result ins')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Texto original' }).fill(SECRET);
+  await page.getByRole('textbox', { name: 'Texto cambiado' }).fill(`${SECRET} más`);
+  await expect(page.locator('.compare-pane ins')).toBeVisible();
+
+  await page.goto('/transformar-texto/');
+  await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
+  await expect(page.getByRole('textbox', { name: 'Resultado' })).toHaveValue(`Hola ${SECRET}`);
+
+  await page.goto('/convertir-markdown/');
+  await page.getByLabel('Tu Markdown').fill(`# ${SECRET}\n\n![foto](https://example.com/${SECRET}.png)\n\n<img src="https://example.com/${SECRET}">`);
+  await expect(page.getByRole('heading', { name: SECRET })).toBeVisible();
+
+  await page.goto('/colores-de-una-foto/');
+  await page.setInputFiles('input[type=file]', {
+    name: `${SECRET}.png`,
+    mimeType: 'image/png',
+    buffer: await readFile('public/favicon.png'),
+  });
+  await expect(page.locator('.photo-code').first()).toBeVisible();
 
   await page.goto('/generar-contrasenas/');
   await expect(page.locator('.password-value')).not.toBeEmpty();
@@ -77,4 +94,16 @@ test('funciona sin conexión después de abrir la página', async ({ page, conte
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();
   expect(await widthsOf(await download)).toEqual([100, 200]);
+});
+
+test('la web se sirve con sus cabeceras de seguridad', async ({ request }) => {
+  const headers = (await request.get('/')).headers();
+  for (const rule of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {
+    expect(headers['content-security-policy']).toContain(rule);
+  }
+  expect(headers).toMatchObject({
+    'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  });
 });

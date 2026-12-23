@@ -33,11 +33,11 @@ const showLanguage = current !== 'settings';
       <Image class="logo-dark" src={logoDark} alt="" width={440} loading="eager" />
     </a>
 
-    {/* Con sitio, todo a la vista */}
+    {/* Con sitio, todo a la vista. Herramientas solo sale en el menú: en la portada ya está su botón, y en las demás, «Volver» */}
     <nav class="site-nav" aria-label={t.mainNav}>
-      {links.slice(0, 2).map(({ id, href, name }) => (
-        <a href={href} aria-current={id === current ? 'page' : undefined}>{name}</a>
-      ))}
+      <a href={t.recentsPath} aria-current={current === 'recents' ? 'page' : undefined}>
+        <History aria-hidden="true" strokeWidth={2.5} />{t.recents}
+      </a>
     </nav>
     <p>{t.privacy}</p>
     <div class="site-controls">

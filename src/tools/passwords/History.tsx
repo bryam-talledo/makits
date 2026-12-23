@@ -4,6 +4,7 @@ import ConfirmButton from '../../shared/ConfirmButton';
 import { useCopy } from '../../shared/copy';
 import { formatDate } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
+import { CopyNotice } from '../../shared/Notices';
 import { texts as sharedTexts } from '../../shared/texts';
 import type { SavedHistory } from './saved-history';
 import { texts } from './texts';
@@ -68,8 +69,7 @@ export default function History({
               );
             })}
           </ul>
-          <p className="visually-hidden" role="status">{copied ? t.copiedStatus : ''}</p>
-          {failed && <p className="notice notice-error" role="alert">{sharedTexts[locale].copyFailed}</p>}
+          <CopyNotice done={copied && t.copiedStatus} error={failed && sharedTexts[locale].copyFailed} />
           <ConfirmButton label={t.clearHistory} confirm={t.confirmClear} onConfirm={() => onChange({ enabled, items: [] })} />
         </>
       )}

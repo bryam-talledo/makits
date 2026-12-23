@@ -42,13 +42,13 @@ const expand = ([first, last]: Range) => Array.from({ length: last - first + 1 }
 export const pagesOf = (ranges: Range[]) => [...new Set(ranges.flatMap(expand))];
 
 /** Qué archivos hay que crear. Los nombres llevan ceros delante para que se ordenen bien. */
-export function toParts(ranges: Range[], mode: Mode, name: string, label: string, total: number): Part[] {
+export function toParts(ranges: Range[], mode: Mode, name: string, total: number): Part[] {
   const digits = String(total).length;
   const pad = (page: number) => String(page).padStart(digits, '0');
-  const part = (suffix: string, pages: number[]): Part => ({ name: `${name}-${suffix}.pdf`, pages: pages.map((page) => page - 1) });
+  const part = (suffix: string, pages: number[]): Part => ({ name: `${name}${suffix && `-${suffix}`}.pdf`, pages: pages.map((page) => page - 1) });
   const pages = pagesOf(ranges);
   if (!pages.length) return [];
-  if (mode === 'one') return [part(label, pages)];
+  if (mode === 'one') return [part('', pages)];
   if (mode === 'pages') return pages.map((page) => part(pad(page), [page]));
   // Dos grupos iguales darían dos archivos con el mismo nombre: basta con uno.
   const groups = new Map(ranges.map((range) => [range.map(pad).join('-'), range]));

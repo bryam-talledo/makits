@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { downloadBlob } from '../files';
-import { formatBytes } from '../format';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from '../i18n';
+import { ErrorNotice } from '../Notices';
 import { extractParts } from './client';
+import Downloaded from './Downloaded';
 import type { Part } from './pdf.worker';
 import { texts } from './texts';
+import { useJob } from './useJob';
 
 /** Barra con la acción principal: crea los PDF, los descarga y cuenta cómo va. */
 export default function ExtractBar({
@@ -29,36 +30,22 @@ export default function ExtractBar({
   children?: ReactNode;
 }) {
   const t = texts[locale];
-  const [progress, setProgress] = useState<number | null>(null);
-  const [result, setResult] = useState<Blob | null>(null);
+  const { progress, result, start, cancel, discard } = useJob();
   const [failed, setFailed] = useState(false);
-  const running = useRef<AbortController | null>(null);
   const request = JSON.stringify(parts);
 
   // Lo ya creado deja de valer en cuanto se pide otra cosa.
   useEffect(() => {
-    setResult(null);
+    discard();
     setFailed(false);
   }, [request]);
-  useEffect(() => () => running.current?.abort(), []);
 
   async function create() {
-    const controller = new AbortController();
-    running.current = controller;
-    setResult(null);
     setFailed(false);
-    setProgress(0);
     onBusy?.(true);
-    try {
-      const blob = await extractParts(file, parts, controller.signal, setProgress);
-      setResult(blob);
-      downloadBlob(blob, fileName);
-    } catch {
-      if (!controller.signal.aborted) setFailed(true);
-    } finally {
-      setProgress(null);
-      onBusy?.(false);
-    }
+    const succeeded = await start(fileName, (signal, onProgress) => extractParts(file, parts, signal, onProgress));
+    setFailed(!succeeded);
+    onBusy?.(false);
   }
 
   return (
@@ -67,7 +54,7 @@ export default function ExtractBar({
         {progress === null ? (
           <button type="button" className="button button-primary" disabled={disabled} onClick={create}>{label}</button>
         ) : (
-          <button type="button" className="button" onClick={() => running.current?.abort()}>{t.cancel}</button>
+          <button type="button" className="button" onClick={cancel}>{t.cancel}</button>
         )}
         {children}
       </div>
@@ -77,13 +64,8 @@ export default function ExtractBar({
           <progress max={parts.length + 1} value={progress} />
         </p>
       )}
-      {result && (
-        <p className="notice notice-done" role="status">
-          <span>{done}, {formatBytes(locale, result.size)}.</span>
-          <button type="button" className="link" onClick={() => downloadBlob(result, fileName)}>{t.downloadAgain}</button>
-        </p>
-      )}
-      {failed && <p className="notice notice-error" role="alert">{t.createFailed}</p>}
+      {result && <Downloaded locale={locale} result={result} fileName={fileName} done={done} />}
+      <ErrorNotice>{failed && t.createFailed}</ErrorNotice>
     </div>
   );
 }

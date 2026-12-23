@@ -11,7 +11,7 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
   await list(page).getByRole('button', { name: 'Agregar Contar palabras a favoritos' }).click();
   await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF', 'Contar palabras']);
   // Siguen en el listado completo
-  await expect(list(page).locator('.card')).toHaveCount(8);
+  await expect(list(page).locator('.card')).toHaveCount(11);
 
   await page.goto('/en/');
   await expect(page.getByRole('region', { name: 'Favorites' }).locator('strong')).toHaveText(['Merge PDF', 'Word counter']);
@@ -40,4 +40,12 @@ test('un dato guardado que ya no vale no rompe la portada', async ({ page }) => 
   await page.addInitScript(() => localStorage.setItem('makits-favorites', '["ya-no-existe", 3, "colors", "colors"]'));
   await page.goto('/');
   await expect(favorites(page).locator('strong')).toHaveText(['Convertir colores']);
+});
+
+test('lo que se marca en una pestaña aparece en la otra', async ({ page, context }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const other = await context.newPage();
+  await other.goto('/', { waitUntil: 'networkidle' });
+  await list(other).getByRole('button', { name: 'Agregar Unir PDF a favoritos' }).click();
+  await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF']);
 });

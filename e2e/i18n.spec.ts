@@ -111,7 +111,7 @@ for (const path of ['/', '/configuracion/']) {
 test('en inglés, el listado busca, filtra y no sale del idioma', async ({ page }) => {
   await page.goto('/en/?type=pdf', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'PDF 3' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'All 8' }).click();
+  await page.getByRole('button', { name: 'All 11' }).click();
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('sentences');
   await page.getByRole('link', { name: 'Word counter' }).click();
   await expect(page).toHaveURL('/en/word-counter/');
@@ -133,7 +133,7 @@ test('en inglés, los archivos descargados también van en inglés', async ({ pa
   await expect(page.getByText('The final PDF will have 2 pages')).toBeVisible();
   event = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Merge and download' }).click();
-  expect((await event).suggestedFilename()).toBe('merged.pdf');
+  expect((await event).suggestedFilename()).toBe('a-merged.pdf');
 });
 
 for (const { browser: languages, home } of [

@@ -236,10 +236,19 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
+/* Recuadro para elegir o soltar archivos (DropZone.tsx) */
+.drop-zone {
+  display: grid; place-items: center; align-content: center; gap: 1.25rem;
+  min-height: 16rem; padding: 2rem 1rem; text-align: center;
+  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: var(--mano);
+}
+.drop-zone-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
+.is-dragging .drop-zone { background: var(--marca); color: var(--sobre-marca); }
+
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }
 .tool-back {
-  display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--toque); margin-bottom: 0.25rem; padding: 0;
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--toque); margin-bottom: 1.25rem; padding: 0;
   border: 0; background: none; color: inherit; font-weight: 700; text-decoration: none;
 }
 .tool-back svg { width: 1.375rem; height: 1.375rem; transition: transform 0.15s; }
@@ -254,7 +263,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   content: ''; display: block; height: 0.625rem; margin-top: 0.125rem; background: var(--marca);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C22 1 34 9 54 5S90 2 106 6S150 8 166 4S190 4 198 6' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
-.tool-summary { margin: 0.5rem 0 1.5rem; color: var(--gris); }
+.tool-summary { margin: 1rem 0 1.5rem; color: var(--gris); }
 
 /* Con sitio de sobra, la barra vuelve a ser una fila normal de botones */
 @container (width >= 52rem) {
@@ -264,18 +273,27 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 }
 
 @media (width >= 46rem) {
+  .drop-zone { min-height: 19rem; }
   .site-header { padding-block: 0.75rem; }
   .site-logo img { width: 8.5rem; }
   .menu-open { display: none; }
   .site-nav { display: flex; gap: 0.25rem; margin: 0 auto 0 0.5rem; }
-  .site-nav a { display: flex; align-items: center; min-height: var(--toque); padding-inline: 0.875rem; border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none; }
+  /* Botón con contorno, como el del idioma */
+  .site-nav a {
+    display: flex; align-items: center; gap: 0.5rem; min-height: var(--toque); padding: 0 1rem 0 0.75rem; border: 2.5px solid var(--tinta); border-radius: 99rem;
+    background: var(--fondo); color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; touch-action: manipulation;
+  }
+  .site-nav a svg { width: 1.25rem; height: 1.25rem; }
+  .site-nav a:active { background: var(--marca); color: var(--sobre-marca); }
   .site-controls { display: flex; align-items: center; gap: 0.5rem; margin-right: -0.5rem; }
   .site-controls > a { display: grid; place-items: center; width: var(--toque); height: var(--toque); border-radius: 50%; color: inherit; }
   .site-controls > a svg { width: 1.625rem; height: 1.625rem; }
-  :is(.site-nav, .site-controls) > [aria-current] { background: var(--fondo); }
+  .site-nav > [aria-current] { background: var(--tinta); color: var(--fondo); }
+  .site-controls > [aria-current] { background: var(--fondo); }
   .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
   .tool { padding-top: 2rem; }
-  .tool-summary { margin-bottom: 2rem; }
+  .tool-back { margin-bottom: 2rem; }
+  .tool-summary { margin-block: 1.25rem 2rem; }
 }
 /* La promesa solo sale si sobra sitio: está también en el pie */
 @media (width >= 72rem) {

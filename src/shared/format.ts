@@ -12,8 +12,25 @@ const REGIONS: Localized<string> = {
 export const formatNumber = (locale: Locale, value: number, maximumFractionDigits = 0) =>
   new Intl.NumberFormat(REGIONS[locale], { maximumFractionDigits }).format(value);
 
+export const formatPercent = (locale: Locale, value: number) =>
+  new Intl.NumberFormat(REGIONS[locale], { style: 'percent' }).format(value);
+
 export const formatDate = (locale: Locale, time: number) =>
   new Intl.DateTimeFormat(REGIONS[locale], { dateStyle: 'medium', timeStyle: 'short' }).format(time);
+
+const DURATIONS = [
+  ['year', 365.25 * 86400],
+  ['day', 86400],
+  ['hour', 3600],
+  ['minute', 60],
+  ['second', 1],
+] as const;
+
+/** Duración aproximada, en la unidad más grande que quepa y con dos cifras: «7.5 días», «1,900 años». */
+export function formatDuration(locale: Locale, seconds: number): string {
+  const [unit, size] = DURATIONS.find(([, size]) => seconds >= size) ?? DURATIONS.at(-1)!;
+  return new Intl.NumberFormat(REGIONS[locale], { style: 'unit', unit, unitDisplay: 'long', maximumSignificantDigits: 2 }).format(seconds / size);
+}
 
 /** Para cosas pequeñas: por debajo de 1 KB da los bytes exactos. */
 export const formatSize = (locale: Locale, bytes: number) =>

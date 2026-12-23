@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatColor, formats, parseColor, type Rgb } from './processor';
+import { formatColor, formats, type Rgb } from '../../shared/color';
+import { parseColor } from './processor';
 
 const known: [string, string, string][] = [
   ['#c9b3f7', 'rgb(201, 179, 247)', 'hsl(259, 81%, 84%)'],

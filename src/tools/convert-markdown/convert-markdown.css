@@ -1,0 +1,65 @@
+.markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.markdown textarea, .markdown-page { width: 100%; padding: 1rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); line-height: 1.6; }
+.markdown textarea { display: block; min-height: 12rem; max-height: 50svh; resize: vertical; field-sizing: content; }
+.markdown.is-dragging .markdown-input textarea { background: var(--marca-suave); }
+.markdown .actions { margin-top: 0.75rem; }
+.markdown-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; }
+.markdown-actions .button { display: flex; align-items: center; gap: 0.5rem; padding-inline: 1rem; }
+.markdown-actions svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.markdown-result .notice { margin: 0 0 0.75rem; }
+/* Lo que no se escribe lleva otro fondo y otras esquinas. La vista previa no: es la hoja */
+.markdown .markdown-result textarea { border-radius: var(--mano-2); background: var(--marca-suave); }
+.markdown textarea.is-html { font: 400 var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.markdown-page { min-height: 12rem; overflow: auto; border-radius: var(--mano-2); overflow-wrap: break-word; }
+.markdown-page.is-empty { color: var(--gris); }
+
+/* El documento. Los títulos no llevan el subrayado del de la herramienta */
+:where(.markdown-page) :where(blockquote, pre) { margin: 0; }
+.markdown-page > * + *, .markdown-page :is(blockquote, li) > * + :is(p, pre, blockquote, table) { margin-top: 1rem; }
+.markdown-page :is(h1, h2, h3, h4, h5, h6) { width: auto; margin: 0; font-family: var(--fuente-titulo); font-size: var(--letra-texto); font-weight: 800; line-height: 1.25; }
+.markdown-page h1 { font-size: var(--letra-titulo); }
+.markdown-page h1::after { content: none; }
+.markdown-page h2 { font-size: var(--letra-seccion); }
+.markdown-page h3 { font-size: var(--letra-nombre); }
+.markdown-page > * + :is(h1, h2, h3, h4, h5, h6) { margin-top: 1.5rem; }
+.markdown-page :is(ul, ol) { padding-left: 1.75rem; }
+.markdown-page ul { list-style: disc; }
+.markdown-page ol { list-style: decimal; }
+.markdown-page li:has(> input) { list-style: none; }
+.markdown-page li > input { width: 1rem; height: 1rem; margin: 0 0.25rem 0 -1.375rem; vertical-align: -0.125rem; accent-color: var(--marca); }
+.markdown-page a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.markdown-page blockquote { padding-left: 1rem; border-left: 4px solid var(--marca); }
+.markdown-page code { padding: 0.125rem 0.375rem; border-radius: 0.375rem; background: var(--marca-suave); font: 400 var(--letra-nota)/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.markdown-page pre { padding: 0.875rem 1rem; overflow-x: auto; border: 1px solid var(--linea); border-radius: 0.75rem; background: var(--marca-suave); }
+.markdown-page pre code { padding: 0; background: none; }
+.markdown-page table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.markdown-page :is(th, td) { padding: 0.375rem 0.75rem; border: 1px solid var(--linea); }
+.markdown-page th:not([align]) { text-align: left; }
+.markdown-page hr { height: 0; border: 0; border-top: 2px solid var(--linea); }
+.markdown-page img { display: inline-block; }
+/* La descripción de una imagen que no se carga */
+.markdown-page .image { padding: 0.125rem 0.5rem; border: 2px dashed var(--linea); border-radius: 0.5rem; color: var(--gris); }
+
+@container (width >= 52rem) {
+  .markdown { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .markdown textarea { min-height: 28rem; max-height: none; padding: 1.125rem 1.25rem; field-sizing: fixed; }
+  .markdown-page { height: 28rem; padding: 1.125rem 1.25rem; }
+}
+
+/* En papel, o en PDF, solo queda la hoja: sin caja, en claro y con la tinta justa */
+@media print {
+  @page { margin: 18mm; }
+  html:has(.markdown-page) {
+    color-scheme: light;
+    --fondo: #ffffff; --tinta: #000000; --gris: #55584f; --linea: #b9bdb1; --marca: #c9b3f7; --marca-suave: #f6f3fd;
+    --letra-titulo: 1.75rem; --letra-seccion: 1.375rem; --letra-nombre: 1.125rem; --letra-texto: 1rem;
+  }
+  html:has(.markdown-page) :is(.site-header, .site-footer, .menu, .tool > :not(astro-island), .markdown-input, .markdown-result > :not(.markdown-page)) { display: none; }
+  html:has(.markdown-page) :is(body, .markdown, .markdown-result) { display: block; }
+  html:has(.markdown-page) .tool { max-width: none; padding: 0; container-type: normal; }
+  .tool .markdown-page { height: auto; min-height: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; }
+  .markdown-page :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+  .markdown-page :is(tr, img, li > input) { break-inside: avoid; }
+  .markdown-page pre { overflow: visible; white-space: pre-wrap; }
+  .markdown-page table { display: table; }
+}

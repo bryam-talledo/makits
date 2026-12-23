@@ -29,6 +29,31 @@ test('en el celular, el menú lateral reúne todo y se puede cerrar de tres form
   await expect(menu).toBeHidden();
 });
 
+test('en iPhone, el idioma también cambia desde el menú lateral de una herramienta', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/en/merge-pdf/', { waitUntil: 'networkidle' });
+  await page.locator('#menu-open').click();
+  const picker = page.locator('.menu .picker');
+  // Safari no enfoca el enlace que se toca, sino el <dialog> que lo contiene: aquí se imita.
+  await picker.locator('ul').evaluate((list) =>
+    list.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      list.closest('dialog')!.focus();
+    }),
+  );
+  await picker.locator('summary').click();
+  // Con el ratón y no con link.click(), que esperaría a que la lista volviera a estar visible.
+  const box = (await picker.getByRole('link', { name: 'Español' }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL('/unir-pdf/');
+
+  // Tocar otra parte del menú sigue cerrando la lista.
+  await page.locator('#menu-open').click();
+  await picker.locator('summary').click();
+  await page.locator('.menu-head p').click();
+  await expect(picker.getByRole('list')).toBeHidden();
+});
+
 test('desde la portada, Herramientas cierra el menú y baja al listado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
   await page.goto('/', { waitUntil: 'networkidle' });
@@ -44,6 +69,8 @@ test('en pantallas grandes todo está en la barra, y en Configuración el idioma
   await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   await expect(page.locator('.site-header .picker:visible')).toHaveCount(1);
   await expect(page.locator('.site-footer .picker')).toHaveCount(0);
+  // El listado ya tiene su botón en la portada: en la barra sobraba.
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Recientes']);
   await page.goto('/configuracion/');
   await expect(page.locator('.picker')).toHaveCount(1);
 });
