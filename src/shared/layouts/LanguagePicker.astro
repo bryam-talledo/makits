@@ -85,7 +85,11 @@ const { language } = texts[locale];
       if (!picker.contains(event.target as Node)) picker.open = false;
     };
     document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('focusin', (event) => {
+      // En iPhone, tocar un enlace no lo enfoca a él, sino al menú lateral que contiene la lista.
+      // Si se cerrara ahí, el toque se perdería y el idioma no cambiaría.
+      if (!(event.target as Node).contains(picker)) closeOutside(event);
+    });
     // Al volver atrás, la página no debe aparecer con la lista abierta.
     window.addEventListener('pagehide', () => (picker.open = false));
   }

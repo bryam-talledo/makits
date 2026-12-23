@@ -15,9 +15,9 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await expect(page.locator('.counter-main dd')).toHaveText('2');
 
   await page.goto('/comparar-textos/');
-  await page.getByLabel('Texto original').fill(SECRET);
-  await page.getByLabel('Texto cambiado').fill(`${SECRET} más`);
-  await expect(page.locator('.compare-result ins')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Texto original' }).fill(SECRET);
+  await page.getByRole('textbox', { name: 'Texto cambiado' }).fill(`${SECRET} más`);
+  await expect(page.locator('.compare-pane ins')).toBeVisible();
 
   await page.goto('/generar-contrasenas/');
   await expect(page.locator('.password-value')).not.toBeEmpty();

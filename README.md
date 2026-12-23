@@ -15,7 +15,7 @@
 | Herramienta | Qué hace |
 | --- | --- |
 | **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
-| **Comparar textos** | Muestra qué líneas y palabras cambiaron entre dos textos, al estilo de Git. |
+| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. También abre archivos de texto de hasta 2 MB. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |

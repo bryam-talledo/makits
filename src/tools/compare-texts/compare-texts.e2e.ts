@@ -1,43 +1,122 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('señala las líneas y las palabras que cambiaron', async ({ page }) => {
-  await page.goto('/comparar-textos/');
+const before = (page: Page) => page.getByRole('textbox', { name: 'Texto original' });
+const after = (page: Page) => page.getByRole('textbox', { name: 'Texto cambiado' });
+const file = (name: string, content: string | Buffer) => ({ name, mimeType: '', buffer: Buffer.from(content) });
+
+test.beforeEach(({ page }) => page.goto('/comparar-textos/', { waitUntil: 'networkidle' }));
+
+test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ page, isMobile }) => {
   await expect(page.getByText('Escribe o pega los dos textos')).toBeVisible();
-  await page.getByLabel('Texto original').fill('Hola\nNos vemos el lunes a las 5\nSaludos');
-  await page.getByLabel('Texto cambiado').fill('Hola\nNos vemos el martes a las 5\nSaludos\nAna');
+  await before(page).fill('Hola\nNos vemos el lunes a las 5\nSaludos');
+  await after(page).fill('Hola\nNos vemos el martes a las 5\nSaludos\nAna');
 
-  await expect(page.locator('.compare-summary')).toHaveText('1 línea quitada 2 líneas agregadas');
-  await expect(page.locator('.compare-result del')).toHaveText(['lunes']);
-  await expect(page.locator('.compare-result ins')).toHaveText(['martes']);
-  await expect(page.locator('tr.is-added').last()).toContainText('Ana');
+  await expect(page.getByRole('heading', { name: '2 diferencias' })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.compare-foot')).toContainText(['1 línea quitada', '2 líneas agregadas']);
+  await expect(page.locator('.compare-pane del')).toHaveText(['lunes']);
+  await expect(page.locator('.compare-pane ins')).toHaveText(['martes']);
+  await expect(page.locator('[data-side=before] .is-gap')).toHaveCount(1);
+  // La lista junta solo hace falta donde las cajas no caben lado a lado.
+  await expect(page.locator('.compare-list')).toHaveCount(isMobile ? 1 : 0);
 
-  await page.getByLabel('Texto cambiado').fill('Hola\nNos vemos el lunes a las 5\nSaludos');
+  await after(page).press('ControlOrMeta+End');
+  await after(page).pressSequentially(' Torres');
+  await expect(page.locator('[data-side=after] .is-after').last()).toHaveText('Ana Torres');
+
+  await after(page).fill('Hola\nNos vemos el lunes a las 5\nSaludos');
   await expect(page.getByText('Los dos textos son iguales')).toBeVisible();
   await page.getByRole('button', { name: 'Borrar ambos' }).click();
-  await expect(page.getByLabel('Texto original')).toBeFocused();
-  await expect(page.getByLabel('Texto original')).toHaveValue('');
+  await expect(before(page)).toBeFocused();
+  await expect(before(page)).toHaveValue('');
 });
 
-test('pliega lo que no cambió y lo muestra al pedirlo', async ({ page }) => {
-  const lines = Array.from({ length: 40 }, (_, index) => `línea ${index + 1}`);
-  await page.goto('/comparar-textos/');
-  await page.getByLabel('Texto original').fill(lines.join('\n'));
-  await page.getByLabel('Texto cambiado').fill(lines.with(39, 'final').join('\n'));
-  await expect(page.locator('.compare-result tr')).toHaveCount(6);
-  await page.getByRole('button', { name: 'Mostrar 36 líneas iguales' }).click();
-  await expect(page.locator('.compare-result tr')).toHaveCount(41);
+test('el resaltado cae justo sobre el texto', async ({ page }) => {
+  const lines = ['', 'corta', 'palabras '.repeat(40), 'x'.repeat(300), '\tcon\ttabulador', 'espacios          al medio   ', '', 'office fin AVATAR Tú', 'https://ejemplo.pe/' + 'ruta/'.repeat(30), '日本語のテキスト'.repeat(10), '😀 emoji', ''];
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await before(page).fill(lines.join('\n'));
+    // Mismas líneas con una palabra más: casi todo queda partido en marcas.
+    await after(page).fill(lines.map((line) => line && `${line} más`).join('\n'));
+    await expect(page.locator('.compare-pane ins').first()).toBeAttached();
+    const heights = await page.evaluate(() =>
+      [...document.querySelectorAll('.compare-sheet')].map((sheet) => {
+        const field = sheet.querySelector('textarea')!;
+        const mirror = sheet.querySelector<HTMLElement>('.compare-mirror')!;
+        field.style.height = '0';
+        const text = field.scrollHeight;
+        field.style.height = '';
+        return text - (mirror.scrollHeight - parseFloat(getComputedStyle(mirror).paddingBottom));
+      }),
+    );
+    for (const difference of heights) expect(Math.abs(difference), `a ${width}`).toBeLessThan(2);
+  }
 });
 
-test('dos textos enormes y distintos no congelan la página', async ({ page }) => {
-  const text = (seed: number) => Array.from({ length: 20_000 }, (_, index) => `${(index * seed) % 99_991}`).join('\n');
-  await page.goto('/comparar-textos/', { waitUntil: 'networkidle' });
-  // Escribir 20 000 líneas con fill() es lento de por sí: se ponen de golpe para medir solo la comparación.
-  const put = (label: string, value: string) =>
-    page.getByLabel(label).evaluate((element, value) => {
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(element, value);
-      element.dispatchEvent(new Event('input', { bubbles: true }));
-    }, value);
-  await put('Texto original', text(7919));
-  await put('Texto cambiado', text(104_729));
-  await expect(page.getByText('Prueba por partes')).toBeVisible({ timeout: 15_000 });
+test('las dos cajas avanzan juntas y el cursor no se pierde al escribir al final', async ({ page }) => {
+  const lines = Array.from({ length: 200 }, (_, index) => `línea ${index + 1}`);
+  await before(page).fill(lines.join('\n'));
+  await after(page).fill(lines.toSpliced(10, 0, ...Array.from({ length: 30 }, (_, index) => `nueva ${index}`)).join('\n'));
+  const tops = () => page.locator('.compare-pane').evaluateAll((panes) => panes.map((pane) => pane.scrollTop));
+  await page.locator('.compare-pane').first().evaluate((pane) => pane.scrollTo(0, 2000));
+  await expect.poll(async () => { const [a, b] = await tops(); return Math.round((b! - a!) / 30); }).toBeGreaterThan(20);
+  expect((await tops())[0]).toBe(2000);
+
+  await after(page).press('ControlOrMeta+End');
+  for (let i = 0; i < 6; i++) await after(page).press('Enter');
+  await after(page).pressSequentially('fin');
+  const { hidden, inside } = await after(page).evaluate((field: HTMLTextAreaElement) => {
+    const pane = field.closest('.compare-pane')!;
+    const last = pane.querySelector('.compare-mirror > :last-child')!.getBoundingClientRect();
+    return { hidden: field.scrollTop, inside: last.bottom <= pane.getBoundingClientRect().bottom + 1 };
+  });
+  expect([hidden, inside]).toEqual([0, true]);
+});
+
+test('abre archivos de texto y explica por qué rechaza los demás', async ({ page }) => {
+  const picker = page.locator('input[type=file]');
+  await picker.setInputFiles([file('a.csv', 'id,ciudad\n1,Lima'), file('b.py', Buffer.from('id,ciudad\n1,Junín', 'latin1'))]);
+  await expect(page.locator('.compare-foot span')).toHaveText(['a.csv', 'b.py']);
+  await expect(page.locator('.compare-pane ins')).toHaveText(['Junín']);
+
+  const choose = async (side: string, content: ReturnType<typeof file>) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: `Abrir archivo: ${side}` }).click();
+    await (await chooser).setFiles(content);
+  };
+  await choose('Texto cambiado', file('foto.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0])));
+  await expect(page.getByRole('alert')).toContainText('«foto.png» no es un archivo de texto');
+  await choose('Texto cambiado', file('enorme.txt', 'a'.repeat(2 * 1024 ** 2 + 1)));
+  await expect(page.getByRole('alert')).toContainText('pesa más de 2 MB');
+  await expect(after(page)).toHaveValue('id,ciudad\n1,Junín');
+  await choose('Texto cambiado', file('c.txt', 'id,ciudad\n1,Lima'));
+  await expect(page.getByText('Los dos textos son iguales')).toBeVisible();
+});
+
+test('salta de una diferencia a otra en las dos cajas', async ({ page, isMobile }) => {
+  const lines = Array.from({ length: 4000 }, (_, index) => `línea ${index + 1}`);
+  const changed = lines.map((line, index) => (index % 1000 === 999 ? 'final' : line));
+  await page.locator('input[type=file]').setInputFiles([file('a.txt', lines.join('\n')), file('b.txt', changed.join('\n'))]);
+  const next = page.getByRole('button', { name: 'Diferencia siguiente' });
+  await next.click();
+  await expect(page.getByRole('status')).toHaveText('1 de 4');
+  await next.click();
+  const marked = page.locator('.compare-pane .is-current');
+  await expect(marked).toHaveText(['línea 2000', 'final']);
+  if (isMobile) {
+    await expect(page.locator('.compare-list .is-current')).toBeInViewport();
+    await expect(page.locator('.compare-line')).toHaveCount(29);
+    await page.getByRole('button', { name: 'Mostrar 996 líneas iguales' }).click();
+    await expect(page.locator('.compare-line')).toHaveCount(1025);
+  } else for (const side of await marked.all()) await expect(side).toBeInViewport();
+  await expect(next).toBeInViewport();
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Diferencia anterior' }).click();
+  await expect(page.getByRole('status')).toHaveText('4 de 4');
+});
+
+test('dos archivos de casi 2 MB y miles de cambios no congelan la página', async ({ page }) => {
+  const lines = Array.from({ length: 40_000 }, (_, index) => `${index} una línea cualquiera de un archivo largo`);
+  const changed = lines.map((text, index) => (index % 20 ? text : text.replace('línea', 'fila')));
+  await page.locator('input[type=file]').setInputFiles([file('a.log', lines.join('\n')), file('b.log', changed.join('\n'))]);
+  await expect(page.getByRole('heading', { name: '2,000 diferencias' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.compare-pane ins').first()).toHaveText('fila');
 });
