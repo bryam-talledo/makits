@@ -6,7 +6,7 @@ const names = (query: string) => searchTools(query, 'es').map((tool) => tool.es.
 
 describe('searchTools', () => {
   it('sin búsqueda devuelve todas', () => expect(names('  ')).toHaveLength(tools.length));
-  it('encuentra por nombre', () => expect(names('unir pdf')).toEqual(['Unir PDF']));
+  it('encuentra por nombre', () => expect(names('unir pdf')).toEqual(['Unir PDF', 'Imágenes a PDF']));
   it('encuentra por sinónimo', () => expect(names('contar caracteres')).toEqual(['Contar palabras']));
   it('ignora tildes y mayúsculas', () => expect(names('PÁRRAFOS')).toEqual(['Contar palabras']));
   it('busca en el idioma de la página', () =>

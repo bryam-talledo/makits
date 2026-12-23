@@ -47,6 +47,46 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInfo> {
   return { pages: document.getPageCount(), signed, form };
 }
 
+export const pageSizes = ['a4', 'letter', 'image'] as const;
+export type PageSize = (typeof pageSizes)[number];
+
+export interface PdfImage {
+  type: 'jpeg' | 'png';
+  bytes: Uint8Array<ArrayBuffer>;
+}
+
+export interface PageOptions {
+  size: PageSize;
+  /** No cuenta si la página es del tamaño de la imagen. */
+  margin: boolean;
+}
+
+/** En puntos: 72 por pulgada. */
+const PAPER = { a4: [595.28, 841.89], letter: [612, 792] } as const;
+const MARGIN = 28; // un centímetro
+/** Ningún lado de una página puede medir más. */
+const LONGEST_PAGE = 14_400;
+
+/** Una página por imagen, en su orden. La hoja se pone vertical u horizontal según la imagen. */
+export async function createFromImages(images: PdfImage[], { size, margin }: PageOptions): Promise<Uint8Array> {
+  const document = await createDocument();
+  for (const { type, bytes } of images) {
+    const image = await (type === 'jpeg' ? document.embedJpg(bytes) : document.embedPng(bytes));
+    if (size === 'image') {
+      // En pantalla, 96 píxeles son una pulgada.
+      const { width, height } = image.scale(Math.min(0.75, LONGEST_PAGE / Math.max(image.width, image.height)));
+      document.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+      continue;
+    }
+    const [short, long] = PAPER[size];
+    const page = document.addPage(image.width > image.height ? [long, short] : [short, long]);
+    const space = margin ? MARGIN * 2 : 0;
+    const { width, height } = image.scaleToFit(page.getWidth() - space, page.getHeight() - space);
+    page.drawImage(image, { x: (page.getWidth() - width) / 2, y: (page.getHeight() - height) / 2, width, height });
+  }
+  return document.save({ objectsPerTick: Infinity });
+}
+
 async function createDocument() {
   const document = await PDFDocument.create();
   document.setProducer('Makits');

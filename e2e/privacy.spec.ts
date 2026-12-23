@@ -36,6 +36,18 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   });
   await expect(page.locator('.photo-code').first()).toBeVisible();
 
+  for (const [path, action] of [
+    ['/comprimir-imagenes/', 'Descargar'],
+    ['/quitar-datos-de-fotos/', 'Descargar sin datos'],
+    ['/imagenes-a-pdf/', 'Crear y descargar'],
+  ] as const) {
+    await page.goto(path);
+    await page.setInputFiles('input[type=file]', { name: `${SECRET}.png`, mimeType: 'image/png', buffer: await readFile('public/favicon.png') });
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: action, exact: true }).click();
+    await download;
+  }
+
   await page.goto('/generar-contrasenas/');
   await expect(page.locator('.password-value')).not.toBeEmpty();
   await page.getByRole('button', { name: 'Generar otra' }).click();

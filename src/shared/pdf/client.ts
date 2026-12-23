@@ -1,3 +1,4 @@
+import type { PageOptions, PdfImage } from './document';
 import type { Part, WorkerRequest, WorkerResponse } from './pdf.worker';
 
 const createWorker = () =>
@@ -80,3 +81,6 @@ export const extractParts = (file: File, parts: Part[], signal: AbortSignal, onP
 
 export const mergeFiles = (files: File[], signal: AbortSignal, onProgress: OnProgress) =>
   create({ type: 'merge', files }, 'application/pdf', signal, onProgress);
+
+export const imagesToPdf = (images: PdfImage[], options: PageOptions, signal: AbortSignal) =>
+  create({ type: 'images', images, options }, 'application/pdf', signal, () => {});

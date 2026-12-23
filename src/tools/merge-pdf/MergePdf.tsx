@@ -9,6 +9,7 @@ import Downloaded from '../../shared/pdf/Downloaded';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useJob } from '../../shared/pdf/useJob';
 import { move, useDragToReorder } from '../../shared/reorder';
+import { refocusMove } from '../../shared/RowButtons';
 import { useFileDrop } from '../../shared/useFileDrop';
 import MergeRow, { type Item } from './MergeRow';
 import { texts } from './texts';
@@ -25,7 +26,6 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const picker = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLOListElement>(null);
   const lifetime = useRef<AbortController>(new AbortController());
 
   useEffect(() => {
@@ -90,11 +90,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
 
   function moveWithButton(index: number, step: -1 | 1) {
     place(index, index + step);
-    // Reordenar el DOM puede quitar el foco; se devuelve al mismo botón.
-    const id = items[index]!.id;
-    requestAnimationFrame(() =>
-      list.current?.querySelector<HTMLElement>(`[data-move="${id}:${step}"]`)?.focus(),
-    );
+    refocusMove(items[index]!.id, step);
   }
 
   function remove(item: Item) {
@@ -151,7 +147,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             {reading ? t.reading : t.finalPages(pages)}
           </p>
 
-          <ol className="merge-list" ref={list}>
+          <ol className="merge-list">
             {items.map((item, index) => (
               <MergeRow
                 key={item.id}

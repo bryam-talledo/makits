@@ -88,6 +88,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 }
 .card[data-category='data'] svg { --relleno: #ffdc8c; }
 .card[data-category='utilities'] svg { --relleno: #bfe07a; }
+.card[data-category='images'] svg { --relleno: #9edcf2; }
 .card[data-category='pdf'] svg { --relleno: #ffbe5c; }
 .card strong { align-self: center; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; letter-spacing: -0.005em; line-height: 1.2; }
 @media (hover: hover) {

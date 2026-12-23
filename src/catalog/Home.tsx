@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import FilePicker from '../shared/FilePicker';
 import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
+import { withoutAccents } from '../shared/plain-text';
 import { texts as sharedTexts } from '../shared/texts';
 import { categories, type Category } from '../shared/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
-import { photoColors } from '../tools/photo-colors/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
 import OpenedFiles, { type Opened } from './OpenedFiles';
@@ -17,7 +17,8 @@ import './catalog.css';
 
 export default function Home({ mascot, locale }: { mascot: string; locale: Locale }) {
   const t = texts[locale];
-  const slug = (category: Category) => t.categories[category].toLowerCase();
+  /** Sin tildes, para que la dirección se lea bien. Al abrirla se admite de las dos formas. */
+  const slug = (text: string) => withoutAccents(text.toLowerCase());
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Category | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -57,8 +58,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
 
   // El filtro vive en la dirección (?tipo=pdf): se conserva al volver atrás y se puede compartir.
   useEffect(() => {
-    const type = new URLSearchParams(location.search).get(t.filterParam);
-    setFilter(categories.find((category) => slug(category) === type) ?? null);
+    const type = new URLSearchParams(location.search).get(t.filterParam) ?? '';
+    setFilter(categories.find((category) => slug(t.categories[category]) === slug(type)) ?? null);
   }, []);
 
   // En móvil los filtros se deslizan: el elegido siempre queda a la vista.
@@ -71,7 +72,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   function choose(category: Category | null) {
     setFilter(category);
     const url = new URL(location.href);
-    if (category) url.searchParams.set(t.filterParam, slug(category));
+    if (category) url.searchParams.set(t.filterParam, slug(t.categories[category]));
     else url.searchParams.delete(t.filterParam);
     history.replaceState(history.state, '', url);
   }
@@ -88,7 +89,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     if (files.every(isPdf)) setOpened({ files, tool: files.length > 1 ? mergePdf : undefined });
     else if (files.length === 1 && isMarkdown(files[0]!)) setOpened({ files });
     else if (files.length === 1 && isPlainText(files[0]!)) setOpened({ files, tool: wordCounter });
-    else if (files.length === 1 && isImage(files[0]!)) setOpened({ files, tool: photoColors });
+    else if (files.every(isImage)) setOpened({ files });
     else {
       setError(t.cannotOpen);
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });

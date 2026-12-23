@@ -61,6 +61,8 @@ const savedToday = {
   'makits-test-data': '{"format":"json","selected":["nombres","ciudad"],"amount":"25","withTable":false}',
   'makits-transform-text': '{"format":"kebab","spaces":"all"}',
   'makits-photo-colors': '{"format":"HSL"}',
+  'makits-compress-images': '{"format":"jpeg","size":"other","side":"640","mode":"weight","quality":60,"weight":"300"}',
+  'makits-images-to-pdf': '{"size":"letter","margin":false}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
@@ -91,6 +93,15 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/colores-de-una-foto/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
   await expect(page.getByRole('radio', { name: 'HSL' })).toBeChecked();
+  await page.goto('/comprimir-imagenes/');
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  await expect(page.getByRole('radio', { name: 'JPG' })).toBeChecked();
+  await expect(page.getByLabel('Lado más largo, en px')).toHaveValue('640');
+  await expect(page.getByLabel('Peso máximo de cada una, en KB')).toHaveValue('300');
+  await page.goto('/imagenes-a-pdf/');
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  await expect(page.getByRole('radio', { name: 'Carta' })).toBeChecked();
+  await expect(page.getByLabel('Dejar un margen')).not.toBeChecked();
 });
 
 for (const broken of ['{roto', 'null', '7', '"texto"', '[null]', '{"format":"otro","keys":7,"selected":7,"items":7}']) {

@@ -1,5 +1,5 @@
 import { zipSync } from 'fflate';
-import { extractPages, inspectPdf, mergePdfs, PdfError, type PdfInfo, type PdfProblem } from './document';
+import { createFromImages, extractPages, inspectPdf, mergePdfs, PdfError, type PageOptions, type PdfImage, type PdfInfo, type PdfProblem } from './document';
 
 /** Un PDF nuevo con estas páginas (desde 0) del original. */
 export interface Part {
@@ -10,7 +10,8 @@ export interface Part {
 export type WorkerRequest =
   | { type: 'inspect'; files: File[] }
   | { type: 'merge'; files: File[] }
-  | { type: 'extract'; file: File; parts: Part[] };
+  | { type: 'extract'; file: File; parts: Part[] }
+  | { type: 'images'; images: PdfImage[]; options: PageOptions };
 
 export type WorkerResponse =
   | { type: 'inspected'; index: number; info: PdfInfo }
@@ -62,6 +63,7 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
   try {
     if (data.type === 'inspect') await inspect(data.files);
     else if (data.type === 'merge') await merge(data.files);
+    else if (data.type === 'images') finish(await createFromImages(data.images, data.options));
     else await extract(data.file, data.parts);
   } catch {
     send({ type: 'failed' });

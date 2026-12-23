@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { Localized } from './i18n';
 
 /** Tipos de herramienta, en el orden en que salen en el listado. Sus nombres están en catalog/texts.ts. */
-export const categories = ['text', 'data', 'utilities', 'pdf'] as const;
+export const categories = ['text', 'data', 'utilities', 'images', 'pdf'] as const;
 
 export type Category = (typeof categories)[number];
 

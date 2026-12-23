@@ -1,11 +1,15 @@
 import { ArrowLeft } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { isPdf } from '../shared/files';
+import { isImage, isPdf } from '../shared/files';
 import type { Locale } from '../shared/i18n';
+import { texts as imageTexts } from '../shared/image/texts';
 import { recordVisit } from '../shared/recents';
 import { texts as sharedTexts } from '../shared/texts';
 import type { Tool } from '../shared/tool';
+import { cleanPhotos } from '../tools/clean-photos/tool';
+import { compressImages } from '../tools/compress-images/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
+import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { photoColors } from '../tools/photo-colors/tool';
@@ -14,16 +18,20 @@ import { wordCounter } from '../tools/word-counter/tool';
 import { texts } from './texts';
 
 // El código de cada herramienta se descarga solo si hace falta.
+const CleanPhotos = lazy(() => import('../tools/clean-photos/CleanPhotos'));
+const CompressImages = lazy(() => import('../tools/compress-images/CompressImages'));
 const ConvertMarkdown = lazy(() => import('../tools/convert-markdown/ConvertMarkdown'));
+const ImagesToPdf = lazy(() => import('../tools/images-to-pdf/ImagesToPdf'));
 const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
 const OrganizePdf = lazy(() => import('../tools/organize-pdf/OrganizePdf'));
 const PhotoColors = lazy(() => import('../tools/photo-colors/PhotoColors'));
 const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
-/** Lo que se puede hacer con un solo PDF y con un Markdown: se pregunta cuál. */
+/** Lo que se puede hacer con cada tipo de archivo: se pregunta cuál. */
 const pdfTools = [mergePdf, splitPdf, organizePdf];
 const markdownTools = [convertMarkdown, wordCounter];
+const imageTools = [compressImages, cleanPhotos, imagesToPdf];
 
 export interface Opened {
   files: File[];
@@ -49,7 +57,12 @@ export default function OpenedFiles({
   const t = texts[locale];
   const heading = useRef<HTMLHeadingElement>(null);
   const file = files[0]!;
-  const [question, options] = isPdf(file) ? [t.whatToDo, pdfTools] : [t.whatToDoText, markdownTools];
+  const several = files.length > 1;
+  const [question, options] = isPdf(file)
+    ? [t.whatToDo, pdfTools]
+    : isImage(file)
+      ? [several ? t.whatToDoImages : t.whatToDoImage, several ? imageTools : [...imageTools, photoColors]]
+      : [t.whatToDoText, markdownTools];
 
   useEffect(() => {
     heading.current?.focus();
@@ -63,7 +76,7 @@ export default function OpenedFiles({
         <span>{sharedTexts[locale].back}</span>
       </button>
       <h1 ref={heading} tabIndex={-1}>{tool ? tool[locale].name : question}</h1>
-      <p className="tool-summary">{tool ? tool[locale].summary : file.name}</p>
+      <p className="tool-summary">{tool ? tool[locale].summary : several ? imageTexts[locale].images(files.length) : file.name}</p>
       {!tool && (
         <ul className="catalog">
           {options.map((option) => (
@@ -81,6 +94,9 @@ export default function OpenedFiles({
         {tool === mergePdf && <MergePdf locale={locale} initialFiles={files} />}
         {tool === splitPdf && <SplitPdf locale={locale} initialFile={file} />}
         {tool === organizePdf && <OrganizePdf locale={locale} initialFile={file} />}
+        {tool === cleanPhotos && <CleanPhotos locale={locale} initialFiles={files} />}
+        {tool === compressImages && <CompressImages locale={locale} initialFiles={files} />}
+        {tool === imagesToPdf && <ImagesToPdf locale={locale} initialFiles={files} />}
         {tool === convertMarkdown && <ConvertMarkdown locale={locale} initialFile={file} />}
         {tool === photoColors && <PhotoColors locale={locale} initialFile={file} />}
         {tool === wordCounter && <WordCounter locale={locale} initialFile={file} />}

@@ -21,10 +21,13 @@
 | **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento y el teléfono de cada uno, para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
+| **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
+| **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |
 | **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
+| **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
 
 Con la estrella de cada tarjeta puedes guardar tus favoritos, y en Recientes están las últimas que usaste.
 Está en seis idiomas y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando más
@@ -116,9 +119,12 @@ src/
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
 │   │   └── merge-pdf.e2e.ts     prueba en el navegador
+│   ├── clean-photos/
 │   ├── colors/
 │   ├── compare-texts/
+│   ├── compress-images/
 │   ├── convert-markdown/
+│   ├── images-to-pdf/
 │   ├── organize-pdf/
 │   ├── passwords/
 │   ├── photo-colors/
@@ -133,6 +139,8 @@ src/
 ├── settings/                    página de configuración
 ├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas,
 │   │                            memoria y funciones comunes
+│   ├── image/                   lo que comparten las herramientas de imágenes: abrirlas, limpiarlas
+│   │                            y volver a guardarlas
 │   └── pdf/                     lo que comparten las herramientas de PDF; trabajan en un worker
 │                                para no congelar la página
 ├── assets/                      logo y mascota
@@ -166,6 +174,9 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
 | Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
 | Ordenar una lista arrastrando | `reorder.ts` |
+| Subir, bajar o quitar una fila | `RowButtons.tsx` |
+| Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
+| Reducir una imagen o cambiar su formato | `image/canvas.ts` |
 | Crear un PDF, con avance y cancelar | `pdf/useJob.ts` y `pdf/Downloaded.tsx` |
 
 Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
@@ -245,6 +256,13 @@ los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; par
 
 Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit*. Al unirlo,
 `.github/workflows/sync-develop.yml` pone `develop` al día. Antes de seguir trabajando, ejecuta `git pull` en `develop`.
+
+## Límites de las herramientas de imágenes
+
+- Solo se abre lo que el navegador entiende: las fotos HEIC de un iPhone, por ahora, solo en Safari.
+- Safari no sabe crear WebP, así que ahí esa opción no sale.
+- De una imagen animada se conserva solo el primer cuadro al comprimirla o convertirla.
+- «Quitar datos de fotos» limpia JPG, PNG y WebP. Para otros formatos, conviértelos primero: también se quitan.
 
 ## Límites de las herramientas de PDF
 

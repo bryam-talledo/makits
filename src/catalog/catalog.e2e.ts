@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dragged, drop, pdf } from '../../e2e/helpers';
+import { dragged, drop, image, pdf } from '../../e2e/helpers';
 
 const picker = 'input[type=file]';
 
@@ -13,8 +13,8 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
 
   // Filtrar no debe mover la página bajo el cursor.
   const before = (await heading.boundingBox())!.y;
-  await page.getByRole('button', { name: 'PDF 3' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(3);
+  await page.getByRole('button', { name: 'PDF 4' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(4);
   expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
@@ -35,19 +35,19 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
 
 test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.catalog li')).toHaveCount(11);
-  await page.getByRole('button', { name: 'PDF 3' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(3);
+  await expect(page.locator('.catalog li')).toHaveCount(14);
+  await page.getByRole('button', { name: 'PDF 4' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(4);
   await expect(page).toHaveURL(/tipo=pdf/);
 
   await page.getByRole('link', { name: 'Unir PDF' }).click();
   await expect(page).toHaveURL(/unir-pdf/);
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'PDF 3' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.catalog li')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'PDF 4' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.catalog li')).toHaveCount(4);
 
-  await page.getByRole('button', { name: 'Todas 11' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(11);
+  await page.getByRole('button', { name: 'Todas 14' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(14);
   await expect(page).not.toHaveURL(/tipo=/);
 });
 
@@ -57,7 +57,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(11);
+  await expect(page.locator('.catalog li')).toHaveCount(14);
   await expect(search).toBeFocused();
 
   await search.fill('contar caracteres');
@@ -70,7 +70,7 @@ test('el filtro elegido queda a la vista al abrir un enlace con tipo', async ({ 
   test.skip(!isMobile, 'solo aplica a pantallas táctiles');
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
-  const chip = page.getByRole('button', { name: 'PDF 3' });
+  const chip = page.getByRole('button', { name: 'PDF 4' });
   await chip.scrollIntoViewIfNeeded();
   const box = (await chip.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
@@ -115,9 +115,33 @@ test('desde la portada, con un .md se elige entre convertirlo y contar sus palab
   await expect(page.locator('.counter-main dd')).toHaveText('2');
 });
 
-test('desde la portada, abrir una foto muestra sus colores', async ({ page }) => {
+test('los enlaces a un filtro sirven con tilde y sin ella', async ({ page }) => {
+  for (const type of ['imagenes', 'imágenes']) {
+    await page.goto(`/?tipo=${type}`);
+    await expect(page.locator('.catalog strong')).toHaveText(['Comprimir y convertir imágenes', 'Quitar datos de fotos', 'Colores de una foto']);
+  }
+});
+
+test('desde la portada, con varias imágenes se elige qué hacer', async ({ page }) => {
+  await page.goto('/');
+  const [a, b] = [await image(page, 'a.jpg', [80, 60]), await image(page, 'b.png', [60, 80], 'image/png')];
+  await page.setInputFiles(picker, [a, b]);
+  await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tus imágenes?' })).toBeFocused();
+  for (const name of ['Comprimir y convertir imágenes', 'Quitar datos de fotos', 'Imágenes a PDF']) {
+    await page.getByRole('button', { name }).click();
+    await expect(page.locator('.images-list strong').filter({ hasText: /^[ab]\./ })).toHaveText(['a.jpg', 'b.png']);
+    await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+    await page.setInputFiles(picker, [a, b]);
+  }
+  await expect(page.locator('.catalog li')).toHaveCount(3);
+});
+
+test('desde la portada, con una foto se elige qué hacer', async ({ page }) => {
   await page.goto('/');
   await page.setInputFiles(picker, 'public/favicon.png');
+  await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tu imagen?' })).toBeFocused();
+  await expect(page.locator('.catalog li')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Colores de una foto' }).click();
   await expect(page.getByRole('heading', { name: 'Colores de una foto' })).toBeFocused();
   await expect(page.locator('.photo-code').first()).toBeVisible();
 });
@@ -148,10 +172,10 @@ test('la portada explica qué archivos no puede abrir', async ({ page }) => {
   const text = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from('hola') });
   const photo = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('x') };
   const zip = { name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('x') };
-  for (const files of [[zip], [photo, photo], [text('a.txt'), text('b.txt')], [await pdf('a.pdf', [100]), text('a.txt')]]) {
+  for (const files of [[zip], [photo, text('a.txt')], [text('a.txt'), text('b.txt')], [await pdf('a.pdf', [100]), text('a.txt')]]) {
     await page.reload({ waitUntil: 'networkidle' });
     await page.setInputFiles(picker, files);
-    await expect(page.getByRole('alert')).toHaveText('Por ahora puedes abrir uno o varios PDF, una sola foto o un solo archivo de texto (.txt o .md).');
+    await expect(page.getByRole('alert')).toHaveText('Por ahora puedes abrir uno o varios PDF, una o varias imágenes, o un solo archivo de texto (.txt o .md).');
   }
 });
 

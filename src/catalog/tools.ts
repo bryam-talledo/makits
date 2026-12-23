@@ -1,9 +1,12 @@
 import type { Locale } from '../shared/i18n';
 import { withoutAccents } from '../shared/plain-text';
 import type { Tool } from '../shared/tool';
+import { cleanPhotos } from '../tools/clean-photos/tool';
 import { colors } from '../tools/colors/tool';
 import { compareTexts } from '../tools/compare-texts/tool';
+import { compressImages } from '../tools/compress-images/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
+import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
@@ -23,10 +26,13 @@ export const tools: Tool[] = [
   testData,
   passwords,
   colors,
+  compressImages,
+  cleanPhotos,
   photoColors,
   mergePdf,
   splitPdf,
   organizePdf,
+  imagesToPdf,
 ];
 
 const normalize = (text: string) => withoutAccents(text.toLowerCase());

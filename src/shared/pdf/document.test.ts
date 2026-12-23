@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { degrees, PDFDocument, PDFName, PDFPageLeaf, PDFString } from '@cantoo/pdf-lib';
-import { extractPages, inspectPdf, mergePdfs } from './document';
+import { createFromImages, extractPages, inspectPdf, mergePdfs, type PageSize } from './document';
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */
 async function makePdf(widths: number[]): Promise<Uint8Array> {
@@ -119,5 +120,23 @@ describe('extractPages', () => {
     expect(leaves).toHaveLength(1);
     // Se conservan el enlace a la web y el campo.
     expect(result.getPage(0).node.Annots()!.size()).toBe(2);
+  });
+});
+
+describe('createFromImages', () => {
+  const png = new Uint8Array(readFileSync('public/favicon.png'));
+  const sizesOf = async (size: PageSize, margin: boolean, count = 1) => {
+    const bytes = await createFromImages(Array.from({ length: count }, () => ({ type: 'png' as const, bytes: png })), { size, margin });
+    return (await PDFDocument.load(bytes)).getPages().map((page) => Object.values(page.getSize()).map(Math.round));
+  };
+
+  it('pone una página por imagen, del papel elegido', async () => {
+    expect(await sizesOf('a4', true, 2)).toEqual([[595, 842], [595, 842]]);
+    expect(await sizesOf('letter', false)).toEqual([[612, 792]]);
+  });
+
+  it('puede medir lo mismo que la imagen', async () => {
+    const width = new DataView(png.buffer).getUint32(16);
+    expect(await sizesOf('image', true)).toEqual([[Math.round(width * 0.75), Math.round(width * 0.75)]]);
   });
 });

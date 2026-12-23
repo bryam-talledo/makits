@@ -2,8 +2,8 @@ import { plural } from '../shared/format';
 import type { Localized } from '../shared/i18n';
 import type { Category } from '../shared/tool';
 
-const esCategories: Record<Category, string> = { text: 'Texto', data: 'Datos', utilities: 'Utilidades', pdf: 'PDF' };
-const enCategories: Record<Category, string> = { text: 'Text', data: 'Data', utilities: 'Utilities', pdf: 'PDF' };
+const esCategories: Record<Category, string> = { text: 'Texto', data: 'Datos', utilities: 'Utilidades', images: 'Imágenes', pdf: 'PDF' };
+const enCategories: Record<Category, string> = { text: 'Text', data: 'Data', utilities: 'Utilities', images: 'Images', pdf: 'PDF' };
 
 const es = {
   categories: esCategories,
@@ -25,11 +25,13 @@ const es = {
   unsure: '¿No sabes qué herramienta usar?',
   unsureHelp: 'Abre un PDF, una foto o un archivo de texto (.txt o .md) y te mostramos la herramienta que le sirve.',
   openFile: 'Abrir archivo',
-  cannotOpen: 'Por ahora puedes abrir uno o varios PDF, una sola foto o un solo archivo de texto (.txt o .md).',
+  cannotOpen: 'Por ahora puedes abrir uno o varios PDF, una o varias imágenes, o un solo archivo de texto (.txt o .md).',
   drop: 'Suelta el archivo para abrirlo',
   opening: 'Abriendo la herramienta',
   whatToDo: '¿Qué quieres hacer con tu PDF?',
   whatToDoText: '¿Qué quieres hacer con tu texto?',
+  whatToDoImage: '¿Qué quieres hacer con tu imagen?',
+  whatToDoImages: '¿Qué quieres hacer con tus imágenes?',
   notFound: 'No encontramos esta página',
   notFoundHelp: 'Puede que el enlace esté mal escrito o que la página haya cambiado de lugar. Tus herramientas siguen aquí.',
   favorites: 'Favoritos',
@@ -60,11 +62,13 @@ const en: typeof es = {
   unsure: 'Not sure which tool to use?',
   unsureHelp: 'Open a PDF, a photo or a text file (.txt or .md) and we will show you the tool for it.',
   openFile: 'Open file',
-  cannotOpen: 'For now you can open one or more PDFs, a single photo or a single text file (.txt or .md).',
+  cannotOpen: 'For now you can open one or more PDFs, one or more images, or a single text file (.txt or .md).',
   drop: 'Drop the file to open it',
   opening: 'Opening the tool',
   whatToDo: 'What do you want to do with your PDF?',
   whatToDoText: 'What do you want to do with your text?',
+  whatToDoImage: 'What do you want to do with your image?',
+  whatToDoImages: 'What do you want to do with your images?',
   notFound: 'We could not find this page',
   notFoundHelp: 'The link may be misspelled, or the page may have moved. Your tools are still here.',
   favorites: 'Favorites',
@@ -77,7 +81,7 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  categories: { text: 'Texto', data: 'Dados', utilities: 'Utilidades', pdf: 'PDF' },
+  categories: { text: 'Texto', data: 'Dados', utilities: 'Utilidades', images: 'Imagens', pdf: 'PDF' },
   filterParam: 'tipo',
   pageTitle: 'Makits | Ferramentas para o dia a dia no seu navegador',
   pageDescription:
@@ -95,11 +99,13 @@ const pt: typeof es = {
   unsure: 'Não sabe qual ferramenta usar?',
   unsureHelp: 'Abra um PDF, uma foto ou um arquivo de texto (.txt ou .md) e mostramos a ferramenta certa para ele.',
   openFile: 'Abrir arquivo',
-  cannotOpen: 'Por enquanto, você pode abrir um ou vários PDFs, uma única foto ou um único arquivo de texto (.txt ou .md).',
+  cannotOpen: 'Por enquanto, você pode abrir um ou vários PDFs, uma ou várias imagens, ou um único arquivo de texto (.txt ou .md).',
   drop: 'Solte o arquivo para abri-lo',
   opening: 'Abrindo a ferramenta',
   whatToDo: 'O que você quer fazer com o seu PDF?',
   whatToDoText: 'O que você quer fazer com o seu texto?',
+  whatToDoImage: 'O que você quer fazer com a sua imagem?',
+  whatToDoImages: 'O que você quer fazer com as suas imagens?',
   notFound: 'Não encontramos esta página',
   notFoundHelp: 'O link pode estar errado ou a página pode ter mudado de lugar. Suas ferramentas continuam aqui.',
   favorites: 'Favoritas',
@@ -112,7 +118,7 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  categories: { text: 'Texte', data: 'Données', utilities: 'Utilitaires', pdf: 'PDF' },
+  categories: { text: 'Texte', data: 'Données', utilities: 'Utilitaires', images: 'Images', pdf: 'PDF' },
   filterParam: 'type',
   pageTitle: 'Makits | Des outils du quotidien dans votre navigateur',
   pageDescription:
@@ -130,11 +136,13 @@ const fr: typeof es = {
   unsure: 'Vous ne savez pas quel outil utiliser ?',
   unsureHelp: 'Ouvrez un PDF, une photo ou un fichier texte (.txt ou .md) et nous vous montrons l’outil qui convient.',
   openFile: 'Ouvrir un fichier',
-  cannotOpen: 'Pour l’instant, vous pouvez ouvrir un ou plusieurs PDF, une seule photo ou un seul fichier texte (.txt ou .md).',
+  cannotOpen: 'Pour l’instant, vous pouvez ouvrir un ou plusieurs PDF, une ou plusieurs images, ou un seul fichier texte (.txt ou .md).',
   drop: 'Déposez le fichier pour l’ouvrir',
   opening: 'Ouverture de l’outil',
   whatToDo: 'Que voulez-vous faire de votre PDF ?',
   whatToDoText: 'Que voulez-vous faire de votre texte ?',
+  whatToDoImage: 'Que voulez-vous faire de votre image ?',
+  whatToDoImages: 'Que voulez-vous faire de vos images ?',
   notFound: 'Cette page est introuvable',
   notFoundHelp: 'Le lien est peut-être mal écrit, ou la page a changé de place. Vos outils sont toujours là.',
   favorites: 'Favoris',
@@ -147,7 +155,7 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  categories: { text: 'Text', data: 'Daten', utilities: 'Praktisches', pdf: 'PDF' },
+  categories: { text: 'Text', data: 'Daten', utilities: 'Praktisches', images: 'Bilder', pdf: 'PDF' },
   filterParam: 'typ',
   pageTitle: 'Makits | Werkzeuge für jeden Tag in deinem Browser',
   pageDescription:
@@ -165,11 +173,13 @@ const de: typeof es = {
   unsure: 'Du weißt nicht, welches Werkzeug du brauchst?',
   unsureHelp: 'Öffne ein PDF, ein Foto oder eine Textdatei (.txt oder .md) und wir zeigen dir das passende Werkzeug.',
   openFile: 'Datei öffnen',
-  cannotOpen: 'Im Moment kannst du ein oder mehrere PDFs, ein einzelnes Foto oder eine einzelne Textdatei (.txt oder .md) öffnen.',
+  cannotOpen: 'Im Moment kannst du ein oder mehrere PDFs, ein oder mehrere Bilder oder eine einzelne Textdatei (.txt oder .md) öffnen.',
   drop: 'Datei loslassen, um sie zu öffnen',
   opening: 'Werkzeug wird geöffnet',
   whatToDo: 'Was möchtest du mit deinem PDF machen?',
   whatToDoText: 'Was möchtest du mit deinem Text machen?',
+  whatToDoImage: 'Was möchtest du mit deinem Bild machen?',
+  whatToDoImages: 'Was möchtest du mit deinen Bildern machen?',
   notFound: 'Diese Seite gibt es nicht',
   notFoundHelp: 'Vielleicht ist der Link falsch geschrieben oder die Seite ist umgezogen. Deine Werkzeuge sind noch da.',
   favorites: 'Favoriten',
@@ -182,7 +192,7 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  categories: { text: 'Testo', data: 'Dati', utilities: 'Utilità', pdf: 'PDF' },
+  categories: { text: 'Testo', data: 'Dati', utilities: 'Utilità', images: 'Immagini', pdf: 'PDF' },
   filterParam: 'tipo',
   pageTitle: 'Makits | Strumenti per ogni giorno nel tuo browser',
   pageDescription:
@@ -200,11 +210,13 @@ const it: typeof es = {
   unsure: 'Non sai quale strumento usare?',
   unsureHelp: 'Apri un PDF, una foto o un file di testo (.txt o .md) e ti mostriamo lo strumento adatto.',
   openFile: 'Apri file',
-  cannotOpen: 'Per ora puoi aprire uno o più PDF, una sola foto o un solo file di testo (.txt o .md).',
+  cannotOpen: 'Per ora puoi aprire uno o più PDF, una o più immagini, o un solo file di testo (.txt o .md).',
   drop: 'Rilascia il file per aprirlo',
   opening: 'Apertura dello strumento',
   whatToDo: 'Cosa vuoi fare con il tuo PDF?',
   whatToDoText: 'Cosa vuoi fare con il tuo testo?',
+  whatToDoImage: 'Cosa vuoi fare con la tua immagine?',
+  whatToDoImages: 'Cosa vuoi fare con le tue immagini?',
   notFound: 'Non abbiamo trovato questa pagina',
   notFoundHelp: 'Il link potrebbe essere sbagliato o la pagina potrebbe essere stata spostata. I tuoi strumenti sono ancora qui.',
   favorites: 'Preferiti',

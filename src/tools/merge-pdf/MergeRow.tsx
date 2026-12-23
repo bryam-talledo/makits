@@ -3,6 +3,7 @@ import { formatBytes } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import type { PdfInfo, PdfProblem } from '../../shared/pdf/document';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
+import RowButtons from '../../shared/RowButtons';
 import { texts } from './texts';
 
 export interface Item {
@@ -55,25 +56,14 @@ export default function MergeRow({
         {info?.signed && <span>{t.signed}</span>}
         {info?.form && <span>{t.form}</span>}
       </div>
-      <div className="icon-buttons">
-        {([-1, 1] as const).map((step) => (
-          <button
-            key={step}
-            type="button"
-            data-move={`${item.id}:${step}`}
-            aria-label={step < 0 ? t.up(name) : t.down(name)}
-            aria-disabled={busy || !canMove(step)}
-            onClick={() => onMove(step)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={step < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} />
-            </svg>
-          </button>
-        ))}
-        <button type="button" aria-label={t.remove(name)} disabled={busy} onClick={onRemove}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
+      <RowButtons
+        id={item.id}
+        labels={{ up: t.up(name), down: t.down(name), remove: t.remove(name) }}
+        busy={busy}
+        canMove={canMove}
+        onMove={onMove}
+        onRemove={onRemove}
+      />
     </li>
   );
 }

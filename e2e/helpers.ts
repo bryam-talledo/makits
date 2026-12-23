@@ -13,12 +13,47 @@ export const pagesIn = (locale: Locale) => [
   ...tools.map((tool) => tool[locale].path),
 ];
 
-/** Pone un archivo si la página es una herramienta de PDF, para revisarla con contenido. */
-export async function openPdf(page: Page, path: string, files: Awaited<ReturnType<typeof pdf>>[]) {
+/** Pone archivos si la página es una herramienta de PDF o de imágenes, para revisarla con contenido. */
+export async function openFiles(page: Page, path: string, files: Awaited<ReturnType<typeof pdf>>[]) {
   const tool = tools.find((item) => Object.values(localize((locale) => item[locale].path)).includes(path));
-  if (tool?.category !== 'pdf') return;
-  await page.setInputFiles('input[type=file]', tool.id === 'merge-pdf' ? files : files[0]!);
-  await expect(page.locator('.pdf-pages li, .merge-list li').first()).toBeVisible();
+  if (tool?.category === 'images' || tool?.id === 'images-to-pdf') {
+    await page.setInputFiles('input[type=file]', 'public/favicon.png');
+    await expect(page.locator('.photo-code, .images-thumb img').first()).toBeVisible();
+  } else if (tool?.category === 'pdf') {
+    await page.setInputFiles('input[type=file]', tool.id === 'merge-pdf' ? files : files[0]!);
+    await expect(page.locator('.pdf-pages li, .merge-list li').first()).toBeVisible();
+  }
+}
+
+/** Una imagen con mucho detalle, para que comprimirla se note. La mitad izquierda es roja y la derecha, azul. */
+export async function image(page: Page, name: string, [width, height]: [number, number], type = 'image/jpeg') {
+  const base64 = await page.evaluate(([width, height, type]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const context = canvas.getContext('2d')!;
+    const pixels = context.createImageData(width, height);
+    let seed = 7;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      seed = (seed * 48271) % 2147483647;
+      const noise = seed % 90;
+      const left = (i / 4) % width < width / 2;
+      pixels.data.set([left ? 255 - noise : noise, noise, left ? noise : 255 - noise, 255], i);
+    }
+    context.putImageData(pixels, 0, 0);
+    return canvas.toDataURL(type, 0.95).split(',')[1]!;
+  }, [width, height, type] as const);
+  return { name, mimeType: type, buffer: Buffer.from(base64, 'base64') };
+}
+
+/** Lo que ve el navegador al abrir una imagen descargada: medidas y color cerca de la esquina de arriba a la izquierda. */
+export async function seen(page: Page, download: Download) {
+  const bytes = [...(await readFile(await download.path()))];
+  return page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(data)]));
+    const context = new OffscreenCanvas(1, 1).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0, bitmap.width / 4, bitmap.height / 4, 0, 0, 1, 1);
+    const [red, , blue] = context.getImageData(0, 0, 1, 1).data;
+    return { width: bitmap.width, height: bitmap.height, corner: red! > blue! ? 'rojo' : 'azul' };
+  }, bytes);
 }
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */

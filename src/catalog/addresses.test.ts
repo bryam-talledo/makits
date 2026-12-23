@@ -52,6 +52,18 @@ const published: Record<string, string[]> = {
     '/ordenar-pdf/', '/en/organize-pdf/', '/pt/organizar-pdf/',
     '/fr/organiser-pdf/', '/de/pdf-ordnen/', '/it/riordinare-pdf/',
   ],
+  'compress-images': [
+    '/comprimir-imagenes/', '/en/compress-images/', '/pt/comprimir-imagens/',
+    '/fr/compresser-images/', '/de/bilder-komprimieren/', '/it/comprimere-immagini/',
+  ],
+  'clean-photos': [
+    '/quitar-datos-de-fotos/', '/en/remove-photo-data/', '/pt/remover-dados-de-fotos/',
+    '/fr/supprimer-donnees-photos/', '/de/fotodaten-entfernen/', '/it/rimuovere-dati-foto/',
+  ],
+  'images-to-pdf': [
+    '/imagenes-a-pdf/', '/en/images-to-pdf/', '/pt/imagens-para-pdf/',
+    '/fr/images-en-pdf/', '/de/bilder-zu-pdf/', '/it/immagini-in-pdf/',
+  ],
 };
 
 it('las herramientas publicadas conservan su id y sus direcciones', () => {
