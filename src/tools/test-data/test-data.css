@@ -2,7 +2,7 @@
 .data .action-bar { order: 1; }
 .data-options { display: grid; align-content: start; gap: 1.5rem; margin-bottom: 1.75rem; }
 .data-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.data-preview { margin-top: 0.75rem; max-height: 32rem; overflow: auto; border: var(--trazo); border-radius: 1.5rem; }
+.data-preview { margin-top: 0.75rem; max-height: 32rem; overflow: auto; border: var(--trazo); border-radius: var(--mano); }
 .data-preview table { width: 100%; border-collapse: collapse; font-size: var(--letra-nota); font-variant-numeric: tabular-nums; }
 .data-preview :is(th, td) { padding: 0.625rem; text-align: left; white-space: nowrap; }
 .data-preview th { background: var(--marca-suave); font-weight: 700; }

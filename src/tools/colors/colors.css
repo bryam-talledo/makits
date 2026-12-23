@@ -2,7 +2,7 @@
 /* El propio selector del navegador, en grande: es la muestra y el botón a la vez */
 #color-picker {
   display: block; width: 100%; height: 11rem; padding: 0; overflow: hidden; cursor: pointer;
-  border: var(--trazo); border-radius: 1.5rem; background: none; appearance: none;
+  border: var(--trazo); border-radius: var(--mano); background: none; appearance: none;
 }
 #color-picker::-webkit-color-swatch-wrapper { padding: 0; }
 #color-picker::-webkit-color-swatch { border: 0; border-radius: 0; }

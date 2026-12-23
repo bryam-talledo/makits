@@ -2,9 +2,9 @@
 .pdf-empty {
   display: grid; place-items: center; align-content: center; gap: 1.25rem;
   min-height: 16rem; padding: 2rem 1rem; text-align: center;
-  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: 2rem;
+  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: var(--mano);
 }
-.pdf-empty-title { font-size: var(--letra-seccion); font-weight: 700; }
+.pdf-empty-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
 .is-dragging .pdf-empty { background: var(--marca); color: var(--sobre-marca); }
 
 /* El archivo abierto, con la opción de cambiarlo */

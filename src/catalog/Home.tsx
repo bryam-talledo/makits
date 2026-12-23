@@ -129,8 +129,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
           <ul className="catalog">
             {pdfTools.map((option) => (
               <li key={option[locale].path}>
-                <button type="button" className="card" onClick={() => setOpened({ files, tool: option })}>
-                  <option.icon aria-hidden="true" strokeWidth={2.25} />
+                <button type="button" className="card" data-category={option.category} onClick={() => setOpened({ files, tool: option })}>
+                  <option.icon aria-hidden="true" strokeWidth={2.5} />
                   <strong>{option[locale].name}</strong>
                   <span>{option[locale].summary}</span>
                 </button>
@@ -203,8 +203,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
         <ul className="catalog">
           {results.map((tool) => (
             <li key={tool[locale].path}>
-              <a className="card" href={tool[locale].path}>
-                <tool.icon aria-hidden="true" strokeWidth={2.25} />
+              <a className="card" data-category={tool.category} href={tool[locale].path}>
+                <tool.icon aria-hidden="true" strokeWidth={2.5} />
                 <strong>{tool[locale].name}</strong>
                 <span>{tool[locale].summary}</span>
               </a>

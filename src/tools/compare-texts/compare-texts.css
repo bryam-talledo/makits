@@ -1,14 +1,14 @@
 .compare-inputs { display: grid; gap: 1.25rem; }
 .compare textarea {
   display: block; width: 100%; min-height: 8rem; max-height: 40svh; padding: 1rem; resize: vertical; field-sizing: content;
-  border: var(--trazo); border-radius: 1.5rem; background: var(--fondo); line-height: 1.6;
+  border: var(--trazo); border-radius: var(--mano); background: var(--fondo); line-height: 1.6;
 }
 .compare-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
 .compare-head .link:disabled { visibility: hidden; }
 .compare-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
 .compare-summary span { padding: 0.125rem 0.75rem; border-radius: 99rem; font-weight: 700; }
 
-.compare-result { margin-top: 1rem; overflow: hidden; border: var(--trazo); border-radius: 1.5rem; }
+.compare-result { margin-top: 1rem; overflow: hidden; border: var(--trazo); border-radius: var(--mano); }
 .compare table { width: 100%; border-collapse: collapse; font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .compare td { padding: 0.125rem 0; vertical-align: top; }
 /* Los números de línea y el signo ocupan lo justo; el texto se queda con el resto */

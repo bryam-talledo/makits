@@ -18,6 +18,7 @@
   "dependencies": {
     "@astrojs/react": "^7.1.11",
     "@cantoo/pdf-lib": "^2.11.1",
+    "@fontsource-variable/grandstander": "^5.3.1",
     "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "astro": "^7.5.3",
     "diff": "^9.0.0",

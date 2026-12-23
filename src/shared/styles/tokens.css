@@ -24,6 +24,10 @@
   --apagado: #6d7067;
   --apagado-fondo: #eceee8;
   --apagado-borde: #b9bdb1;
+  /* Dibujo: sombra de los objetos, sombra sobre la banda y puntos de la portada */
+  --sombra: #000000;
+  --sombra-marca: #8f6fd6;
+  --puntos: #bca2f2;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -41,10 +45,20 @@
   --apagado: #9a93aa;
   --apagado-fondo: #262033;
   --apagado-borde: #5b526f;
+  --sombra: #6a5a96;
+  --sombra-marca: #6a5a96;
+  --puntos: #382c57;
 }
 
 :root {
+  /*
+   * Estilo de dibujo: contorno de tinta, sombra plana y esquinas un poco
+   * desiguales, como hechas a mano. --mano-2 evita que las vecinas sean iguales.
+   */
   --trazo: 3px solid var(--tinta);
+  --mano: 1.75rem 1.25rem 1.875rem 1.375rem / 1.375rem 1.75rem 1.25rem 1.875rem;
+  --mano-2: 1.25rem 1.875rem 1.375rem 1.75rem / 1.75rem 1.25rem 1.875rem 1.375rem;
+  --fuente-titulo: 'Grandstander Variable', 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
   --borde: clamp(1rem, 4vw, 2.5rem);
   /* Lo mínimo para acertar con el dedo */
   --toque: 2.75rem;

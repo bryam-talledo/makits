@@ -156,6 +156,18 @@ escriben tamaños sueltos en otros estilos: una prueba lo comprueba.
 | `--letra-nota` | Ayudas, etiquetas y tablas | 14 px | 14 px | 14 px |
 | `--letra-cifra` | Total de palabras | 36 px | 56 px | 72 px |
 
+### Estilo de dibujo
+
+La web parece un cómic suave: contorno de tinta, sombra plana y esquinas algo desiguales. Todo sale de
+`src/shared/styles/tokens.css`:
+
+- `--trazo`: el contorno.
+- `--mano` y `--mano-2`: las esquinas.
+- `--sombra`: la sombra de tarjetas y botones, que cambia en el modo oscuro.
+- `--fuente-titulo`: Grandstander, solo para títulos. El resto usa M PLUS Rounded 1c.
+
+En el listado, el color del icono depende del tipo de herramienta (`src/catalog/catalog.css`).
+
 ### Al publicar
 
 Un worker no hereda la CSP del `<meta>` de la página: obedece las cabeceras de su propio archivo. Por

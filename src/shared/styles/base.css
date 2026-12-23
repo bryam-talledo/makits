@@ -29,9 +29,9 @@ ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-h1 { font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
+h1 { font-family: var(--fuente-titulo); font-weight: 850; letter-spacing: -0.01em; line-height: 1.05; text-wrap: balance; }
 h1:focus { outline: none; }
-h2 { margin: 0; font-size: var(--letra-seccion); font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+h2 { margin: 0; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
 strong { font-weight: 700; }
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
 
@@ -68,7 +68,7 @@ strong { font-weight: 700; }
 
 /* Interruptor de claro y oscuro: el dedo tiene 44 px aunque el dibujo sea menor */
 .theme-switch { display: grid; place-items: center; min-height: var(--toque); padding: 0 0.25rem; border: 0; border-radius: 99rem; background: none; touch-action: manipulation; }
-.theme-track { display: block; width: 3.5rem; padding: 0.125rem; border: 2px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
+.theme-track { display: block; width: 3.5rem; padding: 0.125rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
 .theme-thumb { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tinta); color: var(--fondo); }
 .theme-thumb svg { width: 1rem; height: 1rem; }
 [data-theme='dark'] .theme-thumb { margin-left: auto; }
@@ -89,20 +89,22 @@ strong { font-weight: 700; }
 .button {
   min-height: 3rem; padding: 0.5rem 1.375rem; border: var(--trazo); border-radius: 99rem;
   background: var(--fondo); font-weight: 700; white-space: nowrap; touch-action: manipulation;
+  --caida: 3px; box-shadow: var(--caida) var(--caida) 0 var(--color-sombra, var(--sombra));
 }
 a.button { display: inline-flex; align-items: center; text-decoration: none; }
-.button-primary { background: var(--tinta); color: var(--fondo); }
-.button-quiet { border-color: transparent; }
-.button:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+.button-primary { --color-sombra: var(--sombra-marca); background: var(--tinta); color: var(--fondo); }
+.button-quiet { border-color: transparent; box-shadow: none; }
+/* Al pulsar, el botón se hunde sobre su sombra */
+.button:active:not(:disabled) { --caida: 0; translate: 3px 3px; background: var(--marca); color: var(--sobre-marca); }
 /* Solo con ratón: en táctil, el hover se queda pegado después de tocar */
 @media (hover: hover) {
   .button:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
   .button-primary:hover:not(:disabled) { background: var(--marca-suave); color: var(--tinta); }
 }
-.button:disabled { cursor: not-allowed; color: var(--apagado); background: var(--apagado-fondo); border-color: var(--apagado-borde); }
+.button:disabled { box-shadow: none; cursor: not-allowed; color: var(--apagado); background: var(--apagado-fondo); border-color: var(--apagado-borde); }
 .button-quiet:disabled { background: none; border-color: transparent; }
 .link { color: inherit; border: 0; padding: 0.625rem 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .actions .button { flex: 1 1 auto; padding-inline: 0.75rem; }
 @container (width < 21rem) {
   .actions .button { padding-inline: 0.5rem; }
@@ -146,7 +148,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choices :is(label, a) {
   position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
-  border: 2px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none;
+  border: 2.5px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none;
 }
 @media (hover: hover) {
   .choices :is(label, a):hover { background: var(--marca-suave); }
@@ -161,7 +163,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 /* Casilla normal, para un sí o no */
 .check { display: flex; align-items: center; gap: 0.625rem; min-height: var(--toque); cursor: pointer; }
 .check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--marca); cursor: inherit; }
-.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
+.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
 /* Página de herramienta */
@@ -176,7 +178,12 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   .tool-back:hover svg { transform: translateX(-0.25rem); }
   .tool-back:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 }
-.tool h1 { font-size: var(--letra-titulo); }
+/* Subrayado a mano: la forma es una máscara y así el color sigue a la marca */
+.tool h1 { width: fit-content; font-size: var(--letra-titulo); }
+.tool h1::after {
+  content: ''; display: block; height: 0.625rem; margin-top: 0.125rem; background: var(--marca);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C22 1 34 9 54 5S90 2 106 6S150 8 166 4S190 4 198 6' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
 .tool-summary { margin: 0.5rem 0 1.5rem; color: var(--gris); }
 
 /* Con sitio de sobra, la barra vuelve a ser una fila normal de botones */
