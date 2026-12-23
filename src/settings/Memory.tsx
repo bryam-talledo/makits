@@ -11,6 +11,7 @@ type Group = (typeof groups)[number];
 /** Lo que no está aquí son las opciones de alguna herramienta. */
 const groupOf: Record<string, Group> = {
   theme: 'theme',
+  language: 'theme',
   favorites: 'favorites',
   recents: 'recents',
   'password-history': 'history',

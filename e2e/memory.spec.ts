@@ -21,9 +21,9 @@ test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({
   await page.goto('/configuracion/', { waitUntil: 'networkidle' });
   const row = (name: string) => page.locator('.memory-list li', { hasText: name });
   await expect(row('Opciones de las herramientas')).toContainText(/\d+ bytes/);
-  await expect(row('Modo claro u oscuro')).toContainText('Nada');
+  await expect(row('Modo e idioma')).toContainText('Nada');
   await page.getByLabel('Oscuro', { exact: true }).check();
-  await expect(row('Modo claro u oscuro')).toContainText('16 bytes');
+  await expect(row('Modo e idioma')).toContainText('16 bytes');
   await page.getByRole('button', { name: 'Borrar todo lo guardado' }).click();
   expect(await page.evaluate(() => localStorage.length)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Toca otra vez para borrar' }).click();

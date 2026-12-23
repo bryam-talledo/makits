@@ -37,6 +37,8 @@ const { language } = texts[locale];
 </nav>
 
 <script>
+  import { save } from '../storage';
+
   for (const picker of document.querySelectorAll<HTMLDetailsElement>('.picker')) {
     const summary = picker.querySelector('summary')!;
     const links = [...picker.querySelectorAll('a')];
@@ -66,6 +68,18 @@ const { language } = texts[locale];
       picker.open = true;
       links[next]!.focus();
     });
+
+    // Se recuerda en todas las páginas: language.js lo aplica al retroceder o al volver otro día.
+    for (const link of links) {
+      const remember = () => save('language', link.hreflang);
+      link.addEventListener('auxclick', remember);
+      link.addEventListener('click', (event) => {
+        remember();
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // en otra pestaña
+        event.preventDefault();
+        location.replace(link.href); // cambiar de idioma no es un paso más del historial
+      });
+    }
 
     const closeOutside = (event: Event) => {
       if (!picker.contains(event.target as Node)) picker.open = false;

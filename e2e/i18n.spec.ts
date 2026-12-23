@@ -15,6 +15,36 @@ for (const [index, path] of pagesIn('es').entries()) {
   });
 }
 
+test('el idioma elegido se mantiene al retroceder, avanzar y volver otro día', async ({ page, context }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Unir PDF' }).click();
+  await expect(page).toHaveURL('/unir-pdf/');
+  await chooseLanguage(page, 'English');
+  await expect(page).toHaveURL('/en/merge-pdf/');
+
+  // Un solo paso atrás: el cambio de idioma no cuenta como página visitada.
+  await page.goBack();
+  await expect(page).toHaveURL('/en/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goForward();
+  await expect(page).toHaveURL('/en/merge-pdf/');
+
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other).toHaveURL('/en/');
+  await chooseLanguage(other, 'Español');
+  await expect(other).toHaveURL('/');
+  await other.goto('/en/word-counter/');
+  await expect(other).toHaveURL('/contar-palabras/');
+});
+
+test('sin haber elegido, manda el idioma de la dirección', async ({ page }) => {
+  await page.goto('/fr/');
+  await expect(page).toHaveURL('/fr/');
+  await page.goto('/');
+  await expect(page).toHaveURL('/');
+});
+
 test('la lista de idiomas se usa con teclado y se cierra sola', async ({ page }) => {
   await page.goto('/configuracion/', { waitUntil: 'networkidle' });
   const picker = page.locator('.settings .picker');
@@ -38,7 +68,6 @@ test('la lista de idiomas se usa con teclado y se cierra sola', async ({ page })
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/en/settings/');
-  await page.goBack();
   await expect(list).toBeHidden();
 });
 

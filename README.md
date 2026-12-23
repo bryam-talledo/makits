@@ -123,6 +123,9 @@ Hay seis: español, inglés, portugués, francés, alemán e italiano. Cada uno 
 como `/unir-pdf/` y `/fr/fusionner-pdf/`. Los textos están en archivos `texts.ts`, junto a lo que
 describen. Si falta una traducción, `npm run check` lo señala.
 
+El idioma elegido se recuerda: `src/shared/language.js` lleva a la misma página en ese idioma, también al
+retroceder. Sin elección, manda el de la dirección.
+
 Para sumar un idioma, agrégalo en `src/shared/i18n.ts` y completa lo que señale `npm run check`. Sus
 páginas y su opción en el selector salen solas.
 
@@ -137,7 +140,7 @@ volver a «Sistema».
 
 ### Memoria
 
-Makits recuerda en `localStorage` el modo elegido, los favoritos, las herramientas usadas hace poco (sin
+Makits recuerda en `localStorage` el modo y el idioma elegidos, los favoritos, las herramientas usadas hace poco (sin
 hora ni contenido), las opciones de algunas herramientas y, si está
 activado, el historial de contraseñas, que queda sin cifrar. Los textos y los archivos no se guardan. En
 Configuración se ve cuánto ocupa y se puede borrar todo.

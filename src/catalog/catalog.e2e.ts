@@ -105,3 +105,18 @@ test('desde una herramienta se vuelve al listado', async ({ page }) => {
   await page.getByRole('link', { name: 'Volver a las herramientas' }).click();
   await expect(page.getByRole('heading', { name: 'Herramientas' })).toBeInViewport();
 });
+
+test('el buscador ocupa todo el ancho cuando no cabe junto a los filtros', async ({ page }) => {
+  await page.goto('/');
+  const sizes = () =>
+    page.evaluate(() => {
+      const [bar, filters, input] = ['.tools-bar', '.filters', '.tools-bar input'].map((item) => document.querySelector(item)!.getBoundingClientRect());
+      return { below: input!.top >= filters!.bottom || input!.bottom <= filters!.top, full: Math.abs(input!.width - bar!.width) < 1 };
+    });
+  for (const width of [390, 740, 800]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sizes(), `a ${width}`).toEqual({ below: true, full: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(await sizes()).toEqual({ below: false, full: false });
+});

@@ -3,6 +3,8 @@ import '@fontsource-variable/grandstander/wght.css';
 import '@fontsource/m-plus-rounded-1c/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
+import { locales } from '../i18n';
+import languageScript from '../language.js?raw';
 import '../styles/index.css';
 import { texts } from '../texts';
 import themeScript from '../theme/theme.js?raw';
@@ -24,6 +26,9 @@ const t = texts[locale];
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#c9b3f7" />
+    {/* Los usa language.js, y le dicen a los buscadores que es la misma página */}
+    {locales.map((item) => <link rel="alternate" hreflang={item} href={paths[item]} />)}
+    <script is:inline set:html={languageScript} />
     <script is:inline set:html={themeScript} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
