@@ -31,6 +31,34 @@ test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ p
   await expect(before(page)).toHaveValue('');
 });
 
+test('Tab pasa de un texto al otro y los botones siguen al alcance del teclado', async ({ page }) => {
+  // Textos largos: con ellos las cajas se desplazan, y eso no debe sumar paradas.
+  await before(page).fill('uno\n'.repeat(80));
+  await after(page).fill('dos\n'.repeat(80));
+  await before(page).focus();
+  await page.keyboard.press('Tab');
+  await expect(after(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Abrir archivo: Texto cambiado' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Invertir los textos' })).toBeFocused();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab');
+  await expect(before(page)).toBeFocused();
+});
+
+test('invertir intercambia los textos con sus archivos', async ({ page }) => {
+  const swap = page.getByRole('button', { name: 'Invertir los textos' });
+  await expect(swap).toBeDisabled();
+  await page.locator('input[type=file]').setInputFiles([file('a.txt', 'nos vemos el lunes'), file('b.txt', 'nos vemos el martes')]);
+  await expect(page.locator('.compare-foot span')).toHaveText(['a.txt', 'b.txt']);
+  await swap.click();
+  await expect(before(page)).toHaveValue('nos vemos el martes');
+  await expect(after(page)).toHaveValue('nos vemos el lunes');
+  await expect(page.locator('.compare-foot span')).toHaveText(['b.txt', 'a.txt']);
+  await expect(page.locator('.compare-pane del')).toHaveText(['martes']);
+  await expect(page.locator('.compare-pane ins')).toHaveText(['lunes']);
+});
+
 test('el resaltado cae justo sobre el texto', async ({ page }) => {
   const lines = ['', 'corta', 'palabras '.repeat(40), 'x'.repeat(300), '\tcon\ttabulador', 'espacios          al medio   ', '', 'office fin AVATAR Tú', 'https://ejemplo.pe/' + 'ruta/'.repeat(30), '日本語のテキスト'.repeat(10), '😀 emoji', ''];
   for (const width of [320, 390, 768, 1280]) {

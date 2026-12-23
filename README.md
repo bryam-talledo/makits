@@ -15,8 +15,8 @@
 | Herramienta | Qué hace |
 | --- | --- |
 | **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
-| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
-| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. |
+| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
+| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. El resultado se copia o se descarga. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |

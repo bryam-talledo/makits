@@ -1,14 +1,28 @@
 .compare-inputs { display: grid; gap: 0.75rem; }
-.compare-label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
-.compare-label .link { min-height: var(--toque); }
-.compare-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 1.75rem; margin-top: 0.5rem; font-size: var(--letra-nota); overflow-wrap: anywhere; }
+.compare-inputs > div { display: grid; grid-template: 'label open' 'pane pane' 'foot foot' / minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; }
+.compare-inputs label { grid-area: label; font-weight: 700; }
+.compare-inputs .link { grid-area: open; min-height: var(--toque); }
+/* Invertir va entre los dos textos a la vista, pero después de ellos al usar Tab. En el celular comparte renglón con el pie del primero */
+.compare-inputs > [data-side='after'] { order: 2; }
+.compare-swap {
+  order: 1; display: flex; align-items: center; justify-content: center; justify-self: end; gap: 0.5rem; margin-block: -2.5rem -0.5rem; min-height: var(--toque); padding: 0.25rem 1.125rem;
+  border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); font-weight: 700; touch-action: manipulation;
+}
+.compare-swap svg { width: 1.25rem; height: 1.25rem; rotate: 90deg; }
+.compare-swap:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+@media (hover: hover) {
+  .compare-swap:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+}
+.compare-swap:disabled { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
+.compare-foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 1.75rem; margin-top: 0.5rem; font-size: var(--letra-nota); overflow-wrap: anywhere; }
+[data-side='before'] .compare-foot { padding-right: 9rem; }
 .compare-foot strong { padding: 0.0625rem 0.75rem; border-radius: 99rem; }
 [data-side='before'] .compare-foot strong { background: var(--quitado-fuerte); }
 [data-side='after'] .compare-foot strong { background: var(--agregado-fuerte); }
 
 /* La caja se desplaza; dentro, el campo y su calco miden siempre lo mismo */
 .compare-pane {
-  display: grid; min-height: 7rem; max-height: 30svh; overflow: hidden auto; overscroll-behavior: contain; resize: vertical;
+  grid-area: pane; display: grid; min-height: 7rem; max-height: 30svh; overflow: hidden auto; overscroll-behavior: contain; resize: vertical;
   border: var(--trazo); border-radius: var(--mano); background: var(--fondo); --lado: 1.125rem;
 }
 .compare-pane:focus-within { outline: 3px solid var(--tinta); outline-offset: 3px; }
@@ -76,8 +90,11 @@
 
 /* El mismo ancho que WIDE_REM en CompareTexts.tsx */
 @container (width >= 42rem) {
-  .compare-inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+  .compare-inputs { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.875rem; }
+  .compare-swap { flex-direction: column; align-self: center; gap: 0.125rem; margin-block: 0; padding: 0.625rem 0.75rem; border-radius: var(--mano); font-size: var(--letra-nota); }
+  .compare-swap svg { rotate: none; }
+  [data-side='before'] .compare-foot { padding-right: 0; }
   /* Tan altas como se pueda sin empujar el resumen fuera de la pantalla */
-  .compare-pane { height: clamp(12rem, 100svh - 28rem, 32rem); max-height: none; }
+  .compare-pane { height: clamp(12rem, 100svh - 28.75rem, 32rem); max-height: none; }
   .compare-bar { position: static; }
 }

@@ -41,8 +41,9 @@ export default function Pane({
     textarea.scrollTop = 0;
   });
 
+  // Con -1, Firefox no detiene el tabulador en la caja antes de llegar al campo.
   return (
-    <div className="compare-pane" ref={box} onScroll={onScroll}>
+    <div className="compare-pane" ref={box} tabIndex={-1} onScroll={onScroll}>
       <div className="compare-sheet">
         <div className="compare-mirror" aria-hidden="true">
           {segments ? (

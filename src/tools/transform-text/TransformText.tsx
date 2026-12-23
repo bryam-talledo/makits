@@ -1,5 +1,7 @@
+import { Check, Copy, Download } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
+import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
@@ -60,7 +62,21 @@ export default function TransformText({ locale }: { locale: Locale }) {
   return (
     <div className="transform">
       <div className="transform-input">
-        <label className="label" htmlFor="transform-text">{t.label}</label>
+        <div className="transform-head">
+          <label htmlFor="transform-text">{t.label}</label>
+          {text && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setText('');
+                textarea.current?.focus();
+              }}
+            >
+              {t.clear}
+            </button>
+          )}
+        </div>
         <textarea
           id="transform-text"
           ref={textarea}
@@ -73,7 +89,33 @@ export default function TransformText({ locale }: { locale: Locale }) {
       </div>
 
       <div className="transform-result">
-        <label className="label" htmlFor="transform-result">{t.result}</label>
+        <div className="transform-head">
+          <label htmlFor="transform-result">{t.result}</label>
+          <div className="transform-actions">
+            <button
+              type="button"
+              className="button button-primary"
+              aria-label={copied ? shared.copied : t.copy}
+              disabled={!result}
+              onClick={() => copy(result)}
+            >
+              {copied ? <Check aria-hidden="true" strokeWidth={3} /> : <Copy aria-hidden="true" strokeWidth={2.5} />}
+              {copied ? shared.copied : shared.copy}
+            </button>
+            <button
+              type="button"
+              className="button"
+              aria-label={t.downloadResult}
+              disabled={!result}
+              onClick={() => downloadBlob(new Blob([result], { type: 'text/plain;charset=utf-8' }), `${t.fileName}.txt`)}
+            >
+              <Download aria-hidden="true" strokeWidth={2.5} />
+              {t.download}
+            </button>
+          </div>
+        </div>
+        <p className="visually-hidden" role="status">{copied ? shared.copied : ''}</p>
+        {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
         <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellCheck={false} autoComplete="off" />
       </div>
 
@@ -105,27 +147,6 @@ export default function TransformText({ locale }: { locale: Locale }) {
             ))}
           </div>
         </fieldset>
-      </div>
-
-      <div className="action-bar">
-        <div className="actions">
-          <button type="button" className="button button-primary" disabled={!result} onClick={() => copy(result)}>
-            {copied ? shared.copied : t.copy}
-          </button>
-          <button
-            type="button"
-            className="button button-quiet"
-            disabled={!text}
-            onClick={() => {
-              setText('');
-              textarea.current?.focus();
-            }}
-          >
-            {t.clear}
-          </button>
-        </div>
-        <p className="visually-hidden" role="status">{copied ? shared.copied : ''}</p>
-        {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
       </div>
     </div>
   );

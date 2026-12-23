@@ -8,15 +8,15 @@
   content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 2.25rem;
   background: radial-gradient(circle at 50% 0, var(--banda) calc(1.625rem - 3px), var(--tinta) calc(1.625rem - 2.5px) 1.625rem, #0000 calc(1.625rem + 0.5px)) 50% 0 / 3rem 100% repeat-x;
 }
-/* El título es lo que dice Maki: el pico apunta al logo en móvil y al dibujo grande en escritorio */
+/* El título es lo que dice Maki: el pico llega casi hasta el logo en móvil y apunta al dibujo grande en escritorio */
 .hero h1 { position: relative; width: fit-content; padding: 1.5rem 1.375rem 1.375rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
 .hero h1::after {
-  content: ''; position: absolute; left: 0.875rem; bottom: 100%; width: 1.875rem; height: 1.375rem;
-  background: var(--tinta); clip-path: polygon(0 100%, 35% 0, 100% 100%);
+  content: ''; position: absolute; left: 0.875rem; bottom: 100%; width: 1.875rem; height: 2.5rem; pointer-events: none;
+  background: var(--tinta); clip-path: polygon(0 100%, 20% 0, 100% 100%);
 }
 .hero h1::before {
-  content: ''; position: absolute; z-index: 1; left: calc(0.875rem + 4px); bottom: calc(100% - 4px); width: calc(1.875rem - 9px); height: calc(1.375rem - 4px);
-  background: var(--fondo); clip-path: polygon(0 100%, 35% 0, 100% 100%);
+  content: ''; position: absolute; z-index: 1; left: calc(0.875rem + 4px); bottom: calc(100% - 4px); width: calc(1.875rem - 9px); height: calc(2.5rem - 5px);
+  background: var(--fondo); clip-path: polygon(0 100%, 14% 0, 100% 100%);
 }
 .hero h1 { font-size: var(--letra-portada); }
 .hero-intro { margin-top: 1.125rem; max-width: 34ch; font-size: var(--letra-intro); line-height: 1.45; }

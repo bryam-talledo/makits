@@ -33,6 +33,10 @@ const es = {
   result: 'Resultado',
   resultPlaceholder: 'Aquí verás el resultado',
   copy: 'Copiar resultado',
+  download: 'Descargar',
+  downloadResult: 'Descargar resultado',
+  /** Cómo se llama el archivo que se descarga. */
+  fileName: 'texto-transformado',
 };
 
 const en: typeof es = {
@@ -48,6 +52,9 @@ const en: typeof es = {
   result: 'Result',
   resultPlaceholder: 'You will see the result here',
   copy: 'Copy result',
+  download: 'Download',
+  downloadResult: 'Download result',
+  fileName: 'transformed-text',
 };
 
 const pt: typeof es = {
@@ -63,6 +70,9 @@ const pt: typeof es = {
   result: 'Resultado',
   resultPlaceholder: 'Aqui você verá o resultado',
   copy: 'Copiar resultado',
+  download: 'Baixar',
+  downloadResult: 'Baixar resultado',
+  fileName: 'texto-transformado',
 };
 
 const fr: typeof es = {
@@ -78,6 +88,9 @@ const fr: typeof es = {
   result: 'Résultat',
   resultPlaceholder: 'Le résultat s’affichera ici',
   copy: 'Copier le résultat',
+  download: 'Télécharger',
+  downloadResult: 'Télécharger le résultat',
+  fileName: 'texte-transforme',
 };
 
 const de: typeof es = {
@@ -93,6 +106,9 @@ const de: typeof es = {
   result: 'Ergebnis',
   resultPlaceholder: 'Hier siehst du das Ergebnis',
   copy: 'Ergebnis kopieren',
+  download: 'Herunterladen',
+  downloadResult: 'Ergebnis herunterladen',
+  fileName: 'umgewandelter-text',
 };
 
 const it: typeof es = {
@@ -108,6 +124,9 @@ const it: typeof es = {
   result: 'Risultato',
   resultPlaceholder: 'Qui vedrai il risultato',
   copy: 'Copia risultato',
+  download: 'Scarica',
+  downloadResult: 'Scarica risultato',
+  fileName: 'testo-trasformato',
 };
 
 export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

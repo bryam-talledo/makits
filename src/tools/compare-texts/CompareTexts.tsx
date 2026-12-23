@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
@@ -144,6 +144,20 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
     <button type="button" className="button compare-download" onClick={downloadDiff}>{t.download}</button>
   );
 
+  const openButton = (side: SideName) => (
+    <button
+      type="button"
+      className="link"
+      aria-label={`${t.open}: ${t[side]}`}
+      onClick={() => {
+        picking.current = side;
+        picker.current?.click();
+      }}
+    >
+      {t.open}
+    </button>
+  );
+
   return (
     <div
       className="compare"
@@ -178,20 +192,8 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
       <div className="compare-inputs">
         {SIDES.map((side) => (
           <div key={side} data-side={side} className={dropping === side ? 'is-dropping' : undefined}>
-            <div className="compare-label">
-              <label htmlFor={`compare-${side}`}>{t[side]}</label>
-              <button
-                type="button"
-                className="link"
-                aria-label={`${t.open}: ${t[side]}`}
-                onClick={() => {
-                  picking.current = side;
-                  picker.current?.click();
-                }}
-              >
-                {t.open}
-              </button>
-            </div>
+            <label htmlFor={`compare-${side}`}>{t[side]}</label>
+            {side === 'before' && openButton(side)}
             <Pane
               id={`compare-${side}`}
               side={side}
@@ -204,11 +206,23 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
               onChange={(text) => put({ [side]: { text, file: text && sources[side].file } })}
               onScroll={() => follow(side)}
             />
+            {/* Se ve arriba, pero va después de la caja: así Tab pasa directo de un texto al otro */}
+            {side === 'after' && openButton(side)}
             <p className="compare-foot">
               {totals[side] && <strong>{totals[side]}</strong>} <span>{sources[side].file}</span>
             </p>
           </div>
         ))}
+        <button
+          type="button"
+          className="compare-swap"
+          aria-label={t.swapTexts}
+          disabled={!sources.before.text && !sources.after.text}
+          onClick={() => put({ before: sources.after, after: sources.before })}
+        >
+          <ArrowLeftRight aria-hidden="true" strokeWidth={2.75} />
+          <span>{t.swap}</span>
+        </button>
       </div>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
 

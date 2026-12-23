@@ -1,7 +1,15 @@
 /* En móvil el resultado va junto al texto: así se ve cambiar al tocar un formato */
 .transform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .transform-options { display: grid; gap: 1.25rem; }
-.transform .action-bar { margin-top: 0; }
+.transform-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; min-height: var(--toque); margin-bottom: 0.5rem; font-weight: 700; }
+.transform-head .link { min-height: var(--toque); padding-block: 0; }
+.transform-actions { display: flex; gap: 0.5rem; }
+.transform-actions .button { display: flex; align-items: center; gap: 0.5rem; min-height: var(--toque); padding: 0.25rem 0.875rem; }
+.transform-actions svg { flex: none; width: 1.125rem; height: 1.125rem; }
+@container (width < 21rem) {
+  .transform-actions .button { gap: 0.375rem; padding-inline: 0.625rem; }
+}
+.transform-result .notice { margin: 0 0 0.75rem; }
 .transform textarea {
   display: block; width: 100%; min-height: 7rem; max-height: 30svh; padding: 1rem; resize: vertical; field-sizing: content;
   border: var(--trazo); border-radius: var(--mano); background: var(--fondo); line-height: 1.6;
@@ -11,11 +19,21 @@
 .transform fieldset:disabled .choices label { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
 .transform fieldset:disabled input { cursor: not-allowed; }
 
+/* Al bajar por los formatos, el resultado y sus botones se quedan arriba. En pantallas muy bajas taparían demasiado */
+@media (height >= 30rem) {
+  .transform-result { position: sticky; top: 0; z-index: 1; padding-block: 0.5rem 0.75rem; background: var(--fondo); }
+}
+/* Lo que recibe el foco no debe quedar detrás. Desde 57rem el resultado ya va al lado */
+@media (height >= 30rem) and (width < 57rem) {
+  html:has(.transform) { scroll-padding-top: 45svh; }
+}
+
 @container (width >= 52rem) {
   /* A la izquierda lo que se elige; a la derecha, el resultado a la misma altura */
-  .transform { grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; }
+  .transform { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; }
   .transform textarea { min-height: 13rem; max-height: none; padding: 1.125rem 1.25rem; field-sizing: fixed; }
-  .transform-result { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
+  .transform-result { grid-area: 1 / 2 / span 2; position: static; padding: 0; display: flex; flex-direction: column; }
+  /* La caja es alta: al bajar, sus botones la acompañan */
+  .transform-result .transform-head { position: sticky; top: 0; z-index: 1; margin-block: -0.5rem 0; padding-block: 0.5rem; background: var(--fondo); }
   .transform .transform-result textarea { flex: 1; resize: none; }
-  .transform .action-bar { grid-column: 2; }
 }
