@@ -66,25 +66,17 @@ export const inspectFiles = (
   onMessage: (message: WorkerResponse) => void,
 ) => run({ type: 'inspect', files }, signal, onMessage);
 
-export async function extractParts(
-  file: File,
-  parts: Part[],
-  signal: AbortSignal,
-  onProgress: (done: number) => void,
-): Promise<Blob> {
-  const bytes = await run({ type: 'extract', file, parts }, signal, (message) => {
+type OnProgress = (done: number) => void;
+
+async function create(request: WorkerRequest, type: string, signal: AbortSignal, onProgress: OnProgress): Promise<Blob> {
+  const bytes = await run(request, signal, (message) => {
     if (message.type === 'progress') onProgress(message.done);
   });
-  return new Blob([bytes!], { type: parts.length === 1 ? 'application/pdf' : 'application/zip' });
+  return new Blob([bytes!], { type });
 }
 
-export async function mergeFiles(
-  files: File[],
-  signal: AbortSignal,
-  onProgress: (done: number) => void,
-): Promise<Blob> {
-  const bytes = await run({ type: 'merge', files }, signal, (message) => {
-    if (message.type === 'progress') onProgress(message.done);
-  });
-  return new Blob([bytes!], { type: 'application/pdf' });
-}
+export const extractParts = (file: File, parts: Part[], signal: AbortSignal, onProgress: OnProgress) =>
+  create({ type: 'extract', file, parts }, parts.length === 1 ? 'application/pdf' : 'application/zip', signal, onProgress);
+
+export const mergeFiles = (files: File[], signal: AbortSignal, onProgress: OnProgress) =>
+  create({ type: 'merge', files }, 'application/pdf', signal, onProgress);

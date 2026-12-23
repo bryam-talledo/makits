@@ -4,6 +4,7 @@ import ExtractBar from '../../shared/pdf/ExtractBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
+import RadioChoices from '../../shared/RadioChoices';
 import { formatPages, pagesOf, parseRanges, toParts, type Mode } from './processor';
 import { texts } from './texts';
 import './split-pdf.css';
@@ -54,14 +55,13 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         </div>
         <fieldset>
           <legend>{t.result}</legend>
-          <div className="choices">
-            {(Object.keys(t.modes) as Mode[]).map((key) => (
-              <label key={key}>
-                <input type="radio" name="split-mode" checked={mode === key} onChange={() => setMode(key)} />
-                {t.modes[key]}
-              </label>
-            ))}
-          </div>
+          <RadioChoices
+            name="split-mode"
+            options={Object.keys(t.modes) as Mode[]}
+            value={mode}
+            label={(key) => t.modes[key]}
+            onChange={setMode}
+          />
         </fieldset>
       </div>
 

@@ -1,8 +1,10 @@
 import { ArrowLeftRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import FilePicker from '../../shared/FilePicker';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
+import { ErrorNotice } from '../../shared/Notices';
 import Differences from './Differences';
 import Pane from './Pane';
 import { compareTexts, toSegments, type SideName } from './processor';
@@ -177,17 +179,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
         void openFiles(Array.from(event.dataTransfer.files), sideAt(event.target) ?? 'before');
       }}
     >
-      <input
-        ref={picker}
-        type="file"
-        multiple
-        hidden
-        onChange={(event) => {
-          const files = Array.from(event.target.files ?? []);
-          event.target.value = '';
-          void openFiles(files, picking.current);
-        }}
-      />
+      <FilePicker ref={picker} multiple onFiles={(files) => void openFiles(files, picking.current)} />
 
       <div className="compare-inputs">
         {SIDES.map((side) => (
@@ -224,7 +216,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
           <span>{t.swap}</span>
         </button>
       </div>
-      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <ErrorNotice>{error}</ErrorNotice>
 
       <div className="compare-bar">
         <div aria-live="polite">

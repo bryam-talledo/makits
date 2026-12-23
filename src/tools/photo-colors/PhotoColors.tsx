@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { formatColor, formats, type Format, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
-import { dragHasFiles } from '../../shared/files';
+import DropZone from '../../shared/DropZone';
+import FilePicker from '../../shared/FilePicker';
 import { formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
+import { ErrorNotice } from '../../shared/Notices';
+import PointerText from '../../shared/PointerText';
+import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import { useFileDrop } from '../../shared/useFileDrop';
 import { colorAt, openPhoto, type Photo } from './open-photo';
 import { texts } from './texts';
 import './photo-colors.css';
@@ -29,11 +34,11 @@ export default function PhotoColors({ locale }: { locale: Locale }) {
   const [point, setPoint] = useState<Point | null>(null);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState('');
-  const [dropping, setDropping] = useState(false);
   const [{ format }, setChoices] = useSaved('photo-colors', DEFAULTS, (saved) => ({
     format: formats.find((item) => item === saved.format) ?? DEFAULTS.format,
   }));
   const { copied, failed, copy, reset } = useCopy();
+  const { dropping, dropProps } = useFileDrop((files) => void open(files));
   const picker = useRef<HTMLInputElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** Si se elige otra foto mientras una se abre, gana la última. */
@@ -99,51 +104,14 @@ export default function PhotoColors({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div
-      className={`photo ${dropping ? 'is-dragging' : ''}`}
-      onDragOver={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDropping(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
-      }}
-      onDrop={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDropping(false);
-        void open(Array.from(event.dataTransfer.files));
-      }}
-    >
-      <input
-        ref={picker}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(event) => {
-          const files = Array.from(event.target.files ?? []);
-          event.target.value = '';
-          void open(files);
-        }}
-      />
+    <div className={`photo ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+      <FilePicker ref={picker} accept="image/*" onFiles={(files) => void open(files)} />
       {!photo && (
-        <div className="photo-empty">
-          <p className="photo-empty-title" role="status">
-            {opening ? (
-              t.opening
-            ) : (
-              <>
-                <span className="only-mouse">{t.drop}</span>
-                <span className="only-touch">{t.choose}</span>
-              </>
-            )}
-          </p>
+        <DropZone locale={locale} mouse={t.drop} touch={t.choose} opening={opening && t.opening}>
           {chooseButton(t.chooseFile, 'button button-primary')}
-          <p>{shared.privacy}</p>
-        </div>
+        </DropZone>
       )}
-      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <ErrorNotice>{error}</ErrorNotice>
 
       {photo && (
         <div className="photo-open">
@@ -153,8 +121,7 @@ export default function PhotoColors({ locale }: { locale: Locale }) {
               {point && <span className="photo-mark" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} />}
             </div>
             <p className="help">
-              <span className="only-mouse">{t.click}</span>
-              <span className="only-touch">{t.tap}</span>
+              <PointerText mouse={t.click} touch={t.tap} />
             </p>
             {chooseButton(t.changeFile, 'link')}
           </div>
@@ -162,20 +129,7 @@ export default function PhotoColors({ locale }: { locale: Locale }) {
           <div className="photo-colors">
             <fieldset>
               <legend>{t.format}</legend>
-              <div className="choices">
-                {formats.map((item) => (
-                  <label key={item}>
-                    <input
-                      type="radio"
-                      name="format"
-                      autoComplete="off"
-                      checked={format === item}
-                      onChange={() => setChoices({ format: item })}
-                    />
-                    {item}
-                  </label>
-                ))}
-              </div>
+              <RadioChoices name="format" options={formats} value={format} label={(item) => item} onChange={(item) => setChoices({ format: item })} />
             </fieldset>
 
             <h2>{t.colors}</h2>
@@ -196,7 +150,7 @@ export default function PhotoColors({ locale }: { locale: Locale }) {
                     {copied === 'all' ? shared.copied : t.copyAll}
                   </button>
                 </div>
-                {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
+                <ErrorNotice>{failed && shared.copyFailed}</ErrorNotice>
               </div>
             )}
             <p className="visually-hidden" role="status">{copied ? shared.copied : ''}</p>

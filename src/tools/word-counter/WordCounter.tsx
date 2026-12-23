@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { dragHasFiles, isPlainText } from '../../shared/files';
+import FilePicker from '../../shared/FilePicker';
+import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
+import { ErrorNotice } from '../../shared/Notices';
+import { useFileDrop } from '../../shared/useFileDrop';
 import { analyzeText } from './processor';
 import { texts } from './texts';
 import './word-counter.css';
@@ -15,9 +18,10 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
   const [text, setText] = useState('');
   const [stats, setStats] = useState(() => analyzeText(''));
   const [error, setError] = useState('');
-  const [dragging, setDragging] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const openFirst = ([file]: File[]) => file && void openFile(file);
+  const { dropping, dropProps } = useFileDrop(openFirst);
 
   // Lo escrito antes de que React se active ya está en el campo: se recupera aquí.
   useEffect(() => {
@@ -65,24 +69,7 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
   ] as const;
 
   return (
-    <div
-      className={`counter ${dragging ? 'is-dragging' : ''}`}
-      onDragOver={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
-      }}
-      onDrop={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDragging(false);
-        const file = event.dataTransfer.files[0];
-        if (file) void openFile(file);
-      }}
-    >
+    <div className={`counter ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
       <div className="counter-editor">
         <label htmlFor="counter-text">{t.label}</label>
         <textarea
@@ -101,19 +88,9 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
           <button type="button" className="button button-quiet" onClick={clear} disabled={!text}>
             {t.clear}
           </button>
-          <input
-            ref={picker}
-            type="file"
-            accept=".txt,.md,text/plain"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              if (file) void openFile(file);
-            }}
-          />
+          <FilePicker ref={picker} accept=".txt,.md,text/plain" onFiles={openFirst} />
         </div>
-        {error && <p className="notice notice-error" role="alert">{error}</p>}
+        <ErrorNotice>{error}</ErrorNotice>
       </div>
 
       <dl className="counter-stats">

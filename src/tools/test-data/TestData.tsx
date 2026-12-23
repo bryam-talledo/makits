@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
+import { CopyNotice } from '../../shared/Notices';
+import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
+import { texts as sharedTexts } from '../../shared/texts';
 import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
@@ -36,6 +39,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 export default function TestData({ locale }: { locale: Locale }) {
   const t = texts[locale];
+  const shared = sharedTexts[locale];
   const [seed, setSeed] = useState(1);
   const [choices, setChoices] = useSaved('test-data', DEFAULTS, restore);
   const { format, selected, amount, withTable } = choices;
@@ -88,14 +92,13 @@ export default function TestData({ locale }: { locale: Locale }) {
         {/* Va primero: si no, parece que solo se descarga en CSV */}
         <fieldset>
           <legend>{t.format}</legend>
-          <div className="choices">
-            {(Object.keys(FORMATS) as Format[]).map((key) => (
-              <label key={key}>
-                <input type="radio" name="format" autoComplete="off" checked={format === key} onChange={() => change({ format: key })} />
-                {t.formats[key]}
-              </label>
-            ))}
-          </div>
+          <RadioChoices
+            name="format"
+            options={Object.keys(FORMATS) as Format[]}
+            value={format}
+            label={(key) => t.formats[key]}
+            onChange={(key) => change({ format: key })}
+          />
           <p className="help">{t.formatHelp[format]}</p>
           {format === 'sql' && (
             <label className="check">
@@ -149,13 +152,10 @@ export default function TestData({ locale }: { locale: Locale }) {
             {t.download[format]}
           </button>
           <button type="button" className="button" disabled={!ready} onClick={() => copy(write(people))}>
-            {copied ? t.copied : t.copy}
+            {copied ? shared.copied : shared.copy}
           </button>
         </div>
-        <p className="visually-hidden" role="status">{copied ? t.copiedStatus : ''}</p>
-        {failed && (
-          <p className="notice notice-error" role="alert">{t.copyFailed}</p>
-        )}
+        <CopyNotice done={copied && t.copiedStatus} error={failed && t.copyFailed} />
       </div>
 
       <div className="data-result">

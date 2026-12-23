@@ -1,23 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { downloadBlob, dragHasFiles, isPdf, withoutExtension } from '../../shared/files';
-import { formatBytes } from '../../shared/format';
+import DropZone from '../../shared/DropZone';
+import FilePicker from '../../shared/FilePicker';
+import { isPdf, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
+import { ErrorNotice } from '../../shared/Notices';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
-import type { PdfInfo, PdfProblem } from '../../shared/pdf/document';
+import Downloaded from '../../shared/pdf/Downloaded';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import { texts as sharedTexts } from '../../shared/texts';
-import '../../shared/pdf/pdf.css';
+import { useJob } from '../../shared/pdf/useJob';
+import { move, useDragToReorder } from '../../shared/reorder';
+import { useFileDrop } from '../../shared/useFileDrop';
+import MergeRow, { type Item } from './MergeRow';
 import { texts } from './texts';
 import './merge-pdf.css';
-
-interface Item {
-  id: number;
-  file: File;
-  /** Color del relleno: acompaña al archivo aunque cambie de posición. */
-  tone: number;
-  info?: PdfInfo;
-  problem?: PdfProblem;
-}
 
 const TONES = 5;
 
@@ -26,16 +21,12 @@ let nextId = 0;
 export default function MergePdf({ locale, initialFiles }: { locale: Locale; initialFiles?: File[] }) {
   const t = { ...pdfTexts[locale], ...texts[locale] };
   const [items, setItems] = useState<Item[]>([]);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [result, setResult] = useState<Blob | null>(null);
+  const { progress, result, start, cancel, discard } = useJob();
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
-  const [dropping, setDropping] = useState(false);
-  const [dragged, setDragged] = useState<number | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const lifetime = useRef<AbortController>(new AbortController());
-  const merging = useRef<AbortController | null>(null);
 
   useEffect(() => {
     lifetime.current = new AbortController();
@@ -43,12 +34,13 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     if (initialFiles?.length) addFiles(initialFiles);
     return () => {
       lifetime.current.abort();
-      merging.current?.abort();
       discardWorker();
     };
   }, []);
 
   const busy = progress !== null;
+  const { dropping, dropProps } = useFileDrop(addFiles);
+  const rowProps = useDragToReorder(busy, place);
   const usable = items.filter((item) => item.info);
   const reading = items.some((item) => !item.info && !item.problem);
   const blocked = items.some((item) => item.problem);
@@ -59,22 +51,18 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
 
   /** Cualquier cambio en la lista deja obsoleto el PDF ya generado. */
   function change(update: (current: Item[]) => Item[]) {
-    setResult(null);
+    discard();
     setError('');
     setItems(update);
   }
 
   function addFiles(files: File[]) {
-    if (merging.current) return;
+    if (busy) return;
     const pdfs = files.filter(isPdf);
     const added = pdfs.map((file) => ({ id: nextId, file, tone: nextId++ % TONES }));
     change((current) => [...current, ...added]);
     if (pdfs.length < files.length) {
-      setError(
-        pdfs.length === 0
-          ? t.onlyPdf
-          : t.skipped(files.length - pdfs.length),
-      );
+      setError(pdfs.length === 0 ? t.onlyPdf : t.skipped(files.length - pdfs.length));
     }
     if (!added.length) return;
 
@@ -94,17 +82,14 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     });
   }
 
-  function move(from: number, to: number) {
+  function place(from: number, to: number) {
     if (busy || to < 0 || to >= items.length || from === to) return;
-    const next = [...items];
-    const [item] = next.splice(from, 1);
-    next.splice(to, 0, item!);
-    change(() => next);
-    setAnnouncement(t.moved(item!.file.name, to + 1, next.length));
+    change(() => move(items, from, to));
+    setAnnouncement(t.moved(items[from]!.file.name, to + 1, items.length));
   }
 
   function moveWithButton(index: number, step: -1 | 1) {
-    move(index, index + step);
+    place(index, index + step);
     // Reordenar el DOM puede quitar el foco; se devuelve al mismo botón.
     const id = items[index]!.id;
     requestAnimationFrame(() =>
@@ -119,23 +104,10 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
   }
 
   async function merge() {
-    const controller = new AbortController();
-    merging.current = controller;
     setError('');
-    setResult(null);
-    setProgress(0);
-    try {
-      const blob = await mergeFiles(items.map((item) => item.file), controller.signal, setProgress);
-      setResult(blob);
-      downloadBlob(blob, fileName);
-    } catch {
-      if (!controller.signal.aborted) {
-        setError(t.mergeFailed);
-      }
-    } finally {
-      merging.current = null;
-      setProgress(null);
-    }
+    const files = items.map((item) => item.file);
+    const succeeded = await start(fileName, (signal, onProgress) => mergeFiles(files, signal, onProgress));
+    if (!succeeded) setError(t.mergeFailed);
   }
 
   const addButton = (label: string, className: string) => (
@@ -150,50 +122,18 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     </button>
   );
 
-  const failure = error && <p className="notice notice-error" role="alert">{error}</p>;
+  const failure = <ErrorNotice>{error}</ErrorNotice>;
 
   return (
-    <div
-      className={`merge ${dropping ? 'is-dragging' : ''}`}
-      onDragOver={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDropping(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
-      }}
-      onDrop={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDropping(false);
-        addFiles(Array.from(event.dataTransfer.files));
-      }}
-    >
-      <input
-        ref={picker}
-        type="file"
-        accept=".pdf,application/pdf"
-        multiple
-        hidden
-        onChange={(event) => {
-          const files = Array.from(event.target.files ?? []);
-          event.target.value = '';
-          addFiles(files);
-        }}
-      />
+    <div className={`merge ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+      <FilePicker ref={picker} accept=".pdf,application/pdf" multiple onFiles={addFiles} />
       <p className="visually-hidden" role="status">{announcement}</p>
 
       {items.length === 0 ? (
         <>
-          <div className="pdf-empty">
-            <p className="pdf-empty-title">
-              <span className="only-mouse">{t.dropHere}</span>
-              <span className="only-touch">{t.chooseHere}</span>
-            </p>
+          <DropZone locale={locale} mouse={t.dropHere} touch={t.chooseHere}>
             {addButton(t.choose, 'button button-primary')}
-            <p>{sharedTexts[locale].privacy}</p>
-          </div>
+          </DropZone>
           {failure}
         </>
       ) : (
@@ -212,73 +152,24 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
           </p>
 
           <ol className="merge-list" ref={list}>
-            {items.map((item, index) => {
-              const { name, size } = item.file;
-              return (
-                <li
-                  key={item.id}
-                  className={dragged === index ? 'is-moving' : undefined}
-                  draggable={!busy}
-                  onDragStart={(event) => {
-                    event.dataTransfer.effectAllowed = 'move';
-                    event.dataTransfer.setData('text/plain', '');
-                    setDragged(index);
-                  }}
-                  onDragEnter={() => {
-                    if (dragged === null || dragged === index) return;
-                    move(dragged, index);
-                    setDragged(index);
-                  }}
-                  onDragOver={(event) => dragged !== null && event.preventDefault()}
-                  onDrop={(event) => dragged !== null && event.preventDefault()}
-                  onDragEnd={() => setDragged(null)}
-                >
-                  <span className={`merge-tone tone-${item.tone}`} aria-hidden="true" />
-                  <div className="merge-file">
-                    <strong>{name}</strong>
-                    {item.problem ? (
-                      <span className="merge-problem">{t[item.problem]}</span>
-                    ) : (
-                      <span>
-                        {item.info ? `${t.pages(item.info.pages)}, ` : ''}
-                        {formatBytes(locale, size)}
-                      </span>
-                    )}
-                    {item.info?.signed && (
-                      <span>{t.signed}</span>
-                    )}
-                    {item.info?.form && (
-                      <span>{t.form}</span>
-                    )}
-                  </div>
-                  <div className="icon-buttons">
-                    {([-1, 1] as const).map((step) => (
-                      <button
-                        key={step}
-                        type="button"
-                        data-move={`${item.id}:${step}`}
-                        aria-label={step < 0 ? t.up(name) : t.down(name)}
-                        aria-disabled={busy || !items[index + step]}
-                        onClick={() => moveWithButton(index, step)}
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d={step < 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} />
-                        </svg>
-                      </button>
-                    ))}
-                    <button type="button" aria-label={t.remove(name)} disabled={busy} onClick={() => remove(item)}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
+            {items.map((item, index) => (
+              <MergeRow
+                key={item.id}
+                locale={locale}
+                item={item}
+                busy={busy}
+                canMove={(step) => Boolean(items[index + step])}
+                onMove={(step) => moveWithButton(index, step)}
+                onRemove={() => remove(item)}
+                rowProps={rowProps(index)}
+              />
+            ))}
           </ol>
 
           <div className="action-bar">
             <div className="actions">
               {busy ? (
-                <button type="button" className="button" onClick={() => merging.current?.abort()}>
+                <button type="button" className="button" onClick={cancel}>
                   {t.cancel}
                 </button>
               ) : (
@@ -299,12 +190,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             {!busy && blocked && <p className="notice">{t.removeBroken}</p>}
             {!busy && items.length === 1 && !blocked && <p className="notice">{t.addAnother}</p>}
             {result && (
-              <p className="notice notice-done" role="status">
-                <span>{t.done}: {t.pages(pages)}, {formatBytes(locale, result.size)}.</span>
-                <button type="button" className="link" onClick={() => downloadBlob(result, fileName)}>
-                  {t.downloadAgain}
-                </button>
-              </p>
+              <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${t.pages(pages)}`} />
             )}
             {failure}
           </div>

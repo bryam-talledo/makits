@@ -4,7 +4,9 @@ import ExtractBar from '../../shared/pdf/ExtractBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import { move, parsePosition } from './processor';
+import PointerText from '../../shared/PointerText';
+import { move, useDragToReorder } from '../../shared/reorder';
+import { parsePosition } from './processor';
 import { texts } from './texts';
 import './organize-pdf.css';
 
@@ -24,7 +26,6 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   /** Páginas del original (desde 0), en el orden en que saldrán. */
   const [order, setOrder] = useState(() => originalOrder(pdf.pages));
   const [busy, setBusy] = useState(false);
-  const [dragged, setDragged] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const list = useRef<HTMLOListElement>(null);
   const changed = order.length !== pdf.pages || order.some((page, index) => page !== index);
@@ -34,6 +35,8 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
     setOrder(move(order, from, to));
     setAnnouncement(t.moved(order[from]! + 1, to + 1, order.length));
   }
+
+  const rowProps = useDragToReorder(busy, place);
 
   /** Reordenar puede quitar el foco o sacar la página de la pantalla: se devuelve al mismo control. */
   function placeAndFocus(from: number, to: number, control: string) {
@@ -45,8 +48,7 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   return (
     <div>
       <p className="organize-help">
-        <span className="only-mouse">{t.helpMouse}</span>
-        <span className="only-touch">{t.helpTouch}</span>
+        <PointerText mouse={t.helpMouse} touch={t.helpTouch} />
       </p>
       <p className="visually-hidden" role="status">{announcement}</p>
 
@@ -54,24 +56,7 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         {order.map((page, index) => {
           const number = page + 1;
           return (
-            <li
-              key={page}
-              className={dragged === index ? 'is-moving' : undefined}
-              draggable={!busy}
-              onDragStart={(event) => {
-                event.dataTransfer.effectAllowed = 'move';
-                event.dataTransfer.setData('text/plain', '');
-                setDragged(index);
-              }}
-              onDragEnter={() => {
-                if (dragged === null || dragged === index) return;
-                place(dragged, index);
-                setDragged(index);
-              }}
-              onDragOver={(event) => dragged !== null && event.preventDefault()}
-              onDrop={(event) => dragged !== null && event.preventDefault()}
-              onDragEnd={() => setDragged(null)}
-            >
+            <li key={page} {...rowProps(index)}>
               <PageThumb preview={pdf.preview} index={page} />
               <div className="organize-row">
                 <Position

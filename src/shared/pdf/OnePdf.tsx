@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { dragHasFiles, isPdf, withoutExtension } from '../files';
+import DropZone from '../DropZone';
+import FilePicker from '../FilePicker';
+import { isPdf, withoutExtension } from '../files';
 import type { Locale } from '../i18n';
-import { texts as sharedTexts } from '../texts';
+import { ErrorNotice } from '../Notices';
+import { useFileDrop } from '../useFileDrop';
 import { discardWorker, inspectFiles, prepareWorker } from './client';
 import type { PdfInfo } from './document';
 import { openPreview, preparePreview, type Preview } from './preview';
@@ -31,10 +34,10 @@ export default function OnePdf({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState('');
-  const [dropping, setDropping] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const current = useRef<AbortController | null>(null);
   const lastId = useRef(0);
+  const { dropping, dropProps } = useFileDrop((files) => void open(files));
 
   useEffect(() => {
     prepareWorker();
@@ -85,34 +88,8 @@ export default function OnePdf({
   );
 
   return (
-    <div
-      className={dropping ? 'is-dragging' : undefined}
-      onDragOver={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDropping(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
-      }}
-      onDrop={(event) => {
-        if (!dragHasFiles(event)) return;
-        event.preventDefault();
-        setDropping(false);
-        void open(Array.from(event.dataTransfer.files));
-      }}
-    >
-      <input
-        ref={picker}
-        type="file"
-        accept=".pdf,application/pdf"
-        hidden
-        onChange={(event) => {
-          const files = Array.from(event.target.files ?? []);
-          event.target.value = '';
-          void open(files);
-        }}
-      />
+    <div className={dropping ? 'is-dragging' : undefined} {...dropProps}>
+      <FilePicker ref={picker} accept=".pdf,application/pdf" onFiles={(files) => void open(files)} />
       {opened ? (
         <>
           <div className="pdf-file">
@@ -125,22 +102,11 @@ export default function OnePdf({
           {opened.info.form && <p className="help">{t.newForm}</p>}
         </>
       ) : (
-        <div className="pdf-empty">
-          <p className="pdf-empty-title" role="status">
-            {reading ? (
-              t.readingFile
-            ) : (
-              <>
-                <span className="only-mouse">{t.dropOne}</span>
-                <span className="only-touch">{t.chooseOne}</span>
-              </>
-            )}
-          </p>
+        <DropZone locale={locale} mouse={t.dropOne} touch={t.chooseOne} opening={reading && t.readingFile}>
           {button(t.chooseFile, 'button button-primary')}
-          <p>{sharedTexts[locale].privacy}</p>
-        </div>
+        </DropZone>
       )}
-      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <ErrorNotice>{error}</ErrorNotice>
       {/* La clave reinicia la herramienta al cambiar de archivo */}
       {opened && (
         <div key={opened.id}>

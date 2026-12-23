@@ -1,4 +1,5 @@
 import type { Locale } from '../../shared/i18n';
+import { withoutAccents } from '../../shared/plain-text';
 
 /** Para escribir: cambian las letras y respetan los signos y los espacios. */
 export const proseFormats = ['none', 'upper', 'lower', 'sentence', 'title'] as const;
@@ -19,9 +20,7 @@ const LETTERS: Record<string, string> = { ß: 'ss', æ: 'ae', Æ: 'AE', œ: 'oe'
 /** Separa las palabras de un nombre o una frase: «XMLHttpRequest» son tres y «don’t» es una. */
 export function splitWords(text: string): string[] {
   return (
-    text
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
+    withoutAccents(text)
       .replace(/[ßæÆœŒøØłŁ]/g, (letter) => LETTERS[letter]!)
       .replace(/(\p{L})['’](t|s|re|ll|ve|d|m)(?!\p{L})/giu, '$1$2')
       .replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2')

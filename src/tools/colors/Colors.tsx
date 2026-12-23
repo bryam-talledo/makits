@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatColor, formats, toHex, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
+import { CopyNotice } from '../../shared/Notices';
 import { load, save } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { parseColor } from './processor';
@@ -83,8 +84,7 @@ export default function Colors({ locale }: { locale: Locale }) {
             );
           })}
         </dl>
-        <p className="visually-hidden" role="status">{copied ? t.copiedStatus(copied) : ''}</p>
-        {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
+        <CopyNotice done={copied && t.copiedStatus(copied)} error={failed && shared.copyFailed} />
       </div>
     </div>
   );

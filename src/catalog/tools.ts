@@ -1,4 +1,5 @@
 import type { Locale } from '../shared/i18n';
+import { withoutAccents } from '../shared/plain-text';
 import type { Tool } from '../shared/tool';
 import { colors } from '../tools/colors/tool';
 import { compareTexts } from '../tools/compare-texts/tool';
@@ -26,8 +27,7 @@ export const tools: Tool[] = [
   organizePdf,
 ];
 
-const normalize = (text: string) =>
-  text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+const normalize = (text: string) => withoutAccents(text.toLowerCase());
 
 /** Cada palabra buscada debe aparecer en la categoría, el nombre, el resumen o los sinónimos. */
 export function searchTools(query: string, locale: Locale): Tool[] {

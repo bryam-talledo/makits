@@ -1,3 +1,5 @@
+import { withoutAccents } from '../../shared/plain-text';
+
 export interface Person {
   id: number;
   nombres: string;
@@ -55,8 +57,7 @@ export function createRandom(seed: number): () => number {
   };
 }
 
-const plain = (text: string) =>
-  text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const plain = (text: string) => withoutAccents(text).toLowerCase();
 
 export function generatePeople(count: number, seed: number): Person[] {
   const random = createRandom(seed);

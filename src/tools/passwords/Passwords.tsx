@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
+import { CopyNotice } from '../../shared/Notices';
 import { load, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import History from './History';
@@ -137,8 +138,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
             </button>
             <button type="button" className="button" disabled={!ready} onClick={() => remember(generate())}>{t.regenerate}</button>
           </div>
-          <p className="visually-hidden" role="status">{copied ? t.copiedStatus : ''}</p>
-          {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
+          <CopyNotice done={copied && t.copiedStatus} error={failed && shared.copyFailed} />
         </div>
       </div>
       <History locale={locale} history={history} onChange={setHistory} />

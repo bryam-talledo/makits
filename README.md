@@ -124,6 +124,22 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 3. Crea su página copiando una de `src/pages/`. El nombre del archivo debe coincidir con el primer dato de
    `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha.
 
+Antes de escribir algo común, mira si ya está en `src/shared/`:
+
+| Para | Usa |
+| --- | --- |
+| Elegir archivos con un botón | `FilePicker.tsx` |
+| Soltar archivos sobre la herramienta | `useFileDrop.ts` |
+| El recuadro cuando aún no hay archivos | `DropZone.tsx` |
+| Elegir una opción entre varias | `RadioChoices.tsx` |
+| Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
+| Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
+| Ordenar una lista arrastrando | `reorder.ts` |
+| Crear un PDF, con avance y cancelar | `pdf/useJob.ts` y `pdf/Downloaded.tsx` |
+
+Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
+cada una se queda con lo suyo.
+
 Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`, y ponle nombre en
 `src/catalog/texts.ts`.
 

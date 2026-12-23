@@ -236,6 +236,15 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
+/* Recuadro para elegir o soltar archivos (DropZone.tsx) */
+.drop-zone {
+  display: grid; place-items: center; align-content: center; gap: 1.25rem;
+  min-height: 16rem; padding: 2rem 1rem; text-align: center;
+  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: var(--mano);
+}
+.drop-zone-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
+.is-dragging .drop-zone { background: var(--marca); color: var(--sobre-marca); }
+
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }
 .tool-back {
@@ -264,6 +273,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 }
 
 @media (width >= 46rem) {
+  .drop-zone { min-height: 19rem; }
   .site-header { padding-block: 0.75rem; }
   .site-logo img { width: 8.5rem; }
   .menu-open { display: none; }

@@ -3,6 +3,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
+import { CopyNotice } from '../../shared/Notices';
+import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { codeFormats, isCodeFormat, proseFormats, spaceModes, transform, type SpaceMode, type TextFormat } from './processor';
@@ -43,20 +45,13 @@ export default function TransformText({ locale }: { locale: Locale }) {
   useEffect(reset, [result]);
 
   const formatChoices = (items: readonly TextFormat[]) => (
-    <div className="choices">
-      {items.map((item) => (
-        <label key={item}>
-          <input
-            type="radio"
-            name="format"
-            autoComplete="off"
-            checked={format === item}
-            onChange={() => setChoices({ ...choices, format: item })}
-          />
-          {t.formats[item]}
-        </label>
-      ))}
-    </div>
+    <RadioChoices
+      name="format"
+      options={items}
+      value={format}
+      label={(item) => t.formats[item]}
+      onChange={(item) => setChoices({ ...choices, format: item })}
+    />
   );
 
   return (
@@ -114,8 +109,7 @@ export default function TransformText({ locale }: { locale: Locale }) {
             </button>
           </div>
         </div>
-        <p className="visually-hidden" role="status">{copied ? shared.copied : ''}</p>
-        {failed && <p className="notice notice-error" role="alert">{shared.copyFailed}</p>}
+        <CopyNotice done={copied && shared.copied} error={failed && shared.copyFailed} />
         <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellCheck={false} autoComplete="off" />
       </div>
 
@@ -132,20 +126,13 @@ export default function TransformText({ locale }: { locale: Locale }) {
         {/* Los formatos para programar ya quitan los espacios: no hay nada que elegir */}
         <fieldset disabled={isCodeFormat(format)}>
           <legend>{t.spaces}</legend>
-          <div className="choices">
-            {spaceModes.map((mode) => (
-              <label key={mode}>
-                <input
-                  type="radio"
-                  name="spaces"
-                  autoComplete="off"
-                  checked={spaces === mode}
-                  onChange={() => setChoices({ ...choices, spaces: mode })}
-                />
-                {t.spaceModes[mode]}
-              </label>
-            ))}
-          </div>
+          <RadioChoices
+            name="spaces"
+            options={spaceModes}
+            value={spaces}
+            label={(mode) => t.spaceModes[mode]}
+            onChange={(mode) => setChoices({ ...choices, spaces: mode })}
+          />
         </fieldset>
       </div>
     </div>

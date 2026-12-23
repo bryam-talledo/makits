@@ -1,39 +1,19 @@
-import { ArrowLeft } from 'lucide-react';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { dragHasFiles, isPdf, isPlainText } from '../shared/files';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import FilePicker from '../shared/FilePicker';
+import { isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
-import { recordVisit } from '../shared/recents';
 import { texts as sharedTexts } from '../shared/texts';
-import { categories, type Category, type Tool } from '../shared/tool';
+import { categories, type Category } from '../shared/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
-import { organizePdf } from '../tools/organize-pdf/tool';
-import { splitPdf } from '../tools/split-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
+import OpenedFiles, { type Opened } from './OpenedFiles';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
 import { searchTools } from './tools';
+import { usePageDrop } from './usePageDrop';
 import './catalog.css';
 
-// El código de cada herramienta se descarga solo si hace falta.
-const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
-const OrganizePdf = lazy(() => import('../tools/organize-pdf/OrganizePdf'));
-const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
-const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
-
-/** Con un solo PDF se puede hacer cualquiera de estas tres cosas: se pregunta cuál. */
-const pdfTools = [mergePdf, splitPdf, organizePdf];
-
-interface Opened {
-  files: File[];
-  /** Sin herramienta todavía: falta elegir qué hacer con el archivo. */
-  tool?: Tool;
-}
-
-/**
- * Los archivos elegidos viven en la memoria de esta página y se perderían al
- * navegar a otra. Por eso la herramienta se abre aquí mismo.
- */
 export default function Home({ mascot, locale }: { mascot: string; locale: Locale }) {
   const t = texts[locale];
   const slug = (category: Category) => t.categories[category].toLowerCase();
@@ -41,9 +21,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const [filter, setFilter] = useState<Category | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [error, setError] = useState('');
-  const [dragging, setDragging] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const filters = useRef<HTMLDivElement>(null);
   const { favorites, loaded, toggle } = useFavorites();
@@ -114,71 +92,16 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     }
   }
 
-  useEffect(() => {
-    if (opened?.tool) recordVisit(opened.tool.id);
-  }, [opened]);
-
-  // Soltar un archivo en cualquier punto de la portada lo abre.
-  useEffect(() => {
-    if (opened) {
-      heading.current?.focus();
-      return;
-    }
-    const over = (event: DragEvent) => {
-      if (!dragHasFiles(event)) return;
-      event.preventDefault();
-      setDragging(true);
-    };
-    const leave = (event: DragEvent) => {
-      if (!event.relatedTarget) setDragging(false);
-    };
-    const drop = (event: DragEvent) => {
-      if (!dragHasFiles(event)) return;
-      event.preventDefault();
-      setDragging(false);
-      open(Array.from(event.dataTransfer!.files));
-    };
-    document.addEventListener('dragover', over);
-    document.addEventListener('dragleave', leave);
-    document.addEventListener('drop', drop);
-    return () => {
-      document.removeEventListener('dragover', over);
-      document.removeEventListener('dragleave', leave);
-      document.removeEventListener('drop', drop);
-    };
-  }, [opened]);
+  const dragging = usePageDrop(!opened, open);
 
   if (opened) {
-    const { files, tool } = opened;
-    const file = files[0]!;
     return (
-      <div className="wrap tool">
-        <button type="button" className="tool-back" onClick={() => setOpened(null)}>
-          <ArrowLeft aria-hidden="true" strokeWidth={2.75} />
-          <span>{sharedTexts[locale].back}</span>
-        </button>
-        <h1 ref={heading} tabIndex={-1}>{tool ? tool[locale].name : t.whatToDo}</h1>
-        <p className="tool-summary">{tool ? tool[locale].summary : file.name}</p>
-        {!tool && (
-          <ul className="catalog">
-            {pdfTools.map((option) => (
-              <li key={option.id}>
-                <button type="button" className="card" data-category={option.category} onClick={() => setOpened({ files, tool: option })}>
-                  <option.icon aria-hidden="true" strokeWidth={2.5} />
-                  <strong>{option[locale].name}</strong>
-                  <span>{option[locale].summary}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Suspense fallback={<p className="notice">{t.opening}</p>}>
-          {tool === mergePdf && <MergePdf locale={locale} initialFiles={files} />}
-          {tool === splitPdf && <SplitPdf locale={locale} initialFile={file} />}
-          {tool === organizePdf && <OrganizePdf locale={locale} initialFile={file} />}
-          {tool === wordCounter && <WordCounter locale={locale} initialFile={file} />}
-        </Suspense>
-      </div>
+      <OpenedFiles
+        opened={opened}
+        locale={locale}
+        onChoose={(tool) => setOpened({ ...opened, tool })}
+        onBack={() => setOpened(null)}
+      />
     );
   }
 
@@ -285,18 +208,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
             </div>
             <button type="button" className="button" onClick={() => picker.current?.click()}>{t.openFile}</button>
           </div>
-          <input
-            ref={picker}
-            type="file"
-            accept=".pdf,.txt,.md,application/pdf,text/plain"
-            multiple
-            hidden
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? []);
-              event.target.value = '';
-              open(files);
-            }}
-          />
+          <FilePicker ref={picker} accept=".pdf,.txt,.md,application/pdf,text/plain" multiple onFiles={open} />
         </section>
       </div>
     </>

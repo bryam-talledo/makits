@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { wordsOf, type Segment, type SideName } from './processor';
+import Words from './Words';
 
 /** Con más diferencias que estas, las palabras solo se buscan en lo que está a la vista. */
 const LAZY_FROM = 500;
@@ -100,7 +101,6 @@ const Highlight = memo(function Highlight({
 
   if (!changed) return <div>{segment.rows.map((row) => `${row[side]!.text}\n`).join('')}</div>;
 
-  const Mark = side === 'before' ? 'del' : 'ins';
   const rows = segment.rows.filter((row) => row[side]);
   return (
     <div
@@ -112,7 +112,7 @@ const Highlight = memo(function Highlight({
         const words = waiting ? null : wordsOf(row);
         return (
           <div key={index}>
-            {words ? words[side].map((part, index) => (part.changed ? <Mark key={index}>{part.text}</Mark> : part.text)) : row[side]!.text}
+            <Words side={side} text={row[side]!.text} parts={words?.[side]} />
             {'\n'}
           </div>
         );

@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import type { Locale } from '../../shared/i18n';
 import { foldEqual, wordsOf, type Block, type Comparison, type Row, type SideName } from './processor';
 import { texts } from './texts';
+import Words from './Words';
 
 /** Un archivo largo puede dar miles de filas: se dibujan por partes para que la página responda. */
 const STEP = 1000;
@@ -73,8 +74,6 @@ function Rows({ block, locale, current }: { block: Block; locale: Locale; curren
 const Lines = memo(function Lines({ row, locale, current }: { row: Row; locale: Locale; current: boolean }) {
   const t = texts[locale];
   const line = (side: SideName) => {
-    const words = wordsOf(row);
-    const Mark = side === 'before' ? 'del' : 'ins';
     return (
       row[side] && (
         <div className={`compare-line is-${side}`}>
@@ -84,7 +83,7 @@ const Lines = memo(function Lines({ row, locale, current }: { row: Row; locale: 
             <span className="visually-hidden">{side === 'before' ? t.removedLine : t.addedLine}</span>
           </span>
           <span className="compare-text">
-            {words ? words[side].map((part, index) => (part.changed ? <Mark key={index}>{part.text}</Mark> : part.text)) : row[side].text}
+            <Words side={side} text={row[side].text} parts={wordsOf(row)?.[side]} />
           </span>
         </div>
       )
