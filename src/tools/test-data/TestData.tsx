@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { downloadBlob } from '../../../shared/files';
-import { formatNumber, plural } from '../../../shared/format';
+import { downloadBlob } from '../../shared/files';
+import { formatNumber, plural } from '../../shared/format';
 import { fields, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import './test-data.css';
 
 const PREVIEW_ROWS = 10;
 const DEFAULT_FIELDS: FieldKey[] = ['nombres', 'apellidos', 'correo', 'celular', 'dni'];
@@ -89,7 +90,7 @@ export default function TestData() {
         </fieldset>
 
         <div>
-          <label className="data-label" htmlFor="data-amount">Cantidad de personas</label>
+          <label className="label" htmlFor="data-amount">Cantidad de personas</label>
           <input
             id="data-amount"
             className="field"

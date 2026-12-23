@@ -1,6 +1,7 @@
 ---
-import Tool from '../layouts/Tool.astro';
-import WordCounter from '../tools/text/word-counter/WordCounter';
+import Tool from '../shared/layouts/Tool.astro';
+import WordCounter from '../tools/word-counter/WordCounter';
+import { wordCounter } from '../tools/word-counter/tool';
 ---
 
-<Tool id="word-counter"><WordCounter client:load /></Tool>
+<Tool tool={wordCounter}><WordCounter client:load /></Tool>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { dragHasFiles, isPlainText } from '../../../shared/files';
-import { formatNumber } from '../../../shared/format';
+import { dragHasFiles, isPlainText } from '../../shared/files';
+import { formatNumber } from '../../shared/format';
 import { analyzeText } from './processor';
+import './word-counter.css';
 
 /** A partir de aquí se espera una pausa al escribir antes de recontar. */
 const DEBOUNCE_FROM = 50_000;

@@ -1,0 +1,57 @@
+/*
+ * Paleta: blanco, negro y un solo color de marca. Para probar otro, cambia
+ * --marca y --marca-suave, y theme-color en shared/layouts/Base.astro.
+ */
+:root {
+  --marca: #c9b3f7;
+  --marca-suave: #efe8fd;
+  --blanco: #ffffff;
+  --negro: #000000;
+  --gris: #55584f;
+  --linea: #d9dcd2;
+  --error: #b3190c;
+  --trazo: 3px solid var(--negro);
+  --borde: clamp(1rem, 4vw, 2.5rem);
+  /* Lo mínimo para acertar con el dedo */
+  --toque: 2.75rem;
+}
+
+/*
+ * Escala de letra. Regla: ningún estilo pone un tamaño suelto, siempre usa uno
+ * de estos ocho. Para ajustar un tamaño en un dispositivo, se cambia solo aquí.
+ * Los campos usan --letra-texto, que no baja de 16 px: con menos, el iPhone
+ * hace zoom al tocarlos.
+ *
+ *                             móvil   tablet  escritorio
+ */
+:root {
+  --letra-portada: 2.25rem;   /* 36      48      64   título de la portada */
+  --letra-titulo: 1.75rem;    /* 28      36      44   título de cada herramienta */
+  --letra-seccion: 1.25rem;   /* 20      24      28   «Herramientas», «Vista previa» */
+  --letra-nombre: 1.125rem;   /* 18      20      22   nombres en el listado */
+  --letra-intro: 1rem;        /* 16      18      20   frase de la portada */
+  --letra-texto: 1rem;        /* 16      16      17   textos, botones y campos */
+  --letra-nota: 0.875rem;     /* 14      14      14   ayudas, etiquetas y tablas */
+  --letra-cifra: 2.25rem;     /* 36      56      72   total de palabras */
+}
+@media (width >= 46rem) {
+  :root {
+    --letra-portada: 3rem;
+    --letra-titulo: 2.25rem;
+    --letra-seccion: 1.5rem;
+    --letra-nombre: 1.25rem;
+    --letra-intro: 1.125rem;
+    --letra-cifra: 3.5rem;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --letra-portada: 4rem;
+    --letra-titulo: 2.75rem;
+    --letra-seccion: 1.75rem;
+    --letra-nombre: 1.375rem;
+    --letra-intro: 1.25rem;
+    --letra-texto: 1.0625rem;
+    --letra-cifra: 4.5rem;
+  }
+}

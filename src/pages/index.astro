@@ -1,8 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
 import maki from '../assets/maki.png';
-import Home from '../components/Home';
-import Base from '../layouts/Base.astro';
+import Home from '../catalog/Home';
+import Base from '../shared/layouts/Base.astro';
 
 const mascot = await getImage({ src: maki, width: 680 });
 ---

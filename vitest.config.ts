@@ -1,4 +1,4 @@
 import { defineConfig } from 'vitest/config';
 
-// Los .spec.ts de e2e/ son de Playwright.
+// Los .spec.ts y .e2e.ts son de Playwright.
 export default defineConfig({ test: { include: ['src/**/*.test.ts'] } });

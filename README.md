@@ -58,38 +58,51 @@ Antes de la primera prueba en el navegador, ejecuta `npx playwright install chro
 herramienta y todo está escrito en TypeScript. Los PDF se unen con
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`.
 
+El código se organiza por lo que hace Makits, no por tipo de archivo: todo lo de una herramienta vive en
+su carpeta.
+
 ```text
 src/
-├── pages/       una página por herramienta
-├── registry/    catálogo del que salen el listado, los filtros y el buscador
-├── tools/       cada herramienta, con su lógica separada de la interfaz
-├── components/  portada
-├── layouts/     estructura común de las páginas
-├── shared/      funciones compartidas
-└── styles/      colores y estilos
-e2e/             pruebas en el navegador
-public/_headers  cabeceras de seguridad para Netlify
+├── tools/                       una carpeta por herramienta
+│   ├── merge-pdf/
+│   │   ├── tool.ts              ficha: nombre, categoría, ruta y términos de búsqueda
+│   │   ├── MergePdf.tsx         interfaz
+│   │   ├── merge-pdf.css        estilos
+│   │   ├── processor.ts         lógica, sin nada de interfaz
+│   │   ├── processor.test.ts    prueba de la lógica
+│   │   ├── merge-pdf.e2e.ts     prueba en el navegador
+│   │   └── client.ts, merge.worker.ts   unen los PDF sin congelar la página
+│   ├── test-data/
+│   └── word-counter/
+├── catalog/                     portada, listado, filtros y buscador
+├── shared/                      estructura de las páginas, estilos base y funciones comunes
+├── assets/                      logo y mascota
+└── pages/                       solo rutas: Astro crea una página por archivo
+e2e/                             pruebas de toda la web: privacidad, móvil y tamaños de letra
+public/_headers                  cabeceras de seguridad para Netlify
 ```
+
+Una herramienta no importa código de otra, y `shared/` no importa herramientas. Así puedes cambiar o
+borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 
 ### Agregar una herramienta
 
-1. Escribe la lógica en `src/tools/<categoría>/<herramienta>/processor.ts`, sin nada de interfaz, y sus
-   pruebas al lado, en `processor.test.ts`.
-2. Crea el componente de React en la misma carpeta.
-3. Regístrala en `src/registry/tools.ts`. Si estrena categoría, agrégala ahí a `categories`: su filtro
-   aparecerá solo.
-4. Crea su página en `src/pages/`, con la misma ruta que pusiste en el registro. Puedes partir de
-   `datos-de-prueba.astro`.
+1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
+   partida.
+2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
+3. Crea su ruta en `src/pages/`, con el mismo nombre que el `path` de su ficha.
+
+Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`.
 
 ### Cambiar los colores
 
-La paleta es blanco, negro y un color de marca. Cambia `--marca` y `--marca-suave` al inicio de
-`src/styles/global.css`, y `theme-color` en `src/layouts/Base.astro`.
+La paleta es blanco, negro y un color de marca. Cambia `--marca` y `--marca-suave` en
+`src/shared/styles/tokens.css`, y `theme-color` en `src/shared/layouts/Base.astro`.
 
 ### Tamaños de letra
 
-Cada texto usa uno de estos ocho tamaños, definidos al inicio de `src/styles/global.css`. No se escriben
-tamaños sueltos en otros estilos: una prueba lo comprueba.
+Cada texto usa uno de estos ocho tamaños, definidos en `src/shared/styles/tokens.css`. No se
+escriben tamaños sueltos en otros estilos: una prueba lo comprueba.
 
 | Variable | Para qué | Móvil | Tablet (736 px o más) | Escritorio (1024 px o más) |
 | --- | --- | --- | --- | --- |

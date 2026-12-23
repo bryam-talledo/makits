@@ -1,0 +1,147 @@
+/*
+ * Lo que comparten todas las páginas. Los estilos de una sola herramienta van
+ * en su carpeta.
+ *
+ * Cada estilo parte del móvil y se amplía cuando hay sitio:
+ * - @media para lo que depende de la pantalla.
+ * - @container para lo que depende del hueco disponible.
+ * - hover y pointer para lo que depende de si se usa el dedo o un ratón.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--blanco);
+  color: var(--negro);
+  font: 400 var(--letra-texto)/1.5 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
+}
+main { flex: 1; }
+h1, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1 { font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { margin: 0; font-size: var(--letra-seccion); font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+strong { font-weight: 700; }
+:focus-visible { outline: 3px solid var(--negro); outline-offset: 3px; }
+
+.wrap {
+  width: 100%; max-width: 68rem; margin-inline: auto;
+  /* En horizontal, la muesca del teléfono puede necesitar más margen */
+  padding-inline: max(var(--borde), env(safe-area-inset-left)) max(var(--borde), env(safe-area-inset-right));
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Arrastrar archivos no existe en pantallas táctiles: allí se cambia el texto */
+.only-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .only-mouse { display: none; }
+  .only-touch { display: revert; }
+}
+
+/* Cabecera y pie */
+.site-header { background: var(--marca); padding-block: 0.625rem; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.site-header a { flex: none; display: flex; align-items: center; min-height: var(--toque); }
+.site-header img { width: 7rem; height: auto; }
+.site-header p { max-width: 11rem; font-size: var(--letra-nota); line-height: 1.25; font-weight: 700; text-align: right; text-wrap: balance; }
+.site-footer { padding-block: 3rem max(2rem, env(safe-area-inset-bottom)); color: var(--gris); }
+.site-footer p { max-width: 58ch; }
+.site-footer p:first-child { color: var(--negro); font-weight: 700; }
+
+/* Botones */
+.button {
+  min-height: 3rem; padding: 0.5rem 1.375rem; border: var(--trazo); border-radius: 99rem;
+  background: var(--blanco); font-weight: 700; white-space: nowrap; touch-action: manipulation;
+}
+a.button { display: inline-flex; align-items: center; text-decoration: none; }
+.button-primary { background: var(--negro); color: var(--blanco); }
+.button-quiet { border-color: transparent; }
+.button:active:not(:disabled) { background: var(--marca); color: var(--negro); }
+/* Solo con ratón: en táctil, el hover se queda pegado después de tocar */
+@media (hover: hover) {
+  .button:hover:not(:disabled) { background: var(--marca); }
+  .button-primary:hover:not(:disabled) { background: var(--marca-suave); color: var(--negro); }
+}
+.button:disabled { cursor: not-allowed; color: #6d7067; background: #eceee8; border-color: #b9bdb1; }
+.button-quiet:disabled { background: none; border-color: transparent; }
+.link { color: inherit; border: 0; padding: 0.625rem 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions .button { flex: 1 1 auto; padding-inline: 0.75rem; }
+@container (width < 21rem) {
+  .actions .button { padding-inline: 0.5rem; }
+}
+
+/*
+ * La acción principal, siempre al alcance del pulgar: se queda abajo mientras
+ * se recorre la herramienta. En pantallas muy bajas taparía demasiado.
+ */
+.action-bar {
+  z-index: 1; margin: 1.5rem calc(var(--borde) * -1) 0; padding: 0.75rem var(--borde);
+  background: var(--blanco); border-top: 1px solid var(--linea);
+}
+@media (height >= 30rem) {
+  .action-bar { position: sticky; bottom: 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  /* Lo que recibe el foco no debe quedar detrás de la barra */
+  html:has(.action-bar) { scroll-padding-bottom: 7rem; }
+}
+.action-bar .notice { margin-top: 0.75rem; }
+
+/* Avisos */
+.notice { margin-top: 1.25rem; }
+.notice-error { color: var(--error); font-weight: 700; }
+.notice-done { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; font-weight: 700; }
+.notice progress { display: block; width: min(100%, 24rem); height: 0.75rem; margin-top: 0.5rem; accent-color: var(--negro); }
+
+/* Formularios */
+input::placeholder, textarea::placeholder { color: var(--gris); opacity: 1; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weight: 700; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choices label {
+  position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
+  border: 2px solid var(--negro); border-radius: 99rem; font-weight: 700;
+}
+@media (hover: hover) {
+  .choices label:hover { background: var(--marca-suave); }
+}
+.choices label:has(:checked) { background: var(--marca); }
+.choices label:has(:focus-visible) { outline: 3px solid var(--negro); outline-offset: 3px; }
+/* La casilla sigue ahí para el teclado y los lectores de pantalla */
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--negro); border-radius: 99rem; background: var(--blanco); }
+.field[aria-invalid='true'] { border-color: var(--error); }
+
+/* Página de herramienta */
+.tool { container-type: inline-size; padding-top: 0.75rem; }
+.tool-back { display: inline-block; margin-bottom: 0.25rem; }
+.tool h1 { font-size: var(--letra-titulo); }
+.tool-summary { margin: 0.5rem 0 1.5rem; color: var(--gris); }
+
+/* Con sitio de sobra, la barra vuelve a ser una fila normal de botones */
+@container (width >= 52rem) {
+  .action-bar { position: static; margin: 1.25rem 0 0; padding: 0; border: 0; }
+  .actions { gap: 0.75rem; }
+  .actions .button { flex: none; padding-inline: 1.375rem; }
+}
+
+@media (width >= 46rem) {
+  .site-header { padding-block: 0.75rem; }
+  .site-header img { width: 8.5rem; }
+  .site-header p { max-width: none; }
+  .site-footer { padding-block: 4rem 2.5rem; }
+  .tool { padding-top: 2rem; }
+  .tool-summary { margin-bottom: 2rem; }
+}

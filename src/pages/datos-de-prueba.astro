@@ -1,6 +1,7 @@
 ---
-import Tool from '../layouts/Tool.astro';
-import TestData from '../tools/data/test-data/TestData';
+import Tool from '../shared/layouts/Tool.astro';
+import TestData from '../tools/test-data/TestData';
+import { testData } from '../tools/test-data/tool';
 ---
 
-<Tool id="test-data"><TestData client:load /></Tool>
+<Tool tool={testData}><TestData client:load /></Tool>

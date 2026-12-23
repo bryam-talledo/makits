@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: 'e2e',
+  // Cada herramienta guarda su prueba en su carpeta; en e2e/ están las de toda la web.
+  testDir: '.',
+  testMatch: ['e2e/*.spec.ts', 'src/**/*.e2e.ts'],
   fullyParallel: true,
   use: {
     baseURL: 'http://127.0.0.1:4322',

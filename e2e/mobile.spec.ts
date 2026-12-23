@@ -38,21 +38,16 @@ for (const width of [320, 390]) {
   });
 }
 
-test('el total de palabras sigue a la vista al bajar por un texto largo', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
-  await page.getByLabel('Tu texto').fill('palabra\n'.repeat(80));
-  await page.getByRole('button', { name: 'Borrar texto' }).scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 250);
-  await expect(page.locator('.counter-main dd')).toHaveText('80');
-  await expect(page.locator('.counter-main')).toBeInViewport({ ratio: 1 });
-});
-
-test('el filtro elegido queda a la vista al abrir un enlace con tipo', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
-  const chip = page.getByRole('button', { name: 'PDF 1' });
-  await chip.scrollIntoViewIfNeeded();
-  const box = (await chip.boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(320);
+test('ninguna página se desborda a lo ancho', async ({ page }) => {
+  for (const path of ['/', '/unir-pdf/', '/contar-palabras/', '/datos-de-prueba/']) {
+    await page.goto(path);
+    if (path === '/unir-pdf/') {
+      await page.setInputFiles('input[type=file]', [await pdf(`${'nombre-larguisimo'.repeat(8)}.pdf`, [100]), await pdf('b.pdf', [1])]);
+      await expect(page.locator('.merge-list li')).toHaveCount(2);
+    }
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+  }
 });

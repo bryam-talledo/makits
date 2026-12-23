@@ -1,0 +1,83 @@
+import { expect, test } from '@playwright/test';
+import { pdf } from '../../e2e/helpers';
+
+const picker = 'input[type=file]';
+
+test('el botón de la portada lleva al listado', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('link', { name: 'Ver herramientas' }).click();
+  await expect(page).toHaveURL(/#herramientas$/);
+  const heading = page.getByRole('heading', { name: 'Herramientas' });
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeLessThan(80);
+
+  // Filtrar no debe mover la página bajo el cursor.
+  const before = (await heading.boundingBox())!.y;
+  await page.getByRole('button', { name: 'PDF 1' }).click();
+  await expect(page.locator('.catalog dd')).toHaveCount(1);
+  expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
+});
+
+test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('.catalog dd')).toHaveCount(3);
+  await page.getByRole('button', { name: 'PDF 1' }).click();
+  await expect(page.locator('.catalog dd')).toHaveCount(1);
+  await expect(page).toHaveURL(/tipo=pdf/);
+
+  await page.getByRole('link', { name: 'Unir PDF' }).click();
+  await expect(page).toHaveURL(/unir-pdf/);
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'PDF 1' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.catalog dd')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Todas 3' }).click();
+  await expect(page.locator('.catalog dd')).toHaveCount(3);
+  await expect(page).not.toHaveURL(/tipo=/);
+});
+
+test('el buscador se combina con el filtro y ofrece salida si no hay resultados', async ({ page }) => {
+  await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
+  const search = page.getByRole('searchbox');
+  await search.fill('caracteres');
+  await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
+  await expect(page.locator('.catalog dd')).toHaveCount(3);
+  await expect(search).toBeFocused();
+
+  await search.fill('contar caracteres');
+  await expect(page.locator('.catalog dd')).toHaveCount(1);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/contar-palabras/);
+});
+
+test('el filtro elegido queda a la vista al abrir un enlace con tipo', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'solo aplica a pantallas táctiles');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
+  const chip = page.getByRole('button', { name: 'PDF 1' });
+  await chip.scrollIntoViewIfNeeded();
+  const box = (await chip.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+});
+
+test('desde la portada, abrir PDF lleva a unirlos', async ({ page }) => {
+  await page.goto('/');
+  await page.setInputFiles(picker, [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
+  await expect(page.getByRole('heading', { name: 'Unir PDF' })).toBeVisible();
+  await expect(page.getByText('El PDF final tendrá 2 páginas')).toBeVisible();
+});
+
+test('desde la portada, abrir un .txt lleva al contador', async ({ page }) => {
+  await page.goto('/');
+  await page.setInputFiles(picker, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('Hola Perú') });
+  await expect(page.getByLabel('Tu texto')).toHaveValue('Hola Perú');
+  await expect(page.locator('.counter-main dd')).toHaveText('2');
+});
+
+test('desde una herramienta se vuelve al listado', async ({ page }) => {
+  await page.goto('/contar-palabras/');
+  await page.getByRole('link', { name: 'Volver a las herramientas' }).click();
+  await expect(page.getByRole('heading', { name: 'Herramientas' })).toBeInViewport();
+});

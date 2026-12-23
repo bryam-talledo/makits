@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { downloadBlob, dragHasFiles, isPdf } from '../../../shared/files';
-import { formatBytes, plural } from '../../../shared/format';
+import { downloadBlob, dragHasFiles, isPdf } from '../../shared/files';
+import { formatBytes, plural } from '../../shared/format';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from './client';
 import type { PdfInfo, PdfProblem } from './processor';
+import './merge-pdf.css';
 
 interface Item {
   id: number;

@@ -1,8 +1,11 @@
 ---
 import Base from './Base.astro';
-import { getTool, type Tool } from '../registry/tools';
+import type { Tool } from '../tool';
 
-const tool = getTool(Astro.props.id as Tool['id']);
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
 ---
 
 <Base title={`${tool.name} | Makits`} description={`${tool.summary} Sin subir nada a un servidor.`}>

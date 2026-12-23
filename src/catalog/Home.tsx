@@ -1,11 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { categories, getTool, searchTools, type Category } from '../registry/tools';
 import { dragHasFiles, isPdf, isPlainText } from '../shared/files';
 import { plural } from '../shared/format';
+import { categories, type Category } from '../shared/tool';
+import { mergePdf } from '../tools/merge-pdf/tool';
+import { wordCounter } from '../tools/word-counter/tool';
+import { searchTools } from './tools';
+import './catalog.css';
 
 // El código de cada herramienta se descarga solo si hace falta.
-const MergePdf = lazy(() => import('../tools/pdf/merge-pdf/MergePdf'));
-const WordCounter = lazy(() => import('../tools/text/word-counter/WordCounter'));
+const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
+const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
 const slug = (category: Category) => category.toLowerCase();
 
@@ -97,7 +101,7 @@ export default function Home({ mascot }: { mascot: string }) {
   }, [opened]);
 
   if (opened) {
-    const tool = getTool(opened.tool);
+    const tool = opened.tool === 'merge-pdf' ? mergePdf : wordCounter;
     return (
       <div className="wrap tool">
         <button type="button" className="link tool-back" onClick={() => setOpened(null)}>
@@ -175,7 +179,7 @@ export default function Home({ mascot }: { mascot: string }) {
               <div key={category}>
                 <dt>{category}</dt>
                 {group.map((tool) => (
-                  <dd key={tool.id}>
+                  <dd key={tool.path}>
                     <a href={tool.path}>
                       <strong>{tool.name}</strong>
                       <span>{tool.summary}</span>
