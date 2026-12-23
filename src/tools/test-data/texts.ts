@@ -1,6 +1,6 @@
 import { formatNumber, plural } from '../../shared/format';
 import type { Localized } from '../../shared/i18n';
-import type { FieldKey } from './processor';
+import type { FieldKey, Format } from './processor';
 
 /** `column` es el nombre en el archivo: sin espacios ni tildes, para usarlo en código y SQL. */
 type Fields = Record<FieldKey, { label: string; column: string }>;
@@ -27,7 +27,26 @@ const enFields: Fields = {
   ciudad: { label: 'City', column: 'city' },
 };
 
+const esFormats: Record<Format, string> = { csv: 'CSV', json: 'JSON', sql: 'Script SQL' };
+const enFormats: Record<Format, string> = { csv: 'CSV', json: 'JSON', sql: 'SQL script' };
+
+const esDownload: Record<Format, string> = { csv: 'Descargar CSV', json: 'Descargar JSON', sql: 'Descargar script SQL' };
+const enDownload: Record<Format, string> = { csv: 'Download CSV', json: 'Download JSON', sql: 'Download SQL script' };
+
+const esFormatHelp: Record<Format, string> = {
+  csv: 'Para Excel, Google Sheets o importar en otro programa.',
+  json: 'Para usarlo en código o simular la respuesta de una API.',
+  sql: 'Para ejecutarlo en tu base de datos.',
+};
+const enFormatHelp: Record<Format, string> = {
+  csv: 'For Excel, Google Sheets or importing into another program.',
+  json: 'For using in code or faking an API response.',
+  sql: 'For running in your database.',
+};
+
 const es = {
+  formats: esFormats,
+  formatHelp: esFormatHelp,
   fields: esFields,
   table: 'personas',
   fileName: 'datos-de-prueba',
@@ -35,8 +54,9 @@ const es = {
   amount: 'Cantidad de personas',
   maximum: (max: number) => `Máximo ${formatNumber('es', max)}`,
   invalidAmount: (max: number) => `Escribe un número entero de 1 a ${formatNumber('es', max)}`,
-  format: 'Formato',
-  download: (format: string) => `Descargar ${format}`,
+  format: 'Descargar como',
+  createTable: 'Crear también la tabla',
+  download: esDownload,
   copy: 'Copiar',
   copied: 'Copiado',
   copiedStatus: 'Datos copiados',
@@ -53,6 +73,8 @@ const es = {
 };
 
 const en: typeof es = {
+  formats: enFormats,
+  formatHelp: enFormatHelp,
   fields: enFields,
   table: 'people',
   fileName: 'test-data',
@@ -60,8 +82,9 @@ const en: typeof es = {
   amount: 'Number of people',
   maximum: (max) => `Up to ${formatNumber('en', max)}`,
   invalidAmount: (max) => `Enter a whole number from 1 to ${formatNumber('en', max)}`,
-  format: 'Format',
-  download: (format) => `Download ${format}`,
+  format: 'Download as',
+  createTable: 'Create the table too',
+  download: enDownload,
   copy: 'Copy',
   copied: 'Copied',
   copiedStatus: 'Data copied',

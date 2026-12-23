@@ -1,12 +1,15 @@
 import type { Locale } from '../shared/i18n';
 import type { Tool } from '../shared/tool';
+import { colors } from '../tools/colors/tool';
+import { compareTexts } from '../tools/compare-texts/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
+import { passwords } from '../tools/passwords/tool';
 import { testData } from '../tools/test-data/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { texts } from './texts';
 
 /** De aquí salen el listado, los filtros y el buscador. */
-export const tools: Tool[] = [wordCounter, testData, mergePdf];
+export const tools: Tool[] = [wordCounter, compareTexts, testData, passwords, colors, mergePdf];
 
 const normalize = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');

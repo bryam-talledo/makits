@@ -1,7 +1,9 @@
+import { WholeWord } from 'lucide-react';
 import type { Tool } from '../../shared/tool';
 
 export const wordCounter: Tool = {
   category: 'text',
+  icon: WholeWord,
   es: {
     path: '/contar-palabras/',
     name: 'Contar palabras',

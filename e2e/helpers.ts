@@ -8,6 +8,9 @@ export const pages = [
   ['/unir-pdf/', '/en/merge-pdf/'],
   ['/contar-palabras/', '/en/word-counter/'],
   ['/datos-de-prueba/', '/en/test-data/'],
+  ['/comparar-textos/', '/en/compare-texts/'],
+  ['/generar-contrasenas/', '/en/password-generator/'],
+  ['/convertir-colores/', '/en/color-converter/'],
 ] as const;
 
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */

@@ -14,6 +14,18 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
   await expect(page.locator('.counter-main dd')).toHaveText('2');
 
+  await page.goto('/comparar-textos/');
+  await page.getByLabel('Texto original').fill(SECRET);
+  await page.getByLabel('Texto cambiado').fill(`${SECRET} más`);
+  await expect(page.locator('.compare-result ins')).toBeVisible();
+
+  await page.goto('/generar-contrasenas/');
+  await expect(page.locator('.password-value')).not.toBeEmpty();
+  await page.getByRole('button', { name: 'Generar otra' }).click();
+
+  await page.goto('/convertir-colores/');
+  await page.getByLabel('O escribe su código').fill('#ff0000');
+
   await page.goto('/unir-pdf/');
   await page.setInputFiles('input[type=file]', [await pdf(`${SECRET}.pdf`, [100]), await pdf('b.pdf', [200])]);
   const download = page.waitForEvent('download');

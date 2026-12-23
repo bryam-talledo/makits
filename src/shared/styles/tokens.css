@@ -16,6 +16,11 @@
   --gris: #55584f;
   --linea: #d9dcd2;
   --error: #b3190c;
+  /* Diferencias entre textos: la línea entera y, más intenso, lo que cambió en ella */
+  --quitado: #ffe9e6;
+  --quitado-fuerte: #ffbdb5;
+  --agregado: #e2f6e0;
+  --agregado-fuerte: #a5e3a0;
   --apagado: #6d7067;
   --apagado-fondo: #eceee8;
   --apagado-borde: #b9bdb1;
@@ -29,6 +34,10 @@
   --gris: #b5aec4;
   --linea: #3a324b;
   --error: #ff9d90;
+  --quitado: #3d1a20;
+  --quitado-fuerte: #7d2b33;
+  --agregado: #15301f;
+  --agregado-fuerte: #22633a;
   --apagado: #9a93aa;
   --apagado-fondo: #262033;
   --apagado-borde: #5b526f;

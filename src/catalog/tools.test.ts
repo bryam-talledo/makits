@@ -9,6 +9,6 @@ describe('searchTools', () => {
   it('encuentra por sinónimo', () => expect(names('contar caracteres')).toEqual(['Contar palabras']));
   it('ignora tildes y mayúsculas', () => expect(names('PÁRRAFOS')).toEqual(['Contar palabras']));
   it('busca en el idioma de la página', () =>
-    expect(searchTools('characters', 'en').map((tool) => tool.en.name)).toEqual(['Word counter']));
+    expect(searchTools('paragraphs', 'en').map((tool) => tool.en.name)).toEqual(['Word counter']));
   it('devuelve vacío si no hay coincidencias', () => expect(names('vídeo')).toEqual([]));
 });

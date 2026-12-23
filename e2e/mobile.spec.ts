@@ -29,7 +29,7 @@ for (const width of [320, 390]) {
       await page.goto(path);
       if (/(unir|merge)-pdf/.test(path)) await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
       const small = await page.evaluate(() =>
-        [...document.querySelectorAll('a, button, textarea, input[type=number], input[type=search], label:has(input)')]
+        [...document.querySelectorAll('a, button, textarea, input[type=number], input[type=search], input[type=text], input[type=range], input[type=color], label:has(input)')]
           .filter((element) => element.getBoundingClientRect().height < 44)
           .map((element) => element.outerHTML),
       );

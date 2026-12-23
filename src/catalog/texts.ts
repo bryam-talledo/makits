@@ -2,8 +2,8 @@ import { plural } from '../shared/format';
 import type { Localized } from '../shared/i18n';
 import type { Category } from '../shared/tool';
 
-const esCategories: Record<Category, string> = { text: 'Texto', data: 'Datos', pdf: 'PDF' };
-const enCategories: Record<Category, string> = { text: 'Text', data: 'Data', pdf: 'PDF' };
+const esCategories: Record<Category, string> = { text: 'Texto', data: 'Datos', utilities: 'Utilidades', pdf: 'PDF' };
+const enCategories: Record<Category, string> = { text: 'Text', data: 'Data', utilities: 'Utilities', pdf: 'PDF' };
 
 const es = {
   categories: esCategories,
@@ -11,7 +11,7 @@ const es = {
   filterParam: 'tipo',
   pageTitle: 'Makits | Herramientas para el día a día en tu navegador',
   pageDescription:
-    'Herramientas sencillas para textos, datos y archivos. Funcionan en tu navegador, sin subir nada a un servidor.',
+    'Herramientas sencillas para textos, datos, contraseñas, colores y archivos. Funcionan en tu navegador, sin subir nada a un servidor.',
   heading: '¿Qué necesitas hacer hoy?',
   intro: 'Herramientas sencillas para el día a día, directo en tu navegador.',
   action: 'Ver herramientas',
@@ -36,7 +36,7 @@ const en: typeof es = {
   filterParam: 'type',
   pageTitle: 'Makits | Everyday tools in your browser',
   pageDescription:
-    'Simple tools for texts, data and files. They work in your browser, and nothing is uploaded to a server.',
+    'Simple tools for texts, data, passwords, colors and files. They work in your browser, and nothing is uploaded to a server.',
   heading: 'What do you need to do today?',
   intro: 'Simple everyday tools, right in your browser.',
   action: 'See the tools',

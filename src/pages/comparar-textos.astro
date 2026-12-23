@@ -1,0 +1,7 @@
+---
+import Tool from '../shared/layouts/Tool.astro';
+import CompareTexts from '../tools/compare-texts/CompareTexts';
+import { compareTexts } from '../tools/compare-texts/tool';
+---
+
+<Tool tool={compareTexts} locale="es"><CompareTexts client:load locale="es" /></Tool>

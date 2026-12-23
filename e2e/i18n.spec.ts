@@ -18,7 +18,7 @@ test('cada página enlaza a la misma en el otro idioma', async ({ page }) => {
 test('en inglés, el listado busca, filtra y no sale del idioma', async ({ page }) => {
   await page.goto('/en/?type=pdf', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'PDF 1' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'All 3' }).click();
+  await page.getByRole('button', { name: 'All 6' }).click();
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('sentences');
   await page.getByRole('link', { name: 'Word counter' }).click();
   await expect(page).toHaveURL('/en/word-counter/');

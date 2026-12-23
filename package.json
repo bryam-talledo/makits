@@ -20,6 +20,8 @@
     "@cantoo/pdf-lib": "^2.11.1",
     "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "astro": "^7.5.3",
+    "diff": "^9.0.0",
+    "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

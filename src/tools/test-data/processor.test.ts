@@ -1,5 +1,6 @@
+import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Person } from './processor';
+import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Person } from './processor';
 
 const columns = (keys: FieldKey[]) => keys.map((key) => ({ key, name: key }));
 
@@ -57,6 +58,16 @@ describe('formatPeople', () => {
     expect(formatPeople([person], [{ key: 'ciudad', name: 'city' }], 'sql', 'people')).toBe(
       "INSERT INTO people (city) VALUES\n  ('Ica');",
     );
+  });
+
+  it('SQL: el script crea la tabla y sus datos en una base de datos vacía', () => {
+    const database = new DatabaseSync(':memory:');
+    const all = columns(fieldKeys);
+    const people = generatePeople(MAX_ROWS, 7);
+    database.exec(`${createTable(all, 'personas')}\n\n${formatPeople([person, ...people.slice(1)], all, 'sql', 'personas')}`);
+    const rows = database.prepare('SELECT * FROM personas ORDER BY id').all();
+    expect(rows).toHaveLength(MAX_ROWS);
+    expect({ ...rows[0] }).toEqual(person);
   });
 
   it('SQL: escapa apóstrofos y no pone comillas a los números', () => {

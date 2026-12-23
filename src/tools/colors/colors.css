@@ -1,0 +1,23 @@
+.color { display: grid; gap: 1.5rem; }
+/* El propio selector del navegador, en grande: es la muestra y el botón a la vez */
+#color-picker {
+  display: block; width: 100%; height: 11rem; padding: 0; overflow: hidden; cursor: pointer;
+  border: var(--trazo); border-radius: 1.5rem; background: none; appearance: none;
+}
+#color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+#color-picker::-webkit-color-swatch { border: 0; border-radius: 0; }
+#color-picker::-moz-color-swatch { border: 0; border-radius: 0; }
+#color-code { width: 100%; }
+.color-codes dl { margin-top: 1.25rem; }
+.color-codes dl > div { display: grid; grid-template-columns: 3rem 1fr; align-items: center; padding-block: 0.75rem; border-top: 1px solid var(--linea); }
+.color-codes dt { color: var(--gris); font-size: var(--letra-nota); font-weight: 700; }
+.color-codes dd { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.color-codes dd span { font-weight: 700; user-select: all; }
+/* Mismo ancho con «Copiar» y «Copiado» */
+.color-codes .button { min-width: 6.75rem; padding-inline: 0.75rem; }
+
+@container (width >= 42rem) {
+  .color { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); }
+  .color-pick { display: flex; flex-direction: column; }
+  #color-picker { flex: 1; height: auto; min-height: 18rem; }
+}

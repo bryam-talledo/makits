@@ -133,7 +133,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
             <p className="hero-intro">{t.intro}</p>
             <a className="button button-primary hero-action" href={`#${sharedTexts[locale].toolsAnchor}`}>{t.action}</a>
           </div>
-          <img src={mascot} alt="" width="340" height="340" />
+          {/* Oculta en móvil, donde el logo ya muestra a Maki; con lazy tampoco se descarga */}
+          <img src={mascot} alt="" width="340" height="340" loading="lazy" />
         </div>
       </section>
 
@@ -183,6 +184,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
                 {group.map((tool) => (
                   <dd key={tool[locale].path}>
                     <a href={tool[locale].path}>
+                      <tool.icon aria-hidden="true" strokeWidth={2.25} />
                       <strong>{tool[locale].name}</strong>
                       <span>{tool[locale].summary}</span>
                     </a>

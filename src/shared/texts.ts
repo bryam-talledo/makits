@@ -16,6 +16,9 @@ const es = {
   system: 'Sistema',
   light: 'Claro',
   dark: 'Oscuro',
+  copy: 'Copiar',
+  copied: 'Copiado',
+  copyFailed: 'El navegador no permitió copiar. Selecciona el texto y cópialo a mano.',
 };
 
 const en: typeof es = {
@@ -34,6 +37,9 @@ const en: typeof es = {
   system: 'System',
   light: 'Light',
   dark: 'Dark',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyFailed: 'The browser did not allow copying. Select the text and copy it yourself.',
 };
 
 export const texts: Localized<typeof es> = { es, en };

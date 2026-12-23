@@ -18,9 +18,24 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
   expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
+test('cada herramienta tiene un icono distinto', async ({ page }) => {
+  await page.goto('/');
+  const icons = await page.locator('.catalog a').evaluateAll((links) => links.map((link) => link.querySelector('svg')?.innerHTML));
+  expect(icons.every(Boolean)).toBe(true);
+  expect(new Set(icons).size).toBe(icons.length);
+});
+
+test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
+  await page.goto('/');
+  for (const [width, visible] of [[390, false], [735, false], [736, true], [1280, true]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator('.hero img')).toBeVisible({ visible });
+  }
+});
+
 test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.catalog dd')).toHaveCount(3);
+  await expect(page.locator('.catalog dd')).toHaveCount(6);
   await page.getByRole('button', { name: 'PDF 1' }).click();
   await expect(page.locator('.catalog dd')).toHaveCount(1);
   await expect(page).toHaveURL(/tipo=pdf/);
@@ -31,8 +46,8 @@ test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'PDF 1' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.catalog dd')).toHaveCount(1);
 
-  await page.getByRole('button', { name: 'Todas 3' }).click();
-  await expect(page.locator('.catalog dd')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Todas 6' }).click();
+  await expect(page.locator('.catalog dd')).toHaveCount(6);
   await expect(page).not.toHaveURL(/tipo=/);
 });
 
@@ -42,7 +57,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
-  await expect(page.locator('.catalog dd')).toHaveCount(3);
+  await expect(page.locator('.catalog dd')).toHaveCount(6);
   await expect(search).toBeFocused();
 
   await search.fill('contar caracteres');

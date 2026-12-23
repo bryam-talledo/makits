@@ -40,7 +40,7 @@ test('elegir datos cambia las columnas sin cambiar las personas', async ({ page 
 test('copia lo mismo que muestra', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);
-  await page.getByLabel('SQL').check();
+  await page.getByLabel('Script SQL').check();
   await page.getByRole('button', { name: 'Copiar' }).click();
   await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -49,6 +49,16 @@ test('copia lo mismo que muestra', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Generar otros' }).click();
   await expect(page.getByRole('button', { name: 'Copiar' })).toBeVisible();
   await expect(page.locator('.data-preview pre')).not.toHaveText(copied);
+});
+
+test('el script SQL puede crear la tabla o solo agregar los datos', async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Script SQL').check();
+  const script = await download(page, 'Descargar script SQL');
+  expect(script.name).toBe('datos-de-prueba.sql');
+  expect(script.text).toMatch(/^CREATE TABLE personas \([^;]+\);\n\nINSERT INTO personas /);
+  await page.getByLabel('Crear también la tabla').uncheck();
+  expect((await download(page, 'Descargar script SQL')).text).toMatch(/^INSERT INTO personas /);
 });
 
 test('explica qué corregir si falta algo', async ({ page }) => {

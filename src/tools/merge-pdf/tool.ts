@@ -1,7 +1,9 @@
+import { Files } from 'lucide-react';
 import type { Tool } from '../../shared/tool';
 
 export const mergePdf: Tool = {
   category: 'pdf',
+  icon: Files,
   es: {
     path: '/unir-pdf/',
     name: 'Unir PDF',

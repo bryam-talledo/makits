@@ -1,0 +1,35 @@
+.compare-inputs { display: grid; gap: 1.25rem; }
+.compare textarea {
+  display: block; width: 100%; min-height: 8rem; max-height: 40svh; padding: 1rem; resize: vertical; field-sizing: content;
+  border: var(--trazo); border-radius: 1.5rem; background: var(--fondo); line-height: 1.6;
+}
+.compare-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+.compare-head .link:disabled { visibility: hidden; }
+.compare-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+.compare-summary span { padding: 0.125rem 0.75rem; border-radius: 99rem; font-weight: 700; }
+
+.compare-result { margin-top: 1rem; overflow: hidden; border: var(--trazo); border-radius: 1.5rem; }
+.compare table { width: 100%; border-collapse: collapse; font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.compare td { padding: 0.125rem 0; vertical-align: top; }
+/* Los números de línea y el signo ocupan lo justo; el texto se queda con el resto */
+.compare td:nth-child(-n + 3) { width: 1px; padding-left: 0.625rem; color: var(--gris); text-align: right; user-select: none; }
+.compare td:nth-child(3) { color: inherit; font-weight: 700; }
+.compare td:nth-child(4) { padding-inline: 0.5rem 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare .is-removed { background: var(--quitado); }
+.compare .is-added { background: var(--agregado); }
+.compare :is(.is-removed, .is-added) td { color: inherit; }
+.compare :is(del, ins) { border-radius: 0.25rem; text-decoration: none; }
+.compare del { background: var(--quitado-fuerte); }
+.compare ins { background: var(--agregado-fuerte); }
+.compare .compare-folded td { width: auto; padding: 0; }
+.compare-folded button {
+  display: block; width: 100%; min-height: var(--toque); border: 0; background: var(--marca-suave);
+  font-family: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em;
+}
+.compare-folded button:focus-visible { outline-offset: -4px; }
+
+@container (width >= 42rem) {
+  .compare-inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .compare textarea { height: 18rem; max-height: none; field-sizing: fixed; }
+  .compare-head { margin-top: 2rem; }
+}

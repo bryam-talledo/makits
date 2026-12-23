@@ -1,0 +1,7 @@
+---
+import Tool from '../shared/layouts/Tool.astro';
+import Passwords from '../tools/passwords/Passwords';
+import { passwords } from '../tools/passwords/tool';
+---
+
+<Tool tool={passwords} locale="es"><Passwords client:load locale="es" /></Tool>

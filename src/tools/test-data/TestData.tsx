@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
 
 const PREVIEW_ROWS = 10;
 const DEFAULT_FIELDS: FieldKey[] = ['nombres', 'apellidos', 'correo', 'celular', 'dni'];
 
-const FORMATS: Record<Format, { label: string; type: string }> = {
-  csv: { label: 'CSV', type: 'text/csv;charset=utf-8' },
-  json: { label: 'JSON', type: 'application/json' },
-  sql: { label: 'SQL', type: 'application/sql' },
+const FORMATS: Record<Format, string> = {
+  csv: 'text/csv;charset=utf-8',
+  json: 'application/json',
+  sql: 'application/sql',
 };
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
@@ -22,7 +23,8 @@ export default function TestData({ locale }: { locale: Locale }) {
   const [amount, setAmount] = useState('10');
   const [selected, setSelected] = useState<FieldKey[]>(DEFAULT_FIELDS);
   const [format, setFormat] = useState<Format>('csv');
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
+  const [withTable, setWithTable] = useState(true);
+  const { copied, failed, copy, reset } = useCopy();
   const [hidden, setHidden] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -30,7 +32,7 @@ export default function TestData({ locale }: { locale: Locale }) {
   useEffect(() => setSeed(newSeed()), []);
 
   // El aviso de copiado deja de ser cierto en cuanto cambia algo.
-  useEffect(() => setCopied(null), [seed, amount, selected, format]);
+  useEffect(reset, [seed, amount, selected, format, withTable]);
 
   const count = Number(amount);
   const validCount = Number.isInteger(count) && count >= 1 && count <= MAX_ROWS;
@@ -50,27 +52,43 @@ export default function TestData({ locale }: { locale: Locale }) {
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [people, selected, format, ready]);
+  }, [people, selected, format, withTable, ready]);
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(formatPeople(people, columns, format, t.table));
-      setCopied('yes');
-    } catch {
-      setCopied('failed');
-    }
-  }
+  const write = (rows: typeof people) => {
+    const content = formatPeople(rows, columns, format, t.table);
+    return format === 'sql' && withTable ? `${createTable(columns, t.table)}\n\n${content}` : content;
+  };
 
   function download() {
     // Excel necesita esta marca al inicio para mostrar bien las tildes de un CSV.
     const mark = format === 'csv' ? '\uFEFF' : '';
-    const blob = new Blob([mark + formatPeople(people, columns, format, t.table)], { type: FORMATS[format].type });
+    const blob = new Blob([mark + write(people)], { type: FORMATS[format] });
     downloadBlob(blob, `${t.fileName}.${format}`);
   }
 
   return (
     <div className="data">
       <div className="data-options">
+        {/* Va primero: si no, parece que solo se descarga en CSV */}
+        <fieldset>
+          <legend>{t.format}</legend>
+          <div className="choices">
+            {(Object.keys(FORMATS) as Format[]).map((key) => (
+              <label key={key}>
+                <input type="radio" name="format" autoComplete="off" checked={format === key} onChange={() => setFormat(key)} />
+                {t.formats[key]}
+              </label>
+            ))}
+          </div>
+          <p className="help">{t.formatHelp[format]}</p>
+          {format === 'sql' && (
+            <label className="data-create">
+              <input type="checkbox" checked={withTable} onChange={(event) => setWithTable(event.target.checked)} />
+              {t.createTable}
+            </label>
+          )}
+        </fieldset>
+
         <fieldset>
           <legend>{t.data}</legend>
           <div className="choices">
@@ -105,35 +123,23 @@ export default function TestData({ locale }: { locale: Locale }) {
             aria-describedby="data-amount-help"
             onChange={(event) => setAmount(event.target.value)}
           />
-          <p id="data-amount-help" className={validCount ? 'data-help' : 'notice-error'}>
+          <p id="data-amount-help" className={validCount ? 'help' : 'help notice-error'}>
             {validCount ? t.maximum(MAX_ROWS) : t.invalidAmount(MAX_ROWS)}
           </p>
         </div>
-
-        <fieldset>
-          <legend>{t.format}</legend>
-          <div className="choices">
-            {(Object.keys(FORMATS) as Format[]).map((key) => (
-              <label key={key}>
-                <input type="radio" name="format" checked={format === key} onChange={() => setFormat(key)} />
-                {FORMATS[key].label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
       </div>
 
       <div className="action-bar">
         <div className="actions">
           <button type="button" className="button button-primary" disabled={!ready} onClick={download}>
-            {t.download(FORMATS[format].label)}
+            {t.download[format]}
           </button>
-          <button type="button" className="button" disabled={!ready} onClick={copy}>
-            {copied === 'yes' ? t.copied : t.copy}
+          <button type="button" className="button" disabled={!ready} onClick={() => copy(write(people))}>
+            {copied ? t.copied : t.copy}
           </button>
         </div>
-        <p className="visually-hidden" role="status">{copied === 'yes' ? t.copiedStatus : ''}</p>
-        {copied === 'failed' && (
+        <p className="visually-hidden" role="status">{copied ? t.copiedStatus : ''}</p>
+        {failed && (
           <p className="notice notice-error" role="alert">{t.copyFailed}</p>
         )}
       </div>
@@ -145,7 +151,7 @@ export default function TestData({ locale }: { locale: Locale }) {
               <h2>{t.preview}</h2>
               <button type="button" className="link" onClick={() => setSeed(newSeed())}>{t.regenerate}</button>
             </div>
-            {hidden && <p className="data-help">{t.swipe}</p>}
+            {hidden && <p className="help">{t.swipe}</p>}
             <div className="data-preview" ref={box} role="region" aria-label={t.preview} tabIndex={0}>
               {format === 'csv' ? (
                 <table>
@@ -159,10 +165,10 @@ export default function TestData({ locale }: { locale: Locale }) {
                   </tbody>
                 </table>
               ) : (
-                <pre>{formatPeople(preview, columns, format, t.table)}</pre>
+                <pre>{write(preview)}</pre>
               )}
             </div>
-            <p className="data-help">
+            <p className="help">
               {count > PREVIEW_ROWS ? t.partial(PREVIEW_ROWS, count) : t.total(count)}
             </p>
           </>

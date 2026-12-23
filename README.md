@@ -15,7 +15,10 @@
 | Herramienta | Qué hace |
 | --- | --- |
 | **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
-| **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o SQL. |
+| **Comparar textos** | Muestra qué líneas y palabras cambiaron entre dos textos, al estilo de Git. |
+| **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
+| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
+| **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 
 Está en español e inglés, y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando
@@ -58,6 +61,8 @@ Antes de la primera prueba en el navegador, ejecuta `npx playwright install chro
 [Astro](https://astro.build) genera las páginas estáticas, [React](https://react.dev) da vida a cada
 herramienta y todo está escrito en TypeScript. Los PDF se unen con
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`.
+Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
+[Lucide](https://lucide.dev/icons).
 
 El código se organiza por lo que hace Makits, no por tipo de archivo: todo lo de una herramienta vive en
 su carpeta.
@@ -66,7 +71,7 @@ su carpeta.
 src/
 ├── tools/                       una carpeta por herramienta
 │   ├── merge-pdf/
-│   │   ├── tool.ts              ficha: categoría, y nombre, ruta y búsqueda en cada idioma
+│   │   ├── tool.ts              ficha: categoría, icono, y nombre, ruta y búsqueda en cada idioma
 │   │   ├── texts.ts             textos en español e inglés
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
@@ -74,6 +79,9 @@ src/
 │   │   ├── processor.test.ts    prueba de la lógica
 │   │   ├── merge-pdf.e2e.ts     prueba en el navegador
 │   │   └── client.ts, merge.worker.ts   unen los PDF sin congelar la página
+│   ├── colors/
+│   ├── compare-texts/
+│   ├── passwords/
 │   ├── test-data/
 │   └── word-counter/
 ├── catalog/                     portada, listado, filtros y buscador
@@ -91,7 +99,7 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 ### Agregar una herramienta
 
 1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
-   partida.
+   partida. En su ficha, elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
 3. Crea sus rutas en `src/pages/` y `src/pages/en/`, con el mismo nombre que el `path` de cada idioma.
 

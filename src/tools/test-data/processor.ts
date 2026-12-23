@@ -101,6 +101,22 @@ const csvCell = (value: string | number) => {
 const sqlValue = (value: string | number) =>
   typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 
+const SQL_TYPES: Record<FieldKey, string> = {
+  id: 'INTEGER PRIMARY KEY',
+  nombres: 'VARCHAR(60)',
+  apellidos: 'VARCHAR(60)',
+  correo: 'VARCHAR(100)',
+  celular: 'VARCHAR(9)',
+  // Texto, no número: un DNI puede empezar por cero.
+  dni: 'CHAR(8)',
+  fecha_nacimiento: 'DATE',
+  ciudad: 'VARCHAR(40)',
+};
+
+/** Con esto el script funciona solo, sin preparar antes la base de datos. */
+export const createTable = (columns: Column[], table: string) =>
+  `CREATE TABLE ${table} (\n${columns.map(({ key, name }) => `  ${name} ${SQL_TYPES[key]}`).join(',\n')}\n);`;
+
 export function formatPeople(people: Person[], columns: Column[], format: Format, table: string): string {
   const names = columns.map(({ name }) => name);
   if (format === 'json') {
