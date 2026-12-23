@@ -8,7 +8,7 @@ import { ErrorNotice } from '../../shared/Notices';
 import Differences from './Differences';
 import Pane from './Pane';
 import { compareTexts, toSegments, type SideName } from './processor';
-import { decodeText, MAX_FILE_BYTES } from './read-text';
+import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
 import { texts } from './texts';
 import { toUnifiedDiff } from './unified-diff';
 import './compare-texts.css';

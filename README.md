@@ -17,6 +17,7 @@
 | **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
 | **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
 | **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. El resultado se copia o se descarga. |
+| **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
@@ -75,6 +76,8 @@ herramienta y todo está escrito en TypeScript. Los PDF se crean con
 sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
 Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
 [Lucide](https://lucide.dev/icons).
+El Markdown se lee con código propio, sin librería: cubre lo más usado, y lo que no, se queda como texto. La lista
+está al inicio de `src/tools/convert-markdown/parser.ts`.
 
 El código se organiza por lo que hace Makits, no por tipo de archivo: todo lo de una herramienta vive en
 su carpeta.
@@ -90,6 +93,7 @@ src/
 │   │   └── merge-pdf.e2e.ts     prueba en el navegador
 │   ├── colors/
 │   ├── compare-texts/
+│   ├── convert-markdown/
 │   ├── organize-pdf/
 │   ├── passwords/
 │   ├── photo-colors/
@@ -131,6 +135,7 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Elegir archivos con un botón | `FilePicker.tsx` |
 | Soltar archivos sobre la herramienta | `useFileDrop.ts` |
 | El recuadro cuando aún no hay archivos | `DropZone.tsx` |
+| Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
 | Elegir una opción entre varias | `RadioChoices.tsx` |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
 | Mostrar un error | `ErrorNotice`, en `Notices.tsx` |

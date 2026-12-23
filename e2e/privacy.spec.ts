@@ -24,6 +24,10 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
   await expect(page.getByRole('textbox', { name: 'Resultado' })).toHaveValue(`Hola ${SECRET}`);
 
+  await page.goto('/convertir-markdown/');
+  await page.getByLabel('Tu Markdown').fill(`# ${SECRET}\n\n![foto](https://example.com/${SECRET}.png)\n\n<img src="https://example.com/${SECRET}">`);
+  await expect(page.getByRole('heading', { name: SECRET })).toBeVisible();
+
   await page.goto('/colores-de-una-foto/');
   await page.setInputFiles('input[type=file]', {
     name: `${SECRET}.png`,

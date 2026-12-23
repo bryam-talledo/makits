@@ -3,6 +3,7 @@ import { withoutAccents } from '../shared/plain-text';
 import type { Tool } from '../shared/tool';
 import { colors } from '../tools/colors/tool';
 import { compareTexts } from '../tools/compare-texts/tool';
+import { convertMarkdown } from '../tools/convert-markdown/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
@@ -18,6 +19,7 @@ export const tools: Tool[] = [
   wordCounter,
   compareTexts,
   transformText,
+  convertMarkdown,
   testData,
   passwords,
   colors,

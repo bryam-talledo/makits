@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import ConvertMarkdown from '../tools/convert-markdown/ConvertMarkdown';
+import { convertMarkdown } from '../tools/convert-markdown/tool';
+
+export const getStaticPaths = () => localizedPaths('convertirMarkdown', (locale) => convertMarkdown[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={convertMarkdown} locale={locale}><ConvertMarkdown client:load locale={locale} /></Tool>

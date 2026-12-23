@@ -1,0 +1,44 @@
+import { FileOutput } from 'lucide-react';
+import type { Tool } from '../../shared/tool';
+
+export const convertMarkdown: Tool = {
+  id: 'convert-markdown',
+  category: 'text',
+  icon: FileOutput,
+  es: {
+    path: '/convertir-markdown/',
+    name: 'Convertir Markdown',
+    summary: 'Mira cómo queda tu Markdown y pásalo a PDF, HTML o texto sin formato.',
+    keywords: 'md convertidor vista previa visor readme exportar imprimir conversor',
+  },
+  en: {
+    path: '/en/convert-markdown/',
+    name: 'Convert Markdown',
+    summary: 'See how your Markdown looks and turn it into PDF, HTML or plain text.',
+    keywords: 'md converter preview viewer readme export print',
+  },
+  pt: {
+    path: '/pt/converter-markdown/',
+    name: 'Converter Markdown',
+    summary: 'Veja como fica o seu Markdown e passe para PDF, HTML ou texto simples.',
+    keywords: 'md conversor previa visualizador readme exportar imprimir',
+  },
+  fr: {
+    path: '/fr/convertir-markdown/',
+    name: 'Convertir du Markdown',
+    summary: 'Voyez le rendu de votre Markdown et passez-le en PDF, HTML ou texte brut.',
+    keywords: 'md convertisseur apercu visionneuse readme exporter imprimer',
+  },
+  de: {
+    path: '/de/markdown-umwandeln/',
+    name: 'Markdown umwandeln',
+    summary: 'Sieh dir dein Markdown an und wandle es in PDF, HTML oder reinen Text um.',
+    keywords: 'md konvertieren konverter vorschau readme exportieren drucken',
+  },
+  it: {
+    path: '/it/convertire-markdown/',
+    name: 'Convertire Markdown',
+    summary: 'Guarda come viene il tuo Markdown e passalo in PDF, HTML o testo semplice.',
+    keywords: 'md convertitore anteprima visualizzatore readme esportare stampare',
+  },
+};

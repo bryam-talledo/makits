@@ -1,4 +1,4 @@
-/** Por encima, resaltar los dos textos a la vez deja la página parada varios segundos. */
+/** Por encima, comparar o convertir el texto deja la página parada varios segundos. */
 export const MAX_FILE_BYTES = 2 * 1024 ** 2;
 
 /** Formatos que por dentro son texto, pero no el que la persona escribió. */
