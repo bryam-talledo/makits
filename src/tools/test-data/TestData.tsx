@@ -1,9 +1,11 @@
+import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale, Localized } from '../../shared/i18n';
 import { CopyNotice } from '../../shared/Notices';
 import RadioChoices from '../../shared/RadioChoices';
+import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { countries, countryData, type Country } from './countries';
@@ -182,7 +184,7 @@ export default function TestData({ locale }: { locale: Locale }) {
           <>
             <div className="data-head">
               <h2>{t.preview}</h2>
-              <button type="button" className="link" onClick={() => setSeed(newSeed())}>{t.regenerate}</button>
+              <SoftButton icon={RefreshCw} onClick={() => setSeed(newSeed())}>{t.regenerate}</SoftButton>
             </div>
             {/* Va arriba para que se note el cambio aunque las filas nuevas queden más abajo */}
             <p className="help">

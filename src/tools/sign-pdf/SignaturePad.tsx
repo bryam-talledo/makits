@@ -1,8 +1,10 @@
+import { Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import FilePicker from '../../shared/FilePicker';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
 import RadioChoices from '../../shared/RadioChoices';
+import SoftButton from '../../shared/SoftButton';
 import type { Point, Stroke } from './processor';
 import { drawStrokes, signatureFromPhoto, signatureFromStrokes, type Signature } from './signature';
 import { texts } from './texts';
@@ -70,8 +72,8 @@ export default function SignaturePad({ locale, onDone }: { locale: Locale; onDon
       />
       <div className="sign-pad-row">
         <RadioChoices name="ink" options={Object.keys(inks) as Ink[]} value={ink} label={(item) => t.inks[item]} onChange={setInk} />
-        <button type="button" className="link" disabled={!strokes.length} onClick={() => setStrokes(strokes.slice(0, -1))}>{t.undo}</button>
-        <button type="button" className="link" disabled={!strokes.length} onClick={() => setStrokes([])}>{t.clear}</button>
+        <SoftButton icon={Undo2} disabled={!strokes.length} onClick={() => setStrokes(strokes.slice(0, -1))}>{t.undo}</SoftButton>
+        <SoftButton icon={Trash2} disabled={!strokes.length} onClick={() => setStrokes([])}>{t.clear}</SoftButton>
       </div>
       <div className="actions">
         <button

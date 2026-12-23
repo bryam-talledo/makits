@@ -1,9 +1,12 @@
+import { Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import FilePicker from '../../shared/FilePicker';
 import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import SoftButton from '../../shared/SoftButton';
+import TextBox from '../../shared/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
 import { analyzeText, readingMinutes } from './processor';
 import { texts } from './texts';
@@ -72,23 +75,22 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
   return (
     <div className={`counter ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
       <div className="counter-editor">
-        <label htmlFor="counter-text">{t.label}</label>
-        <textarea
-          id="counter-text"
-          ref={textarea}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={t.placeholder}
-          spellCheck={false}
-          autoComplete="off"
-        />
+        <TextBox label={<label htmlFor="counter-text">{t.label}</label>}>
+          <textarea
+            id="counter-text"
+            ref={textarea}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t.placeholder}
+            spellCheck={false}
+            autoComplete="off"
+          />
+        </TextBox>
         <div className="actions">
           <button type="button" className="button" onClick={() => picker.current?.click()}>
             {t.open}
           </button>
-          <button type="button" className="button button-quiet" onClick={clear} disabled={!text}>
-            {t.clear}
-          </button>
+          <SoftButton icon={Trash2} onClick={clear} disabled={!text}>{t.clear}</SoftButton>
           <FilePicker ref={picker} accept=".txt,.md,text/plain" onFiles={openFirst} />
         </div>
         <ErrorNotice>{error}</ErrorNotice>

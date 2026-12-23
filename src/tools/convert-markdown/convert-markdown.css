@@ -1,16 +1,12 @@
 .markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-.markdown textarea, .markdown-page { width: 100%; padding: 1rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); line-height: 1.6; }
-.markdown textarea { display: block; min-height: 12rem; max-height: 50svh; resize: vertical; field-sizing: content; }
-.markdown.is-dragging .markdown-input textarea { background: var(--marca-suave); }
+.markdown textarea { min-height: 11rem; max-height: 50svh; resize: vertical; field-sizing: content; }
+.markdown.is-dragging .markdown-input .text-box { background: var(--marca-suave); }
 .markdown .actions { margin-top: 0.75rem; }
-.markdown-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; }
-.markdown-actions .button { display: flex; align-items: center; gap: 0.5rem; padding-inline: 1rem; }
-.markdown-actions svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.markdown-views { margin-bottom: 1rem; }
 .markdown-result .notice { margin: 0 0 0.75rem; }
-/* Lo que no se escribe lleva otro fondo y otras esquinas. La vista previa no: es la hoja */
-.markdown .markdown-result textarea { border-radius: var(--mano-2); background: var(--marca-suave); }
 .markdown textarea.is-html { font: 400 var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
-.markdown-page { min-height: 12rem; overflow: auto; border-radius: var(--mano-2); overflow-wrap: break-word; }
+.markdown-page { min-height: 11rem; padding: 0.875rem 1.125rem 1rem; overflow: auto; line-height: 1.6; overflow-wrap: break-word; }
+.markdown-page:focus-visible { outline-offset: -4px; }
 .markdown-page.is-empty { color: var(--gris); }
 
 /* El documento. Los títulos no llevan el subrayado del de la herramienta */
@@ -42,8 +38,8 @@
 
 @container (width >= 52rem) {
   .markdown { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .markdown textarea { min-height: 28rem; max-height: none; padding: 1.125rem 1.25rem; field-sizing: fixed; }
-  .markdown-page { height: 28rem; padding: 1.125rem 1.25rem; }
+  .markdown textarea { min-height: 28rem; max-height: none; field-sizing: fixed; }
+  .markdown-page { height: 28rem; }
 }
 
 /* En papel, o en PDF, solo queda la hoja: sin caja, en claro y con la tinta justa */
@@ -54,10 +50,11 @@
     --fondo: #ffffff; --tinta: #000000; --gris: #55584f; --linea: #b9bdb1; --marca: #c9b3f7; --marca-suave: #f6f3fd;
     --letra-titulo: 1.75rem; --letra-seccion: 1.375rem; --letra-nombre: 1.125rem; --letra-texto: 1rem;
   }
-  html:has(.markdown-page) :is(.site-header, .site-footer, .menu, .tool > :not(astro-island), .markdown-input, .markdown-result > :not(.markdown-page)) { display: none; }
+  html:has(.markdown-page) :is(.site-header, .site-footer, .menu, .tool > :not(astro-island), .markdown-input, .markdown-result > :not(.text-box), .text-box-head) { display: none; }
   html:has(.markdown-page) :is(body, .markdown, .markdown-result) { display: block; }
   html:has(.markdown-page) .tool { max-width: none; padding: 0; container-type: normal; }
-  .tool .markdown-page { height: auto; min-height: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; }
+  .markdown-result .text-box { overflow: visible; border: 0; border-radius: 0; }
+  .tool .markdown-page { height: auto; min-height: 0; padding: 0; overflow: visible; background: var(--fondo); }
   .markdown-page :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
   .markdown-page :is(tr, img, li > input) { break-inside: avoid; }
   .markdown-page pre { overflow: visible; white-space: pre-wrap; }

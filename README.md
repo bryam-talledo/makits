@@ -182,6 +182,8 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
 | Elegir una opción entre varias | `RadioChoices.tsx` |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
+| Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `TextBox.tsx` |
+| Un botón secundario, como borrar o cambiar de archivo | `SoftButton.tsx` |
 | Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
 | Ordenar una lista arrastrando | `reorder.ts` |
 | Subir, bajar o quitar una fila | `RowButtons.tsx` |

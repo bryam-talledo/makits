@@ -10,12 +10,8 @@
 .counter-main dt { font-weight: 700; }
 .counter-stats .counter-main dd { font-size: var(--letra-cifra); font-weight: 900; line-height: 1.1; letter-spacing: -0.04em; }
 .counter-editor { order: 1; flex: 1 0 100%; min-width: 0; margin-bottom: 1.25rem; }
-.counter label { display: block; margin-bottom: 0.5rem; font-weight: 700; }
-.counter textarea {
-  display: block; width: 100%; min-height: 14rem; max-height: 60svh; padding: 1rem; resize: vertical; field-sizing: content;
-  border: var(--trazo); border-radius: var(--mano); background: var(--fondo); line-height: 1.6;
-}
-.counter.is-dragging textarea { background: var(--marca-suave); }
+.counter textarea { min-height: 13rem; max-height: 60svh; resize: vertical; field-sizing: content; }
+.counter.is-dragging .text-box { background: var(--marca-suave); }
 .counter .actions { margin-top: 0.75rem; }
 /* Va al final: aparece y crece al escribir, y así no empuja nada */
 .counter-repeated { order: 3; flex: 1 0 100%; margin-top: 2rem; }
@@ -25,7 +21,7 @@
 @container (width >= 42rem) {
   .counter { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: clamp(1.5rem, 5vw, 4rem); }
   .counter-editor { order: 0; margin: 0; }
-  .counter textarea { min-height: 22rem; max-height: none; padding: 1.125rem 1.25rem; field-sizing: fixed; }
+  .counter textarea { min-height: 22rem; max-height: none; field-sizing: fixed; }
   .counter-stats { display: block; }
   .counter-repeated { grid-column: 1 / -1; }
   .counter-stats .counter-main { position: static; display: block; margin: 0; padding: 0 0 0.625rem; }

@@ -1,9 +1,11 @@
+import { FileUp } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import DropZone from '../DropZone';
 import FilePicker from '../FilePicker';
 import { isPdf, withoutExtension } from '../files';
 import type { Locale } from '../i18n';
 import { ErrorNotice } from '../Notices';
+import SoftButton from '../SoftButton';
 import { useFileDrop } from '../useFileDrop';
 import { discardWorker, inspectFiles, prepareWorker } from './client';
 import type { PdfInfo } from './document';
@@ -93,11 +95,7 @@ export default function OnePdf({
     }
   }
 
-  const button = (label: string, className: string) => (
-    <button type="button" className={className} disabled={reading} onClick={() => picker.current?.click()}>
-      {label}
-    </button>
-  );
+  const choose = () => picker.current?.click();
 
   return (
     <div className={dropping ? 'is-dragging' : undefined} {...dropProps}>
@@ -108,14 +106,14 @@ export default function OnePdf({
             <p>
               <strong>{opened.file.name}</strong> {!opened.locked && <span>{t.pages(opened.info.pages)}</span>}
             </p>
-            {button(t.changeFile, 'link')}
+            <SoftButton icon={FileUp} disabled={reading} onClick={choose}>{t.changeFile}</SoftButton>
           </div>
           {opened.info.signed && <p className="help">{t.newSigned}</p>}
           {opened.info.form && !inPlace && <p className="help">{t.newForm}</p>}
         </>
       ) : (
         <DropZone locale={locale} mouse={t.dropOne} touch={t.chooseOne} opening={reading && t.readingFile}>
-          {button(t.chooseFile, 'button button-primary')}
+          <button type="button" className="button button-primary" disabled={reading} onClick={choose}>{t.chooseFile}</button>
         </DropZone>
       )}
       <ErrorNotice>{error}</ErrorNotice>

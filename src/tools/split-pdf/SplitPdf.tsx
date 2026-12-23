@@ -1,3 +1,4 @@
+import { CheckCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import type { Locale } from '../../shared/i18n';
 import ExtractBar from '../../shared/pdf/ExtractBar';
@@ -5,6 +6,7 @@ import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import RadioChoices from '../../shared/RadioChoices';
+import SoftButton from '../../shared/SoftButton';
 import { formatPages, pagesOf, parseRanges, toParts, type Mode } from './processor';
 import { texts } from './texts';
 import './split-pdf.css';
@@ -67,13 +69,12 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
 
       <div className="split-head">
         <p role="status">{chosen.length ? t.selected(chosen.length) : t.choose}</p>
-        <button
-          type="button"
-          className="link"
+        <SoftButton
+          icon={chosen.length === pdf.pages ? X : CheckCheck}
           onClick={() => setText(chosen.length === pdf.pages ? '' : formatPages(numbers))}
         >
           {chosen.length === pdf.pages ? t.none : t.all}
-        </button>
+        </SoftButton>
       </div>
       <ul className="pdf-pages">
         {numbers.map((page) => (

@@ -1,7 +1,7 @@
 /* Lo que comparten las herramientas de PDF */
 
 /* El archivo abierto, con la opción de cambiarlo */
-.pdf-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding-block: 0.25rem; border-block: 1px solid var(--linea); }
+.pdf-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.5rem; border-block: 1px solid var(--linea); }
 .pdf-file strong { overflow-wrap: anywhere; }
 .pdf-file p span { color: var(--gris); font-size: var(--letra-nota); white-space: nowrap; }
 

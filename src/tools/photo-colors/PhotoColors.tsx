@@ -1,3 +1,4 @@
+import { ImageUp } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { formatColor, formats, type Format, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
@@ -8,6 +9,7 @@ import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
 import PointerText from '../../shared/PointerText';
 import RadioChoices from '../../shared/RadioChoices';
+import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { useFileDrop } from '../../shared/useFileDrop';
@@ -101,18 +103,16 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
     );
   };
 
-  const chooseButton = (label: string, className: string) => (
-    <button type="button" className={className} disabled={opening} onClick={() => picker.current?.click()}>
-      {label}
-    </button>
-  );
+  const choose = () => picker.current?.click();
 
   return (
     <div className={`photo ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
       <FilePicker ref={picker} accept="image/*" onFiles={(files) => void open(files)} />
       {!photo && (
         <DropZone locale={locale} mouse={t.drop} touch={t.choose} opening={opening && t.opening}>
-          {chooseButton(t.chooseFile, 'button button-primary')}
+          <button type="button" className="button button-primary" disabled={opening} onClick={choose}>
+            {t.chooseFile}
+          </button>
         </DropZone>
       )}
       <ErrorNotice>{error}</ErrorNotice>
@@ -127,7 +127,9 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
             <p className="help">
               <PointerText mouse={t.click} touch={t.tap} />
             </p>
-            {chooseButton(t.changeFile, 'link')}
+            <SoftButton icon={ImageUp} disabled={opening} onClick={choose}>
+              {t.changeFile}
+            </SoftButton>
           </div>
 
           <div className="photo-colors">

@@ -1,9 +1,11 @@
+import { Files, PenLine, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Locale } from '../../shared/i18n';
 import { stampFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
+import SoftButton from '../../shared/SoftButton';
 import { keepInside, resize, START, WIDTHS, type Place } from './processor';
 import type { Signature } from './signature';
 import SignaturePad from './SignaturePad';
@@ -103,7 +105,7 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
           ))}
         </div>
         <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
-        <button type="button" className="link" disabled={busy} onClick={() => setSignature(null)}>{t.change}</button>
+        <SoftButton icon={PenLine} disabled={busy} onClick={() => setSignature(null)}>{t.change}</SoftButton>
       </div>
 
       <div className="sign-sheet" ref={sheet} style={{ aspectRatio: 1 / pageRatio }}>
@@ -154,16 +156,15 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
               />
             </div>
             <p className="help">{t.help}</p>
-            <button type="button" className="link" disabled={busy} onClick={() => put(null)}>{t.remove}</button>
+            <SoftButton icon={Trash2} disabled={busy} onClick={() => put(null)}>{t.remove}</SoftButton>
             {pdf.pages > 1 && stamps.length < pdf.pages && (
-              <button
-                type="button"
-                className="link"
+              <SoftButton
+                icon={Files}
                 disabled={busy}
                 onClick={() => setPlaces(new Map(Array.from({ length: pdf.pages }, (_, index) => [index, place])))}
               >
                 {t.everyPage}
-              </button>
+              </SoftButton>
             )}
           </>
         ) : (
