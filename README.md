@@ -86,6 +86,22 @@ public/_headers  cabeceras de seguridad para Netlify
 La paleta es blanco, negro y un color de marca. Cambia `--marca` y `--marca-suave` al inicio de
 `src/styles/global.css`, y `theme-color` en `src/layouts/Base.astro`.
 
+### Tamaños de letra
+
+Cada texto usa uno de estos ocho tamaños, definidos al inicio de `src/styles/global.css`. No se escriben
+tamaños sueltos en otros estilos: una prueba lo comprueba.
+
+| Variable | Para qué | Móvil | Tablet (736 px o más) | Escritorio (1024 px o más) |
+| --- | --- | --- | --- | --- |
+| `--letra-portada` | Título de la portada | 36 px | 48 px | 64 px |
+| `--letra-titulo` | Título de cada herramienta | 28 px | 36 px | 44 px |
+| `--letra-seccion` | Secciones, como «Herramientas» | 20 px | 24 px | 28 px |
+| `--letra-nombre` | Nombres en el listado | 18 px | 20 px | 22 px |
+| `--letra-intro` | Frase de la portada | 16 px | 18 px | 20 px |
+| `--letra-texto` | Textos, botones y campos | 16 px | 16 px | 17 px |
+| `--letra-nota` | Ayudas, etiquetas y tablas | 14 px | 14 px | 14 px |
+| `--letra-cifra` | Total de palabras | 36 px | 56 px | 72 px |
+
 ### Al publicar
 
 Un worker no hereda la CSP del `<meta>` de la página: obedece las cabeceras de su propio archivo. Por
