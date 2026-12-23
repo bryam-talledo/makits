@@ -147,6 +147,8 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
     </button>
   );
 
+  const failure = error && <p className="notice notice-error" role="alert">{error}</p>;
+
   return (
     <div
       className={`merge ${dropping ? 'is-dragging' : ''}`}
@@ -180,13 +182,16 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
       <p className="visually-hidden" role="status">{announcement}</p>
 
       {items.length === 0 ? (
-        <div className="merge-empty">
-          <p>
-            <span className="only-mouse">Arrastra tus PDF aquí</span>
-            <span className="only-touch">Elige los PDF que quieres unir</span>
-          </p>
-          {addButton('Elegir PDF', 'button button-primary')}
-        </div>
+        <>
+          <div className="merge-empty">
+            <p>
+              <span className="only-mouse">Arrastra tus PDF aquí</span>
+              <span className="only-touch">Elige los PDF que quieres unir</span>
+            </p>
+            {addButton('Elegir PDF', 'button button-primary')}
+          </div>
+          {failure}
+        </>
       ) : (
         <>
           <div className="roll" aria-hidden="true">
@@ -266,40 +271,41 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
             })}
           </ol>
 
-          <div className="actions">
-            {busy ? (
-              <button type="button" className="button" onClick={() => merging.current?.abort()}>
-                Cancelar
-              </button>
-            ) : (
-              <button type="button" className="button button-primary" disabled={!ready} onClick={merge}>
-                Unir y descargar
-              </button>
+          <div className="action-bar">
+            <div className="actions">
+              {busy ? (
+                <button type="button" className="button" onClick={() => merging.current?.abort()}>
+                  Cancelar
+                </button>
+              ) : (
+                <button type="button" className="button button-primary" disabled={!ready} onClick={merge}>
+                  Unir y descargar
+                </button>
+              )}
+              {addButton('Añadir PDF', 'button')}
+            </div>
+            {busy && (
+              <p className="notice" role="status">
+                {progress < items.length
+                  ? `Uniendo el archivo ${progress + 1} de ${items.length}`
+                  : 'Preparando la descarga'}
+                <progress max={items.length + 1} value={progress} />
+              </p>
             )}
-            {addButton('Añadir PDF', 'button')}
+            {!busy && blocked && <p className="notice">Quita los archivos con problemas para poder unir el resto.</p>}
+            {!busy && items.length === 1 && !blocked && <p className="notice">Añade al menos otro PDF.</p>}
+            {result && (
+              <p className="notice notice-done" role="status">
+                <span>PDF unido: {plural(pages, 'página', 'páginas')}, {formatBytes(result.size)}.</span>
+                <button type="button" className="link" onClick={() => downloadBlob(result, OUTPUT_NAME)}>
+                  Descargar otra vez
+                </button>
+              </p>
+            )}
+            {failure}
           </div>
-
-          {busy && (
-            <p className="notice" role="status">
-              {progress < items.length
-                ? `Uniendo el archivo ${progress + 1} de ${items.length}`
-                : 'Preparando la descarga'}
-              <progress max={items.length + 1} value={progress} />
-            </p>
-          )}
-          {!busy && blocked && <p className="notice">Quita los archivos con problemas para poder unir el resto.</p>}
-          {!busy && items.length === 1 && !blocked && <p className="notice">Añade al menos otro PDF.</p>}
-          {result && (
-            <p className="notice notice-done" role="status">
-              <span>PDF unido: {plural(pages, 'página', 'páginas')}, {formatBytes(result.size)}.</span>
-              <button type="button" className="link" onClick={() => downloadBlob(result, OUTPUT_NAME)}>
-                Descargar otra vez
-              </button>
-            </p>
-          )}
         </>
       )}
-      {error && <p className="notice notice-error" role="alert">{error}</p>}
     </div>
   );
 }

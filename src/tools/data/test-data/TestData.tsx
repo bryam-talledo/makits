@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '../../../shared/files';
 import { formatNumber, plural } from '../../../shared/format';
 import { fields, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
@@ -20,6 +20,8 @@ export default function TestData() {
   const [selected, setSelected] = useState<FieldKey[]>(DEFAULT_FIELDS);
   const [format, setFormat] = useState<Format>('csv');
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
 
   // El HTML ya viene con unos datos fijos; al abrir la página se cambian por otros al azar.
   useEffect(() => setSeed(newSeed()), []);
@@ -35,6 +37,17 @@ export default function TestData() {
   const columns = fields.filter((field) => selected.includes(field.key));
   const keys = columns.map((field) => field.key);
   const preview = people.slice(0, PREVIEW_ROWS);
+
+  // En una pantalla angosta no se nota que hay más columnas: se avisa solo si no caben.
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const measure = () => setHidden(element.scrollWidth > element.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [people, selected, format, ready]);
 
   async function copy() {
     try {
@@ -107,7 +120,7 @@ export default function TestData() {
         </fieldset>
       </div>
 
-      <div className="data-result">
+      <div className="action-bar">
         <div className="actions">
           <button type="button" className="button button-primary" disabled={!ready} onClick={download}>
             Descargar {FORMATS[format].label}
@@ -115,18 +128,22 @@ export default function TestData() {
           <button type="button" className="button" disabled={!ready} onClick={copy}>
             {copied === 'yes' ? 'Copiado' : 'Copiar'}
           </button>
-          <button type="button" className="button button-quiet" disabled={!ready} onClick={() => setSeed(newSeed())}>
-            Generar otros
-          </button>
         </div>
         <p className="visually-hidden" role="status">{copied === 'yes' ? 'Datos copiados' : ''}</p>
         {copied === 'failed' && (
           <p className="notice notice-error" role="alert">El navegador no permitió copiar. Usa el botón de descarga.</p>
         )}
+      </div>
 
+      <div className="data-result">
         {ready ? (
           <>
-            <div className="data-preview" role="region" aria-label="Vista previa" tabIndex={0}>
+            <div className="data-head">
+              <h2>Vista previa</h2>
+              <button type="button" className="link" onClick={() => setSeed(newSeed())}>Generar otros</button>
+            </div>
+            {hidden && <p className="data-help">Desliza hacia el lado para ver todo.</p>}
+            <div className="data-preview" ref={box} role="region" aria-label="Vista previa" tabIndex={0}>
               {format === 'csv' ? (
                 <table>
                   <thead>

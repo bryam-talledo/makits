@@ -24,6 +24,7 @@ export default function Home({ mascot }: { mascot: string }) {
   const picker = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const filters = useRef<HTMLDivElement>(null);
   const matches = searchTools(query);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
 
@@ -32,6 +33,13 @@ export default function Home({ mascot }: { mascot: string }) {
     const type = new URLSearchParams(location.search).get('tipo');
     setFilter(categories.find((category) => slug(category) === type) ?? null);
   }, []);
+
+  // En móvil los filtros se deslizan: el elegido siempre queda a la vista.
+  useEffect(() => {
+    const row = filters.current;
+    const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && active) row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+  }, [filter, opened]);
 
   function choose(category: Category | null) {
     setFilter(category);
@@ -114,7 +122,7 @@ export default function Home({ mascot }: { mascot: string }) {
 
       <section className="hero">
         <div className="wrap hero-inner">
-          <div>
+          <div className="hero-text">
             <h1>¿Qué necesitas hacer hoy?</h1>
             <p className="hero-intro">Herramientas sencillas para el día a día, directo en tu navegador.</p>
             <a className="button button-primary hero-action" href="#herramientas">Ver herramientas</a>
@@ -127,7 +135,7 @@ export default function Home({ mascot }: { mascot: string }) {
         <h2 id="tools-title">Herramientas</h2>
 
         <div className="tools-bar">
-          <div className="filters" role="group" aria-label="Filtrar por tipo">
+          <div className="filters" ref={filters} role="group" aria-label="Filtrar por tipo">
             {[null, ...categories].map((category) => {
               const count = category
                 ? matches.filter((tool) => tool.category === category).length
