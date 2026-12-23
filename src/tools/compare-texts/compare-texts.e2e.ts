@@ -192,12 +192,10 @@ test('salta de una diferencia a otra en las dos cajas', async ({ page, isMobile 
 });
 
 test('dos archivos de casi 2 MB y miles de cambios no congelan la página', async ({ page }) => {
-  // Con 2 MB por lado, colocar el texto ya cuesta unos segundos, y los equipos de GitHub son varias veces más lentos.
-  test.setTimeout(75_000);
   const lines = Array.from({ length: 40_000 }, (_, index) => `${index} una línea cualquiera de un archivo largo`);
   const changed = lines.map((text, index) => (index % 20 ? text : text.replace('línea', 'fila')));
   await page.locator('input[type=file]').setInputFiles([file('a.log', lines.join('\n')), file('b.log', changed.join('\n'))]);
-  await expect(page.getByRole('heading', { name: '2,000 diferencias' })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('heading', { name: '2,000 diferencias' })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.compare-pane ins').first()).toHaveText('fila');
 });
 

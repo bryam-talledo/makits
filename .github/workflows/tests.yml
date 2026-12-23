@@ -32,7 +32,8 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  # Repartidas en tres equipos a la vez, para no esperar tanto.
+  # Repartidas en tres equipos a la vez, para no esperar tanto. Usan el Chrome estable que ya trae el equipo, el
+  # mismo que tiene la gente: el de Playwright va por delante, y el 161 tarda un minuto con textos de 40,000 líneas.
   navegador:
     name: Navegador (${{ matrix.parte }} de 3)
     runs-on: ubuntu-latest
@@ -50,8 +51,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: google-chrome --version
       - run: npm run test:e2e -- --shard=${{ matrix.parte }}/3 --forbid-only --reporter=github,list
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
 
   # Un solo resultado que GitHub puede exigir para unir, aunque cambie el reparto de arriba.
   listo:
@@ -66,15 +69,3 @@ jobs:
         env:
           CODIGO: ${{ needs.codigo.result }}
           NAVEGADOR: ${{ needs.navegador.result }}
-
-  diagnostico:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci && npx playwright install --with-deps chromium && npm run build
-      - run: node scripts/serve-dist.mjs & sleep 2; nproc; free -m; fc-list | wc -l; node scripts/diag.cjs
