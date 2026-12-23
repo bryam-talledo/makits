@@ -7,7 +7,7 @@ import { load, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import History from './History';
 import Meter from './Meter';
-import { addToHistory, restoreHistory, type SavedHistory } from './saved-history';
+import { addToHistory, NO_HISTORY, restoreHistory, type SavedHistory } from './saved-history';
 import { DEFAULTS, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, restoreOptions, setKeys, type Options } from './processor';
 import { texts } from './texts';
 import './passwords.css';
@@ -25,7 +25,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
   const t = texts[locale];
   const shared = sharedTexts[locale];
   const [options, setOptions] = useSaved<Options>('passwords', DEFAULTS, restoreOptions);
-  const [history, setHistory] = useSaved<SavedHistory>('password-history', { enabled: true, items: [] }, restoreHistory);
+  const [history, setHistory] = useSaved<SavedHistory>('password-history', NO_HISTORY, restoreHistory);
   // Empieza vacía: una contraseña escrita en el HTML sería la misma para todo el mundo.
   const [password, setPassword] = useState('');
   const { copied, failed, copy, reset } = useCopy();

@@ -1,0 +1,12 @@
+---
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Tool from '../shared/layouts/Tool.astro';
+import RotatePdf from '../tools/rotate-pdf/RotatePdf';
+import { rotatePdf } from '../tools/rotate-pdf/tool';
+
+export const getStaticPaths = () => localizedPaths('girarPdf', (locale) => rotatePdf[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<Tool tool={rotatePdf} locale={locale}><RotatePdf client:load locale={locale} /></Tool>

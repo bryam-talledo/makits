@@ -1,4 +1,5 @@
 import type { Rgb } from '../../shared/color';
+import { shrink } from '../../shared/image/canvas';
 import { findColors, type FoundColor } from './processor';
 
 export interface Photo {
@@ -12,17 +13,6 @@ export interface Photo {
 const VIEW = 1600;
 /** Para buscar los colores basta una copia pequeña, que además suaviza el grano. */
 const SAMPLE = 220;
-
-function shrink(source: ImageBitmap | HTMLCanvasElement, longest: number) {
-  const scale = Math.min(1, longest / Math.max(source.width, source.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(source.width * scale));
-  canvas.height = Math.max(1, Math.round(source.height * scale));
-  const context = canvas.getContext('2d', { willReadFrequently: true })!;
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return { canvas, context };
-}
 
 /** Falla si el navegador no sabe leer la imagen. No usa <img>: la CSP no permite direcciones blob:. */
 export async function openPhoto(file: File): Promise<Photo> {

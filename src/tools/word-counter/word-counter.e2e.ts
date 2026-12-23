@@ -5,10 +5,21 @@ test('cuenta mientras se escribe y se puede borrar', async ({ page }) => {
   await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
   const text = page.getByLabel('Tu texto');
   await text.fill('Hola Perú. ¿Qué tal?');
-  await expect(page.locator('.counter-stats dd')).toHaveText(['4', '20', '17', '2', '1']);
+  await expect(page.locator('.counter-stats dd')).toHaveText(['4', '20', '17', '2', '1', '< 1 min']);
   await page.getByRole('button', { name: 'Borrar texto' }).click();
   await expect(text).toHaveValue('');
   await expect(page.locator('.counter-main dd')).toHaveText('0');
+});
+
+test('muestra las palabras más repetidas y el tiempo de lectura', async ({ page }) => {
+  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  const list = page.getByRole('region', { name: 'Palabras más repetidas' });
+  await expect(list).toHaveCount(0);
+  await page.getByLabel('Tu texto').fill('El maki de atún y el maki de palta. '.repeat(60));
+  await expect(list.getByRole('listitem')).toHaveText(['maki120', 'atún60', 'palta60']);
+  await expect(page.locator('.counter-stats div', { hasText: 'Lectura' })).toContainText('2 min');
+  await page.getByRole('button', { name: 'Borrar texto' }).click();
+  await expect(list).toHaveCount(0);
 });
 
 test('el total de palabras sigue a la vista al bajar por un texto largo', async ({ page, isMobile }) => {

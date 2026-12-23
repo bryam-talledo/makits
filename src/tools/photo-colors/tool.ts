@@ -3,7 +3,7 @@ import type { Tool } from '../../shared/tool';
 
 export const photoColors: Tool = {
   id: 'photo-colors',
-  category: 'utilities',
+  category: 'images',
   icon: Pipette,
   es: {
     path: '/colores-de-una-foto/',

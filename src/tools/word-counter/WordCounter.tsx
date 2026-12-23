@@ -1,11 +1,14 @@
+import { Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import FilePicker from '../../shared/FilePicker';
 import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import SoftButton from '../../shared/SoftButton';
+import TextBox from '../../shared/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
-import { analyzeText } from './processor';
+import { analyzeText, readingMinutes } from './processor';
 import { texts } from './texts';
 import './word-counter.css';
 
@@ -61,6 +64,7 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
     textarea.current?.focus();
   }
 
+  const minutes = readingMinutes(stats.words);
   const secondary = [
     [t.characters, stats.characters],
     [t.noSpaces, stats.charactersNoSpaces],
@@ -71,23 +75,22 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
   return (
     <div className={`counter ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
       <div className="counter-editor">
-        <label htmlFor="counter-text">{t.label}</label>
-        <textarea
-          id="counter-text"
-          ref={textarea}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={t.placeholder}
-          spellCheck={false}
-          autoComplete="off"
-        />
+        <TextBox label={<label htmlFor="counter-text">{t.label}</label>}>
+          <textarea
+            id="counter-text"
+            ref={textarea}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t.placeholder}
+            spellCheck={false}
+            autoComplete="off"
+          />
+        </TextBox>
         <div className="actions">
           <button type="button" className="button" onClick={() => picker.current?.click()}>
             {t.open}
           </button>
-          <button type="button" className="button button-quiet" onClick={clear} disabled={!text}>
-            {t.clear}
-          </button>
+          <SoftButton icon={Trash2} onClick={clear} disabled={!text}>{t.clear}</SoftButton>
           <FilePicker ref={picker} accept=".txt,.md,text/plain" onFiles={openFirst} />
         </div>
         <ErrorNotice>{error}</ErrorNotice>
@@ -104,7 +107,26 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
             <dd>{formatNumber(locale, value)}</dd>
           </div>
         ))}
+        <div>
+          <dt>{t.reading}</dt>
+          <dd>{stats.words > 0 && minutes === 0 ? '< 1' : formatNumber(locale, minutes)} min</dd>
+        </div>
       </dl>
+
+      {stats.repeated.length > 0 && (
+        <section className="counter-repeated" aria-labelledby="counter-repeated">
+          <h2 id="counter-repeated">{t.repeated}</h2>
+          <p className="help">{t.repeatedHelp}</p>
+          <ol>
+            {stats.repeated.map(({ word, count }) => (
+              <li key={word}>
+                <span translate="no">{word}</span>
+                <strong>{formatNumber(locale, count)}</strong>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

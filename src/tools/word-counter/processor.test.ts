@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeText } from './processor';
+import { analyzeText, readingMinutes } from './processor';
 
 describe('analyzeText', () => {
   it('coincide con el caso de referencia del boceto', () => {
@@ -38,4 +38,35 @@ describe('analyzeText', () => {
   it('cuenta párrafos sin contar líneas vacías', () => {
     expect(analyzeText('Uno.\n\n\nDos.\r\nTres.').paragraphs).toBe(3);
   });
+});
+
+describe('palabras más repetidas', () => {
+  const repeated = (text: string) => analyzeText(text).repeated.map(({ word, count }) => `${word} ${count}`);
+
+  it('ordena por veces, sin palabras comunes, números ni las que salen una sola vez', () => {
+    expect(repeated('El gato y el perro. El gato, 7 y 7. El Gato de la casa y el perro.')).toEqual(['gato 3', 'perro 2']);
+  });
+
+  it('respeta los nombres propios y une mayúsculas y minúsculas', () => {
+    expect(repeated('Perú es grande. Casa. La casa de Perú.')).toEqual(['Perú 2', 'casa 2']);
+  });
+
+  it('usa las palabras comunes del idioma del texto, no de la página', () => {
+    expect(repeated('The son of the king is with the son of the queen.')).toEqual(['son 2']);
+    expect(repeated('Der Hund und die Katze. Die Katze und der Hund.')).toEqual(['Hund 2', 'Katze 2']);
+  });
+
+  it('separa el artículo pegado del francés y del italiano', () => {
+    expect(repeated('L’homme et la mer. Un homme dans la mer.')).toEqual(['homme 2', 'mer 2']);
+    expect(repeated("L'acqua è fredda. Il colore dell'acqua.")).toEqual(['acqua 2']);
+  });
+
+  it('muestra diez como máximo', () => {
+    const words = 'abeja barco cielo dedo elefante faro globo hoja isla jarra koala lago';
+    expect(repeated(`${words} ${words}`)).toHaveLength(10);
+  });
+});
+
+it('calcula los minutos de lectura', () => {
+  expect([0, 100, 238, 500, 23_800].map(readingMinutes)).toEqual([0, 0, 1, 2, 100]);
 });

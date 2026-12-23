@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openMenu, pagesIn } from './helpers';
+import { openMenu, pagesIn, pdf } from './helpers';
 
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
@@ -39,6 +39,7 @@ test('funciona aunque el navegador bloquee el almacenamiento', async ({ page }) 
     Object.defineProperty(window, 'localStorage', { get: () => { throw new Error('bloqueado'); } }),
   );
   await page.goto('/generar-contrasenas/');
+  await page.getByLabel('Guardar historial en este navegador').check();
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(page.locator('.password-history li')).toHaveCount(1);
   await openMenu(page);
@@ -56,9 +57,14 @@ const savedToday = {
   'makits-color': '"#ff0000"',
   'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1}',
   'makits-password-history': '{"enabled":true,"items":[{"password":"clave-guardada","time":1766500000000}]}',
+  // Sin país: se guardó antes de poder elegirlo.
   'makits-test-data': '{"format":"json","selected":["nombres","ciudad"],"amount":"25","withTable":false}',
   'makits-transform-text': '{"format":"kebab","spaces":"all"}',
   'makits-photo-colors': '{"format":"HSL"}',
+  'makits-compress-images': '{"format":"jpeg","size":"other","side":"640","mode":"weight","quality":60,"weight":"300"}',
+  'makits-images-to-pdf': '{"size":"letter","margin":false}',
+  'makits-compress-pdf': '{"strength":"strong"}',
+  'makits-qr-code': '{"look":"flat"}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
@@ -80,6 +86,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
+  await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();
   await expect(page.getByLabel('Ciudad')).toBeChecked();
   await expect(page.getByLabel('Correo')).not.toBeChecked();
   await page.goto('/transformar-texto/');
@@ -88,6 +95,20 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/colores-de-una-foto/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
   await expect(page.getByRole('radio', { name: 'HSL' })).toBeChecked();
+  await page.goto('/comprimir-imagenes/');
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  await expect(page.getByRole('radio', { name: 'JPG' })).toBeChecked();
+  await expect(page.getByLabel('Lado más largo, en px')).toHaveValue('640');
+  await expect(page.getByLabel('Peso máximo de cada una, en KB')).toHaveValue('300');
+  await page.goto('/imagenes-a-pdf/');
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  await expect(page.getByRole('radio', { name: 'Carta' })).toBeChecked();
+  await expect(page.getByLabel('Dejar un margen')).not.toBeChecked();
+  await page.goto('/comprimir-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
+  await expect(page.getByRole('radio', { name: 'Mucho' })).toBeChecked();
+  await page.goto('/codigo-qr/');
+  await expect(page.getByRole('radio', { name: 'Normal' })).toBeChecked();
 });
 
 for (const broken of ['{roto', 'null', '7', '"texto"', '[null]', '{"format":"otro","keys":7,"selected":7,"items":7}']) {

@@ -1,0 +1,98 @@
+import { useRef, type ReactNode } from 'react';
+import DropZone from '../DropZone';
+import FilePicker from '../FilePicker';
+import { formatBytes } from '../format';
+import type { Locale } from '../i18n';
+import { ErrorNotice } from '../Notices';
+import { useDragToReorder } from '../reorder';
+import RowButtons, { refocusMove } from '../RowButtons';
+import { useFileDrop } from '../useFileDrop';
+import { texts } from './texts';
+import type { ImageItem, Images } from './useImages';
+import './images.css';
+
+/** Lo común de las herramientas de imágenes: elegirlas, verlas en una lista y quitarlas. */
+export default function ImageBoard({
+  locale,
+  images,
+  busy = false,
+  sortable = false,
+  detail,
+  children,
+}: {
+  locale: Locale;
+  images: Images;
+  busy?: boolean;
+  /** Su orden importa: se pueden mover. */
+  sortable?: boolean;
+  /** Lo que esta herramienta dice de cada imagen, bajo su nombre. */
+  detail?: (item: ImageItem) => ReactNode;
+  /** Opciones y botones. Solo salen cuando ya hay imágenes. */
+  children: ReactNode;
+}) {
+  const t = texts[locale];
+  const { items, error, announcement } = images;
+  const picker = useRef<HTMLInputElement>(null);
+  const add = (files: File[]) => !busy && images.add(files);
+  const { dropping, dropProps } = useFileDrop(add);
+  const rowProps = useDragToReorder(busy || !sortable, images.place);
+
+  const addButton = (label: string, className: string) => (
+    <button type="button" id="images-add" className={className} disabled={busy} onClick={() => picker.current?.click()}>
+      {label}
+    </button>
+  );
+
+  return (
+    <div className={`images ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+      <FilePicker ref={picker} accept="image/*,.heic,.heif" multiple onFiles={add} />
+      <p className="visually-hidden" role="status">{announcement}</p>
+      {items.length === 0 ? (
+        <div>
+          <DropZone locale={locale} mouse={t.drop} touch={t.choose}>{addButton(t.chooseFiles, 'button button-primary')}</DropZone>
+          <ErrorNotice>{error}</ErrorNotice>
+        </div>
+      ) : (
+        <>
+          <div className="images-files">
+            <ol className="images-list">
+              {items.map((item, index) => {
+                const { file, id, opened } = item;
+                return (
+                  <li key={id} {...(sortable && rowProps(index))}>
+                    <span className="images-thumb">{opened?.thumb && <img src={opened.thumb} alt="" draggable={false} />}</span>
+                    <div className="images-name">
+                      <strong>{file.name}</strong>
+                      {opened?.width === 0 ? (
+                        <span className="images-problem">{t.unreadable}</span>
+                      ) : (
+                        <>
+                          <span>{opened ? `${opened.width} × ${opened.height} px, ${formatBytes(locale, file.size)}` : t.opening}</span>
+                          {opened && detail?.(item)}
+                        </>
+                      )}
+                    </div>
+                    <RowButtons
+                      id={id}
+                      labels={{ up: t.up(file.name), down: t.down(file.name), remove: t.remove(file.name) }}
+                      busy={busy}
+                      canMove={(step) => Boolean(items[index + step])}
+                      onMove={sortable ? (step) => { images.place(index, index + step); refocusMove(id, step); } : undefined}
+                      onRemove={() => {
+                        images.remove(item);
+                        requestAnimationFrame(() => document.getElementById('images-add')?.focus());
+                      }}
+                    />
+                  </li>
+                );
+              })}
+            </ol>
+            {addButton(t.add, 'button')}
+            <ErrorNotice>{error}</ErrorNotice>
+          </div>
+          {children}
+        </>
+      )}
+    </div>
+  );
+}

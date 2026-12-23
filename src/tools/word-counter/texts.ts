@@ -13,6 +13,9 @@ const es = {
   noSpaces: 'Sin espacios',
   sentences: 'Oraciones',
   paragraphs: 'Párrafos',
+  reading: 'Lectura',
+  repeated: 'Palabras más repetidas',
+  repeatedHelp: 'No cuentan las más comunes, como «de» o «que».',
 };
 
 const en: typeof es = {
@@ -28,6 +31,9 @@ const en: typeof es = {
   noSpaces: 'No spaces',
   sentences: 'Sentences',
   paragraphs: 'Paragraphs',
+  reading: 'Reading time',
+  repeated: 'Most repeated words',
+  repeatedHelp: 'The most common ones, like “the” or “of”, are left out.',
 };
 
 const pt: typeof es = {
@@ -43,6 +49,9 @@ const pt: typeof es = {
   noSpaces: 'Sem espaços',
   sentences: 'Frases',
   paragraphs: 'Parágrafos',
+  reading: 'Leitura',
+  repeated: 'Palavras mais repetidas',
+  repeatedHelp: 'As mais comuns, como “de” ou “que”, não contam.',
 };
 
 const fr: typeof es = {
@@ -58,6 +67,9 @@ const fr: typeof es = {
   noSpaces: 'Sans espaces',
   sentences: 'Phrases',
   paragraphs: 'Paragraphes',
+  reading: 'Lecture',
+  repeated: 'Mots les plus répétés',
+  repeatedHelp: 'Les plus courants, comme « de » ou « que », ne comptent pas.',
 };
 
 const de: typeof es = {
@@ -73,6 +85,9 @@ const de: typeof es = {
   noSpaces: 'Ohne Leerzeichen',
   sentences: 'Sätze',
   paragraphs: 'Absätze',
+  reading: 'Lesezeit',
+  repeated: 'Häufigste Wörter',
+  repeatedHelp: 'Sehr übliche Wörter wie „der“ oder „und“ zählen nicht mit.',
 };
 
 const it: typeof es = {
@@ -88,6 +103,9 @@ const it: typeof es = {
   noSpaces: 'Senza spazi',
   sentences: 'Frasi',
   paragraphs: 'Paragrafi',
+  reading: 'Lettura',
+  repeated: 'Parole più ripetute',
+  repeatedHelp: 'Le più comuni, come «di» o «che», non contano.',
 };
 
 export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

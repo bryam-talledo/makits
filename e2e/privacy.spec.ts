@@ -36,6 +36,18 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   });
   await expect(page.locator('.photo-code').first()).toBeVisible();
 
+  for (const [path, action] of [
+    ['/comprimir-imagenes/', 'Descargar'],
+    ['/quitar-datos-de-fotos/', 'Descargar sin datos'],
+    ['/imagenes-a-pdf/', 'Crear y descargar'],
+  ] as const) {
+    await page.goto(path);
+    await page.setInputFiles('input[type=file]', { name: `${SECRET}.png`, mimeType: 'image/png', buffer: await readFile('public/favicon.png') });
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: action, exact: true }).click();
+    await download;
+  }
+
   await page.goto('/generar-contrasenas/');
   await expect(page.locator('.password-value')).not.toBeEmpty();
   await page.getByRole('button', { name: 'Generar otra' }).click();
@@ -48,6 +60,36 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
     await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100, 200]));
     await expect(page.locator('.pdf-thumb img')).toHaveCount(2);
   }
+
+  const saved = async (action: string) => {
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: action }).click();
+    await event;
+  };
+  await page.goto('/girar-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.getByRole('button', { name: 'Girar todas' }).click();
+  await saved('Descargar PDF');
+
+  await page.goto('/contrasena-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.getByLabel('Contraseña nueva').fill(SECRET);
+  await saved('Proteger y descargar');
+
+  await page.goto('/firmar-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.locator('.sign-pad canvas').click();
+  await page.getByRole('button', { name: 'Usar esta firma' }).click();
+  await saved('Firmar y descargar');
+
+  await page.goto('/comprimir-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await page.getByRole('button', { name: 'Comprimir y descargar' }).click();
+  await expect(page.locator('.action-bar').getByText(/PDF comprimido|ya está muy ajustado/)).toBeVisible();
+
+  await page.goto('/codigo-qr/');
+  await page.getByLabel('Tu enlace o texto').fill(SECRET);
+  await saved('Descargar imagen');
 
   await page.goto('/unir-pdf/');
   await page.setInputFiles('input[type=file]', [await pdf(`${SECRET}.pdf`, [100]), await pdf('b.pdf', [200])]);
@@ -71,10 +113,10 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
     databases: (await indexedDB.databases()).length,
     caches: (await caches.keys()).length,
   }));
-  // Solo recuerda opciones, las herramientas usadas y el historial de contraseñas; nunca los textos ni los nombres de archivo.
-  const saved = await page.evaluate(() => ({ ...localStorage }));
-  expect(Object.keys(saved).sort()).toEqual(['makits-color', 'makits-password-history', 'makits-recents']);
-  expect(JSON.stringify(saved)).not.toContain(SECRET);
+  // Solo recuerda opciones y las herramientas usadas. Las contraseñas, únicamente si se activa su historial; nunca los textos ni los nombres de archivo.
+  const kept = await page.evaluate(() => ({ ...localStorage }));
+  expect(Object.keys(kept).sort()).toEqual(['makits-color', 'makits-recents']);
+  expect(JSON.stringify(kept)).not.toContain(SECRET);
   expect(stored).toEqual({ session: { 'makits-visited': '1' }, cookies: '', databases: 0, caches: 0 });
 });
 

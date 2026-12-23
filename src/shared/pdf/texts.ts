@@ -2,7 +2,8 @@ import { plural } from '../format';
 import type { Localized } from '../i18n';
 
 const es = {
-  encrypted: 'Está protegido con contraseña. Guarda una copia sin protección y vuelve a añadirla.',
+  encrypted: 'Está protegido con contraseña. Quítasela antes con la herramienta «Contraseña de PDF».',
+  password: 'Esa no es la contraseña de este PDF.',
   damaged: 'No se pudo leer. Comprueba que el PDF se abra bien en tu equipo.',
   readFailed: 'No se pudieron leer los archivos. Revisa tu conexión, recarga la página e inténtalo otra vez.',
   onePdf: 'Abre un solo archivo PDF.',
@@ -22,7 +23,8 @@ const es = {
 };
 
 const en: typeof es = {
-  encrypted: 'It is password-protected. Save a copy without the password and add it again.',
+  encrypted: 'It is password-protected. Remove the password first with the “PDF password” tool.',
+  password: 'That is not the password for this PDF.',
   damaged: 'It could not be read. Check that the PDF opens correctly on your device.',
   readFailed: 'The files could not be read. Check your connection, reload the page and try again.',
   onePdf: 'Open a single PDF file.',
@@ -42,7 +44,8 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  encrypted: 'Está protegido por senha. Salve uma cópia sem proteção e adicione-a de novo.',
+  encrypted: 'Está protegido por senha. Remova-a antes com a ferramenta “Senha de PDF”.',
+  password: 'Essa não é a senha deste PDF.',
   damaged: 'Não foi possível ler. Verifique se o PDF abre bem no seu dispositivo.',
   readFailed: 'Não foi possível ler os arquivos. Verifique sua conexão, recarregue a página e tente de novo.',
   onePdf: 'Abra um único arquivo PDF.',
@@ -62,7 +65,8 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  encrypted: 'Il est protégé par un mot de passe. Enregistrez une copie sans protection et ajoutez-la à nouveau.',
+  encrypted: 'Il est protégé par un mot de passe. Supprimez-le d’abord avec l’outil « Mot de passe de PDF ».',
+  password: 'Ce n’est pas le mot de passe de ce PDF.',
   damaged: 'Lecture impossible. Vérifiez que le PDF s’ouvre bien sur votre appareil.',
   readFailed: 'Les fichiers n’ont pas pu être lus. Vérifiez votre connexion, rechargez la page et réessayez.',
   onePdf: 'Ouvrez un seul fichier PDF.',
@@ -82,7 +86,8 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  encrypted: 'Es ist mit einem Passwort geschützt. Speichere eine Kopie ohne Schutz und füge sie erneut hinzu.',
+  encrypted: 'Es ist mit einem Passwort geschützt. Entferne es zuerst mit dem Werkzeug „PDF-Passwort“.',
+  password: 'Das ist nicht das Passwort dieses PDFs.',
   damaged: 'Es konnte nicht gelesen werden. Prüfe, ob sich das PDF auf deinem Gerät öffnen lässt.',
   readFailed: 'Die Dateien konnten nicht gelesen werden. Prüfe deine Verbindung, lade die Seite neu und versuche es noch einmal.',
   onePdf: 'Öffne nur eine PDF-Datei.',
@@ -102,7 +107,8 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  encrypted: 'È protetto da password. Salva una copia senza protezione e aggiungila di nuovo.',
+  encrypted: 'È protetto da password. Toglila prima con lo strumento «Password di PDF».',
+  password: 'Non è la password di questo PDF.',
   damaged: 'Non è stato possibile leggerlo. Controlla che il PDF si apra bene sul tuo dispositivo.',
   readFailed: 'Non è stato possibile leggere i file. Controlla la connessione, ricarica la pagina e riprova.',
   onePdf: 'Apri un solo file PDF.',

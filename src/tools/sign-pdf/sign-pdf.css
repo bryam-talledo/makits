@@ -1,0 +1,21 @@
+/* El papel es blanco también en modo oscuro: así se ve en el PDF */
+.sign-pad { display: grid; gap: 0.75rem; max-width: 44rem; margin-top: 1.5rem; }
+.sign-pad .label { margin: 0; font-family: inherit; font-size: inherit; }
+.sign-pad canvas { width: 100%; aspect-ratio: 2; border: var(--trazo); border-radius: var(--mano); background: #ffffff; touch-action: none; cursor: crosshair; }
+.sign-pad-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.sign-pages { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.sign-pages .button-soft { margin-left: auto; }
+.sign-sheet { position: relative; max-width: 34rem; margin-top: 0.5rem; overflow: hidden; border: 2.5px solid var(--tinta); background: #ffffff; color: #000000; }
+.sign-sheet > img { width: 100%; height: 100%; }
+.sign-sheet > p { padding: 1rem; }
+.sign-mark { position: absolute; padding: 0; border: 0; outline: 2px dashed #8f6fd6; outline-offset: 0.25rem; background: none; touch-action: none; cursor: grab; }
+/* Una firma pequeña sigue siendo fácil de agarrar con el dedo */
+.sign-mark::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, var(--toque)); height: max(100%, var(--toque)); translate: -50% -50%; }
+.sign-mark:active { cursor: grabbing; }
+.sign-mark:focus-visible { outline: 3px solid #000000; }
+.sign-mark img { width: 100%; height: 100%; pointer-events: none; }
+.sign-options { display: grid; justify-items: start; gap: 0.5rem; margin-top: 1rem; }
+.sign-options .help { margin: 0; }
+.sign-options > div { width: min(100%, 24rem); }
+.sign-options input { width: 100%; height: var(--toque); margin: 0; accent-color: var(--marca); }

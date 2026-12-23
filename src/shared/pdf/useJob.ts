@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadBlob } from '../files';
 
-type Work = (signal: AbortSignal, onProgress: (done: number) => void) => Promise<Blob>;
+export type Work = (signal: AbortSignal, onProgress: (done: number) => void) => Promise<Blob>;
 
 /** Crear un archivo que puede tardar: cuenta el avance, deja cancelar y lo descarga al terminar. */
 export function useJob() {

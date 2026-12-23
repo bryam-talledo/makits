@@ -1,11 +1,14 @@
+import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
-import type { Locale } from '../../shared/i18n';
+import type { Locale, Localized } from '../../shared/i18n';
 import { CopyNotice } from '../../shared/Notices';
 import RadioChoices from '../../shared/RadioChoices';
+import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import { countries, countryData, type Country } from './countries';
 import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
@@ -18,21 +21,26 @@ const FORMATS: Record<Format, string> = {
   sql: 'application/sql',
 };
 
+/** Quien no ha elegido país ve el de su idioma. */
+const DEFAULT_COUNTRY: Localized<Country> = { es: 'PE', en: 'US', pt: 'BR', fr: 'FR', de: 'DE', it: 'IT' };
+
 interface Choices {
   format: Format;
   selected: FieldKey[];
   amount: string;
   withTable: boolean;
+  country?: Country;
 }
 
 const DEFAULTS: Choices = { format: 'csv', selected: DEFAULT_FIELDS, amount: '10', withTable: true };
 
 /** Lo guardado puede ser de una versión anterior: lo que no se reconozca vuelve a lo normal. */
-const restore = ({ format, selected, amount, withTable }: Partial<Choices>): Choices => ({
+const restore = ({ format, selected, amount, withTable, country }: Partial<Choices>): Choices => ({
   format: format && Object.hasOwn(FORMATS, format) ? format : DEFAULTS.format,
   selected: Array.isArray(selected) ? fieldKeys.filter((key) => selected.includes(key)) : DEFAULTS.selected,
   amount: typeof amount === 'string' ? amount : DEFAULTS.amount,
   withTable: withTable !== false,
+  country: countries.find((item) => item === country),
 });
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
@@ -42,7 +50,7 @@ export default function TestData({ locale }: { locale: Locale }) {
   const shared = sharedTexts[locale];
   const [seed, setSeed] = useState(1);
   const [choices, setChoices] = useSaved('test-data', DEFAULTS, restore);
-  const { format, selected, amount, withTable } = choices;
+  const { format, selected, amount, withTable, country = DEFAULT_COUNTRY[locale] } = choices;
   const change = (changes: Partial<Choices>) => setChoices({ ...choices, ...changes });
   const { copied, failed, copy, reset } = useCopy();
   const [overflow, setOverflow] = useState(false);
@@ -52,15 +60,17 @@ export default function TestData({ locale }: { locale: Locale }) {
   useEffect(() => setSeed(newSeed()), []);
 
   // El aviso de copiado deja de ser cierto en cuanto cambia algo.
-  useEffect(reset, [seed, amount, selected, format, withTable]);
+  useEffect(reset, [seed, amount, selected, format, withTable, country]);
 
   const count = Number(amount);
   const validCount = Number.isInteger(count) && count >= 1 && count <= MAX_ROWS;
   const ready = validCount && selected.length > 0;
 
-  const people = useMemo(() => (validCount ? generatePeople(count, seed) : []), [count, seed, validCount]);
+  const people = useMemo(() => (validCount ? generatePeople(count, seed, country) : []), [count, seed, validCount, country]);
+  // El documento se llama distinto en cada país, no en cada idioma.
+  const field = (key: FieldKey) => (key === 'dni' ? countryData[country].document : t.fields[key]);
   const keys = fieldKeys.filter((key) => selected.includes(key));
-  const columns = keys.map((key) => ({ key, name: t.fields[key].column }));
+  const columns = keys.map((key) => ({ key, name: field(key).column }));
 
   // Muchos equipos esconden la barra de desplazamiento: se avisa si quedan filas o columnas sin ver.
   useEffect(() => {
@@ -76,7 +86,7 @@ export default function TestData({ locale }: { locale: Locale }) {
 
   const write = (rows: typeof people) => {
     const content = formatPeople(rows, columns, format, t.table);
-    return format === 'sql' && withTable ? `${createTable(columns, t.table)}\n\n${content}` : content;
+    return format === 'sql' && withTable ? `${createTable(columns, t.table, country)}\n\n${content}` : content;
   };
 
   function download() {
@@ -109,6 +119,17 @@ export default function TestData({ locale }: { locale: Locale }) {
         </fieldset>
 
         <fieldset>
+          <legend>{t.country}</legend>
+          <RadioChoices
+            name="country"
+            options={countries}
+            value={country}
+            label={(item) => t.countries[item]}
+            onChange={(item) => change({ country: item })}
+          />
+        </fieldset>
+
+        <fieldset>
           <legend>{t.data}</legend>
           <div className="choices">
             {fieldKeys.map((key) => (
@@ -120,7 +141,7 @@ export default function TestData({ locale }: { locale: Locale }) {
                     change({ selected: event.target.checked ? [...selected, key] : selected.filter((item) => item !== key) })
                   }
                 />
-                {t.fields[key].label}
+                {field(key).label}
               </label>
             ))}
           </div>
@@ -163,7 +184,7 @@ export default function TestData({ locale }: { locale: Locale }) {
           <>
             <div className="data-head">
               <h2>{t.preview}</h2>
-              <button type="button" className="link" onClick={() => setSeed(newSeed())}>{t.regenerate}</button>
+              <SoftButton icon={RefreshCw} onClick={() => setSeed(newSeed())}>{t.regenerate}</SoftButton>
             </div>
             {/* Va arriba para que se note el cambio aunque las filas nuevas queden más abajo */}
             <p className="help">
@@ -173,7 +194,7 @@ export default function TestData({ locale }: { locale: Locale }) {
               {format === 'csv' ? (
                 <table>
                   <thead>
-                    <tr>{keys.map((key) => <th key={key} scope="col">{t.fields[key].label}</th>)}</tr>
+                    <tr>{keys.map((key) => <th key={key} scope="col">{field(key).label}</th>)}</tr>
                   </thead>
                   <tbody>
                     {people.map((person) => (
