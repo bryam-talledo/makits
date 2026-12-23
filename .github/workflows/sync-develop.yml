@@ -1,0 +1,26 @@
+# Al unir un PR en main, trae ese cambio a develop para que no quede atrás.
+# Nunca fuerza el push: si hay conflicto, falla y develop se queda como estaba.
+name: Poner develop al día
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          fetch-depth: 0
+      # Si develop no tiene nada nuevo, solo avanza hasta main; si ya tiene commits, los une.
+      - name: Unir main en develop
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit origin/main
+          git push origin develop

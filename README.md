@@ -240,6 +240,11 @@ eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo igno
 los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; para comprobarlas usa
 `npm run build` y luego `npm run serve`.
 
+### Ramas
+
+Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit*. Al unirlo,
+`.github/workflows/sync-develop.yml` pone `develop` al día. Antes de seguir trabajando, ejecuta `git pull` en `develop`.
+
 ## Límites de las herramientas de PDF
 
 - No abren PDF con contraseña.
