@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/makits.png';
+import '@fontsource/m-plus-rounded-1c/latin-400.css';
+import '@fontsource/m-plus-rounded-1c/latin-700.css';
+import '@fontsource/m-plus-rounded-1c/latin-900.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#c9b3f7" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a href="/"><Image src={logo} alt="Makits, inicio" width={440} loading="eager" /></a>
+        <p>Tus archivos no salen de tu dispositivo</p>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="wrap site-footer">
+      <p>Todas tus herramientas. En tus manos.</p>
+      <p>
+        Makits trabaja dentro de tu navegador. No sube tus textos ni tus archivos, y no los guarda: si
+        recargas la página, desaparecen.
+      </p>
+    </footer>
+  </body>
+</html>

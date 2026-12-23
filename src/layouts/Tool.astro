@@ -1,0 +1,15 @@
+---
+import Base from './Base.astro';
+import { getTool, type Tool } from '../registry/tools';
+
+const tool = getTool(Astro.props.id as Tool['id']);
+---
+
+<Base title={`${tool.name} | Makits`} description={`${tool.summary} Sin subir nada a un servidor.`}>
+  <div class="wrap tool">
+    <a class="link tool-back" href="/#herramientas">Volver a las herramientas</a>
+    <h1>{tool.name}</h1>
+    <p class="tool-summary">{tool.summary}</p>
+    <slot />
+  </div>
+</Base>

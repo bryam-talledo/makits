@@ -1,0 +1,59 @@
+import { expect, test, type Request } from '@playwright/test';
+import { pdf, widthsOf } from './helpers';
+
+const SECRET = 'secreto-9f3a';
+
+test('usar las herramientas no envía contenido, nombres ni peticiones externas', async ({ page, context, baseURL }) => {
+  const requests: Request[] = [];
+  const problems: string[] = [];
+  context.on('request', (request) => requests.push(request)); // incluye los workers
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  page.on('pageerror', (error) => problems.push(error.message));
+
+  await page.goto('/contar-palabras/');
+  await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
+  await expect(page.locator('.counter-main dd')).toHaveText('2');
+
+  await page.goto('/unir-pdf/');
+  await page.setInputFiles('input[type=file]', [await pdf(`${SECRET}.pdf`, [100]), await pdf('b.pdf', [200])]);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Unir y descargar' }).click();
+  await download;
+
+  expect(requests.length).toBeGreaterThan(0);
+  for (const request of requests.filter((request) => !request.url().startsWith('blob:'))) {
+    expect(new URL(request.url()).origin).toBe(baseURL);
+    expect(request.method()).toBe('GET');
+    expect(request.postData()).toBeNull();
+    expect(new URL(request.url()).search).toBe('');
+    expect(request.url()).not.toContain(SECRET);
+  }
+  expect(problems).toEqual([]);
+
+  const stored = await page.evaluate(async () => ({
+    local: localStorage.length,
+    session: sessionStorage.length,
+    cookies: document.cookie,
+    databases: (await indexedDB.databases()).length,
+    caches: (await caches.keys()).length,
+  }));
+  expect(stored).toEqual({ local: 0, session: 0, cookies: '', databases: 0, caches: 0 });
+});
+
+test('el navegador bloquea cualquier envío, en la página y en el worker', async ({ page }) => {
+  const workerReady = page.waitForEvent('worker');
+  await page.goto('/unir-pdf/');
+  const worker = await workerReady;
+  const attempt = () => fetch('/', { method: 'POST', body: 'x' }).then(() => 'enviado', () => 'bloqueado');
+  expect(await page.evaluate(attempt)).toBe('bloqueado');
+  expect(await worker.evaluate(attempt)).toBe('bloqueado');
+});
+
+test('funciona sin conexión después de abrir la página', async ({ page, context }) => {
+  await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
+  await context.setOffline(true);
+  await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Unir y descargar' }).click();
+  expect(await widthsOf(await download)).toEqual([100, 200]);
+});

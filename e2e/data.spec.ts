@@ -1,0 +1,67 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+
+const open = (page: Page) => page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
+
+async function download(page: Page, name: string) {
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', { name }).click();
+  const file = await event;
+  return { name: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
+}
+
+test('descarga todas las filas aunque la vista previa muestre 10', async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Cantidad de personas').fill('250');
+  await expect(page.locator('.data-preview tbody tr')).toHaveCount(10);
+  const file = await download(page, 'Descargar CSV');
+  expect(file.name).toBe('datos-de-prueba.csv');
+  const lines = file.text.split('\r\n');
+  expect(lines[0]).toBe('\uFEFFnombres,apellidos,correo,celular,dni');
+  expect(lines).toHaveLength(251);
+});
+
+test('elegir datos cambia las columnas sin cambiar las personas', async ({ page }) => {
+  await open(page);
+  const firstName = page.locator('.data-preview tbody tr').first().locator('td').first();
+  const before = await firstName.textContent();
+  await page.getByLabel('Correo').uncheck();
+  await page.getByLabel('Ciudad').check();
+  await expect(page.locator('.data-preview th')).toHaveText(['Nombres', 'Apellidos', 'Celular', 'DNI', 'Ciudad']);
+  await expect(firstName).toHaveText(before!);
+
+  await page.getByLabel('JSON').check();
+  const rows = JSON.parse((await download(page, 'Descargar JSON')).text);
+  expect(rows).toHaveLength(10);
+  expect(Object.keys(rows[0])).toEqual(['nombres', 'apellidos', 'celular', 'dni', 'ciudad']);
+  expect(rows[0].nombres).toBe(before);
+});
+
+test('copia lo mismo que muestra', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page);
+  await page.getByLabel('SQL').check();
+  await page.getByRole('button', { name: 'Copiar' }).click();
+  await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(await page.locator('.data-preview pre').textContent());
+
+  await page.getByRole('button', { name: 'Generar otros' }).click();
+  await expect(page.getByRole('button', { name: 'Copiar' })).toBeVisible();
+  await expect(page.locator('.data-preview pre')).not.toHaveText(copied);
+});
+
+test('explica qué corregir si falta algo', async ({ page }) => {
+  await open(page);
+  const amount = page.getByLabel('Cantidad de personas');
+  for (const value of ['', '0', '1001', '2.5']) {
+    await amount.fill(value);
+    await expect(page.getByText('Escribe un número entero de 1 a')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Descargar CSV' })).toBeDisabled();
+  }
+  await amount.fill('1000');
+  await expect(page.getByRole('button', { name: 'Descargar CSV' })).toBeEnabled();
+
+  for (const label of ['Nombres', 'Apellidos', 'Correo', 'Celular', 'DNI']) await page.getByLabel(label).uncheck();
+  await expect(page.getByText('Elige al menos un dato')).toBeVisible();
+});

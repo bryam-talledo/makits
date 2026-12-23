@@ -1,0 +1,12 @@
+# Netlify lee este archivo. Un worker no hereda el <meta> CSP de la página:
+# obedece las cabeceras con las que se sirve su propio archivo. Por eso
+# connect-src 'none' también tiene que estar aquí.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Los archivos de /_astro/ llevan un hash en el nombre: nunca cambian.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

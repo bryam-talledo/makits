@@ -1,0 +1,15 @@
+---
+import { getImage } from 'astro:assets';
+import maki from '../assets/maki.png';
+import Home from '../components/Home';
+import Base from '../layouts/Base.astro';
+
+const mascot = await getImage({ src: maki, width: 680 });
+---
+
+<Base
+  title="Makits | Herramientas para el día a día en tu navegador"
+  description="Herramientas sencillas para textos y archivos. Funcionan en tu navegador, sin subir nada a un servidor."
+>
+  <Home client:load mascot={mascot.src} />
+</Base>

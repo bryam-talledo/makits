@@ -1,0 +1,16 @@
+import { readFile } from 'node:fs/promises';
+import type { Download } from '@playwright/test';
+import { PDFDocument } from '@cantoo/pdf-lib';
+
+/** El ancho de cada página sirve de etiqueta para comprobar el orden. */
+export async function pdf(name: string, widths: number[], userPassword?: string) {
+  const document = await PDFDocument.create();
+  for (const width of widths) document.addPage([width, 400]).drawText(name);
+  if (userPassword) document.encrypt({ userPassword, ownerPassword: 'otra' });
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await document.save()) };
+}
+
+export async function widthsOf(download: Download) {
+  const document = await PDFDocument.load(await readFile(await download.path()));
+  return document.getPages().map((page) => page.getWidth());
+}
