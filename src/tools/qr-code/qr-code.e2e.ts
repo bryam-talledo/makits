@@ -25,10 +25,39 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/codigo-qr/', { waitUntil: 'networkidle' });
 });
 
+test('sin escribir se ve un ejemplo, que no se confunde con el propio', async ({ page }) => {
+  const hint = page.getByText('Escribe tu enlace para crear el tuyo.');
+  await expect(hint).toBeVisible();
+  await expect(page.getByLabel('Tu enlace o texto')).toHaveAttribute('placeholder', 'https://makits.netlify.app');
+  await expect(page.getByRole('img', { name: 'Una ciudad en 3D vista de lado' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descargar imagen' })).toBeDisabled();
+  await page.getByRole('radio', { name: 'Normal' }).check();
+  await expect(page.getByRole('img', { name: 'Código QR de ejemplo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'SVG para imprimir' })).toBeDisabled();
+
+  const stage = page.locator('.qr-stage');
+  const before = await stage.boundingBox();
+  await page.getByLabel('Tu enlace o texto').fill(LINK);
+  await expect(hint).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
+  // Al desaparecer el aviso, el código no salta.
+  expect(await stage.boundingBox()).toEqual(before);
+});
+
+test('en una computadora se escribe, se ve y se descarga sin bajar la página', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'en móvil el código va debajo');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.getByLabel('Tu enlace o texto').fill(LINK);
+  for (const part of [page.locator('.qr-stage'), page.getByRole('button', { name: 'Ver desde arriba' }), page.getByRole('button', { name: 'Descargar imagen' })]) {
+    await expect(part).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('crea el código de un enlace y lo descarga', async ({ page }) => {
   const save = page.getByRole('button', { name: 'Descargar imagen' });
   await expect(save).toBeDisabled();
   await page.getByLabel('Tu enlace o texto').fill(LINK);
+  await page.getByRole('radio', { name: 'Normal' }).check();
   await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
   let event = page.waitForEvent('download');
   await save.click();
@@ -44,7 +73,6 @@ test('crea el código de un enlace y lo descarga', async ({ page }) => {
 
 test('la ciudad en 3D enseña el mismo código vista desde arriba', async ({ page }) => {
   await page.getByLabel('Tu enlace o texto').fill(LINK);
-  await page.getByLabel('Ciudad en 3D').check();
   await expect(page.getByRole('img', { name: 'Una ciudad en 3D vista de lado' })).toBeVisible();
   await page.getByRole('button', { name: 'Ver desde arriba' }).click();
   await expect(page.getByRole('img', { name: 'La ciudad vista desde arriba' })).toHaveAttribute('data-settled', 'true');
@@ -59,7 +87,6 @@ test('la ciudad en 3D enseña el mismo código vista desde arriba', async ({ pag
 
 test('la ciudad gira hacia donde se arrastra', async ({ page }) => {
   await page.getByLabel('Tu enlace o texto').fill(LINK);
-  await page.getByLabel('Ciudad en 3D').check();
   /** Dónde queda la esquina del suelo más cercana: de 0 a 1, de izquierda a derecha. La descarga sale como se está viendo. */
   const nearest = async () => {
     const event = page.waitForEvent('download');
@@ -87,7 +114,8 @@ test('la ciudad gira hacia donde se arrastra', async ({ page }) => {
 
 test('crea el código de una red wifi', async ({ page }) => {
   await page.getByLabel('Red wifi').check();
-  await expect(page.getByText('Escribe algo y aquí saldrá tu código.')).toBeVisible();
+  await expect(page.getByText('Escribe tu red para crear el tuyo.')).toBeVisible();
+  await page.getByRole('radio', { name: 'Normal' }).check();
   await page.getByLabel('Nombre de la red').fill('Casa');
   await page.getByLabel('Contraseña').fill('clave123');
   const event = page.waitForEvent('download');
@@ -110,14 +138,12 @@ test('sin 3D en el navegador, queda el código normal', async ({ page }) => {
   });
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByLabel('Tu enlace o texto').fill('hola');
-  await page.getByLabel('Ciudad en 3D').click();
   await expect(page.getByText('Tu navegador no puede dibujar en 3D ahora mismo.')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Tu código QR' })).toBeVisible();
 });
 
 test('nada se desborda y todo se puede tocar', async ({ page }) => {
-  await page.getByLabel('Tu enlace o texto').fill(LINK);
-  await page.getByLabel('Ciudad en 3D').check();
+  await page.getByLabel('Tu enlace o texto').fill(LINK + 'x'.repeat(80));
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 640 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `a ${width}`).toBeLessThanOrEqual(0);

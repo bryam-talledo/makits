@@ -3,6 +3,9 @@ import type { Matrix } from './encoder';
 export const contents = ['text', 'wifi'] as const;
 export type Content = (typeof contents)[number];
 
+/** Lo que lleva el código de ejemplo. Si Makits cambia de dirección, hay que cambiarla aquí. */
+export const SAMPLE = 'https://makits.netlify.app';
+
 export interface Wifi {
   name: string;
   password: string;

@@ -64,7 +64,7 @@ const savedToday = {
   'makits-compress-images': '{"format":"jpeg","size":"other","side":"640","mode":"weight","quality":60,"weight":"300"}',
   'makits-images-to-pdf': '{"size":"letter","margin":false}',
   'makits-compress-pdf': '{"strength":"strong"}',
-  'makits-qr-code': '{"look":"city"}',
+  'makits-qr-code': '{"look":"flat"}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
@@ -108,7 +108,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
   await expect(page.getByRole('radio', { name: 'Mucho' })).toBeChecked();
   await page.goto('/codigo-qr/');
-  await expect(page.getByRole('radio', { name: 'Ciudad en 3D' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Normal' })).toBeChecked();
 });
 
 for (const broken of ['{roto', 'null', '7', '"texto"', '[null]', '{"format":"otro","keys":7,"selected":7,"items":7}']) {

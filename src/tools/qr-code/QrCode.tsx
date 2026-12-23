@@ -7,19 +7,19 @@ import { useSaved } from '../../shared/storage';
 import { buildCity } from './city';
 import CityView from './CityView';
 import { encodeQr, type Matrix } from './encoder';
-import { contents, isDense, MARGIN, pathOf, toSvg, wifiText, type Content } from './processor';
+import { contents, isDense, MARGIN, pathOf, SAMPLE, toSvg, wifiText, type Content } from './processor';
 import { openScene, SIDE, type View } from './scene';
 import { texts } from './texts';
 import './qr-code.css';
 
-const looks = ['flat', 'city'] as const;
+const looks = ['city', 'flat'] as const;
 type Look = (typeof looks)[number];
 
 interface Options {
   look: Look;
 }
 
-const DEFAULTS: Options = { look: 'flat' };
+const DEFAULTS: Options = { look: 'city' };
 const restore = ({ look }: Partial<Options>): Options => ({ look: looks.find((item) => item === look) ?? DEFAULTS.look });
 
 /** Lado aproximado de las imágenes que se descargan, en píxeles. */
@@ -60,7 +60,8 @@ export default function QrCode({ locale }: { locale: Locale }) {
   const view = useRef<View>(SIDE);
 
   const value = content === 'wifi' ? wifiText(wifi) : text.trim();
-  const matrix = useMemo(() => (value ? encodeQr(value) : null), [value]);
+  // Sin nada escrito se ve un ejemplo, que no se puede descargar.
+  const matrix = useMemo(() => encodeQr(value || SAMPLE), [value]);
   const look = no3d ? 'flat' : chosen;
 
   async function download() {
@@ -71,13 +72,13 @@ export default function QrCode({ locale }: { locale: Locale }) {
     <div className="qr">
       <div className="qr-options">
         <fieldset>
-          <legend>{t.content}</legend>
+          <legend className="visually-hidden">{t.content}</legend>
           <RadioChoices name="content" options={contents} value={content} label={(item) => t.contents[item]} onChange={setContent} />
         </fieldset>
         {content === 'text' ? (
           <div>
             <label className="label" htmlFor="qr-text">{t.text}</label>
-            <textarea id="qr-text" rows={4} autoComplete="off" spellCheck={false} placeholder={t.example} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea id="qr-text" rows={1} autoComplete="off" spellCheck={false} placeholder={SAMPLE} value={text} onChange={(event) => setText(event.target.value)} />
           </div>
         ) : (
           <>
@@ -92,39 +93,44 @@ export default function QrCode({ locale }: { locale: Locale }) {
             </div>
           </>
         )}
-        <fieldset>
-          <legend>{t.look}</legend>
-          <RadioChoices name="look" options={no3d ? ['flat'] : looks} value={look} label={(item) => t.looks[item]} onChange={(item) => setOptions({ look: item })} />
-          {no3d && <p className="help">{t.no3d}</p>}
-        </fieldset>
       </div>
 
       <div className="qr-result">
+        {!value && (
+          <p className="qr-sample">
+            <strong>{t.sample}</strong> {t.sampleHelp[content]}
+          </p>
+        )}
         <div className={`qr-stage${matrix ? ` is-${look}` : ''}`}>
           {!matrix ? (
-            <p>{value ? t.tooLong : t.empty}</p>
+            <p>{t.tooLong}</p>
           ) : look === 'flat' ? (
-            <svg role="img" aria-label={t.flatLabel} viewBox={`${-MARGIN} ${-MARGIN} ${matrix.length + MARGIN * 2} ${matrix.length + MARGIN * 2}`} shapeRendering="crispEdges">
+            <svg role="img" aria-label={value ? t.flatLabel : t.sampleLabel} viewBox={`${-MARGIN} ${-MARGIN} ${matrix.length + MARGIN * 2} ${matrix.length + MARGIN * 2}`} shapeRendering="crispEdges">
               <path d={pathOf(matrix)} />
             </svg>
           ) : (
-            <CityView matrix={matrix} fromTop={fromTop} label={fromTop ? t.topLabel : t.sideLabel} onView={(next) => (view.current = next)} onFail={() => setNo3d(true)} />
+            <CityView matrix={matrix} fromTop={fromTop} label={!fromTop ? t.sideLabel : value ? t.topLabel : t.sampleLabel} onView={(next) => (view.current = next)} onFail={() => setNo3d(true)} />
           )}
         </div>
-        {matrix && look === 'city' && (
-          <div className="qr-move">
+        <div className="qr-look">
+          <fieldset>
+            <legend className="visually-hidden">{t.look}</legend>
+            <RadioChoices name="look" options={no3d ? ['flat'] : looks} value={look} label={(item) => t.looks[item]} onChange={(item) => setOptions({ look: item })} />
+          </fieldset>
+          {matrix && look === 'city' && (
             <button type="button" className="button" onClick={() => setFromTop(!fromTop)}>{fromTop ? t.toSide : t.toTop}</button>
-            <p className="help">{fromTop ? t.topHelp : t.sideHelp}</p>
-          </div>
-        )}
+          )}
+        </div>
+        {no3d && <p className="help">{t.no3d}</p>}
+        {value && matrix && look === 'city' && <p className="help">{fromTop ? t.topHelp : t.sideHelp}</p>}
         {matrix && isDense(matrix) && <p className="help">{t.dense}</p>}
       </div>
 
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={!matrix} onClick={() => void download()}>{t.png}</button>
+          <button type="button" className="button button-primary" disabled={!value || !matrix} onClick={() => void download()}>{t.png}</button>
           {look === 'flat' && (
-            <button type="button" className="button" disabled={!matrix} onClick={() => downloadBlob(new Blob([toSvg(matrix!)], { type: 'image/svg+xml' }), `${t.fileName}.svg`)}>
+            <button type="button" className="button" disabled={!value || !matrix} onClick={() => downloadBlob(new Blob([toSvg(matrix!)], { type: 'image/svg+xml' }), `${t.fileName}.svg`)}>
               {t.svg}
             </button>
           )}
