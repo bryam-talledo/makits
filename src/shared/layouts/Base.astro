@@ -1,27 +1,16 @@
 ---
-import { Image } from 'astro:assets';
-import { History, Settings } from 'lucide-react';
-import logo from '../../assets/makits.png';
-import logoDark from '../../assets/makits-oscuro.png';
 import '@fontsource-variable/grandstander/wght.css';
 import '@fontsource/m-plus-rounded-1c/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
-import type { Locale, Localized } from '../i18n';
 import '../styles/index.css';
 import { texts } from '../texts';
 import themeScript from '../theme/theme.js?raw';
-import ThemeSwitch from '../theme/ThemeSwitch.astro';
-import LanguagePicker from './LanguagePicker.astro';
+import Header, { type Props as HeaderProps } from './Header.astro';
 
-interface Props {
-  locale: Locale;
-  /** La misma página en cada idioma. */
-  paths: Localized<string>;
+interface Props extends HeaderProps {
   title: string;
   description: string;
-  /** El enlace de la barra que corresponde a esta página. */
-  current?: 'tools' | 'recents';
 }
 const { locale, paths, title, description, current } = Astro.props;
 const t = texts[locale];
@@ -40,40 +29,24 @@ const t = texts[locale];
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="wrap">
-        <a href={t.home} aria-label={t.logo}>
-          <Image class="logo-light" src={logo} alt="" width={440} loading="eager" />
-          <Image class="logo-dark" src={logoDark} alt="" width={440} loading="eager" />
-        </a>
-        <nav class="site-nav" aria-label={t.mainNav}>
-          {/* En móvil no se muestra: el logo ya lleva ahí */}
-          <a class="nav-tools" href={`${t.home}#${t.toolsAnchor}`} aria-current={current === 'tools' ? 'true' : undefined}>{t.tools}</a>
-          {/* En móvil solo se ve el icono */}
-          <a class="nav-recents" href={t.recentsPath} aria-current={current === 'recents' ? 'page' : undefined}>
-            <History aria-hidden="true" strokeWidth={2.25} /><span>{t.recents}</span>
-          </a>
-        </nav>
-        <p>{t.privacy}</p>
-        <div class="site-controls">
-          <ThemeSwitch locale={locale} />
-          <a href={t.settingsPath} aria-label={t.settings}><Settings aria-hidden="true" strokeWidth={2.25} /></a>
-        </div>
-      </div>
-    </header>
+    <Header locale={locale} paths={paths} current={current} />
     <main><slot /></main>
     <footer class="site-footer">
       <div class="wrap">
         <p>{t.slogan}</p>
         <p>{t.about}</p>
-        <div class="site-options">
-          {/* En otra pestaña, para no perder lo que haya abierto en la herramienta */}
-          <a class="link github" href="https://github.com/bryamjesus" target="_blank" rel="noopener">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" /></svg>
-            {t.github}
-          </a>
-          <LanguagePicker locale={locale} paths={paths} opens="up" />
-        </div>
+        {/* En otra pestaña, para no perder lo que haya abierto en la herramienta */}
+        <a class="button github" href="https://github.com/bryamjesus" target="_blank" rel="noopener">
+          {/* La silueta de GitHub, con el trazo y la cara de Maki */}
+          <span class="github-cat">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 22v-3.35c-.07-.62-.02-1.25.15-1.85s.46-1.16.85-1.65C7 14.5 4 12.5 4 9c0-1.25.35-2.5 1-3.5-.3-1.15-.3-2.35 0-3.5 0 0 1 0 3 1.5 2.64-.5 5.36-.5 8 0C18 2 19 2 19 2c.28 1.15.28 2.35 0 3.5.73 1.02 1.08 2.25 1 3.5 0 3.5-3 5.5-6 6.15.7 1 1.05 2.25 1 3.5V22" />
+              <path d="M9 19c-4.5 1.6-5-2-7-2" />
+              <path d="M7.9 9.3q.9-1.2 1.8 0M14.3 9.3q.9-1.2 1.8 0M10.8 11.2q1.2 1.1 2.4 0" />
+            </svg>
+          </span>
+          {t.github}
+        </a>
       </div>
     </footer>
   </body>

@@ -1,0 +1,27 @@
+---
+/** Makits en miniatura, con los colores de un modo. Fijos, porque se ven los dos a la vez. */
+interface Props {
+  look: 'system' | 'light' | 'dark';
+}
+const { look } = Astro.props;
+const light = { band: '#c9b3f7', page: '#ffffff', ink: '#000000' };
+const dark = { band: '#3d3060', page: '#16121f', ink: '#f5f1ff' };
+const layers = look === 'system' ? [light, dark] : [look === 'dark' ? dark : light];
+---
+
+<svg viewBox="0 0 96 64" aria-hidden="true">
+  <defs><clipPath id="look-half"><path d="M58 0H96V64H38Z" /></clipPath></defs>
+  {layers.map(({ band, page, ink }, index) => (
+    <g clip-path={index ? 'url(#look-half)' : undefined} stroke={ink} stroke-width="2.5" stroke-linejoin="round">
+      <path d="M0 0H96V64H0Z" fill={page} stroke="none" />
+      <path d="M-4 -4V25a8 8 0 0 0 16 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0V-4Z" fill={band} />
+      <rect x="9" y="8" width="34" height="12" rx="5" fill={page} />
+      <circle cx="78" cy="14" r="6.5" fill="#fff7ea" stroke="#000000" />
+      <rect x="9" y="41" width="36" height="15" rx="5" fill={page} />
+      <rect x="52" y="41" width="36" height="15" rx="5" fill={page} />
+      <circle cx="18" cy="48.5" r="3" fill="#ff9d87" stroke="none" />
+      <circle cx="61" cy="48.5" r="3" fill="#bfe07a" stroke="none" />
+    </g>
+  ))}
+  {look === 'system' && <path d="M58 0L38 64" stroke="#000000" stroke-width="2.5" />}
+</svg>

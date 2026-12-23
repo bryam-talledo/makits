@@ -140,7 +140,7 @@ volver a «Sistema».
 Makits recuerda en `localStorage` el modo elegido, los favoritos, las herramientas usadas hace poco (sin
 hora ni contenido), las opciones de algunas herramientas y, si está
 activado, el historial de contraseñas, que queda sin cifrar. Los textos y los archivos no se guardan. En
-Configuración se puede borrar todo.
+Configuración se ve cuánto ocupa y se puede borrar todo.
 
 Para que una herramienta recuerde sus opciones, usa `useSaved`, de `src/shared/storage.ts`, en lugar de
 `useState`. Pide una función que revise lo guardado, porque puede ser de una versión anterior.

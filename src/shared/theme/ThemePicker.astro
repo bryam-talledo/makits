@@ -1,6 +1,7 @@
 ---
 import type { Locale } from '../i18n';
 import { texts } from '../texts';
+import ThemePreview from './ThemePreview.astro';
 
 interface Props {
   locale: Locale;
@@ -11,9 +12,13 @@ const options = ['system', 'light', 'dark'] as const;
 
 <fieldset id="theme-picker">
   <legend>{t.appearance}</legend>
-  <div class="choices">
+  <div class="looks">
     {options.map((value) => (
-      <label><input type="radio" name="theme" value={value} autocomplete="off" />{t[value]}</label>
+      <label class="look">
+        <input type="radio" name="theme" value={value} autocomplete="off" />
+        <ThemePreview look={value} />
+        <span>{t[value]}</span>
+      </label>
     ))}
   </div>
 </fieldset>

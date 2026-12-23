@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pdf } from '../../e2e/helpers';
+import { openMenu, pdf } from '../../e2e/helpers';
 
 test('recientes muestra las últimas herramientas usadas y se puede borrar', async ({ page }) => {
   await page.goto('/recientes/');
@@ -7,6 +7,7 @@ test('recientes muestra las últimas herramientas usadas y se puede borrar', asy
 
   for (const path of ['/unir-pdf/', '/convertir-colores/', '/en/merge-pdf/']) await page.goto(path);
   await page.goto('/');
+  await openMenu(page);
   await page.getByRole('link', { name: 'Recientes' }).click();
   await expect(page).toHaveURL('/recientes/');
   const names = page.locator('.catalog strong');
@@ -27,6 +28,7 @@ test('también cuenta la herramienta abierta con un archivo desde la portada', a
   await page.goto('/');
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
   await expect(page.getByRole('heading', { name: 'Unir PDF' })).toBeVisible();
+  await openMenu(page);
   await page.getByRole('link', { name: 'Recientes' }).click();
   await expect(page.locator('.catalog strong')).toHaveText(['Unir PDF']);
 });

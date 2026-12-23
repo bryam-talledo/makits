@@ -15,6 +15,12 @@ export const formatNumber = (locale: Locale, value: number, maximumFractionDigit
 export const formatDate = (locale: Locale, time: number) =>
   new Intl.DateTimeFormat(REGIONS[locale], { dateStyle: 'medium', timeStyle: 'short' }).format(time);
 
+/** Para cosas pequeñas: por debajo de 1 KB da los bytes exactos. */
+export const formatSize = (locale: Locale, bytes: number) =>
+  bytes < 1024
+    ? new Intl.NumberFormat(REGIONS[locale], { style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(bytes)
+    : `${formatNumber(locale, bytes / 1024, 1)} KB`;
+
 export function formatBytes(locale: Locale, bytes: number): string {
   if (bytes < 1024 ** 2) return `${formatNumber(locale, Math.max(1, Math.round(bytes / 1024)))} KB`;
   return `${formatNumber(locale, bytes / 1024 ** 2, 1)} MB`;

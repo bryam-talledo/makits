@@ -33,3 +33,17 @@ export async function widthsOf(download: Download) {
   const document = await PDFDocument.load(await readFile(await download.path()));
   return document.getPages().map((page) => page.getWidth());
 }
+
+/** En el celular, la navegación, el modo y el idioma están en el menú lateral. */
+export async function openMenu(page: Page) {
+  const button = page.locator('#menu-open');
+  if (await button.isVisible()) await button.click();
+}
+
+export async function chooseLanguage(page: Page, name: string) {
+  // Configuración tiene el selector en la propia página
+  if (!(await page.locator('.settings').count())) await openMenu(page);
+  const picker = page.locator('.picker:visible');
+  await picker.locator('summary').click();
+  await picker.getByRole('link', { name }).click();
+}

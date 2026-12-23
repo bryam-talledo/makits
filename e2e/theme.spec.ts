@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMenu } from './helpers';
 
 const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
 /** La barra del navegador debe llevar el mismo color que la cabecera. */
@@ -17,6 +18,7 @@ test('sin elegir nada sigue al sistema, también si cambia con la página abiert
   await page.goto('/');
   expect(await theme(page)).toBe('dark');
   expect(await barMatches(page)).toBe(true);
+  await openMenu(page);
   await expect(page.getByRole('switch', { name: 'Modo oscuro' })).toBeChecked();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 18, 31)');
 
@@ -30,6 +32,7 @@ test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   const toggle = page.getByRole('switch', { name: 'Modo oscuro' });
+  await openMenu(page);
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
@@ -37,6 +40,7 @@ test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él
 
   await page.goto('/unir-pdf/');
   expect(await theme(page)).toBe('dark');
+  await openMenu(page);
   await page.getByRole('link', { name: 'Configuración' }).click();
   await expect(page).toHaveURL('/configuracion/');
   await expect(page.getByLabel('Oscuro', { exact: true })).toBeChecked();
@@ -45,6 +49,7 @@ test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él
   expect(await theme(page)).toBe('light');
   expect(await page.evaluate(() => localStorage.getItem('makits-theme'))).toBeNull();
   await page.emulateMedia({ colorScheme: 'dark' });
+  await openMenu(page);
   await expect(toggle).toBeChecked();
 });
 

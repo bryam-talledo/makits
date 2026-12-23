@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import { History, LayoutGrid, Menu, Settings, X } from 'lucide-react';
+import logo from '../../assets/makits.png';
+import logoDark from '../../assets/makits-oscuro.png';
+import type { Locale, Localized } from '../i18n';
+import { texts } from '../texts';
+import ThemeSwitch from '../theme/ThemeSwitch.astro';
+import LanguagePicker from './LanguagePicker.astro';
+
+export interface Props {
+  locale: Locale;
+  /** La misma página en cada idioma. */
+  paths: Localized<string>;
+  /** El enlace de la barra que corresponde a esta página. */
+  current?: 'tools' | 'recents' | 'settings';
+}
+const { locale, paths, current } = Astro.props;
+const t = texts[locale];
+const links = [
+  { id: 'tools', href: `${t.home}#${t.toolsAnchor}`, name: t.tools, icon: LayoutGrid },
+  { id: 'recents', href: t.recentsPath, name: t.recents, icon: History },
+  { id: 'settings', href: t.settingsPath, name: t.settings, icon: Settings },
+];
+// Configuración ya tiene su propio apartado de idioma.
+const showLanguage = current !== 'settings';
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-logo" href={t.home} aria-label={t.logo}>
+      <Image class="logo-light" src={logo} alt="" width={440} loading="eager" />
+      <Image class="logo-dark" src={logoDark} alt="" width={440} loading="eager" />
+    </a>
+
+    {/* Con sitio, todo a la vista */}
+    <nav class="site-nav" aria-label={t.mainNav}>
+      {links.slice(0, 2).map(({ id, href, name }) => (
+        <a href={href} aria-current={id === current ? 'page' : undefined}>{name}</a>
+      ))}
+    </nav>
+    <p>{t.privacy}</p>
+    <div class="site-controls">
+      {showLanguage && <LanguagePicker locale={locale} paths={paths} compact />}
+      <ThemeSwitch locale={locale} />
+      <a href={t.settingsPath} aria-label={t.settings} aria-current={current === 'settings' ? 'page' : undefined}>
+        <Settings aria-hidden="true" strokeWidth={2.25} />
+      </a>
+    </div>
+
+    {/* En el celular, lo mismo dentro de un menú lateral */}
+    <button type="button" class="menu-open" id="menu-open" aria-haspopup="dialog" aria-label={t.openMenu}>
+      <Menu aria-hidden="true" strokeWidth={3} />
+    </button>
+    <dialog class="menu" id="menu" aria-label={t.menu}>
+      <div class="menu-panel">
+        <div class="menu-head">
+          <p>{t.menu}</p>
+          <button type="button" class="menu-close" aria-label={t.closeMenu}><X aria-hidden="true" strokeWidth={3} /></button>
+        </div>
+        <nav aria-label={t.mainNav}>
+          {links.map(({ id, href, name, icon: Icon }) => (
+            <a href={href} aria-current={id === current ? 'page' : undefined}>
+              <Icon aria-hidden="true" strokeWidth={2.5} />{name}
+            </a>
+          ))}
+        </nav>
+        <div class="menu-options">
+          <div class="menu-theme"><span aria-hidden="true">{t.darkMode}</span><ThemeSwitch locale={locale} /></div>
+          {showLanguage && <LanguagePicker locale={locale} paths={paths} />}
+        </div>
+      </div>
+    </dialog>
+  </div>
+</header>
+
+<script>
+  // <dialog> ya encierra el foco, se cierra con Escape y lo devuelve al botón.
+  const menu = document.getElementById('menu') as HTMLDialogElement;
+  document.getElementById('menu-open')!.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    // El propio <dialog> solo recibe el clic en la parte oscura. Un enlace puede llevar a esta misma página.
+    if (target === menu || target.closest('.menu-close, a')) menu.close();
+  });
+  // Al girar el teléfono o agrandar la ventana, la barra completa lo reemplaza.
+  matchMedia('(width >= 46rem)').addEventListener('change', () => menu.close());
+  window.addEventListener('pagehide', () => menu.close());
+</script>

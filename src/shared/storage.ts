@@ -54,3 +54,17 @@ export function useSaved<T>(key: string, initial: T, restore: (saved: Partial<T>
     },
   ] as const;
 }
+
+/** Cuántos bytes ocupa cada cosa guardada, contando su nombre. */
+export function usage(): Record<string, number> {
+  try {
+    const size = (text: string) => new TextEncoder().encode(text).length;
+    return Object.fromEntries(
+      Object.entries({ ...localStorage })
+        .filter(([key]) => key.startsWith(PREFIX))
+        .map(([key, value]) => [key.slice(PREFIX.length), size(key) + size(value)]),
+    );
+  } catch {
+    return {};
+  }
+}

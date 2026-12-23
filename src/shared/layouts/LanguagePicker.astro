@@ -7,22 +7,20 @@ interface Props {
   locale: Locale;
   /** La misma página en cada idioma. */
   paths: Localized<string>;
-  /** Hacia dónde se abre la lista: en el pie no hay sitio debajo. */
-  opens?: 'up' | 'down';
+  /** Para la barra: muestra solo el código, como «ES». */
+  compact?: boolean;
 }
-const { locale, paths, opens = 'down' } = Astro.props;
+const { locale, paths, compact } = Astro.props;
 const { language } = texts[locale];
-// En Configuración ya está el del pie: dos zonas de navegación iguales confunden a un lector de pantalla.
-const Wrapper = opens === 'up' ? 'nav' : 'div';
 ---
 
 {/* El <select> del navegador no deja dibujar su lista. Con <details> y enlaces funciona hasta sin JavaScript. */}
-<Wrapper aria-label={language} role={Wrapper === 'div' ? 'group' : undefined}>
-  <p class="label" aria-hidden="true">{language}</p>
-  <details class="picker" data-opens={opens}>
-    <summary aria-label={`${language}: ${localeNames[locale]}`}>
+<nav aria-label={language}>
+  {!compact && <p class="label" aria-hidden="true">{language}</p>}
+  <details class:list={['picker', { compact }]}>
+    <summary aria-label={`${language}: ${compact ? `${locale.toUpperCase()}, ` : ''}${localeNames[locale]}`}>
       <Languages aria-hidden="true" />
-      {localeNames[locale]}
+      {compact ? locale.toUpperCase() : localeNames[locale]}
       <ChevronDown aria-hidden="true" strokeWidth={3} />
     </summary>
     <ul>
@@ -36,7 +34,7 @@ const Wrapper = opens === 'up' ? 'nav' : 'div';
       ))}
     </ul>
   </details>
-</Wrapper>
+</nav>
 
 <script>
   for (const picker of document.querySelectorAll<HTMLDetailsElement>('.picker')) {
@@ -53,6 +51,7 @@ const Wrapper = opens === 'up' ? 'nav' : 'div';
     // Con teclado se comporta como un select: flechas para moverse y Escape para salir.
     picker.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && picker.open) {
+        event.preventDefault(); // si está en el menú lateral, que no se cierre también
         picker.open = false;
         summary.focus();
         return;

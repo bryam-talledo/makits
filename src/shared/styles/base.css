@@ -54,25 +54,49 @@ strong { font-weight: 700; }
 /* Cabecera y pie */
 .site-header { background: var(--banda); padding-block: 0.625rem; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.site-header a { flex: none; display: flex; align-items: center; min-height: var(--toque); color: inherit; }
-.site-header img { width: 7rem; height: auto; }
+.site-logo { flex: none; display: flex; align-items: center; min-height: var(--toque); }
+.site-logo img { width: 7rem; height: auto; }
 /* El logo tiene una versión de letras claras para el modo oscuro */
 .logo-dark, [data-theme='dark'] .logo-light { display: none; }
 [data-theme='dark'] .logo-dark { display: block; }
-/* La promesa solo sale si sobra sitio: está también en el pie */
-.site-header p { display: none; font-size: var(--letra-nota); font-weight: 700; }
-/* Navegación: en móvil, solo el icono de recientes, junto a los controles */
-.site-nav { display: flex; margin-left: auto; margin-right: -0.75rem; }
-.site-nav a { justify-content: center; font-weight: 700; text-decoration: none; }
-.nav-recents span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.site-header .nav-tools { display: none; }
-.nav-recents { width: var(--toque); border-radius: 50%; }
-.nav-recents[aria-current] { background: var(--fondo); }
-.nav-recents svg { flex: none; width: 1.625rem; height: 1.625rem; }
-/* El margen alinea el dibujo del engranaje, no su zona táctil, con el borde del contenido */
-.site-controls { display: flex; align-items: center; gap: 0.25rem; margin-right: -0.5rem; }
-.site-controls a { justify-content: center; width: var(--toque); border-radius: 50%; }
-.site-controls a svg { width: 1.625rem; height: 1.625rem; }
+/* En móvil, la barra es el logo y el botón del menú */
+.site-nav, .site-header .wrap > p, .site-controls { display: none; }
+.menu-open, .menu-close {
+  display: grid; place-items: center; width: var(--toque); height: var(--toque); padding: 0; border: 2.5px solid var(--tinta); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%;
+  background: var(--fondo); touch-action: manipulation;
+}
+:is(.menu-open, .menu-close) svg { width: 1.375rem; height: 1.375rem; }
+:is(.menu-open, .menu-close):active { background: var(--marca); color: var(--sobre-marca); }
+
+/* Menú lateral */
+.menu {
+  position: fixed; inset: 0 0 0 auto; width: min(20rem, 86vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0;
+  overflow-y: auto; overscroll-behavior: contain; border: 0; border-left: var(--trazo); background: var(--fondo); color: inherit;
+}
+.menu::backdrop { background: rgb(0 0 0 / 0.5); }
+html:has(.menu[open]) { overflow: hidden; }
+.menu-panel { min-height: 100%; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+.menu-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 0.625rem max(1rem, env(safe-area-inset-right)) 0.625rem 1.25rem;
+  background: var(--banda); border-bottom: var(--trazo); font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 800;
+}
+.menu-panel > nav { display: grid; gap: 0.25rem; padding: 0.75rem; }
+.menu-panel > nav a {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 0.875rem; border-radius: 1.125rem;
+  color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
+}
+.menu-panel > nav svg { width: 1.5rem; height: 1.5rem; }
+.menu-panel > nav :is([aria-current], a:active) { background: var(--marca); color: var(--sobre-marca); }
+.menu-options { display: grid; gap: 1.25rem; margin-inline: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--linea); }
+.menu-theme { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+.menu .picker { width: 100%; }
+/* Está al final del menú: su lista se abre hacia arriba para caber en pantallas bajas */
+.menu .picker ul { top: auto; bottom: calc(100% + 0.5rem); }
+.menu .label:has(+ .picker[open]) { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] { animation: menu 0.2s ease-out; }
+  @keyframes menu { from { translate: 100% 0; } }
+}
 
 /* Interruptor de claro y oscuro: el dedo tiene 44 px aunque el dibujo sea menor */
 .theme-switch { display: grid; place-items: center; min-height: var(--toque); padding: 0 0.25rem; border: 0; border-radius: 99rem; background: none; touch-action: manipulation; }
@@ -87,9 +111,11 @@ strong { font-weight: 700; }
 .site-footer { margin-top: 3.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); background: var(--banda); }
 .site-footer p { max-width: 58ch; }
 .site-footer p:first-child { font-weight: 700; }
-.site-options { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.25rem; }
-.github { display: inline-flex; align-items: center; gap: 0.5rem; }
-.github svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+/* El logo de GitHub, dibujado como los iconos de las tarjetas */
+a.github { color: inherit; gap: 0.75rem; margin-top: 1.25rem; padding-inline: 0.5rem 1.25rem; }
+.github-cat { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2.5px solid var(--tinta); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%; background: #ffdc8c; }
+.github-cat svg { width: 1.625rem; height: 1.625rem; fill: none; stroke: #000000; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.github-cat path:first-child { fill: #ffffff; }
 
 /* Botones */
 .button {
@@ -181,9 +207,12 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   position: absolute; z-index: 2; inset-inline: 0; max-height: 19rem; margin: 0; padding: 0.375rem; overflow-y: auto; overscroll-behavior: contain;
   border: var(--trazo); border-radius: var(--mano); background: var(--fondo); list-style: none; box-shadow: 4px 4px 0 var(--sombra);
 }
-.picker[data-opens='down'] ul { top: calc(100% + 0.625rem); }
-.picker[data-opens='up'] ul { bottom: calc(100% + 0.5rem); }
-.label:has(+ .picker[data-opens='up'][open]) { visibility: hidden; }
+.picker ul { top: calc(100% + 0.625rem); }
+/* En la barra: solo el código del idioma, y la lista alineada a la derecha */
+.compact { width: auto; }
+.compact summary { gap: 0.375rem; min-height: var(--toque); padding: 0 0.75rem; border-width: 2.5px; box-shadow: none; }
+.compact svg:last-child { width: 1rem; height: 1rem; }
+.compact ul { left: auto; width: 12rem; }
 .picker a {
   display: flex; align-items: center; min-height: var(--toque); padding: 0 0.875rem; border-radius: 1.125rem;
   color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
@@ -215,7 +244,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 }
 .tool-back svg { width: 1.375rem; height: 1.375rem; transition: transform 0.15s; }
 @media (hover: hover) {
-  :is(.site-controls, .site-nav) a:hover { background: var(--marca-suave); }
+  :is(.site-controls > a, .site-nav a, .menu-panel > nav a):not([aria-current]):hover { background: var(--marca-suave); color: var(--tinta); }
   .tool-back:hover svg { transform: translateX(-0.25rem); }
   .tool-back:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 }
@@ -236,16 +265,19 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 
 @media (width >= 46rem) {
   .site-header { padding-block: 0.75rem; }
-  .site-header img { width: 8.5rem; }
-  .site-nav { gap: 0.25rem; margin: 0 auto 0 0.5rem; }
-  .site-nav a, .site-header .nav-tools { display: flex; width: auto; padding-inline: 0.875rem; border-radius: 99rem; }
-  .site-nav [aria-current] { background: var(--fondo); }
-  .nav-recents svg { display: none; }
-  .nav-recents span { position: static; width: auto; height: auto; clip-path: none; }
+  .site-logo img { width: 8.5rem; }
+  .menu-open { display: none; }
+  .site-nav { display: flex; gap: 0.25rem; margin: 0 auto 0 0.5rem; }
+  .site-nav a { display: flex; align-items: center; min-height: var(--toque); padding-inline: 0.875rem; border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none; }
+  .site-controls { display: flex; align-items: center; gap: 0.5rem; margin-right: -0.5rem; }
+  .site-controls > a { display: grid; place-items: center; width: var(--toque); height: var(--toque); border-radius: 50%; color: inherit; }
+  .site-controls > a svg { width: 1.625rem; height: 1.625rem; }
+  :is(.site-nav, .site-controls) > [aria-current] { background: var(--fondo); }
   .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
   .tool { padding-top: 2rem; }
   .tool-summary { margin-bottom: 2rem; }
 }
-@media (width >= 64rem) {
-  .site-header p { display: block; }
+/* La promesa solo sale si sobra sitio: está también en el pie */
+@media (width >= 72rem) {
+  .site-header .wrap > p { display: block; font-size: var(--letra-nota); font-weight: 700; }
 }
