@@ -35,7 +35,9 @@ const showLanguage = current !== 'settings';
 
     {/* Con sitio, todo a la vista. Herramientas solo sale en el menú: en la portada ya está su botón, y en las demás, «Volver» */}
     <nav class="site-nav" aria-label={t.mainNav}>
-      <a href={t.recentsPath} aria-current={current === 'recents' ? 'page' : undefined}>{t.recents}</a>
+      <a href={t.recentsPath} aria-current={current === 'recents' ? 'page' : undefined}>
+        <History aria-hidden="true" strokeWidth={2.5} />{t.recents}
+      </a>
     </nav>
     <p>{t.privacy}</p>
     <div class="site-controls">
