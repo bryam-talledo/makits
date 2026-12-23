@@ -126,7 +126,7 @@ test('en inglés, los archivos descargados también van en inglés', async ({ pa
   await page.getByRole('button', { name: 'Download CSV' }).click();
   const csv = await event;
   expect(csv.suggestedFilename()).toBe('test-data.csv');
-  expect((await readFile(await csv.path(), 'utf8')).split('\r\n')[0]).toBe('\uFEFFfirst_name,last_name,email,phone,dni');
+  expect((await readFile(await csv.path(), 'utf8')).split('\r\n')[0]).toBe('\uFEFFfirst_name,last_name,email,phone,ssn');
 
   await page.goto('/en/');
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);

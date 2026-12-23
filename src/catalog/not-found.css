@@ -1,0 +1,6 @@
+.not-found { display: grid; justify-items: center; text-align: center; }
+.not-found img { width: 9rem; height: auto; margin-bottom: 1rem; }
+.not-found .tool-summary { max-width: 46ch; }
+@media (width >= 46rem) {
+  .not-found img { width: 13.75rem; }
+}

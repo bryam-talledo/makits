@@ -22,7 +22,7 @@ const convert: Record<View, (markdown: string) => string> = {
   text: toText,
 };
 
-export default function ConvertMarkdown({ locale }: { locale: Locale }) {
+export default function ConvertMarkdown({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   const t = texts[locale];
   const shared = sharedTexts[locale];
   const [text, setText] = useState('');
@@ -41,7 +41,8 @@ export default function ConvertMarkdown({ locale }: { locale: Locale }) {
 
   // Lo escrito antes de que React se active ya está en el campo: se recupera aquí.
   useEffect(() => {
-    if (textarea.current?.value) setText(textarea.current.value);
+    if (initialFile) void openFile(initialFile);
+    else if (textarea.current?.value) setText(textarea.current.value);
   }, []);
 
   // El aviso de copiado deja de ser cierto en cuanto cambia algo.

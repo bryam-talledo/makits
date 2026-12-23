@@ -49,6 +49,25 @@ test('elegir datos cambia las columnas sin cambiar las personas', async ({ page 
   expect(rows[0].nombres).toBe(before);
 });
 
+test('el país cambia las personas y el nombre de su documento, y se recuerda', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Brasil' }).check();
+  await expect(page.locator('.data-preview th').last()).toHaveText('CPF');
+  await expect(page.locator('.data-preview tbody tr').first().locator('td').last()).toHaveText(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/);
+  const file = await download(page, 'Descargar CSV');
+  expect(file.text.split('\r\n')[0]).toBe('\uFEFFnombres,apellidos,correo,celular,cpf');
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Brasil' })).toBeChecked();
+});
+
+test('sin haber elegido país, cada idioma empieza con el suyo', async ({ page }) => {
+  for (const [path, country] of [['/en/test-data/', 'United States'], ['/pt/dados-de-teste/', 'Brasil'], ['/de/testdaten/', 'Deutschland']] as const) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await expect(page.getByRole('radio', { name: country })).toBeChecked();
+  }
+});
+
 test('copia lo mismo que muestra', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);

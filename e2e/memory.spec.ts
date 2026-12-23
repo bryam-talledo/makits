@@ -39,6 +39,7 @@ test('funciona aunque el navegador bloquee el almacenamiento', async ({ page }) 
     Object.defineProperty(window, 'localStorage', { get: () => { throw new Error('bloqueado'); } }),
   );
   await page.goto('/generar-contrasenas/');
+  await page.getByLabel('Guardar historial en este navegador').check();
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(page.locator('.password-history li')).toHaveCount(1);
   await openMenu(page);
@@ -56,6 +57,7 @@ const savedToday = {
   'makits-color': '"#ff0000"',
   'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1}',
   'makits-password-history': '{"enabled":true,"items":[{"password":"clave-guardada","time":1766500000000}]}',
+  // Sin país: se guardó antes de poder elegirlo.
   'makits-test-data': '{"format":"json","selected":["nombres","ciudad"],"amount":"25","withTable":false}',
   'makits-transform-text': '{"format":"kebab","spaces":"all"}',
   'makits-photo-colors': '{"format":"HSL"}',
@@ -80,6 +82,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
+  await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();
   await expect(page.getByLabel('Ciudad')).toBeChecked();
   await expect(page.getByLabel('Correo')).not.toBeChecked();
   await page.goto('/transformar-texto/');

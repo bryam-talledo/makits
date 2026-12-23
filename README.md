@@ -14,12 +14,12 @@
 
 | Herramienta | Qué hace |
 | --- | --- |
-| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
+| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. También abre archivos `.txt` y `.md`. |
 | **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
 | **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. El resultado se copia o se descarga. |
 | **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
-| **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o un script SQL. |
-| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. |
+| **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento y el teléfono de cada uno, para probar tus programas, en CSV, JSON o un script SQL. |
+| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
 | **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
@@ -139,6 +139,7 @@ src/
 └── pages/                       solo rutas: un archivo por página, que Astro crea en cada idioma
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 public/_headers                  cabeceras de seguridad para Netlify
+public/_redirects                página 404 de cada idioma, también para Netlify
 ```
 
 Una herramienta no importa código de otra, y `shared/` no importa herramientas. Así puedes cambiar o
@@ -184,7 +185,7 @@ retroceder. Quien nunca eligió y llega a la portada la ve en el primer idioma d
 inglés; los demás enlaces abren en el idioma de su dirección.
 
 Para sumar un idioma, agrégalo en `src/shared/i18n.ts` y completa lo que señale `npm run check`. Sus
-páginas y su opción en el selector salen solas.
+páginas y su opción en el selector salen solas. Falta a mano su línea en `public/_redirects`, para la página 404.
 
 ### Cambiar los colores
 

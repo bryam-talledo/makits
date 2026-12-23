@@ -1,4 +1,5 @@
 import { withoutAccents } from '../../shared/plain-text';
+import { countryData, type Country } from './countries';
 
 export interface Person {
   id: number;
@@ -6,6 +7,7 @@ export interface Person {
   apellidos: string;
   correo: string;
   celular: string;
+  /** El documento de identidad de su país. Se llama así porque con ese nombre se guardan los datos elegidos. */
   dni: string;
   fecha_nacimiento: string;
   ciudad: string;
@@ -27,20 +29,6 @@ export interface Column {
   name: string;
 }
 
-/** Dos listas para que un segundo nombre combine con el primero. */
-const FIRST_NAMES = [
-  'Alejandra Beatriz Camila Carmen Claudia Diana Elena Fernanda Fiorella Gloria Inés Jimena Julia Karina Lucía María Micaela Milagros Paola Renata Rocío Rosa Sofía Teresa Valeria Ximena',
-  'Andrés Ángel Bruno Carlos César Daniel Diego Emilio Gabriel Gonzalo Iván Joaquín Jorge José Luis Marco Mateo Nicolás Óscar Pedro Raúl Ricardo Santiago Víctor',
-].map((names) => names.split(' '));
-
-const LAST_NAMES =
-  'Aguilar Alvarado Apaza Benavides Cáceres Calderón Campos Cárdenas Castillo Castro Chávez Choque Condori Córdova Cruz Díaz Espinoza Fernández Flores García Gonzales Guerrero Gutiérrez Herrera Huamán Lazo León López Mamani Medina Mendoza Morales Muñoz Núñez Ortiz Paredes Peña Pérez Quispe Ramírez Ramos Rivera Rojas Romero Ruiz Salazar Sánchez Silva Soto Torres Valdivia Vargas Vásquez Vega Yupanqui Zapata'.split(' ');
-
-const CITIES = [
-  'Arequipa', 'Ayacucho', 'Cajamarca', 'Chiclayo', 'Chimbote', 'Cusco', 'Huancayo', 'Huánuco', 'Huaraz', 'Ica',
-  'Iquitos', 'Juliaca', 'Lima', 'Moquegua', 'Piura', 'Pucallpa', 'Puno', 'Tacna', 'Tarapoto', 'Trujillo', 'Tumbes',
-];
-
 /**
  * Generador con semilla (mulberry32). Math.random no se puede repetir; este da
  * siempre la misma serie para la misma semilla. Gracias a eso, pedir más filas
@@ -57,14 +45,17 @@ export function createRandom(seed: number): () => number {
   };
 }
 
-const plain = (text: string) => withoutAccents(text).toLowerCase();
+/** Solo letras: sirve para el correo aunque el apellido lleve tildes. */
+const plain = (text: string) => withoutAccents(text).toLowerCase().replace(/[^a-z]/g, '');
 
-export function generatePeople(count: number, seed: number): Person[] {
-  const random = createRandom(seed);
-  const integer = (min: number, max: number) => min + Math.floor(random() * (max - min + 1));
+export function generatePeople(count: number, seed: number, country: Country): Person[] {
+  const { firstNames, lastNames, surnames, cities, phone, documentNumber } = countryData[country];
+  const next = createRandom(seed);
+  const integer = (min: number, max: number) => min + Math.floor(next() * (max - min + 1));
   const pick = <T>(list: readonly T[]): T => list[integer(0, list.length - 1)]!;
+  const random = { integer, pick };
 
-  /** Correo, celular y DNI suelen ser únicos en una base de datos: aquí también. */
+  /** Correo, celular y documento suelen ser únicos en una base de datos: aquí también. */
   const used = new Set<string>();
   const unique = (create: () => string) => {
     let value = create();
@@ -74,22 +65,25 @@ export function generatePeople(count: number, seed: number): Person[] {
   };
 
   return Array.from({ length: count }, (_, index) => {
-    const names = pick(FIRST_NAMES);
-    const first = pick(names);
-    const second = random() < 0.4 ? pick(names) : first;
-    const lastName = pick(LAST_NAMES);
-    const user = `${plain(first)}.${plain(lastName)}`;
+    const female = next() < 0.5;
+    const names = firstNames[female ? 0 : 1];
+    const firstName = pick(names);
+    const second = next() < 0.4 ? pick(names) : firstName;
+    const own = Array.from({ length: surnames }, () => pick(lastNames));
+    const birthDate = new Date(Date.UTC(integer(1955, 2004), 0, integer(1, 365))).toISOString().slice(0, 10);
+    const city = pick(cities);
+    const user = `${plain(firstName)}.${plain(own[0]!)}`;
     let attempt = 0;
     return {
       id: index + 1,
-      nombres: second === first ? first : `${first} ${second}`,
-      apellidos: `${lastName} ${pick(LAST_NAMES)}`,
+      nombres: second === firstName ? firstName : `${firstName} ${second}`,
+      apellidos: own.join(' '),
       // example.com está reservado para ejemplos (RFC 2606): nadie recibe esos correos.
       correo: unique(() => `${user}${attempt++ || ''}@example.com`),
-      celular: unique(() => `9${String(integer(0, 99_999_999)).padStart(8, '0')}`),
-      dni: unique(() => String(integer(1_000_000, 79_999_999)).padStart(8, '0')),
-      fecha_nacimiento: new Date(Date.UTC(integer(1955, 2004), 0, integer(1, 365))).toISOString().slice(0, 10),
-      ciudad: pick(CITIES),
+      celular: unique(() => phone(random)),
+      dni: unique(() => documentNumber(random, { female, firstName, lastNames: own, birthDate, city })),
+      fecha_nacimiento: birthDate,
+      ciudad: city,
     };
   });
 }
@@ -102,21 +96,23 @@ const csvCell = (value: string | number) => {
 const sqlValue = (value: string | number) =>
   typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 
-const SQL_TYPES: Record<FieldKey, string> = {
+const sqlTypes = (country: Country): Record<FieldKey, string> => ({
   id: 'INTEGER PRIMARY KEY',
   nombres: 'VARCHAR(60)',
   apellidos: 'VARCHAR(60)',
   correo: 'VARCHAR(100)',
-  celular: 'VARCHAR(9)',
-  // Texto, no número: un DNI puede empezar por cero.
-  dni: 'CHAR(8)',
+  // Texto, no número: un celular o un documento puede empezar por cero.
+  celular: `VARCHAR(${countryData[country].phoneLength})`,
+  dni: `CHAR(${countryData[country].document.length})`,
   fecha_nacimiento: 'DATE',
   ciudad: 'VARCHAR(40)',
-};
+});
 
 /** Con esto el script funciona solo, sin preparar antes la base de datos. */
-export const createTable = (columns: Column[], table: string) =>
-  `CREATE TABLE ${table} (\n${columns.map(({ key, name }) => `  ${name} ${SQL_TYPES[key]}`).join(',\n')}\n);`;
+export function createTable(columns: Column[], table: string, country: Country): string {
+  const types = sqlTypes(country);
+  return `CREATE TABLE ${table} (\n${columns.map(({ key, name }) => `  ${name} ${types[key]}`).join(',\n')}\n);`;
+}
 
 export function formatPeople(people: Person[], columns: Column[], format: Format, table: string): string {
   const names = columns.map(({ name }) => name);

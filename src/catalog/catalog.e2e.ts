@@ -100,6 +100,28 @@ test('desde la portada, abrir un .txt lleva al contador', async ({ page }) => {
   await expect(page.locator('.counter-main dd')).toHaveText('2');
 });
 
+test('desde la portada, con un .md se elige entre convertirlo y contar sus palabras', async ({ page }) => {
+  const file = { name: 'apuntes.md', mimeType: '', buffer: Buffer.from('# Hola Perú') };
+  await page.goto('/');
+  await page.setInputFiles(picker, file);
+  await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tu texto?' })).toBeFocused();
+  await expect(page.locator('.catalog strong')).toHaveText(['Convertir Markdown', 'Contar palabras']);
+  await page.getByRole('button', { name: 'Convertir Markdown' }).click();
+  await expect(page.getByRole('heading', { name: 'Hola Perú' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+  await page.setInputFiles(picker, file);
+  await page.getByRole('button', { name: 'Contar palabras' }).click();
+  await expect(page.locator('.counter-main dd')).toHaveText('2');
+});
+
+test('desde la portada, abrir una foto muestra sus colores', async ({ page }) => {
+  await page.goto('/');
+  await page.setInputFiles(picker, 'public/favicon.png');
+  await expect(page.getByRole('heading', { name: 'Colores de una foto' })).toBeFocused();
+  await expect(page.locator('.photo-code').first()).toBeVisible();
+});
+
 test('desde una herramienta se vuelve al listado', async ({ page }) => {
   await page.goto('/contar-palabras/');
   await page.getByRole('link', { name: 'Volver a las herramientas' }).click();
@@ -125,10 +147,11 @@ test('la portada explica qué archivos no puede abrir', async ({ page }) => {
   await page.goto('/');
   const text = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from('hola') });
   const photo = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('x') };
-  for (const files of [[photo], [text('a.txt'), text('b.txt')], [await pdf('a.pdf', [100]), text('a.txt')]]) {
+  const zip = { name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('x') };
+  for (const files of [[zip], [photo, photo], [text('a.txt'), text('b.txt')], [await pdf('a.pdf', [100]), text('a.txt')]]) {
     await page.reload({ waitUntil: 'networkidle' });
     await page.setInputFiles(picker, files);
-    await expect(page.getByRole('alert')).toHaveText('Por ahora puedes abrir uno o varios PDF, o un solo archivo de texto (.txt o .md).');
+    await expect(page.getByRole('alert')).toHaveText('Por ahora puedes abrir uno o varios PDF, una sola foto o un solo archivo de texto (.txt o .md).');
   }
 });
 

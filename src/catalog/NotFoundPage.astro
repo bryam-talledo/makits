@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import maki from '../assets/maki.png';
+import { localize, type Locale } from '../shared/i18n';
+import Base from '../shared/layouts/Base.astro';
+import { texts as sharedTexts } from '../shared/texts';
+import { texts } from './texts';
+import './not-found.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { notFound, notFoundHelp, action } = texts[locale];
+const { home, toolsAnchor } = sharedTexts[locale];
+---
+
+<Base
+  locale={locale}
+  paths={localize((item) => sharedTexts[item].notFoundPath)}
+  title={`${notFound} | Makits`}
+  description={notFoundHelp}
+  hidden
+>
+  <div class="wrap tool not-found">
+    <Image src={maki} alt="" width={440} loading="eager" />
+    <h1>{notFound}</h1>
+    <p class="tool-summary">{notFoundHelp}</p>
+    <a class="button button-primary" href={`${home}#${toolsAnchor}`}>{action}</a>
+  </div>
+</Base>

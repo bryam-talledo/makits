@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import FilePicker from '../shared/FilePicker';
-import { isPdf, isPlainText } from '../shared/files';
+import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
 import { texts as sharedTexts } from '../shared/texts';
 import { categories, type Category } from '../shared/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
+import { photoColors } from '../tools/photo-colors/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
 import OpenedFiles, { type Opened } from './OpenedFiles';
@@ -85,7 +86,9 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     if (!files.length) return;
     setError('');
     if (files.every(isPdf)) setOpened({ files, tool: files.length > 1 ? mergePdf : undefined });
+    else if (files.length === 1 && isMarkdown(files[0]!)) setOpened({ files });
     else if (files.length === 1 && isPlainText(files[0]!)) setOpened({ files, tool: wordCounter });
+    else if (files.length === 1 && isImage(files[0]!)) setOpened({ files, tool: photoColors });
     else {
       setError(t.cannotOpen);
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });
@@ -208,7 +211,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
             </div>
             <button type="button" className="button" onClick={() => picker.current?.click()}>{t.openFile}</button>
           </div>
-          <FilePicker ref={picker} accept=".pdf,.txt,.md,application/pdf,text/plain" multiple onFiles={open} />
+          <FilePicker ref={picker} accept=".pdf,.txt,.md,.markdown,.heic,.heif,application/pdf,text/plain,text/markdown,image/*" multiple onFiles={open} />
         </section>
       </div>
     </>

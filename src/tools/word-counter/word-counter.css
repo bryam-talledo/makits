@@ -17,10 +17,16 @@
 }
 .counter.is-dragging textarea { background: var(--marca-suave); }
 .counter .actions { margin-top: 0.75rem; }
+/* Va al final: aparece y crece al escribir, y así no empuja nada */
+.counter-repeated { order: 3; flex: 1 0 100%; margin-top: 2rem; }
+.counter-repeated ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); column-gap: 2rem; margin-top: 0.75rem; }
+.counter-repeated li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--linea); }
+.counter-repeated span { min-width: 0; overflow-wrap: anywhere; }
 @container (width >= 42rem) {
   .counter { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: clamp(1.5rem, 5vw, 4rem); }
   .counter-editor { order: 0; margin: 0; }
   .counter textarea { min-height: 22rem; max-height: none; padding: 1.125rem 1.25rem; field-sizing: fixed; }
   .counter-stats { display: block; }
+  .counter-repeated { grid-column: 1 / -1; }
   .counter-stats .counter-main { position: static; display: block; margin: 0; padding: 0 0 0.625rem; }
 }

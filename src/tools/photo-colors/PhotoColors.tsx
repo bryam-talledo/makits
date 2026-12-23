@@ -27,7 +27,7 @@ const DEFAULTS: { format: Format } = { format: 'HEX' };
 /** Los porcentajes muy pequeños no se redondean a cero. */
 const share = (locale: Locale, value: number) => (value < 0.01 ? `< ${formatPercent(locale, 0.01)}` : formatPercent(locale, value));
 
-export default function PhotoColors({ locale }: { locale: Locale }) {
+export default function PhotoColors({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   const t = texts[locale];
   const shared = sharedTexts[locale];
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -43,6 +43,10 @@ export default function PhotoColors({ locale }: { locale: Locale }) {
   const frame = useRef<HTMLDivElement>(null);
   /** Si se elige otra foto mientras una se abre, gana la última. */
   const latest = useRef(0);
+
+  useEffect(() => {
+    if (initialFile) void open([initialFile]);
+  }, []);
 
   // El lienzo ya está dibujado: se pone en la página tal cual, sin copiarlo.
   useEffect(() => {
