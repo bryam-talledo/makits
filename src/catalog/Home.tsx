@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { dragHasFiles, isPdf, isPlainText } from '../shared/files';
-import { plural } from '../shared/format';
+import type { Locale } from '../shared/i18n';
+import { texts as sharedTexts } from '../shared/texts';
 import { categories, type Category } from '../shared/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
+import { texts } from './texts';
 import { searchTools } from './tools';
 import './catalog.css';
 
@@ -11,15 +13,15 @@ import './catalog.css';
 const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
-const slug = (category: Category) => category.toLowerCase();
-
 type Opened = { tool: 'merge-pdf'; files: File[] } | { tool: 'word-counter'; file: File };
 
 /**
  * Los archivos elegidos viven en la memoria de esta página y se perderían al
  * navegar a otra. Por eso la herramienta se abre aquí mismo.
  */
-export default function Home({ mascot }: { mascot: string }) {
+export default function Home({ mascot, locale }: { mascot: string; locale: Locale }) {
+  const t = texts[locale];
+  const slug = (category: Category) => t.categories[category].toLowerCase();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Category | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -29,12 +31,12 @@ export default function Home({ mascot }: { mascot: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const filters = useRef<HTMLDivElement>(null);
-  const matches = searchTools(query);
+  const matches = searchTools(query, locale);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
 
   // El filtro vive en la dirección (?tipo=pdf): se conserva al volver atrás y se puede compartir.
   useEffect(() => {
-    const type = new URLSearchParams(location.search).get('tipo');
+    const type = new URLSearchParams(location.search).get(t.filterParam);
     setFilter(categories.find((category) => slug(category) === type) ?? null);
   }, []);
 
@@ -48,8 +50,8 @@ export default function Home({ mascot }: { mascot: string }) {
   function choose(category: Category | null) {
     setFilter(category);
     const url = new URL(location.href);
-    if (category) url.searchParams.set('tipo', slug(category));
-    else url.searchParams.delete('tipo');
+    if (category) url.searchParams.set(t.filterParam, slug(category));
+    else url.searchParams.delete(t.filterParam);
     history.replaceState(history.state, '', url);
   }
 
@@ -65,7 +67,7 @@ export default function Home({ mascot }: { mascot: string }) {
     if (files.every(isPdf)) setOpened({ tool: 'merge-pdf', files });
     else if (files.length === 1 && isPlainText(files[0]!)) setOpened({ tool: 'word-counter', file: files[0]! });
     else {
-      setError('Por ahora puedes abrir uno o varios PDF, o un solo archivo de texto (.txt o .md).');
+      setError(t.cannotOpen);
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });
     }
   }
@@ -101,19 +103,19 @@ export default function Home({ mascot }: { mascot: string }) {
   }, [opened]);
 
   if (opened) {
-    const tool = opened.tool === 'merge-pdf' ? mergePdf : wordCounter;
+    const tool = (opened.tool === 'merge-pdf' ? mergePdf : wordCounter)[locale];
     return (
       <div className="wrap tool">
         <button type="button" className="link tool-back" onClick={() => setOpened(null)}>
-          Volver a las herramientas
+          {sharedTexts[locale].back}
         </button>
         <h1 ref={heading} tabIndex={-1}>{tool.name}</h1>
         <p className="tool-summary">{tool.summary}</p>
-        <Suspense fallback={<p className="notice">Abriendo la herramienta</p>}>
+        <Suspense fallback={<p className="notice">{t.opening}</p>}>
           {opened.tool === 'merge-pdf' ? (
-            <MergePdf initialFiles={opened.files} />
+            <MergePdf locale={locale} initialFiles={opened.files} />
           ) : (
-            <WordCounter initialFile={opened.file} />
+            <WordCounter locale={locale} initialFile={opened.file} />
           )}
         </Suspense>
       </div>
@@ -122,36 +124,36 @@ export default function Home({ mascot }: { mascot: string }) {
 
   return (
     <>
-      {dragging && <div className="drop-overlay" aria-hidden="true">Suelta el archivo para abrirlo</div>}
+      {dragging && <div className="drop-overlay" aria-hidden="true">{t.drop}</div>}
 
       <section className="hero">
         <div className="wrap hero-inner">
           <div className="hero-text">
-            <h1>¿Qué necesitas hacer hoy?</h1>
-            <p className="hero-intro">Herramientas sencillas para el día a día, directo en tu navegador.</p>
-            <a className="button button-primary hero-action" href="#herramientas">Ver herramientas</a>
+            <h1>{t.heading}</h1>
+            <p className="hero-intro">{t.intro}</p>
+            <a className="button button-primary hero-action" href={`#${sharedTexts[locale].toolsAnchor}`}>{t.action}</a>
           </div>
           <img src={mascot} alt="" width="340" height="340" />
         </div>
       </section>
 
-      <section className="wrap tools" id="herramientas" aria-labelledby="tools-title">
-        <h2 id="tools-title">Herramientas</h2>
+      <section className="wrap tools" id={sharedTexts[locale].toolsAnchor} aria-labelledby="tools-title">
+        <h2 id="tools-title">{t.tools}</h2>
 
         <div className="tools-bar">
-          <div className="filters" ref={filters} role="group" aria-label="Filtrar por tipo">
+          <div className="filters" ref={filters} role="group" aria-label={t.filterLabel}>
             {[null, ...categories].map((category) => {
               const count = category
                 ? matches.filter((tool) => tool.category === category).length
                 : matches.length;
               return (
                 <button
-                  key={category ?? 'todas'}
+                  key={category ?? 'all'}
                   type="button"
                   aria-pressed={filter === category}
                   onClick={() => choose(category)}
                 >
-                  {category ?? 'Todas'} <span>{count}</span>
+                  {category ? t.categories[category] : t.all} <span>{count}</span>
                 </button>
               );
             })}
@@ -159,17 +161,17 @@ export default function Home({ mascot }: { mascot: string }) {
           <input
             ref={search}
             type="search"
-            aria-label="Buscar herramientas"
-            placeholder="Buscar"
+            aria-label={t.searchLabel}
+            placeholder={t.search}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && query.trim() && results[0]) location.assign(results[0].path);
+              if (event.key === 'Enter' && query.trim() && results[0]) location.assign(results[0][locale].path);
             }}
           />
         </div>
 
-        <p className="visually-hidden" role="status">{plural(results.length, 'herramienta', 'herramientas')}</p>
+        <p className="visually-hidden" role="status">{t.count(results.length)}</p>
 
         <dl className="catalog">
           {categories.map((category) => {
@@ -177,12 +179,12 @@ export default function Home({ mascot }: { mascot: string }) {
             if (!group.length) return null;
             return (
               <div key={category}>
-                <dt>{category}</dt>
+                <dt>{t.categories[category]}</dt>
                 {group.map((tool) => (
-                  <dd key={tool.path}>
-                    <a href={tool.path}>
-                      <strong>{tool.name}</strong>
-                      <span>{tool.summary}</span>
+                  <dd key={tool[locale].path}>
+                    <a href={tool[locale].path}>
+                      <strong>{tool[locale].name}</strong>
+                      <span>{tool[locale].summary}</span>
                     </a>
                   </dd>
                 ))}
@@ -193,19 +195,17 @@ export default function Home({ mascot }: { mascot: string }) {
 
         {results.length === 0 && (
           <div className="tools-empty">
-            <p>
-              No encontramos «{query.trim()}»{filter ? ` en ${filter}` : ''}.
-            </p>
-            <button type="button" className="button" onClick={showAll}>Ver todas las herramientas</button>
+            <p>{t.noResults(query.trim(), filter ? t.categories[filter] : undefined)}</p>
+            <button type="button" className="button" onClick={showAll}>{t.showAll}</button>
           </div>
         )}
 
         <p className="tools-open" id="abrir-archivo">
-          ¿Ya tienes un archivo?{' '}
+          {t.haveFile}{' '}
           <button type="button" className="link" onClick={() => picker.current?.click()}>
-            Ábrelo
+            {t.openFile}
           </button>{' '}
-          y te llevamos a su herramienta.
+          {t.openFileEnd}
         </p>
         {error && <p className="notice-error" role="alert">{error}</p>}
         <input

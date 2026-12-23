@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '../../shared/files';
-import { formatNumber, plural } from '../../shared/format';
-import { fields, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import type { Locale } from '../../shared/i18n';
+import { fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import { texts } from './texts';
 import './test-data.css';
 
 const PREVIEW_ROWS = 10;
@@ -15,7 +16,8 @@ const FORMATS: Record<Format, { label: string; type: string }> = {
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
-export default function TestData() {
+export default function TestData({ locale }: { locale: Locale }) {
+  const t = texts[locale];
   const [seed, setSeed] = useState(1);
   const [amount, setAmount] = useState('10');
   const [selected, setSelected] = useState<FieldKey[]>(DEFAULT_FIELDS);
@@ -35,8 +37,8 @@ export default function TestData() {
   const ready = validCount && selected.length > 0;
 
   const people = useMemo(() => (validCount ? generatePeople(count, seed) : []), [count, seed, validCount]);
-  const columns = fields.filter((field) => selected.includes(field.key));
-  const keys = columns.map((field) => field.key);
+  const keys = fieldKeys.filter((key) => selected.includes(key));
+  const columns = keys.map((key) => ({ key, name: t.fields[key].column }));
   const preview = people.slice(0, PREVIEW_ROWS);
 
   // En una pantalla angosta no se nota que hay más columnas: se avisa solo si no caben.
@@ -52,7 +54,7 @@ export default function TestData() {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(formatPeople(people, keys, format));
+      await navigator.clipboard.writeText(formatPeople(people, columns, format, t.table));
       setCopied('yes');
     } catch {
       setCopied('failed');
@@ -62,17 +64,17 @@ export default function TestData() {
   function download() {
     // Excel necesita esta marca al inicio para mostrar bien las tildes de un CSV.
     const mark = format === 'csv' ? '\uFEFF' : '';
-    const blob = new Blob([mark + formatPeople(people, keys, format)], { type: FORMATS[format].type });
-    downloadBlob(blob, `datos-de-prueba.${format}`);
+    const blob = new Blob([mark + formatPeople(people, columns, format, t.table)], { type: FORMATS[format].type });
+    downloadBlob(blob, `${t.fileName}.${format}`);
   }
 
   return (
     <div className="data">
       <div className="data-options">
         <fieldset>
-          <legend>Datos</legend>
+          <legend>{t.data}</legend>
           <div className="choices">
-            {fields.map(({ key, label }) => (
+            {fieldKeys.map((key) => (
               <label key={key}>
                 <input
                   type="checkbox"
@@ -83,14 +85,14 @@ export default function TestData() {
                     )
                   }
                 />
-                {label}
+                {t.fields[key].label}
               </label>
             ))}
           </div>
         </fieldset>
 
         <div>
-          <label className="label" htmlFor="data-amount">Cantidad de personas</label>
+          <label className="label" htmlFor="data-amount">{t.amount}</label>
           <input
             id="data-amount"
             className="field"
@@ -104,12 +106,12 @@ export default function TestData() {
             onChange={(event) => setAmount(event.target.value)}
           />
           <p id="data-amount-help" className={validCount ? 'data-help' : 'notice-error'}>
-            {validCount ? 'Máximo' : 'Escribe un número entero de 1 a'} {formatNumber(MAX_ROWS)}
+            {validCount ? t.maximum(MAX_ROWS) : t.invalidAmount(MAX_ROWS)}
           </p>
         </div>
 
         <fieldset>
-          <legend>Formato</legend>
+          <legend>{t.format}</legend>
           <div className="choices">
             {(Object.keys(FORMATS) as Format[]).map((key) => (
               <label key={key}>
@@ -124,15 +126,15 @@ export default function TestData() {
       <div className="action-bar">
         <div className="actions">
           <button type="button" className="button button-primary" disabled={!ready} onClick={download}>
-            Descargar {FORMATS[format].label}
+            {t.download(FORMATS[format].label)}
           </button>
           <button type="button" className="button" disabled={!ready} onClick={copy}>
-            {copied === 'yes' ? 'Copiado' : 'Copiar'}
+            {copied === 'yes' ? t.copied : t.copy}
           </button>
         </div>
-        <p className="visually-hidden" role="status">{copied === 'yes' ? 'Datos copiados' : ''}</p>
+        <p className="visually-hidden" role="status">{copied === 'yes' ? t.copiedStatus : ''}</p>
         {copied === 'failed' && (
-          <p className="notice notice-error" role="alert">El navegador no permitió copiar. Usa el botón de descarga.</p>
+          <p className="notice notice-error" role="alert">{t.copyFailed}</p>
         )}
       </div>
 
@@ -140,15 +142,15 @@ export default function TestData() {
         {ready ? (
           <>
             <div className="data-head">
-              <h2>Vista previa</h2>
-              <button type="button" className="link" onClick={() => setSeed(newSeed())}>Generar otros</button>
+              <h2>{t.preview}</h2>
+              <button type="button" className="link" onClick={() => setSeed(newSeed())}>{t.regenerate}</button>
             </div>
-            {hidden && <p className="data-help">Desliza hacia el lado para ver todo.</p>}
-            <div className="data-preview" ref={box} role="region" aria-label="Vista previa" tabIndex={0}>
+            {hidden && <p className="data-help">{t.swipe}</p>}
+            <div className="data-preview" ref={box} role="region" aria-label={t.preview} tabIndex={0}>
               {format === 'csv' ? (
                 <table>
                   <thead>
-                    <tr>{columns.map(({ key, label }) => <th key={key} scope="col">{label}</th>)}</tr>
+                    <tr>{keys.map((key) => <th key={key} scope="col">{t.fields[key].label}</th>)}</tr>
                   </thead>
                   <tbody>
                     {preview.map((person) => (
@@ -157,25 +159,20 @@ export default function TestData() {
                   </tbody>
                 </table>
               ) : (
-                <pre>{formatPeople(preview, keys, format)}</pre>
+                <pre>{formatPeople(preview, columns, format, t.table)}</pre>
               )}
             </div>
             <p className="data-help">
-              {count > PREVIEW_ROWS
-                ? `Ves ${PREVIEW_ROWS} de ${formatNumber(count)}. Al copiar o descargar van todas.`
-                : `${plural(count, 'persona', 'personas')} en total.`}
+              {count > PREVIEW_ROWS ? t.partial(PREVIEW_ROWS, count) : t.total(count)}
             </p>
           </>
         ) : (
           <p className="notice">
-            {selected.length === 0 ? 'Elige al menos un dato para ver el resultado.' : 'Corrige la cantidad para ver el resultado.'}
+            {selected.length === 0 ? t.chooseData : t.fixAmount}
           </p>
         )}
 
-        <p className="data-note">
-          Son personas inventadas. Los correos no existen, pero un celular o un DNI puede coincidir por azar con uno
-          real: no llames ni envíes mensajes a esos números.
-        </p>
+        <p className="data-note">{t.note}</p>
       </div>
     </div>
   );

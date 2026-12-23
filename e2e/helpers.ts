@@ -2,6 +2,14 @@ import { readFile } from 'node:fs/promises';
 import type { Download } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 
+/** Cada página en español y en inglés. */
+export const pages = [
+  ['/', '/en/'],
+  ['/unir-pdf/', '/en/merge-pdf/'],
+  ['/contar-palabras/', '/en/word-counter/'],
+  ['/datos-de-prueba/', '/en/test-data/'],
+] as const;
+
 /** El ancho de cada página sirve de etiqueta para comprobar el orden. */
 export async function pdf(name: string, widths: number[], userPassword?: string) {
   const document = await PDFDocument.create();

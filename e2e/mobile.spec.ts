@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pdf } from './helpers';
+import { pages, pdf } from './helpers';
 
 test.beforeEach(({ isMobile }) => test.skip(!isMobile, 'solo aplica a pantallas táctiles'));
 
@@ -25,9 +25,9 @@ for (const width of [320, 390]) {
 
   test(`a ${width} px todo lo que se toca mide al menos 44 px de alto`, async ({ page }) => {
     await page.setViewportSize({ width, height: 640 });
-    for (const path of ['/', '/unir-pdf/', '/contar-palabras/', '/datos-de-prueba/']) {
+    for (const path of pages.flat()) {
       await page.goto(path);
-      if (path === '/unir-pdf/') await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
+      if (/(unir|merge)-pdf/.test(path)) await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
       const small = await page.evaluate(() =>
         [...document.querySelectorAll('a, button, textarea, input[type=number], input[type=search], label:has(input)')]
           .filter((element) => element.getBoundingClientRect().height < 44)
@@ -39,9 +39,9 @@ for (const width of [320, 390]) {
 }
 
 test('ninguna página se desborda a lo ancho', async ({ page }) => {
-  for (const path of ['/', '/unir-pdf/', '/contar-palabras/', '/datos-de-prueba/']) {
+  for (const path of pages.flat()) {
     await page.goto(path);
-    if (path === '/unir-pdf/') {
+    if (/(unir|merge)-pdf/.test(path)) {
       await page.setInputFiles('input[type=file]', [await pdf(`${'nombre-larguisimo'.repeat(8)}.pdf`, [100]), await pdf('b.pdf', [1])]);
       await expect(page.locator('.merge-list li')).toHaveCount(2);
     }

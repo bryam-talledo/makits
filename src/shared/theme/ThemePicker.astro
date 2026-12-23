@@ -1,0 +1,32 @@
+---
+import type { Locale } from '../i18n';
+import { texts } from '../texts';
+
+interface Props {
+  locale: Locale;
+}
+const t = texts[Astro.props.locale];
+const options = ['system', 'light', 'dark'] as const;
+---
+
+<fieldset id="theme-picker">
+  <legend>{t.appearance}</legend>
+  <div class="choices">
+    {options.map((value) => (
+      <label><input type="radio" name="theme" value={value} autocomplete="off" />{t[value]}</label>
+    ))}
+  </div>
+</fieldset>
+
+<script>
+  const picker = document.getElementById('theme-picker')!;
+  const sync = () => {
+    const choice = document.documentElement.dataset.themeChoice;
+    picker.querySelector<HTMLInputElement>(`[value="${choice}"]`)!.checked = true;
+  };
+  picker.addEventListener('change', (event) => {
+    document.dispatchEvent(new CustomEvent('theme-chosen', { detail: (event.target as HTMLInputElement).value }));
+  });
+  document.addEventListener('theme-applied', sync);
+  sync();
+</script>

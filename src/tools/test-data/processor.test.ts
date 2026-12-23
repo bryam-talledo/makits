@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { fields, formatPeople, generatePeople, MAX_ROWS, type Person } from './processor';
+import { fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Person } from './processor';
 
-const keys = fields.map((field) => field.key);
+const columns = (keys: FieldKey[]) => keys.map((key) => ({ key, name: key }));
 
 describe('generatePeople', () => {
   const people = generatePeople(MAX_ROWS, 7);
@@ -44,17 +44,23 @@ describe('formatPeople', () => {
   };
 
   it('CSV: escapa comillas y comas', () => {
-    expect(formatPeople([person], ['nombres', 'apellidos', 'dni'], 'csv')).toBe(
+    expect(formatPeople([person], columns(['nombres', 'apellidos', 'dni']), 'csv', 'personas')).toBe(
       'nombres,apellidos,dni\r\n"Ana ""Anita""","O\'Brien, Díaz",01234567',
     );
   });
 
   it('JSON: se puede volver a leer y conserva el cero inicial del DNI', () => {
-    expect(JSON.parse(formatPeople([person], keys, 'json'))).toEqual([person]);
+    expect(JSON.parse(formatPeople([person], columns(fieldKeys), 'json', 'personas'))).toEqual([person]);
+  });
+
+  it('usa los nombres de columna y de tabla que recibe', () => {
+    expect(formatPeople([person], [{ key: 'ciudad', name: 'city' }], 'sql', 'people')).toBe(
+      "INSERT INTO people (city) VALUES\n  ('Ica');",
+    );
   });
 
   it('SQL: escapa apóstrofos y no pone comillas a los números', () => {
-    expect(formatPeople([person], ['id', 'apellidos'], 'sql')).toBe(
+    expect(formatPeople([person], columns(['id', 'apellidos']), 'sql', 'personas')).toBe(
       "INSERT INTO personas (id, apellidos) VALUES\n  (1, 'O''Brien, Díaz');",
     );
   });

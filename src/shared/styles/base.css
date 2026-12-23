@@ -19,8 +19,8 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--blanco);
-  color: var(--negro);
+  background: var(--fondo);
+  color: var(--tinta);
   font: 400 var(--letra-texto)/1.5 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
 }
 main { flex: 1; }
@@ -33,7 +33,7 @@ h1 { font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; text-wrap: ba
 h1:focus { outline: none; }
 h2 { margin: 0; font-size: var(--letra-seccion); font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
 strong { font-weight: 700; }
-:focus-visible { outline: 3px solid var(--negro); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
 
 .wrap {
   width: 100%; max-width: 68rem; margin-inline: auto;
@@ -52,30 +52,37 @@ strong { font-weight: 700; }
 }
 
 /* Cabecera y pie */
-.site-header { background: var(--marca); padding-block: 0.625rem; }
+.site-header { background: var(--banda); padding-block: 0.625rem; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .site-header a { flex: none; display: flex; align-items: center; min-height: var(--toque); }
 .site-header img { width: 7rem; height: auto; }
+/* El logo tiene una versión de letras claras para el modo oscuro */
+.logo-dark, [data-theme='dark'] .logo-light { display: none; }
+[data-theme='dark'] .logo-dark { display: block; }
 .site-header p { max-width: 11rem; font-size: var(--letra-nota); line-height: 1.25; font-weight: 700; text-align: right; text-wrap: balance; }
 .site-footer { padding-block: 3rem max(2rem, env(safe-area-inset-bottom)); color: var(--gris); }
 .site-footer p { max-width: 58ch; }
-.site-footer p:first-child { color: var(--negro); font-weight: 700; }
+.site-footer :is(.link, .choices) { color: var(--tinta); }
+.site-footer > p:first-child { color: var(--tinta); font-weight: 700; }
+.site-options { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.5rem; }
+.github { display: inline-flex; align-items: center; gap: 0.5rem; }
+.github svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
 
 /* Botones */
 .button {
   min-height: 3rem; padding: 0.5rem 1.375rem; border: var(--trazo); border-radius: 99rem;
-  background: var(--blanco); font-weight: 700; white-space: nowrap; touch-action: manipulation;
+  background: var(--fondo); font-weight: 700; white-space: nowrap; touch-action: manipulation;
 }
 a.button { display: inline-flex; align-items: center; text-decoration: none; }
-.button-primary { background: var(--negro); color: var(--blanco); }
+.button-primary { background: var(--tinta); color: var(--fondo); }
 .button-quiet { border-color: transparent; }
-.button:active:not(:disabled) { background: var(--marca); color: var(--negro); }
+.button:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
 /* Solo con ratón: en táctil, el hover se queda pegado después de tocar */
 @media (hover: hover) {
-  .button:hover:not(:disabled) { background: var(--marca); }
-  .button-primary:hover:not(:disabled) { background: var(--marca-suave); color: var(--negro); }
+  .button:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+  .button-primary:hover:not(:disabled) { background: var(--marca-suave); color: var(--tinta); }
 }
-.button:disabled { cursor: not-allowed; color: #6d7067; background: #eceee8; border-color: #b9bdb1; }
+.button:disabled { cursor: not-allowed; color: var(--apagado); background: var(--apagado-fondo); border-color: var(--apagado-borde); }
 .button-quiet:disabled { background: none; border-color: transparent; }
 .link { color: inherit; border: 0; padding: 0.625rem 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -90,7 +97,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
  */
 .action-bar {
   z-index: 1; margin: 1.5rem calc(var(--borde) * -1) 0; padding: 0.75rem var(--borde);
-  background: var(--blanco); border-top: 1px solid var(--linea);
+  background: var(--fondo); border-top: 1px solid var(--linea);
 }
 @media (height >= 30rem) {
   .action-bar { position: sticky; bottom: 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
@@ -103,25 +110,25 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .notice { margin-top: 1.25rem; }
 .notice-error { color: var(--error); font-weight: 700; }
 .notice-done { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; font-weight: 700; }
-.notice progress { display: block; width: min(100%, 24rem); height: 0.75rem; margin-top: 0.5rem; accent-color: var(--negro); }
+.notice progress { display: block; width: min(100%, 24rem); height: 0.75rem; margin-top: 0.5rem; accent-color: var(--tinta); }
 
 /* Formularios */
 input::placeholder, textarea::placeholder { color: var(--gris); opacity: 1; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weight: 700; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.choices label {
+.choices :is(label, a) {
   position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
-  border: 2px solid var(--negro); border-radius: 99rem; font-weight: 700;
+  border: 2px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none;
 }
 @media (hover: hover) {
-  .choices label:hover { background: var(--marca-suave); }
+  .choices :is(label, a):hover { background: var(--marca-suave); }
 }
-.choices label:has(:checked) { background: var(--marca); }
-.choices label:has(:focus-visible) { outline: 3px solid var(--negro); outline-offset: 3px; }
+.choices :is(label:has(:checked), [aria-current]) { background: var(--marca); color: var(--sobre-marca); }
+.choices label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
 /* La casilla sigue ahí para el teclado y los lectores de pantalla */
 .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--negro); border-radius: 99rem; background: var(--blanco); }
+.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
 /* Página de herramienta */

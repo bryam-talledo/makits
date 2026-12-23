@@ -1,18 +1,24 @@
 ---
 import Base from './Base.astro';
+import type { Locale } from '../i18n';
+import { texts } from '../texts';
 import type { Tool } from '../tool';
 
 interface Props {
   tool: Tool;
+  locale: Locale;
 }
-const { tool } = Astro.props;
+const { tool, locale } = Astro.props;
+const { name, summary } = tool[locale];
+const t = texts[locale];
+const paths = { es: tool.es.path, en: tool.en.path };
 ---
 
-<Base title={`${tool.name} | Makits`} description={`${tool.summary} Sin subir nada a un servidor.`}>
+<Base locale={locale} paths={paths} title={`${name} | Makits`} description={`${summary} ${t.toolDescription}`}>
   <div class="wrap tool">
-    <a class="link tool-back" href="/#herramientas">Volver a las herramientas</a>
-    <h1>{tool.name}</h1>
-    <p class="tool-summary">{tool.summary}</p>
+    <a class="link tool-back" href={`${t.home}#${t.toolsAnchor}`}>{t.back}</a>
+    <h1>{name}</h1>
+    <p class="tool-summary">{summary}</p>
     <slot />
   </div>
 </Base>

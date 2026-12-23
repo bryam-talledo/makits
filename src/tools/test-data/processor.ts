@@ -13,19 +13,17 @@ export type FieldKey = keyof Person;
 export type Format = 'csv' | 'json' | 'sql';
 
 export const MAX_ROWS = 1000;
-export const TABLE_NAME = 'personas';
 
 /** El orden de esta lista es el orden de las columnas. */
-export const fields: Array<{ key: FieldKey; label: string }> = [
-  { key: 'id', label: 'ID' },
-  { key: 'nombres', label: 'Nombres' },
-  { key: 'apellidos', label: 'Apellidos' },
-  { key: 'correo', label: 'Correo' },
-  { key: 'celular', label: 'Celular' },
-  { key: 'dni', label: 'DNI' },
-  { key: 'fecha_nacimiento', label: 'Fecha de nacimiento' },
-  { key: 'ciudad', label: 'Ciudad' },
+export const fieldKeys: FieldKey[] = [
+  'id', 'nombres', 'apellidos', 'correo', 'celular', 'dni', 'fecha_nacimiento', 'ciudad',
 ];
+
+/** `name` es el nombre de la columna en el archivo; cambia con el idioma. */
+export interface Column {
+  key: FieldKey;
+  name: string;
+}
 
 /** Dos listas para que un segundo nombre combine con el primero. */
 const FIRST_NAMES = [
@@ -103,16 +101,16 @@ const csvCell = (value: string | number) => {
 const sqlValue = (value: string | number) =>
   typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 
-export function formatPeople(people: Person[], keys: FieldKey[], format: Format): string {
+export function formatPeople(people: Person[], columns: Column[], format: Format, table: string): string {
+  const names = columns.map(({ name }) => name);
   if (format === 'json') {
-    const rows = people.map((person) => Object.fromEntries(keys.map((key) => [key, person[key]])));
+    const rows = people.map((person) => Object.fromEntries(columns.map(({ key, name }) => [name, person[key]])));
     return JSON.stringify(rows, null, 2);
   }
+  const rows = people.map((person) => columns.map(({ key }) => person[key]));
   if (format === 'csv') {
-    return [keys, ...people.map((person) => keys.map((key) => person[key]))]
-      .map((row) => row.map(csvCell).join(','))
-      .join('\r\n');
+    return [names, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
   }
-  const rows = people.map((person) => `  (${keys.map((key) => sqlValue(person[key])).join(', ')})`);
-  return `INSERT INTO ${TABLE_NAME} (${keys.join(', ')}) VALUES\n${rows.join(',\n')};`;
+  const values = rows.map((row) => `  (${row.map(sqlValue).join(', ')})`);
+  return `INSERT INTO ${table} (${names.join(', ')}) VALUES\n${values.join(',\n')};`;
 }

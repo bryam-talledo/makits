@@ -1,12 +1,14 @@
-const number = new Intl.NumberFormat('es-PE');
-const decimal = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
+import type { Locale, Localized } from './i18n';
 
-export const formatNumber = (value: number) => number.format(value);
+const REGIONS: Localized<string> = { es: 'es-PE', en: 'en-US' };
 
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024 ** 2) return `${number.format(Math.max(1, Math.round(bytes / 1024)))} KB`;
-  return `${decimal.format(bytes / 1024 ** 2)} MB`;
+export const formatNumber = (locale: Locale, value: number, maximumFractionDigits = 0) =>
+  new Intl.NumberFormat(REGIONS[locale], { maximumFractionDigits }).format(value);
+
+export function formatBytes(locale: Locale, bytes: number): string {
+  if (bytes < 1024 ** 2) return `${formatNumber(locale, Math.max(1, Math.round(bytes / 1024)))} KB`;
+  return `${formatNumber(locale, bytes / 1024 ** 2, 1)} MB`;
 }
 
-export const plural = (count: number, one: string, many: string) =>
-  `${formatNumber(count)} ${count === 1 ? one : many}`;
+export const plural = (locale: Locale, count: number, one: string, many: string) =>
+  `${formatNumber(locale, count)} ${count === 1 ? one : many}`;

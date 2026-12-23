@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { downloadBlob, dragHasFiles, isPdf } from '../../shared/files';
-import { formatBytes, plural } from '../../shared/format';
+import { formatBytes } from '../../shared/format';
+import type { Locale } from '../../shared/i18n';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from './client';
 import type { PdfInfo, PdfProblem } from './processor';
+import { texts } from './texts';
 import './merge-pdf.css';
 
 interface Item {
@@ -15,16 +17,11 @@ interface Item {
 }
 
 const TONES = 5;
-const OUTPUT_NAME = 'pdf-unido.pdf';
-
-const PROBLEMS: Record<PdfProblem, string> = {
-  encrypted: 'Está protegido con contraseña. Guarda una copia sin protección y vuelve a añadirla.',
-  damaged: 'No se pudo leer. Comprueba que el PDF se abra bien en tu equipo.',
-};
 
 let nextId = 0;
 
-export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
+export default function MergePdf({ locale, initialFiles }: { locale: Locale; initialFiles?: File[] }) {
+  const t = texts[locale];
   const [items, setItems] = useState<Item[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Blob | null>(null);
@@ -70,8 +67,8 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
     if (pdfs.length < files.length) {
       setError(
         pdfs.length === 0
-          ? 'Aquí solo se pueden unir archivos PDF.'
-          : `Se añadieron solo los PDF. ${plural(files.length - pdfs.length, 'archivo quedó', 'archivos quedaron')} fuera.`,
+          ? t.onlyPdf
+          : t.skipped(files.length - pdfs.length),
       );
     }
     if (!added.length) return;
@@ -88,7 +85,7 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
       // Falló el worker, no el PDF: culpar al archivo confundiría.
       const ids = new Set(added.map((item) => item.id));
       setItems((current) => current.filter((item) => !ids.has(item.id) || item.info || item.problem));
-      setError('No se pudieron leer los archivos. Revisa tu conexión, recarga la página e inténtalo otra vez.');
+      setError(t.readFailed);
     });
   }
 
@@ -98,7 +95,7 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
     const [item] = next.splice(from, 1);
     next.splice(to, 0, item!);
     change(() => next);
-    setAnnouncement(`${item!.file.name}, posición ${to + 1} de ${next.length}`);
+    setAnnouncement(t.moved(item!.file.name, to + 1, next.length));
   }
 
   function moveWithButton(index: number, step: -1 | 1) {
@@ -112,7 +109,7 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
 
   function remove(item: Item) {
     change((current) => current.filter(({ id }) => id !== item.id));
-    setAnnouncement(`${item.file.name} se quitó de la lista`);
+    setAnnouncement(t.removed(item.file.name));
     requestAnimationFrame(() => document.getElementById('merge-add')?.focus());
   }
 
@@ -125,10 +122,10 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
     try {
       const blob = await mergeFiles(items.map((item) => item.file), controller.signal, setProgress);
       setResult(blob);
-      downloadBlob(blob, OUTPUT_NAME);
+      downloadBlob(blob, t.fileName);
     } catch {
       if (!controller.signal.aborted) {
-        setError('No se pudo completar la unión. Prueba con menos archivos o con archivos más ligeros.');
+        setError(t.mergeFailed);
       }
     } finally {
       merging.current = null;
@@ -186,10 +183,10 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
         <>
           <div className="merge-empty">
             <p>
-              <span className="only-mouse">Arrastra tus PDF aquí</span>
-              <span className="only-touch">Elige los PDF que quieres unir</span>
+              <span className="only-mouse">{t.dropHere}</span>
+              <span className="only-touch">{t.chooseHere}</span>
             </p>
-            {addButton('Elegir PDF', 'button button-primary')}
+            {addButton(t.choose, 'button button-primary')}
           </div>
           {failure}
         </>
@@ -205,7 +202,7 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
             ))}
           </div>
           <p className="roll-caption">
-            {reading ? 'Leyendo los archivos' : `El PDF final tendrá ${plural(pages, 'página', 'páginas')}`}
+            {reading ? t.reading : t.finalPages(pages)}
           </p>
 
           <ol className="merge-list" ref={list}>
@@ -234,18 +231,18 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
                   <div className="merge-file">
                     <strong>{name}</strong>
                     {item.problem ? (
-                      <span className="merge-problem">{PROBLEMS[item.problem]}</span>
+                      <span className="merge-problem">{t[item.problem]}</span>
                     ) : (
                       <span>
-                        {item.info ? `${plural(item.info.pages, 'página', 'páginas')}, ` : ''}
-                        {formatBytes(size)}
+                        {item.info ? `${t.pages(item.info.pages)}, ` : ''}
+                        {formatBytes(locale, size)}
                       </span>
                     )}
                     {item.info?.signed && (
-                      <span>Tiene firma digital: dejará de ser válida en el PDF unido.</span>
+                      <span>{t.signed}</span>
                     )}
                     {item.info?.form && (
-                      <span>Tiene campos rellenables: quizá no se puedan editar en el PDF unido.</span>
+                      <span>{t.form}</span>
                     )}
                   </div>
                   <div className="merge-controls">
@@ -254,7 +251,7 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
                         key={step}
                         type="button"
                         data-move={`${item.id}:${step}`}
-                        aria-label={`${step < 0 ? 'Subir' : 'Bajar'} ${name}`}
+                        aria-label={step < 0 ? t.up(name) : t.down(name)}
                         aria-disabled={busy || !items[index + step]}
                         onClick={() => moveWithButton(index, step)}
                       >
@@ -263,7 +260,7 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
                         </svg>
                       </button>
                     ))}
-                    <button type="button" aria-label={`Quitar ${name}`} disabled={busy} onClick={() => remove(item)}>
+                    <button type="button" aria-label={t.remove(name)} disabled={busy} onClick={() => remove(item)}>
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                     </button>
                   </div>
@@ -276,30 +273,30 @@ export default function MergePdf({ initialFiles }: { initialFiles?: File[] }) {
             <div className="actions">
               {busy ? (
                 <button type="button" className="button" onClick={() => merging.current?.abort()}>
-                  Cancelar
+                  {t.cancel}
                 </button>
               ) : (
                 <button type="button" className="button button-primary" disabled={!ready} onClick={merge}>
-                  Unir y descargar
+                  {t.merge}
                 </button>
               )}
-              {addButton('Añadir PDF', 'button')}
+              {addButton(t.add, 'button')}
             </div>
             {busy && (
               <p className="notice" role="status">
                 {progress < items.length
-                  ? `Uniendo el archivo ${progress + 1} de ${items.length}`
-                  : 'Preparando la descarga'}
+                  ? t.merging(progress + 1, items.length)
+                  : t.preparing}
                 <progress max={items.length + 1} value={progress} />
               </p>
             )}
-            {!busy && blocked && <p className="notice">Quita los archivos con problemas para poder unir el resto.</p>}
-            {!busy && items.length === 1 && !blocked && <p className="notice">Añade al menos otro PDF.</p>}
+            {!busy && blocked && <p className="notice">{t.removeBroken}</p>}
+            {!busy && items.length === 1 && !blocked && <p className="notice">{t.addAnother}</p>}
             {result && (
               <p className="notice notice-done" role="status">
-                <span>PDF unido: {plural(pages, 'página', 'páginas')}, {formatBytes(result.size)}.</span>
-                <button type="button" className="link" onClick={() => downloadBlob(result, OUTPUT_NAME)}>
-                  Descargar otra vez
+                <span>{t.done}: {t.pages(pages)}, {formatBytes(locale, result.size)}.</span>
+                <button type="button" className="link" onClick={() => downloadBlob(result, t.fileName)}>
+                  {t.downloadAgain}
                 </button>
               </p>
             )}

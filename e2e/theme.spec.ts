@@ -1,0 +1,62 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
+/** La barra del navegador debe llevar el mismo color que la cabecera. */
+const barMatches = (page: Page) =>
+  page.evaluate(() => {
+    const probe = document.createElement('i');
+    probe.style.color = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content;
+    document.body.append(probe);
+    const same = getComputedStyle(probe).color === getComputedStyle(document.querySelector('.site-header')!).backgroundColor;
+    probe.remove();
+    return same;
+  });
+
+test('sin elegir nada sigue al sistema, también si cambia con la página abierta', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  expect(await theme(page)).toBe('dark');
+  expect(await barMatches(page)).toBe(true);
+  await expect(page.getByLabel('Sistema')).toBeChecked();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 18, 31)');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(await barMatches(page)).toBe(true);
+});
+
+test('la elección manda sobre el sistema y se recuerda en todas las páginas', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.getByLabel('Oscuro').check();
+  expect(await theme(page)).toBe('dark');
+
+  await page.goto('/unir-pdf/');
+  expect(await theme(page)).toBe('dark');
+  await expect(page.getByLabel('Oscuro')).toBeChecked();
+
+  await page.getByLabel('Sistema').check();
+  expect(await theme(page)).toBe('light');
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('el modo se aplica antes de pintar la página', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.body) return;
+      (window as unknown as { atBody?: string }).atBody = document.documentElement.dataset.theme;
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toBe('dark');
+});
+
+test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
+  await page.goto('/datos-de-prueba/');
+  const link = page.getByRole('link', { name: 'bryamjesus en GitHub' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/bryamjesus');
+  await expect(link).toHaveAttribute('target', '_blank');
+});

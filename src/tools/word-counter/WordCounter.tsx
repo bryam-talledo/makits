@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { dragHasFiles, isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
+import type { Locale } from '../../shared/i18n';
 import { analyzeText } from './processor';
+import { texts } from './texts';
 import './word-counter.css';
 
 /** A partir de aquí se espera una pausa al escribir antes de recontar. */
 const DEBOUNCE_FROM = 50_000;
 const MAX_FILE_BYTES = 5 * 1024 ** 2;
 
-export default function WordCounter({ initialFile }: { initialFile?: File }) {
+export default function WordCounter({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
+  const t = texts[locale];
   const [text, setText] = useState('');
   const [stats, setStats] = useState(() => analyzeText(''));
   const [error, setError] = useState('');
@@ -34,17 +37,17 @@ export default function WordCounter({ initialFile }: { initialFile?: File }) {
   async function openFile(file: File) {
     setError('');
     if (!isPlainText(file)) {
-      setError('Ese archivo no es de texto. Abre un .txt o .md, o pega el texto directamente.');
+      setError(t.notText);
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
-      setError('El archivo pasa de 5 MB. Divídelo o pega solo la parte que quieres contar.');
+      setError(t.tooBig);
       return;
     }
     try {
       setText(await file.text());
     } catch {
-      setError('No se pudo leer el archivo. Comprueba que siga en su carpeta y vuelve a abrirlo.');
+      setError(t.unreadable);
     }
   }
 
@@ -55,10 +58,10 @@ export default function WordCounter({ initialFile }: { initialFile?: File }) {
   }
 
   const secondary = [
-    ['Caracteres', stats.characters],
-    ['Sin espacios', stats.charactersNoSpaces],
-    ['Oraciones', stats.sentences],
-    ['Párrafos', stats.paragraphs],
+    [t.characters, stats.characters],
+    [t.noSpaces, stats.charactersNoSpaces],
+    [t.sentences, stats.sentences],
+    [t.paragraphs, stats.paragraphs],
   ] as const;
 
   return (
@@ -81,22 +84,22 @@ export default function WordCounter({ initialFile }: { initialFile?: File }) {
       }}
     >
       <div className="counter-editor">
-        <label htmlFor="counter-text">Tu texto</label>
+        <label htmlFor="counter-text">{t.label}</label>
         <textarea
           id="counter-text"
           ref={textarea}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Escribe o pega tu texto aquí"
+          placeholder={t.placeholder}
           spellCheck={false}
           autoComplete="off"
         />
         <div className="actions">
           <button type="button" className="button" onClick={() => picker.current?.click()}>
-            Abrir un .txt
+            {t.open}
           </button>
           <button type="button" className="button button-quiet" onClick={clear} disabled={!text}>
-            Borrar texto
+            {t.clear}
           </button>
           <input
             ref={picker}
@@ -115,13 +118,13 @@ export default function WordCounter({ initialFile }: { initialFile?: File }) {
 
       <dl className="counter-stats">
         <div className="counter-main">
-          <dt>Palabras</dt>
-          <dd>{formatNumber(stats.words)}</dd>
+          <dt>{t.words}</dt>
+          <dd>{formatNumber(locale, stats.words)}</dd>
         </div>
         {secondary.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{formatNumber(value)}</dd>
+            <dd>{formatNumber(locale, value)}</dd>
           </div>
         ))}
       </dl>

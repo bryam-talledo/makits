@@ -1,16 +1,41 @@
 /*
- * Paleta: blanco, negro y un solo color de marca. Para probar otro, cambia
- * --marca y --marca-suave, y theme-color en shared/layouts/Base.astro.
+ * Paleta: un fondo, una tinta y un solo color de marca. Los nombres dicen para
+ * qué sirve cada color, no cuál es, porque cambia en el modo oscuro. El modo lo
+ * decide shared/theme/theme.js, que también repite --banda para la barra del
+ * navegador.
  */
 :root {
+  color-scheme: light;
   --marca: #c9b3f7;
   --marca-suave: #efe8fd;
-  --blanco: #ffffff;
-  --negro: #000000;
+  --sobre-marca: #000000;
+  /* Cabecera y portada */
+  --banda: #c9b3f7;
+  --fondo: #ffffff;
+  --tinta: #000000;
   --gris: #55584f;
   --linea: #d9dcd2;
   --error: #b3190c;
-  --trazo: 3px solid var(--negro);
+  --apagado: #6d7067;
+  --apagado-fondo: #eceee8;
+  --apagado-borde: #b9bdb1;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --marca-suave: #2f2647;
+  --banda: #2c2245;
+  --fondo: #16121f;
+  --tinta: #f5f1ff;
+  --gris: #b5aec4;
+  --linea: #3a324b;
+  --error: #ff9d90;
+  --apagado: #9a93aa;
+  --apagado-fondo: #262033;
+  --apagado-borde: #5b526f;
+}
+
+:root {
+  --trazo: 3px solid var(--tinta);
   --borde: clamp(1rem, 4vw, 2.5rem);
   /* Lo mínimo para acertar con el dedo */
   --toque: 2.75rem;

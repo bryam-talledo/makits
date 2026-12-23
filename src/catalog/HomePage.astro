@@ -1,0 +1,21 @@
+---
+import { getImage } from 'astro:assets';
+import maki from '../assets/maki.png';
+import type { Locale } from '../shared/i18n';
+import Base from '../shared/layouts/Base.astro';
+import { texts as sharedTexts } from '../shared/texts';
+import Home from './Home';
+import { texts } from './texts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { pageTitle, pageDescription } = texts[locale];
+const paths = { es: sharedTexts.es.home, en: sharedTexts.en.home };
+const mascot = await getImage({ src: maki, width: 680 });
+---
+
+<Base locale={locale} paths={paths} title={pageTitle} description={pageDescription}>
+  <Home client:load locale={locale} mascot={mascot.src} />
+</Base>

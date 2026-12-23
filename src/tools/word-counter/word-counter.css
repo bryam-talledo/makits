@@ -5,7 +5,7 @@
 .counter-stats dd { font-weight: 700; }
 .counter-stats .counter-main {
   position: sticky; top: 0; z-index: 1; order: 0; flex: 1 0 100%; margin-inline: calc(var(--borde) * -1);
-  padding: 0.25rem var(--borde); border: 0; background: var(--blanco);
+  padding: 0.25rem var(--borde); border: 0; background: var(--fondo);
 }
 .counter-main dt { font-weight: 700; }
 .counter-stats .counter-main dd { font-size: var(--letra-cifra); font-weight: 900; line-height: 1.1; letter-spacing: -0.04em; }
@@ -13,7 +13,7 @@
 .counter label { display: block; margin-bottom: 0.5rem; font-weight: 700; }
 .counter textarea {
   display: block; width: 100%; min-height: 14rem; max-height: 60svh; padding: 1rem; resize: vertical; field-sizing: content;
-  border: var(--trazo); border-radius: 1.5rem; background: var(--blanco); line-height: 1.6;
+  border: var(--trazo); border-radius: 1.5rem; background: var(--fondo); line-height: 1.6;
 }
 .counter.is-dragging textarea { background: var(--marca-suave); }
 .counter .actions { margin-top: 0.75rem; }

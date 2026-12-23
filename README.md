@@ -18,7 +18,8 @@
 | **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o SQL. |
 | **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
 
-El proyecto está en desarrollo y se irán sumando más.
+Está en español e inglés, y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando
+más herramientas.
 
 ![Página de Datos de prueba, con las columnas, la cantidad y el formato a elegir](docs/datos-de-prueba.png)
 
@@ -65,7 +66,8 @@ su carpeta.
 src/
 ├── tools/                       una carpeta por herramienta
 │   ├── merge-pdf/
-│   │   ├── tool.ts              ficha: nombre, categoría, ruta y términos de búsqueda
+│   │   ├── tool.ts              ficha: categoría, y nombre, ruta y búsqueda en cada idioma
+│   │   ├── texts.ts             textos en español e inglés
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
 │   │   ├── processor.ts         lógica, sin nada de interfaz
@@ -75,10 +77,11 @@ src/
 │   ├── test-data/
 │   └── word-counter/
 ├── catalog/                     portada, listado, filtros y buscador
-├── shared/                      estructura de las páginas, estilos base y funciones comunes
+├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas y
+│                                funciones comunes
 ├── assets/                      logo y mascota
-└── pages/                       solo rutas: Astro crea una página por archivo
-e2e/                             pruebas de toda la web: privacidad, móvil y tamaños de letra
+└── pages/                       solo rutas: Astro crea una página por archivo; en/ es el inglés
+e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 public/_headers                  cabeceras de seguridad para Netlify
 ```
 
@@ -90,14 +93,27 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
    partida.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
-3. Crea su ruta en `src/pages/`, con el mismo nombre que el `path` de su ficha.
+3. Crea sus rutas en `src/pages/` y `src/pages/en/`, con el mismo nombre que el `path` de cada idioma.
 
-Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`.
+Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`, y ponle nombre en
+`src/catalog/texts.ts`.
+
+### Idiomas
+
+Cada idioma tiene sus propias direcciones: `/unir-pdf/` y `/en/merge-pdf/`. Los textos están en archivos
+`texts.ts`, junto a lo que describen. Si falta una traducción, `npm run check` lo señala.
+
+Para sumar un idioma, agrégalo en `src/shared/i18n.ts`, completa lo que señale `npm run check` y crea sus
+rutas en `src/pages/`.
 
 ### Cambiar los colores
 
-La paleta es blanco, negro y un color de marca. Cambia `--marca` y `--marca-suave` en
-`src/shared/styles/tokens.css`, y `theme-color` en `src/shared/layouts/Base.astro`.
+La paleta es un fondo, una tinta y un color de marca, con una versión clara y otra oscura. Se cambia en
+`src/shared/styles/tokens.css`. Si cambias `--banda`, cambia también `BAR` en `src/shared/theme/theme.js`,
+que colorea la barra del navegador.
+
+El modo sigue al sistema hasta que alguien elige otro en el pie de página. Esa elección es lo único que
+Makits guarda, y se queda en el navegador.
 
 ### Tamaños de letra
 
