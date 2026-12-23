@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
@@ -11,6 +11,15 @@ import { addToHistory, restoreHistory, type SavedHistory } from './saved-history
 import { DEFAULTS, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, restoreOptions, setKeys, type Options } from './processor';
 import { texts } from './texts';
 import './passwords.css';
+
+/** Botón redondo que suma o resta uno. */
+function StepButton({ icon: Icon, label, disabled, onClick }: { icon: LucideIcon; label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="password-step" aria-label={label} disabled={disabled} onClick={onClick}>
+      <Icon aria-hidden="true" strokeWidth={3} />
+    </button>
+  );
+}
 
 export default function Passwords({ locale }: { locale: Locale }) {
   const t = texts[locale];
@@ -65,15 +74,19 @@ export default function Passwords({ locale }: { locale: Locale }) {
             <label className="label" htmlFor="password-length">
               {t.length}: <output htmlFor="password-length">{options.length}</output>
             </label>
-            <input
-              id="password-length"
-              type="range"
-              autoComplete="off"
-              min={MIN_LENGTH}
-              max={MAX_LENGTH}
-              value={options.length}
-              onChange={(event) => change({ length: event.target.valueAsNumber })}
-            />
+            <div className="password-length">
+              <StepButton icon={Minus} label={t.less(t.length)} disabled={options.length <= MIN_LENGTH} onClick={() => change({ length: options.length - 1 })} />
+              <input
+                id="password-length"
+                type="range"
+                autoComplete="off"
+                min={MIN_LENGTH}
+                max={MAX_LENGTH}
+                value={options.length}
+                onChange={(event) => change({ length: event.target.valueAsNumber })}
+              />
+              <StepButton icon={Plus} label={t.more(t.length)} disabled={options.length >= MAX_LENGTH} onClick={() => change({ length: options.length + 1 })} />
+            </div>
           </div>
 
           <fieldset>
@@ -113,18 +126,14 @@ export default function Passwords({ locale }: { locale: Locale }) {
             return (
               <div className="password-minimum" key={field} role="group" aria-label={label}>
                 <span>{label}</span>
-                <button type="button" aria-label={t.less(label)} disabled={value <= 1} onClick={() => set(value - 1)}>
-                  <Minus aria-hidden="true" strokeWidth={3} />
-                </button>
+                <StepButton icon={Minus} label={t.less(label)} disabled={value <= 1} onClick={() => set(value - 1)} />
                 <output>{value}</output>
-                <button
-                  type="button"
-                  aria-label={t.more(label)}
+                <StepButton
+                  icon={Plus}
+                  label={t.more(label)}
                   disabled={fitMinimums({ ...options, [field]: value + 1 })[field] === value}
                   onClick={() => set(value + 1)}
-                >
-                  <Plus aria-hidden="true" strokeWidth={3} />
-                </button>
+                />
               </div>
             );
           })}

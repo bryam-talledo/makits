@@ -12,7 +12,7 @@ test('genera, cambia con las opciones y copia lo que muestra', async ({ page, co
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(page.locator(value)).not.toHaveText(first!);
 
-  await page.getByLabel('Largo').fill('24');
+  await page.getByRole('slider', { name: 'Largo' }).fill('24');
   for (const label of ['Mayúsculas', 'Minúsculas', 'Símbolos']) await page.getByLabel(label, { exact: true }).uncheck();
   await expect(page.locator(value)).toHaveText(/^\d{24}$/);
 
@@ -35,7 +35,7 @@ test('la contraseña más larga no mueve los controles', async ({ page }) => {
   await page.goto('/generar-contrasenas/');
   await expect(page.locator(value)).not.toBeEmpty();
   const before = await page.locator(value).evaluate((element) => element.clientHeight);
-  await page.getByLabel('Largo').fill('64');
+  await page.getByRole('slider', { name: 'Largo' }).fill('64');
   await expect(page.locator(value)).toHaveText(/^\S{64}$/);
   expect(await page.locator(value).evaluate((element) => element.clientHeight)).toBe(before);
 });
@@ -50,21 +50,38 @@ test('el medidor cambia con las opciones, sin mover los controles', async ({ pag
   const height = await meter.evaluate((element) => element.clientHeight);
   const strong = await width();
 
-  await page.getByLabel('Largo').fill('12');
+  await page.getByRole('slider', { name: 'Largo' }).fill('12');
   await expect(meter).toContainText('Aceptable');
   await expect(meter).toContainText(/\d años/);
   expect(await meter.evaluate((element) => element.clientHeight)).toBe(height);
 
-  await page.getByLabel('Largo').fill('8');
+  await page.getByRole('slider', { name: 'Largo' }).fill('8');
   await expect(meter).toContainText('Débil');
   await expect(meter).toContainText(/\d minutos/);
   expect(await meter.evaluate((element) => element.clientHeight)).toBe(height);
   expect(await width()).toBeLessThan(strong);
 });
 
+test('los botones cambian el largo de uno en uno, sin pasar los límites', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  const length = page.getByRole('slider', { name: 'Largo' });
+  const less = page.getByRole('button', { name: 'Largo: uno menos' });
+  const more = page.getByRole('button', { name: 'Largo: uno más' });
+  await length.fill('22');
+  await more.click();
+  await expect(length).toHaveValue('23');
+  await expect(page.locator(value)).toHaveText(/^\S{23}$/);
+  await length.fill('9');
+  await less.click();
+  await expect(page.locator(value)).toHaveText(/^\S{8}$/);
+  await expect(less).toBeDisabled();
+  await length.fill('64');
+  await expect(more).toBeDisabled();
+});
+
 test('respeta los mínimos y no deja pedir más de lo que cabe', async ({ page }) => {
   await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
-  await page.getByLabel('Largo').fill('8');
+  await page.getByRole('slider', { name: 'Largo' }).fill('8');
   const more = page.getByRole('button', { name: 'Mínimo de números: uno más' });
   for (let i = 0; i < 4; i++) await more.click();
   await expect(more).toBeDisabled();
@@ -77,7 +94,7 @@ test('respeta los mínimos y no deja pedir más de lo que cabe', async ({ page }
 test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', async ({ page }) => {
   await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
   const rows = page.locator('.password-history li');
-  await page.getByLabel('Largo').fill('20');
+  await page.getByRole('slider', { name: 'Largo' }).fill('20');
   await expect(rows).toHaveCount(0);
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await page.getByRole('button', { name: 'Generar otra' }).click();

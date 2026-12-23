@@ -8,7 +8,7 @@ test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({
   await page.goto('/convertir-colores/', { waitUntil: 'networkidle' });
   await page.getByLabel('O escribe su código').fill('#ff0000');
   await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
-  await page.getByLabel('Largo').fill('30');
+  await page.getByRole('slider', { name: 'Largo' }).fill('30');
 
   await page.goto('/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
