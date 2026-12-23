@@ -95,3 +95,15 @@ test('funciona sin conexión después de abrir la página', async ({ page, conte
   await page.getByRole('button', { name: 'Unir y descargar' }).click();
   expect(await widthsOf(await download)).toEqual([100, 200]);
 });
+
+test('la web se sirve con sus cabeceras de seguridad', async ({ request }) => {
+  const headers = (await request.get('/')).headers();
+  for (const rule of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {
+    expect(headers['content-security-policy']).toContain(rule);
+  }
+  expect(headers).toMatchObject({
+    'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  });
+});

@@ -72,3 +72,12 @@ test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
   await expect(link).toHaveAttribute('href', 'https://github.com/bryamjesus');
   await expect(link).toHaveAttribute('target', '_blank');
 });
+
+test('cambiar el modo en una pestaña lo cambia en las demás', async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/configuracion/');
+  await other.getByLabel('Oscuro', { exact: true }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});

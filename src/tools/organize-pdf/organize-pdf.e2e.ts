@@ -48,3 +48,18 @@ test('funciona sin conexión después de abrir la página, con miniaturas', asyn
   await page.setInputFiles('input[type=file]', await pdf('tesis.pdf', [101, 102]));
   await expect(page.locator('.pdf-thumb img')).toHaveCount(2);
 });
+
+test('sin páginas no hay nada que descargar, y se pueden recuperar', async ({ page }) => {
+  await open(page);
+  // En los extremos, la flecha no hace nada.
+  const first = page.getByRole('button', { name: 'Mover la página 1 hacia atrás' });
+  await expect(first).toHaveAttribute('aria-disabled', 'true');
+  await first.dispatchEvent('click');
+  await expect(labels(page)).toHaveText(['Página 1', 'Página 2', 'Página 3', 'Página 4']);
+
+  for (const number of [1, 2, 3, 4]) await page.getByRole('button', { name: `Quitar la página ${number}` }).click();
+  await expect(page.getByText('Quitaste todas las páginas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descargar PDF' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Restablecer' }).click();
+  await expect(labels(page)).toHaveCount(4);
+});

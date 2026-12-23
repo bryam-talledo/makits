@@ -41,3 +41,11 @@ test('un dato guardado que ya no vale no rompe la portada', async ({ page }) => 
   await page.goto('/');
   await expect(favorites(page).locator('strong')).toHaveText(['Convertir colores']);
 });
+
+test('lo que se marca en una pestaña aparece en la otra', async ({ page, context }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const other = await context.newPage();
+  await other.goto('/', { waitUntil: 'networkidle' });
+  await list(other).getByRole('button', { name: 'Agregar Unir PDF a favoritos' }).click();
+  await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF']);
+});

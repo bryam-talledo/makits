@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pdf } from '../../e2e/helpers';
+import { dragged, drop, pdf } from '../../e2e/helpers';
 
 const picker = 'input[type=file]';
 
@@ -119,4 +119,27 @@ test('el buscador ocupa todo el ancho cuando no cabe junto a los filtros', async
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   expect(await sizes()).toEqual({ below: false, full: false });
+});
+
+test('la portada explica qué archivos no puede abrir', async ({ page }) => {
+  await page.goto('/');
+  const text = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from('hola') });
+  const photo = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('x') };
+  for (const files of [[photo], [text('a.txt'), text('b.txt')], [await pdf('a.pdf', [100]), text('a.txt')]]) {
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.setInputFiles(picker, files);
+    await expect(page.getByRole('alert')).toHaveText('Por ahora puedes abrir uno o varios PDF, o un solo archivo de texto (.txt o .md).');
+  }
+});
+
+test('se puede soltar un archivo en cualquier parte de la portada, y volver', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const files = [await pdf('tesis.pdf', [100, 200])];
+  await page.locator('footer').dispatchEvent('dragover', { dataTransfer: await dragged(page, files) });
+  await expect(page.getByText('Suelta el archivo para abrirlo')).toBeVisible();
+  await drop(page.locator('footer'), files);
+  await page.getByRole('button', { name: 'Ordenar PDF' }).click();
+  await expect(page.locator('.organize-row span')).toHaveText(['Página 1', 'Página 2']);
+  await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué necesitas hacer hoy?');
 });

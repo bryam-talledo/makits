@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { openMenu } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { openMenu, pagesIn } from './helpers';
 
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
@@ -45,4 +45,72 @@ test('funciona aunque el navegador bloquee el almacenamiento', async ({ page }) 
   await page.getByRole('switch', { name: 'Modo oscuro' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(errors).toEqual([]);
+});
+
+/** Lo que ya tiene guardado quien usa Makits. Si cambias cómo se guarda algo, esto debe seguir leyéndose. */
+const savedToday = {
+  'makits-theme': 'dark',
+  'makits-language': '"es"',
+  'makits-favorites': '["merge-pdf","word-counter"]',
+  'makits-recents': '["colors","split-pdf"]',
+  'makits-color': '"#ff0000"',
+  'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1}',
+  'makits-password-history': '{"enabled":true,"items":[{"password":"clave-guardada","time":1766500000000}]}',
+  'makits-test-data': '{"format":"json","selected":["nombres","ciudad"],"amount":"25","withTable":false}',
+  'makits-transform-text': '{"format":"kebab","spaces":"all"}',
+  'makits-photo-colors': '{"format":"HSL"}',
+};
+const keep = (page: Page, items: Record<string, string>) =>
+  page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
+
+test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
+  await keep(page, savedToday);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('region', { name: 'Favoritos' }).locator('strong')).toHaveText(['Unir PDF', 'Contar palabras']);
+  await page.goto('/recientes/');
+  await expect(page.locator('.catalog strong')).toHaveText(['Convertir colores', 'Separar PDF']);
+
+  await page.goto('/convertir-colores/');
+  await expect(page.getByLabel('O escribe su código')).toHaveValue('#ff0000');
+  await page.goto('/generar-contrasenas/');
+  await expect(page.locator('.password-value')).toHaveText(/^\d{20}$/);
+  await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
+  await expect(page.locator('.password-history li')).toContainText('clave-guardada');
+  await page.goto('/datos-de-prueba/');
+  await expect(page.getByLabel('JSON')).toBeChecked();
+  await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
+  await expect(page.getByLabel('Ciudad')).toBeChecked();
+  await expect(page.getByLabel('Correo')).not.toBeChecked();
+  await page.goto('/transformar-texto/');
+  await expect(page.getByLabel('kebab-case')).toBeChecked();
+  await expect(page.getByLabel('Quitar todos')).toBeChecked();
+  await page.goto('/colores-de-una-foto/');
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  await expect(page.getByRole('radio', { name: 'HSL' })).toBeChecked();
+});
+
+for (const broken of ['{roto', 'null', '7', '"texto"', '[null]', '{"format":"otro","keys":7,"selected":7,"items":7}']) {
+  test(`un dato guardado que no se entiende no rompe ninguna página: ${broken}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(`${page.url()}: ${error.message}`));
+    const { 'makits-language': _, ...rest } = savedToday;
+    await keep(page, Object.fromEntries(Object.keys(rest).map((key) => [key, broken])));
+    for (const path of pagesIn('es')) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('preguntar antes de borrar no borra, y la pregunta se retira sola', async ({ page }) => {
+  await page.clock.install();
+  await keep(page, savedToday);
+  await page.goto('/configuracion/');
+  await page.getByRole('button', { name: 'Borrar todo lo guardado' }).click();
+  await expect(page.getByRole('button', { name: 'Toca otra vez para borrar' })).toBeVisible();
+  await page.clock.fastForward(5000);
+  await expect(page.getByRole('button', { name: 'Borrar todo lo guardado' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.length)).toBe(Object.keys(savedToday).length);
 });

@@ -62,6 +62,31 @@ Abre <http://localhost:4321>.
 
 Antes de la primera prueba en el navegador, ejecuta `npx playwright install chromium`.
 
+### Pruebas
+
+Describen cómo funciona Makits hoy, para que un cambio no rompa algo sin que nadie lo note.
+
+| Prueba | Dónde está | Qué cuida |
+| --- | --- | --- |
+| De lógica, con Vitest | `*.test.ts`, junto al código | Cálculos y reglas: contar, comparar, leer rangos de páginas, unir PDF. Tardan segundos. |
+| De navegador, con Playwright | `*.e2e.ts` en cada herramienta y `e2e/` para toda la web | Lo que hace una persona: abrir, tocar, copiar y descargar, en escritorio y en móvil. |
+
+Mientras trabajas, ejecuta solo lo que estás cambiando:
+
+```sh
+npx vitest src/tools/split-pdf
+npm run test:e2e -- src/tools/split-pdf
+npm run test:e2e -- --ui
+```
+
+El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check`, `npm test` y
+`npm run test:e2e`.
+
+Si una prueba falla, lee su nombre: dice qué dejó de cumplirse. Si no querías cambiar eso, corrige el código.
+Si lo cambiaste a propósito, actualiza lo que espera la prueba en el mismo commit. Dos piden más cuidado,
+porque afectan a quien ya usa Makits: `src/catalog/addresses.test.ts` (enlaces compartidos, favoritos y
+recientes) y «lo que la gente ya tiene guardado se sigue leyendo», en `e2e/memory.spec.ts`.
+
 ### Librerías
 
 Las versiones son exactas, sin `^`, y `package-lock.json` fija también las que traen las demás. `npm ci` instala

@@ -170,3 +170,14 @@ test('dos archivos de casi 2 MB y miles de cambios no congelan la página', asyn
   await expect(page.getByRole('heading', { name: '2,000 diferencias' })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.compare-pane ins').first()).toHaveText('fila');
 });
+
+test('no abre más de dos archivos ni uno vacío, y conserva lo escrito', async ({ page }) => {
+  await before(page).fill('mi texto');
+  const picker = page.locator('input[type=file]');
+  await picker.setInputFiles(['a.txt', 'b.txt', 'c.txt'].map((name) => file(name, 'x')));
+  await expect(page.getByRole('alert')).toHaveText('Elige como máximo dos archivos.');
+  await picker.setInputFiles([file('a.txt', 'x'), file('vacio.txt', '')]);
+  await expect(page.getByRole('alert')).toHaveText('«vacio.txt» está vacío.');
+  await expect(before(page)).toHaveValue('mi texto');
+  await expect(after(page)).toHaveValue('');
+});

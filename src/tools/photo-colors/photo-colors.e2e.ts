@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { drop } from '../../../e2e/helpers';
 
 const input = 'input[type=file]';
 
@@ -72,4 +73,22 @@ test('con una foto abierta nada se desborda y todo se puede tocar', async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `a ${width}`).toBeLessThanOrEqual(0);
     for (const button of await page.locator('.photo button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('se abre una sola foto a la vez, también al soltarla', async ({ page }) => {
+  const zone = page.locator('.photo');
+  await drop(zone, [await stripes(page), await stripes(page, 'otra.png')]);
+  await expect(page.getByRole('alert')).toHaveText('Abre las fotos de una en una.');
+  await drop(zone, [await stripes(page)]);
+  await expect(page.locator('.photo-code')).toHaveCount(3);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('en una imagen transparente dice que no hay colores', async ({ page }) => {
+  const base64 = await page.evaluate(() => document.createElement('canvas').toDataURL('image/png').split(',')[1]!);
+  await page.setInputFiles(input, { name: 'vacia.png', mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') });
+  await expect(page.getByText('La imagen es transparente')).toBeVisible();
+  await page.locator('.photo-frame').click();
+  await expect(page.locator('.photo-code')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Copiar todos' })).toHaveCount(0);
 });
