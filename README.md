@@ -1,51 +1,101 @@
-# makits-front
+<div align="center">
 
-Web de Makits: herramientas para el día a día que trabajan dentro del navegador. Nada se sube a un servidor.
+<img src="src/assets/maki.png" alt="" width="140">
 
-Incluye **Contar palabras** (`/contar-palabras/`), **Datos de prueba** (`/datos-de-prueba/`) y
-**Unir PDF** (`/unir-pdf/`).
-La paleta es blanco, negro y un color de marca: se cambia con `--marca` y `--marca-suave` al inicio de
-`src/styles/global.css`.
+# Makits
 
-## Uso
+**Herramientas para el día a día que funcionan en tu navegador, sin subir tus archivos a ningún servidor.**
 
-Necesita Node 22.23.4 o posterior.
+</div>
+
+![Portada de Makits](docs/portada.png)
+
+## Herramientas
+
+| Herramienta | Qué hace |
+| --- | --- |
+| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto. También abre archivos `.txt` y `.md`. |
+| **Datos de prueba** | Genera hasta 1000 personas ficticias para probar tus programas, en CSV, JSON o SQL. |
+| **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
+
+El proyecto está en desarrollo y se irán sumando más.
+
+![Página de Datos de prueba, con las columnas, la cantidad y el formato a elegir](docs/datos-de-prueba.png)
+
+## Tus archivos no salen de tu equipo
+
+Todo se procesa en el navegador: no hay servidor que reciba tus archivos, ni cuentas. Además, la web
+lleva una política de seguridad (CSP) con `connect-src 'none'`, que hace que el navegador bloquee
+`fetch`, XHR, WebSocket y `sendBeacon`. Las pruebas automáticas lo comprueban.
+
+## Empezar
+
+Necesitas [Node.js](https://nodejs.org) 22.23.4 o posterior.
 
 ```sh
+git clone https://github.com/bryamjesus/makits.git
+cd makits
 npm install
-npm run dev        # desarrollo, en http://localhost:4321
-npm run build      # genera la web estática en dist/
-npm run serve      # sirve dist/ con las cabeceras de seguridad, en http://127.0.0.1:4322
+npm run dev
 ```
 
-## Pruebas
+Abre <http://localhost:4321>.
 
-```sh
-npm test                          # lógica (Vitest)
-npm run check                     # tipos
-npx playwright install chromium   # solo la primera vez
-npm run test:e2e                  # navegador: funciones, privacidad y sin conexión
+| Comando | Para qué sirve |
+| --- | --- |
+| `npm run dev` | Desarrollar, con recarga automática. |
+| `npm run build` | Generar la web estática en `dist/`. |
+| `npm run serve` | Servir `dist/` con las cabeceras de seguridad, en <http://127.0.0.1:4322>. |
+| `npm test` | Probar la lógica con Vitest. |
+| `npm run check` | Revisar los tipos. |
+| `npm run test:e2e` | Probar en el navegador las funciones, la privacidad y el uso sin conexión. |
+
+Antes de la primera prueba en el navegador, ejecuta `npx playwright install chromium`.
+
+## Cómo está hecho
+
+[Astro](https://astro.build) genera las páginas estáticas, [React](https://react.dev) da vida a cada
+herramienta y todo está escrito en TypeScript. Los PDF se unen con
+[`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`.
+
+```text
+src/
+├── pages/       una página por herramienta
+├── registry/    catálogo del que salen el listado, los filtros y el buscador
+├── tools/       cada herramienta, con su lógica separada de la interfaz
+├── components/  portada
+├── layouts/     estructura común de las páginas
+├── shared/      funciones compartidas
+└── styles/      colores y estilos
+e2e/             pruebas en el navegador
+public/_headers  cabeceras de seguridad para Netlify
 ```
 
-## Estructura
+### Agregar una herramienta
 
-- `src/registry/tools.ts`: catálogo por categorías. De aquí salen la portada y el buscador.
-- `src/tools/<categoría>/<herramienta>/processor.ts`: la lógica, sin nada de interfaz.
-- `src/tools/pdf/merge-pdf/merge.worker.ts`: ejecuta la unión en otro hilo.
-- `public/_headers`: cabeceras de seguridad para Netlify.
+1. Escribe la lógica en `src/tools/<categoría>/<herramienta>/processor.ts`, sin nada de interfaz, y sus
+   pruebas al lado, en `processor.test.ts`.
+2. Crea el componente de React en la misma carpeta.
+3. Regístrala en `src/registry/tools.ts`. Si estrena categoría, agrégala ahí a `categories`: su filtro
+   aparecerá solo.
+4. Crea su página en `src/pages/`, con la misma ruta que pusiste en el registro. Puedes partir de
+   `datos-de-prueba.astro`.
 
-## Cómo se protege la privacidad
+### Cambiar los colores
 
-La política CSP usa `connect-src 'none'`, con la que el navegador bloquea `fetch`, XHR, WebSocket y
-`sendBeacon`. Está en dos sitios porque un worker no hereda el `<meta>` de la página: obedece las
-cabeceras de su propio archivo. Si el alojamiento ignora `public/_headers`, el worker pierde esa
-protección. `astro dev` tampoco las aplica: para comprobarlas usa `npm run build && npm run serve`.
+La paleta es blanco, negro y un color de marca. Cambia `--marca` y `--marca-suave` al inicio de
+`src/styles/global.css`, y `theme-color` en `src/layouts/Base.astro`.
 
-## Límites conocidos de Unir PDF
+### Al publicar
+
+Un worker no hereda la CSP del `<meta>` de la página: obedece las cabeceras de su propio archivo. Por
+eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo ignora, el worker que une
+los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; para comprobarlas usa
+`npm run build` y luego `npm run serve`.
+
+## Límites de Unir PDF
 
 - No abre PDF con contraseña.
-- Una firma digital deja de ser válida y los campos rellenables pueden perder la edición. La
+- Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.
-- Los marcadores (índice lateral) de los originales no se conservan.
-
-Se usa `@cantoo/pdf-lib`, una continuación mantenida de `pdf-lib`, cuya última versión es de 2021.
+- No conserva los marcadores (el índice lateral) de los originales.
