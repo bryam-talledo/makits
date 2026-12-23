@@ -49,7 +49,7 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   expect(problems).toEqual([]);
 
   const stored = await page.evaluate(async () => ({
-    session: sessionStorage.length,
+    session: { ...sessionStorage },
     cookies: document.cookie,
     databases: (await indexedDB.databases()).length,
     caches: (await caches.keys()).length,
@@ -58,7 +58,7 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   const saved = await page.evaluate(() => ({ ...localStorage }));
   expect(Object.keys(saved).sort()).toEqual(['makits-color', 'makits-password-history', 'makits-recents']);
   expect(JSON.stringify(saved)).not.toContain(SECRET);
-  expect(stored).toEqual({ session: 0, cookies: '', databases: 0, caches: 0 });
+  expect(stored).toEqual({ session: { 'makits-visited': '1' }, cookies: '', databases: 0, caches: 0 });
 });
 
 test('el navegador bloquea cualquier envío, en la página y en el worker', async ({ page }) => {

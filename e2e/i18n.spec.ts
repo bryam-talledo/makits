@@ -135,3 +135,45 @@ test('en inglés, los archivos descargados también van en inglés', async ({ pa
   await page.getByRole('button', { name: 'Merge and download' }).click();
   expect((await event).suggestedFilename()).toBe('merged.pdf');
 });
+
+for (const { browser: languages, home } of [
+  { browser: 'es-PE', home: '/' },
+  { browser: 'en-US', home: '/en/' },
+  { browser: 'pt-BR', home: '/pt/' },
+  { browser: 'ja-JP', home: '/en/' },
+]) {
+  test.describe(`con el navegador en ${languages}`, () => {
+    test.use({ locale: languages });
+    test(`la primera visita a la portada abre ${home}`, async ({ page }) => {
+      await page.goto('/');
+      await expect(page).toHaveURL(home);
+      expect(await page.evaluate(() => localStorage.getItem('makits-language'))).toBeNull();
+    });
+  });
+}
+
+test.describe('con el navegador en alemán', () => {
+  test.use({ locale: 'de-DE' });
+
+  test('lo elegido pesa más que el idioma del navegador', async ({ page, context }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL('/de/');
+    await chooseLanguage(page, 'Español');
+    await expect(page).toHaveURL('/');
+    const other = await context.newPage();
+    await other.goto('/');
+    await other.waitForLoadState('networkidle');
+    await expect(other).toHaveURL('/');
+  });
+
+  test('un enlace compartido abre en su idioma, y también la portada desde ahí', async ({ page, context }) => {
+    await page.goto('/unir-pdf/');
+    await expect(page).toHaveURL('/unir-pdf/');
+    await page.locator('header a[href="/"]:visible').first().click();
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL('/');
+    const other = await context.newPage();
+    await other.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
+    await expect(other).toHaveURL('/?tipo=pdf');
+  });
+});

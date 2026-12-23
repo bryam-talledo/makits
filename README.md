@@ -124,7 +124,8 @@ como `/unir-pdf/` y `/fr/fusionner-pdf/`. Los textos están en archivos `texts.t
 describen. Si falta una traducción, `npm run check` lo señala.
 
 El idioma elegido se recuerda: `src/shared/language.js` lleva a la misma página en ese idioma, también al
-retroceder. Sin elección, manda el de la dirección.
+retroceder. Quien nunca eligió y llega a la portada la ve en el primer idioma de su navegador que haya, o en
+inglés; los demás enlaces abren en el idioma de su dirección.
 
 Para sumar un idioma, agrégalo en `src/shared/i18n.ts` y completa lo que señale `npm run check`. Sus
 páginas y su opción en el selector salen solas.

@@ -1,17 +1,34 @@
-// Va dentro del <head>, antes de pintar. Cada idioma tiene sus direcciones, así
-// que al retroceder se llega a la página en el idioma de antes: si ya se eligió
-// otro, se cambia por la misma página en ese idioma.
+// Va dentro del <head>, antes de pintar. Cada idioma tiene sus direcciones, y aquí
+// se decide si esta página se cambia por la misma en otro idioma:
+// 1. Si la persona ya eligió uno, siempre es ese, también al retroceder.
+// 2. Si nunca eligió y llega a la portada, el primero de su navegador que haya, o inglés.
+// 3. En otro caso manda la dirección: un enlace abre en el idioma en que se compartió.
 (() => {
   const root = document.documentElement;
+  const versions = [...document.querySelectorAll('link[rel=alternate]')];
 
-  function follow() {
-    let chosen;
+  function wanted() {
     // Con el almacenamiento bloqueado, manda el idioma de la dirección.
     try {
-      chosen = JSON.parse(localStorage.getItem('makits-language'));
-    } catch {}
-    if (!chosen || chosen === root.lang) return;
-    const same = [...document.querySelectorAll('link[rel=alternate]')].find((link) => link.hreflang === chosen);
+      const chosen = JSON.parse(localStorage.getItem('makits-language'));
+      // Quien entró por un enlace en español y toca el logo sigue en español.
+      const arriving = !sessionStorage.getItem('makits-visited');
+      sessionStorage.setItem('makits-visited', '1');
+      if (chosen) return chosen;
+      // Con ?tipo= es un enlace compartido a un filtro, no la portada a secas.
+      if (!arriving || location.pathname !== '/' || location.search.includes('tipo=')) return;
+    } catch {
+      return;
+    }
+    // «es-PE» o «pt-BR» cuentan como «es» y «pt». No se guarda: no es una elección.
+    const languages = navigator.languages.map((item) => item.split('-')[0].toLowerCase());
+    return languages.find((item) => versions.some((link) => link.hreflang === item)) ?? 'en';
+  }
+
+  function follow() {
+    const language = wanted();
+    if (!language || language === root.lang) return;
+    const same = versions.find((link) => link.hreflang === language);
     // replace: no suma un paso al historial, así retroceder sigue funcionando.
     if (same) location.replace(same.href);
   }
