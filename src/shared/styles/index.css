@@ -1,3 +1,4 @@
 /* En una capa, los estilos base siempre ceden ante los de cada herramienta, sin importar el orden de carga. */
 @import './tokens.css';
 @import './base.css' layer(base);
+@import './motion.css' layer(base);

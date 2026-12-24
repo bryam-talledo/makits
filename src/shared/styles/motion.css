@@ -1,0 +1,26 @@
+/*
+ * Movimiento de toda la web. Cada efecto responde a algo que acaba de pasar
+ * (se abre una página, se pulsa, aparece un aviso), dura menos de medio segundo
+ * y no se repite. Nada retrasa el trabajo: listas, filtros y resultados cambian
+ * al instante. Quien pide menos movimiento en su equipo no ve ninguno.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Lo que se pulsa se hunde al momento y vuelve con suavidad. El color no se anima: al pasar a oscuro, iría por detrás de la página */
+  :is(.button, .button-soft, .card, .picker summary, .choices label, .filters button) { transition: translate 0.15s ease-out, box-shadow 0.15s ease-out; }
+  :is(.button, .button-soft, .card, .picker summary, .choices label, .filters button):active { transition-duration: 0s; }
+
+  .theme-thumb { transition: translate 0.2s ease-out; }
+  .menu[open]::backdrop { animation: appear 0.2s ease-out; }
+
+  /* El subrayado del título se dibuja de izquierda a derecha */
+  .tool h1::after { animation: draw 0.45s 0.1s ease-out backwards; }
+
+  /* «Listo» y el globo de «no se guardan» entran con un gesto corto */
+  .notice-done { animation: rise 0.25s ease-out; }
+  .not-saved p span { transform-origin: calc(100% - 1.6875rem) -0.5rem; animation: pop 0.2s ease-out; }
+
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes rise { from { opacity: 0; translate: 0 0.5rem; } }
+  @keyframes pop { from { opacity: 0; scale: 0.8; } }
+}
