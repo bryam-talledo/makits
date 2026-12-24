@@ -102,3 +102,13 @@ export const dragged = (page: Page, files: { name: string; mimeType: string; buf
 export async function drop(target: Locator, files: Parameters<typeof dragged>[1]) {
   await target.dispatchEvent('drop', { dataTransfer: await dragged(target.page(), files) });
 }
+
+/** Pega archivos copiados, como una captura de pantalla. Con `text`, como lo que copia Excel: texto y su imagen. */
+export async function paste(target: Locator, files: Parameters<typeof dragged>[1], text = '') {
+  const clipboardData = await dragged(target.page(), files);
+  if (text) await clipboardData.evaluate((data, value) => data.setData('text/plain', value), text);
+  await target.evaluate(
+    (element, data) => element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })),
+    clipboardData,
+  );
+}

@@ -2,7 +2,7 @@ import { plural } from '../format';
 import type { Localized } from '../i18n';
 
 const es = {
-  drop: 'Arrastra tus imágenes aquí',
+  drop: 'Arrastra o pega tus imágenes aquí',
   choose: 'Elige una o varias imágenes',
   chooseFiles: 'Elegir imágenes',
   add: 'Añadir imágenes',
@@ -19,7 +19,7 @@ const es = {
 };
 
 const en: typeof es = {
-  drop: 'Drag your images here',
+  drop: 'Drag or paste your images here',
   choose: 'Choose one or more images',
   chooseFiles: 'Choose images',
   add: 'Add images',
@@ -36,7 +36,7 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  drop: 'Arraste suas imagens para cá',
+  drop: 'Arraste ou cole suas imagens aqui',
   choose: 'Escolha uma ou várias imagens',
   chooseFiles: 'Escolher imagens',
   add: 'Adicionar imagens',
@@ -53,7 +53,7 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  drop: 'Faites glisser vos images ici',
+  drop: 'Glissez ou collez vos images ici',
   choose: 'Choisissez une ou plusieurs images',
   chooseFiles: 'Choisir des images',
   add: 'Ajouter des images',
@@ -70,7 +70,7 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  drop: 'Ziehe deine Bilder hierher',
+  drop: 'Ziehe deine Bilder hierher oder füge sie ein',
   choose: 'Wähle ein oder mehrere Bilder',
   chooseFiles: 'Bilder auswählen',
   add: 'Bilder hinzufügen',
@@ -87,7 +87,7 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  drop: 'Trascina qui le tue immagini',
+  drop: 'Trascina o incolla qui le tue immagini',
   choose: 'Scegli una o più immagini',
   chooseFiles: 'Scegli immagini',
   add: 'Aggiungi immagini',

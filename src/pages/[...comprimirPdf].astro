@@ -1,6 +1,6 @@
 ---
+import FileTool from '../catalog/FileTool.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import CompressPdf from '../tools/compress-pdf/CompressPdf';
 import { compressPdf } from '../tools/compress-pdf/tool';
 
@@ -9,4 +9,4 @@ export const getStaticPaths = () => localizedPaths('comprimirPdf', (locale) => c
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={compressPdf} locale={locale}><CompressPdf client:load locale={locale} /></Tool>
+<FileTool tool={compressPdf} locale={locale}><CompressPdf client:load locale={locale} /></FileTool>

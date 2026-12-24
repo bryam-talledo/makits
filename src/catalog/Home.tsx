@@ -5,6 +5,7 @@ import type { Locale } from '../shared/i18n';
 import { withoutAccents } from '../shared/plain-text';
 import { texts as sharedTexts } from '../shared/texts';
 import { categories, type Category } from '../shared/tool';
+import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
@@ -97,6 +98,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   }
 
   const dragging = usePageDrop(!opened, open);
+  usePaste(() => !opened, open);
 
   if (opened) {
     return (
@@ -207,7 +209,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
           <div className="tools-open" id="abrir-archivo">
             <div>
               <h3>{t.unsure}</h3>
-              <p>{t.unsureHelp}</p>
+              <p>{t.unsureHelp} <span className="only-mouse">{t.unsureMouse}</span></p>
               {error && <p className="notice-error" role="alert">{error}</p>}
             </div>
             <button type="button" className="button" onClick={() => picker.current?.click()}>{t.openFile}</button>

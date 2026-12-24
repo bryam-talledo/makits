@@ -34,6 +34,9 @@
 | **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
 | **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
 
+Lo que creas en una herramienta puede seguir en otra sin descargarlo antes y, en el celular, compartirse a otra
+aplicación. Las imágenes también se pueden pegar con Ctrl+V.
+
 Con la estrella de cada tarjeta puedes guardar tus favoritos, y en Recientes están las últimas que usaste.
 Está en seis idiomas y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando más
 herramientas.
@@ -172,7 +175,8 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
    los favoritos y las recientes. También elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
 3. Crea su página copiando una de `src/pages/`. El nombre del archivo debe coincidir con el primer dato de
-   `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha.
+   `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha. Si crea archivos que otra herramienta
+   puede abrir, copia una que use `FileTool`, y súmala a las opciones de `src/catalog/OpenedFiles.tsx` si también los abre.
 
 Antes de escribir algo común, mira si ya está en `src/shared/`:
 
@@ -186,6 +190,8 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
 | Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `TextBox.tsx` |
 | Un botón secundario, como borrar o cambiar de archivo | `SoftButton.tsx` |
+| Compartir un resultado o seguir con él en otra herramienta | `ResultActions.tsx`; `pdf/JobBar.tsx` ya lo trae |
+| Pegar archivos con Ctrl+V | `usePaste.ts` |
 | Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
 | Ordenar una lista arrastrando | `reorder.ts` |
 | Subir, bajar o quitar una fila | `RowButtons.tsx` |

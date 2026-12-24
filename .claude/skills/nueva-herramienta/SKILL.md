@@ -13,7 +13,7 @@ description: Pasos para agregar una herramienta nueva a Makits, de la ficha a la
    - `texts.ts`, `<Nombre>.tsx` y `<id>.css`.
    - `<id>.e2e.ts`: el uso normal, un error y lo que se copia o descarga.
 4. Súmala a la lista de `src/catalog/tools.ts`.
-5. Copia una página de `src/pages/`. El nombre del archivo, `[...nombre].astro`, coincide con el primer dato de `localizedPaths`.
+5. Copia una página de `src/pages/`. El nombre del archivo, `[...nombre].astro`, coincide con el primer dato de `localizedPaths`. Si crea archivos que otra herramienta puede abrir, usa `FileTool` como `[...unirPdf].astro`; si abre archivos, súmala a `src/catalog/OpenedFiles.tsx`.
 6. Si estrena categoría: `categories` en `src/shared/tool.ts` y su nombre en `src/catalog/texts.ts`.
 7. Completa lo que no se prueba solo:
    - `src/catalog/addresses.test.ts`: su `id` y sus direcciones.

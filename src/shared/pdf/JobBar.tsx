@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Locale } from '../i18n';
 import { ErrorNotice } from '../Notices';
+import { toFiles } from '../result-files';
+import ResultActions from '../ResultActions';
 import Downloaded from './Downloaded';
 import { texts } from './texts';
 import { useJob, type Work } from './useJob';
@@ -16,6 +18,7 @@ export default function JobBar({
   done,
   disabled = false,
   explain,
+  continues = true,
   onBusy,
   children,
 }: {
@@ -31,12 +34,14 @@ export default function JobBar({
   disabled?: boolean;
   /** Un mensaje propio para un fallo concreto. Sin él, sale el general. */
   explain?: (error: unknown) => string | undefined;
+  /** Si otra herramienta puede abrir lo creado. */
+  continues?: boolean;
   onBusy?: (busy: boolean) => void;
   /** Otros botones. */
   children?: ReactNode;
 }) {
   const t = texts[locale];
-  const { progress, result, start, cancel, discard } = useJob();
+  const { progress, result, downloaded, make, download, cancel, discard } = useJob();
   const [error, setError] = useState('');
   const latest = useRef(request);
   latest.current = request;
@@ -46,38 +51,49 @@ export default function JobBar({
     setError('');
   }, [request]);
 
-  async function create() {
+  /** Null si se canceló o falló. */
+  async function create(): Promise<Blob | null> {
     setError('');
     onBusy?.(true);
-    let reason: unknown;
-    const succeeded = await start(fileName, (signal, onProgress) =>
-      work(signal, onProgress).catch((failure: unknown) => {
-        reason = failure;
-        throw failure;
-      }),
-    );
-    if (latest.current !== request) discard();
-    else if (!succeeded) setError(explain?.(reason) ?? t.createFailed);
-    onBusy?.(false);
+    try {
+      return await make(work);
+    } catch (failure) {
+      if (latest.current === request) setError(explain?.(failure) ?? t.createFailed);
+      return null;
+    } finally {
+      if (latest.current !== request) discard();
+      onBusy?.(false);
+    }
+  }
+
+  async function createAndDownload() {
+    const blob = await create();
+    if (blob) download(blob, fileName);
+  }
+
+  async function getFiles() {
+    const blob = await create();
+    return blob && toFiles(blob, fileName);
   }
 
   return (
     <div className="action-bar">
       <div className="actions">
         {progress === null ? (
-          <button type="button" className="button button-primary" disabled={disabled} onClick={create}>{label}</button>
+          <button type="button" className="button button-primary" disabled={disabled} onClick={() => void createAndDownload()}>{label}</button>
         ) : (
           <button type="button" className="button" onClick={cancel}>{t.cancel}</button>
         )}
         {children}
       </div>
+      <ResultActions locale={locale} getFiles={getFiles} hidden={disabled || progress !== null} continues={continues} />
       {progress !== null && (
         <p className="notice" role="status">
           {t.preparing}
           <progress max={steps} value={progress} />
         </p>
       )}
-      {result && <Downloaded locale={locale} result={result} fileName={fileName} done={typeof done === 'string' ? done : done(result)} />}
+      {result && <Downloaded locale={locale} result={result} fileName={fileName} done={typeof done === 'string' ? done : done(result)} again={downloaded} />}
       <ErrorNotice>{error}</ErrorNotice>
     </div>
   );

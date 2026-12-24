@@ -12,6 +12,8 @@ import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useJob } from '../../shared/pdf/useJob';
 import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
+import ResultActions from '../../shared/ResultActions';
+import { toFiles } from '../../shared/result-files';
 import { prepareImage } from './prepare';
 import { texts } from './texts';
 
@@ -32,7 +34,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
   const images = useImages(locale, initialFiles);
   const [choices, setChoices] = useSaved('images-to-pdf', DEFAULTS, restore);
   const { size, margin } = choices;
-  const { progress, result, start, cancel, discard } = useJob();
+  const { progress, result, downloaded, make, download, cancel, discard } = useJob();
   const [error, setError] = useState('');
   const busy = progress !== null;
   const { usable, items, opening } = images;
@@ -49,18 +51,33 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
     setError('');
   }, [items, size, margin]);
 
-  async function create() {
+  /** Null si se canceló o falló. */
+  async function create(): Promise<Blob | null> {
     setError('');
-    const succeeded = await start(fileName, async (signal, onProgress) => {
-      const prepared = [];
-      for (const [index, { file }] of usable.entries()) {
-        prepared.push(await prepareImage(file));
-        signal.throwIfAborted();
-        onProgress(index + 1);
-      }
-      return imagesToPdf(prepared, choices, signal);
-    });
-    if (!succeeded) setError(t.failed);
+    try {
+      return await make(async (signal, onProgress) => {
+        const prepared = [];
+        for (const [index, { file }] of usable.entries()) {
+          prepared.push(await prepareImage(file));
+          signal.throwIfAborted();
+          onProgress(index + 1);
+        }
+        return imagesToPdf(prepared, choices, signal);
+      });
+    } catch {
+      setError(t.failed);
+      return null;
+    }
+  }
+
+  async function createAndDownload() {
+    const blob = await create();
+    if (blob) download(blob, fileName);
+  }
+
+  async function getFiles() {
+    const blob = await create();
+    return blob && toFiles(blob, fileName);
   }
 
   return (
@@ -84,9 +101,10 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
           {busy ? (
             <button type="button" className="button" onClick={cancel}>{t.cancel}</button>
           ) : (
-            <button type="button" className="button button-primary" disabled={opening || !usable.length} onClick={() => void create()}>{t.create}</button>
+            <button type="button" className="button button-primary" disabled={opening || !usable.length} onClick={() => void createAndDownload()}>{t.create}</button>
           )}
         </div>
+        <ResultActions locale={locale} getFiles={getFiles} hidden={opening || !usable.length || busy} />
         {busy ? (
           <p className="notice" role="status">
             {progress < usable.length ? t.adding(progress + 1, usable.length) : t.preparing}
@@ -95,7 +113,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
         ) : (
           !result && usable.length > 0 && <p className="help">{t.finalPages(usable.length)}</p>
         )}
-        {result && <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${imageTexts[locale].images(usable.length)}`} />}
+        {result && <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${imageTexts[locale].images(usable.length)}`} again={downloaded} />}
         <ErrorNotice>{error}</ErrorNotice>
       </div>
     </ImageBoard>

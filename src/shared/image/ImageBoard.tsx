@@ -7,6 +7,7 @@ import { ErrorNotice } from '../Notices';
 import { useDragToReorder } from '../reorder';
 import RowButtons, { refocusMove } from '../RowButtons';
 import { useFileDrop } from '../useFileDrop';
+import { usePaste } from '../usePaste';
 import { texts } from './texts';
 import type { ImageItem, Images } from './useImages';
 import './images.css';
@@ -34,7 +35,9 @@ export default function ImageBoard({
   const { items, error, announcement } = images;
   const picker = useRef<HTMLInputElement>(null);
   const add = (files: File[]) => !busy && images.add(files);
+  const board = useRef<HTMLDivElement>(null);
   const { dropping, dropProps } = useFileDrop(add);
+  usePaste(() => board.current!.isConnected, add);
   const rowProps = useDragToReorder(busy || !sortable, images.place);
 
   const addButton = (label: string, className: string) => (
@@ -44,7 +47,7 @@ export default function ImageBoard({
   );
 
   return (
-    <div className={`images ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+    <div className={`images ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
       <FilePicker ref={picker} accept="image/*,.heic,.heif" multiple onFiles={add} />
       <p className="visually-hidden" role="status">{announcement}</p>
       {items.length === 0 ? (

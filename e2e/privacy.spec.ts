@@ -96,6 +96,11 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();
   await download;
+  // Seguir en otra herramienta tampoco deja rastro del archivo en el historial del navegador.
+  await page.getByRole('button', { name: /^Seguir con otra/ }).click();
+  await page.getByRole('button', { name: 'Girar PDF' }).click();
+  await expect(page.getByText(`${SECRET}-unido.pdf`)).toBeVisible();
+  expect(await page.evaluate(() => history.state)).toEqual({ step: 1 });
 
   expect(requests.length).toBeGreaterThan(0);
   for (const request of requests.filter((request) => !request.url().startsWith('blob:'))) {

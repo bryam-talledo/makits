@@ -22,6 +22,8 @@ const paths = localize((item) => tool[item].path);
     <p class="tool-summary">{summary}</p>
     <slot />
   </div>
+  {/* Fuera del recuadro: lo que puede ocupar su lugar */}
+  <slot name="after" />
 </Base>
 
 <script>

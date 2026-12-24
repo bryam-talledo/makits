@@ -4,6 +4,8 @@ import type { Locale } from '../../shared/i18n';
 import { encode } from '../../shared/image/canvas';
 import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
+import ResultActions from '../../shared/ResultActions';
+import { toFiles } from '../../shared/result-files';
 import { buildCity } from './city';
 import CityView from './CityView';
 import { encodeQr, type Matrix } from './encoder';
@@ -64,9 +66,8 @@ export default function QrCode({ locale }: { locale: Locale }) {
   const matrix = useMemo(() => encodeQr(value || SAMPLE), [value]);
   const look = no3d ? 'flat' : chosen;
 
-  async function download() {
-    downloadBlob(look === 'flat' ? await flatImage(matrix!) : await cityImage(matrix!, view.current), `${t.fileName}.png`);
-  }
+  const fileName = `${t.fileName}.png`;
+  const image = () => (look === 'flat' ? flatImage(matrix!) : cityImage(matrix!, view.current));
 
   return (
     <div className="qr">
@@ -128,13 +129,14 @@ export default function QrCode({ locale }: { locale: Locale }) {
 
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={!value || !matrix} onClick={() => void download()}>{t.png}</button>
+          <button type="button" className="button button-primary" disabled={!value || !matrix} onClick={async () => downloadBlob(await image(), fileName)}>{t.png}</button>
           {look === 'flat' && (
             <button type="button" className="button" disabled={!value || !matrix} onClick={() => downloadBlob(new Blob([toSvg(matrix!)], { type: 'image/svg+xml' }), `${t.fileName}.svg`)}>
               {t.svg}
             </button>
           )}
         </div>
+        <ResultActions locale={locale} getFiles={async () => toFiles(await image(), fileName)} hidden={!value || !matrix} continues={false} />
       </div>
     </div>
   );
