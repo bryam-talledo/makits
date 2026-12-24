@@ -164,6 +164,7 @@ src/
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 public/_headers                  cabeceras de seguridad para Netlify
 public/_redirects                página 404 de cada idioma, también para Netlify
+public/google….html              prueba ante Google Search Console de que la web es nuestra: no se borra ni se cambia
 ```
 
 Una herramienta no importa código de otra, y `shared/` no importa herramientas. Así puedes cambiar o
