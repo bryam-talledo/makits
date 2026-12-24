@@ -59,7 +59,7 @@ const LOOKALIKES: Record<string, string> = { a: '@', b: '8', e: '3', g: '9', i: 
 /**
  * Cambia unas pocas letras al azar, tantas como palabras hay. Así unas palabras
  * llevan varias y otras ninguna. La primera letra de cada una se queda, para
- * reconocerla. Si se puede, sale al menos un símbolo: muchos sitios lo exigen.
+ * reconocerla. Una de las cambiadas da un símbolo, no una cifra: muchos sitios lo exigen.
  */
 function swapLetters(words: string[]): string[] {
   const places = shuffle(
@@ -72,8 +72,15 @@ function swapLetters(words: string[]): string[] {
   );
 }
 
+/** Si alguna letra, sin contar la primera, tiene un símbolo parecido. */
+const hasSymbol = (word: string) => [...word.slice(1)].some((letter) => /\D/.test(LOOKALIKES[letter] ?? '0'));
+
 export function generatePhrase(list: readonly string[], { words, separator, capitals, digit, swaps }: PhraseOptions): string {
-  const chosen = Array.from({ length: words }, () => list[randomInt(list.length)]!);
+  let chosen: string[];
+  // Una frase de cada cien, como mucho, no tiene ninguna letra que pase a símbolo: se sortea otra entera.
+  // No cambia lo que dice el medidor: son 0.02 bits menos.
+  do chosen = Array.from({ length: words }, () => list[randomInt(list.length)]!);
+  while (swaps && !chosen.some(hasSymbol));
   const cased = capitals ? chosen.map((word) => word[0]!.toUpperCase() + word.slice(1)) : chosen;
   const written = swaps ? swapLetters(cased) : cased;
   if (digit) written[randomInt(words)] += randomInt(10);

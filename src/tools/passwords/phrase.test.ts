@@ -47,6 +47,11 @@ describe('frases', () => {
     expect([...swapped]).toEqual(expect.arrayContaining([0, 1, 2]));
   });
 
+  it('con símbolos, nunca sale una frase sin ninguno', () => {
+    // De estas tres, solo «dos» tiene una letra que pasa a símbolo.
+    for (let i = 0; i < 300; i++) expect(generatePhrase(['uno', 'oro', 'dos'], { ...plain, words: 4, swaps: true })).toContain('$');
+  });
+
   it('cuenta las posibles', () => {
     expect(phraseCombinations(plain)).toBe(2048 ** 5);
     expect(phraseCombinations({ ...plain, digit: true })).toBe(2048 ** 5 * 50);
