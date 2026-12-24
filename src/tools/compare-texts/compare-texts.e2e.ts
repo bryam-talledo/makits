@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 const before = (page: Page) => page.getByRole('textbox', { name: 'Texto original' });
 const after = (page: Page) => page.getByRole('textbox', { name: 'Texto cambiado' });
@@ -96,9 +97,9 @@ test('el resaltado cae justo sobre el texto', async ({ page }) => {
     await after(page).fill(lines.map((line) => line && `${line} más`).join('\n'));
     await expect(page.locator('.compare-pane ins').first()).toBeAttached();
     const heights = await page.evaluate(() =>
-      [...document.querySelectorAll('.compare-sheet')].map((sheet) => {
+      [...document.querySelectorAll('.mirror-sheet')].map((sheet) => {
         const field = sheet.querySelector('textarea')!;
-        const mirror = sheet.querySelector<HTMLElement>('.compare-mirror')!;
+        const mirror = sheet.querySelector<HTMLElement>('.mirror-text')!;
         field.style.height = '0';
         const text = field.scrollHeight;
         field.style.height = '';
@@ -123,7 +124,7 @@ test('las dos cajas avanzan juntas y el cursor no se pierde al escribir al final
   await after(page).pressSequentially('fin');
   const { hidden, inside } = await after(page).evaluate((field: HTMLTextAreaElement) => {
     const pane = field.closest('.compare-pane')!;
-    const last = pane.querySelector('.compare-mirror > :last-child')!.getBoundingClientRect();
+    const last = pane.querySelector('.mirror-text > :last-child')!.getBoundingClientRect();
     return { hidden: field.scrollTop, inside: last.bottom <= pane.getBoundingClientRect().bottom + 3 };
   });
   expect([hidden, inside]).toEqual([0, true]);

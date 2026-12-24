@@ -1,6 +1,6 @@
 ---
+import FileTool from '../catalog/FileTool.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import CompressImages from '../tools/compress-images/CompressImages';
 import { compressImages } from '../tools/compress-images/tool';
 
@@ -9,4 +9,4 @@ export const getStaticPaths = () => localizedPaths('comprimirImagenes', (locale)
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={compressImages} locale={locale}><CompressImages client:load locale={locale} /></Tool>
+<FileTool tool={compressImages} locale={locale}><CompressImages client:load locale={locale} /></FileTool>

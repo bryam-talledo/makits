@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { pdf, widthsOf } from '../../../e2e/helpers';
+import { pdf, test, widthsOf } from '../../../e2e/helpers';
 
 const input = 'input[type=file]';
 

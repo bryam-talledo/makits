@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Download, type Page } from '@playwright/test';
+import { expect, type Download, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 import { encodeQr } from './encoder';
 
 const LINK = 'https://makits.netlify.app/';

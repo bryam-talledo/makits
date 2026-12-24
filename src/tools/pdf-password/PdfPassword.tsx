@@ -52,6 +52,8 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         label={mode.action}
         done={mode.done}
         disabled={!password}
+        // Con contraseña, las demás herramientas no podrían abrirlo.
+        continues={pdf.locked}
         explain={(error) => (error instanceof PdfError && error.problem === 'password' ? pdfTexts[locale].password : undefined)}
       />
     </div>

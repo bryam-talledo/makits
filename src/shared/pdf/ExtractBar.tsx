@@ -23,6 +23,7 @@ export default function ExtractBar({
   return (
     <JobBar
       {...bar}
+      continues={parts.length === 1}
       request={JSON.stringify(parts)}
       steps={parts.length + 1}
       work={(signal, onProgress) => extractParts(file, parts, signal, onProgress)}

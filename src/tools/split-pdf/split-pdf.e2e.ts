@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { drop, formPdf, pdf, widthsOf } from '../../../e2e/helpers';
+import { drop, formPdf, pdf, test, widthsOf } from '../../../e2e/helpers';
 
 const picker = 'input[type=file]';
 

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import DropMore from '../../shared/DropMore';
 import DropZone from '../../shared/DropZone';
 import FilePicker from '../../shared/FilePicker';
 import { isPdf, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import NotSaved from '../../shared/NotSaved';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
 import Downloaded from '../../shared/pdf/Downloaded';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
@@ -11,6 +13,8 @@ import { useJob } from '../../shared/pdf/useJob';
 import { move, useDragToReorder } from '../../shared/reorder';
 import { refocusMove } from '../../shared/RowButtons';
 import { useFileDrop } from '../../shared/useFileDrop';
+import ResultActions from '../../shared/ResultActions';
+import { toFiles } from '../../shared/result-files';
 import MergeRow, { type Item } from './MergeRow';
 import { texts } from './texts';
 import './merge-pdf.css';
@@ -22,7 +26,7 @@ let nextId = 0;
 export default function MergePdf({ locale, initialFiles }: { locale: Locale; initialFiles?: File[] }) {
   const t = { ...pdfTexts[locale], ...texts[locale] };
   const [items, setItems] = useState<Item[]>([]);
-  const { progress, result, start, cancel, discard } = useJob();
+  const { progress, result, downloaded, make, download, cancel, discard } = useJob();
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const picker = useRef<HTMLInputElement>(null);
@@ -99,25 +103,30 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     requestAnimationFrame(() => document.getElementById('merge-add')?.focus());
   }
 
-  async function merge() {
+  /** Null si se canceló o falló. */
+  async function merge(): Promise<Blob | null> {
     setError('');
     const files = items.map((item) => item.file);
-    const succeeded = await start(fileName, (signal, onProgress) => mergeFiles(files, signal, onProgress));
-    if (!succeeded) setError(t.mergeFailed);
+    try {
+      return await make((signal, onProgress) => mergeFiles(files, signal, onProgress));
+    } catch {
+      setError(t.mergeFailed);
+      return null;
+    }
   }
 
-  const addButton = (label: string, className: string) => (
-    <button
-      type="button"
-      id="merge-add"
-      className={className}
-      disabled={busy}
-      onClick={() => picker.current?.click()}
-    >
-      {label}
-    </button>
-  );
+  async function mergeAndDownload() {
+    const blob = await merge();
+    if (blob) download(blob, fileName);
+  }
 
+  async function getFiles() {
+    const blob = await merge();
+    return blob && toFiles(blob, fileName);
+  }
+
+  /** Lo llevan los dos recuadros: al quitar un archivo, el foco vuelve al que esté a la vista. */
+  const add = { id: 'merge-add', disabled: busy, onClick: () => picker.current?.click() };
   const failure = <ErrorNotice>{error}</ErrorNotice>;
 
   return (
@@ -128,24 +137,14 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
       {items.length === 0 ? (
         <>
           <DropZone locale={locale} mouse={t.dropHere} touch={t.chooseHere}>
-            {addButton(t.choose, 'button button-primary')}
+            <button type="button" className="button button-primary" {...add}>{t.choose}</button>
           </DropZone>
           {failure}
         </>
       ) : (
         <>
-          <div className="roll" aria-hidden="true">
-            {items.map((item) => (
-              <span
-                key={item.id}
-                className={`roll-slice tone-${item.tone}`}
-                style={{ flexGrow: item.info?.pages ?? 1 }}
-              />
-            ))}
-          </div>
-          <p className="roll-caption">
-            {reading ? t.reading : t.finalPages(pages)}
-          </p>
+          <NotSaved locale={locale} />
+          <DropMore label={t.add} hint={t.dropHere} {...add} />
 
           <ol className="merge-list">
             {items.map((item, index) => (
@@ -162,6 +161,19 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             ))}
           </ol>
 
+          <div className="roll" aria-hidden="true">
+            {items.map((item) => (
+              <span
+                key={item.id}
+                className={`roll-slice tone-${item.tone}`}
+                style={{ flexGrow: item.info?.pages ?? 1 }}
+              />
+            ))}
+          </div>
+          <p className="roll-caption">
+            {reading ? t.reading : t.finalPages(pages)}
+          </p>
+
           <div className="action-bar">
             <div className="actions">
               {busy ? (
@@ -169,12 +181,12 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
                   {t.cancel}
                 </button>
               ) : (
-                <button type="button" className="button button-primary" disabled={!ready} onClick={merge}>
+                <button type="button" className="button button-primary" disabled={!ready} onClick={() => void mergeAndDownload()}>
                   {t.merge}
                 </button>
               )}
-              {addButton(t.add, 'button')}
             </div>
+            <ResultActions locale={locale} getFiles={getFiles} hidden={!ready || busy} />
             {busy && (
               <p className="notice" role="status">
                 {progress < items.length
@@ -186,7 +198,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             {!busy && blocked && <p className="notice">{t.removeBroken}</p>}
             {!busy && items.length === 1 && !blocked && <p className="notice">{t.addAnother}</p>}
             {result && (
-              <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${t.pages(pages)}`} />
+              <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${t.pages(pages)}`} again={downloaded} />
             )}
             {failure}
           </div>

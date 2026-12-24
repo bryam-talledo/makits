@@ -1,14 +1,16 @@
 import { Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import FilePicker from '../../shared/FilePicker';
 import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
+import MirrorField from '../../shared/MirrorField';
 import { ErrorNotice } from '../../shared/Notices';
 import SoftButton from '../../shared/SoftButton';
+import { useSaved } from '../../shared/storage';
 import TextBox from '../../shared/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
-import { analyzeText, readingMinutes } from './processor';
+import { analyzeText, cutAt, MAX_LIMIT, readingMinutes, readLimit } from './processor';
 import { texts } from './texts';
 import './word-counter.css';
 
@@ -16,11 +18,23 @@ import './word-counter.css';
 const DEBOUNCE_FROM = 50_000;
 const MAX_FILE_BYTES = 5 * 1024 ** 2;
 
+interface Choices {
+  /** Tal como se escribió: puede estar vacío o a medias. */
+  limit: string;
+}
+const DEFAULTS: Choices = { limit: '' };
+const restore = ({ limit }: Partial<Choices>): Choices => ({ limit: typeof limit === 'string' ? limit : DEFAULTS.limit });
+
 export default function WordCounter({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   const t = texts[locale];
   const [text, setText] = useState('');
   const [stats, setStats] = useState(() => analyzeText(''));
   const [error, setError] = useState('');
+  const [choices, setChoices] = useSaved('word-counter', DEFAULTS, restore);
+  const limit = readLimit(choices.limit);
+  const cut = useMemo(() => (limit ? cutAt(text, limit) : text.length), [text, limit]);
+  const over = cut < text.length;
+  const box = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const openFirst = ([file]: File[]) => file && void openFile(file);
@@ -76,16 +90,58 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
     <div className={`counter ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
       <div className="counter-editor">
         <TextBox label={<label htmlFor="counter-text">{t.label}</label>}>
-          <textarea
-            id="counter-text"
-            ref={textarea}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={t.placeholder}
-            spellCheck={false}
-            autoComplete="off"
-          />
+          {limit ? (
+            <MirrorField
+              className="counter-field"
+              id="counter-text"
+              text={text}
+              placeholder={t.placeholder}
+              describedBy="counter-limit-help"
+              box={box}
+              field={textarea}
+              onChange={setText}
+            >
+              {text.slice(0, cut)}
+              {over && <mark>{text.slice(cut)}</mark>}
+              {'\n'}
+            </MirrorField>
+          ) : (
+            <textarea
+              id="counter-text"
+              ref={textarea}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={t.placeholder}
+              spellCheck={false}
+              autoComplete="off"
+            />
+          )}
         </TextBox>
+        <div className="counter-limit">
+          <label htmlFor="counter-limit">{t.limit}</label>
+          <input
+            id="counter-limit"
+            className="field"
+            type="number"
+            inputMode="numeric"
+            autoComplete="off"
+            min={1}
+            max={MAX_LIMIT}
+            value={choices.limit}
+            aria-invalid={limit === undefined}
+            aria-describedby="counter-limit-help"
+            onChange={(event) => setChoices({ limit: event.target.value })}
+          />
+          <p id="counter-limit-help" className={over || limit === undefined ? 'help notice-error' : 'help'}>
+            {/* Con un texto enorme, la cuenta llega un momento después */}
+            {limit === undefined ? t.invalidLimit(MAX_LIMIT)
+              : limit === null ? t.limitHelp
+              : over ? t.over(Math.max(1, stats.characters - limit))
+              : t.left(Math.max(0, limit - stats.characters))}
+          </p>
+          {/* Se anuncia una sola vez, no con cada letra */}
+          <p className="visually-hidden" role="status">{over && t.overStatus}</p>
+        </div>
         <div className="actions">
           <button type="button" className="button" onClick={() => picker.current?.click()}>
             {t.open}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeText, readingMinutes } from './processor';
+import { analyzeText, readingMinutes, cutAt, readLimit } from './processor';
 
 describe('analyzeText', () => {
   it('coincide con el caso de referencia del boceto', () => {
@@ -69,4 +69,19 @@ describe('palabras más repetidas', () => {
 
 it('calcula los minutos de lectura', () => {
   expect([0, 100, 238, 500, 23_800].map(readingMinutes)).toEqual([0, 0, 1, 2, 100]);
+});
+
+it('corta en el límite sin partir un emoji ni una letra con tilde', () => {
+  expect(cutAt('hola', 4)).toBe(4);
+  expect(cutAt('hola', 9)).toBe(4);
+  expect(cutAt('hola', 2)).toBe(2);
+  const family = '👨‍👩‍👧';
+  expect(cutAt(`${family}e\u0301ab`, 2)).toBe(family.length + 2);
+  expect(cutAt(`${family}${family}`, 2)).toBe(family.length * 2);
+});
+
+it('entiende el límite escrito', () => {
+  expect(readLimit('280')).toBe(280);
+  expect(readLimit(' ')).toBeNull();
+  for (const wrong of ['0', '-5', '2.5', '1000001', 'x']) expect(readLimit(wrong)).toBeUndefined();
 });

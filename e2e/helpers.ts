@@ -1,9 +1,33 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Download, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Download, type Locator, type Page } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { tools } from '../src/catalog/tools';
 import { localize, type Locale } from '../src/shared/i18n';
 import { texts } from '../src/shared/texts';
+
+/**
+ * El de Playwright, pero al abrir una página espera a que responda. Lo que se ve llega antes que
+ * su código: un archivo elegido en ese instante se perdía y la prueba fallaba de vez en cuando.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      // Astro quita su marca `ssr` cuando React empieza, no cuando termina: en un equipo lento pasa
+      // casi un segundo entre una cosa y otra. React deja la suya en cada elemento que ya atiende.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('astro-island')].every(
+          ({ firstElementChild: first }) => !first || Object.keys(first).some((key) => key.startsWith('__reactProps')),
+        ),
+      );
+      // Y un instante después corren los efectos, que son los que escuchan.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
+      return response;
+    };
+    await use(page);
+  },
+});
 
 /** Todas las páginas de un idioma. Salen de las fichas: una herramienta nueva se prueba sola. */
 export const pagesIn = (locale: Locale) => [
@@ -78,7 +102,7 @@ export async function openMenu(page: Page) {
 export async function chooseLanguage(page: Page, name: string) {
   // Configuración tiene el selector en la propia página
   if (!(await page.locator('.settings').count())) await openMenu(page);
-  const picker = page.locator('.picker:visible');
+  const picker = page.locator('[data-language] .picker:visible');
   await picker.locator('summary').click();
   await picker.getByRole('link', { name }).click();
 }
@@ -101,4 +125,14 @@ export const dragged = (page: Page, files: { name: string; mimeType: string; buf
 /** Suelta archivos sobre un elemento, como al arrastrarlos desde el sistema. */
 export async function drop(target: Locator, files: Parameters<typeof dragged>[1]) {
   await target.dispatchEvent('drop', { dataTransfer: await dragged(target.page(), files) });
+}
+
+/** Pega archivos copiados, como una captura de pantalla. Con `text`, como lo que copia Excel: texto y su imagen. */
+export async function paste(target: Locator, files: Parameters<typeof dragged>[1], text = '') {
+  const clipboardData = await dragged(target.page(), files);
+  if (text) await clipboardData.evaluate((data, value) => data.setData('text/plain', value), text);
+  await target.evaluate(
+    (element, data) => element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })),
+    clipboardData,
+  );
 }

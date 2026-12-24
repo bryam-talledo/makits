@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 const value = '.password-value';
 
@@ -150,4 +151,82 @@ test('del historial se copia o se borra una sola, y copiar dos veces no la repit
   await expect(rows).toHaveCount(1);
   await rows.getByRole('button', { name: 'Mostrar contraseña' }).click();
   await expect(rows).toContainText(second);
+});
+
+test('genera frases con palabras del idioma y recuerda cómo se pidieron', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Frase' }).check();
+  await expect(page.getByRole('heading', { name: 'Tu frase' })).toBeVisible();
+  await expect(page.locator(value)).toHaveText(/^([A-Z][a-z]+\d?-){6}[A-Z][a-z]+\d?$/);
+  await expect(page.locator('.password-meter')).toContainText('Fuerte');
+
+  await page.getByRole('slider', { name: 'Palabras' }).fill('4');
+  await page.getByRole('radio', { name: 'Espacio' }).check();
+  await page.getByLabel('Mayúsculas al inicio').uncheck();
+  await page.getByLabel('Un número').uncheck();
+  await expect(page.locator(value)).toHaveText(/^[a-z]+( [a-z]+){3}$/);
+  await expect(page.locator('.password-meter')).toContainText('Débil: agrega palabras');
+
+  await page.reload();
+  await expect(page.locator(value)).toHaveText(/^[a-z]+( [a-z]+){3}$/);
+  // Las opciones de la contraseña siguen como estaban.
+  await page.getByRole('radio', { name: 'Contraseña' }).check();
+  await expect(page.locator(value)).toHaveText(/^\S{16}$/);
+});
+
+test('en una frase, algunas letras pasan a símbolos y se recuerda', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Frase' }).check();
+  await expect(page.getByLabel('Símbolos por letras')).not.toBeChecked();
+  await page.getByLabel('Símbolos por letras').check();
+  await expect(page.locator(value)).toHaveText(/[@!$]/);
+  await expect(page.locator(value)).toHaveText(/^([A-Z][a-z0-9@!$]+-){6}[A-Z][a-z0-9@!$]+$/);
+  await page.reload();
+  await expect(page.locator(value)).toHaveText(/[@!$]/);
+});
+
+test('dos toques seguidos dan otra frase cada vez, aunque hubiera texto seleccionado', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Frase' }).check();
+  const button = page.getByRole('button', { name: 'Generar otra' });
+  const seen = new Set<string | null>();
+  for (let i = 0; i < 5; i++) {
+    await page.locator(value).selectText();
+    await button.dblclick();
+    seen.add(await page.locator(value).textContent());
+    expect(await page.evaluate(() => String(getSelection()))).toBe('');
+  }
+  expect(seen.size).toBe(5);
+  // Safari solo entiende el nombre con prefijo: sin él, el doble toque selecciona texto.
+  const css = await page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText).join());
+  expect(css).toMatch(/button[^{]*\{[^}]*user-select: none/);
+});
+
+test('la frase más larga no mueve los controles', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/fr/generateur-mots-de-passe/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Phrase' }).check();
+  const height = () => page.locator(value).evaluate((element) => element.clientHeight);
+  await page.getByLabel('Symboles à la place de lettres').check();
+  const before = await height();
+  await page.getByRole('slider', { name: 'Mots' }).fill('8');
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole('button', { name: 'En générer un autre' }).click();
+    expect(await height()).toBe(before);
+  }
+});
+
+test('genera un PIN, lo copia y explica dónde usarlo', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'PIN' }).check();
+  await expect(page.locator(value)).toHaveText(/^\d{6}$/);
+  await expect(page.getByText('Hay 999,980 PIN posibles')).toBeVisible();
+  await expect(page.getByText('Un PIN solo protege donde se bloquea')).toBeVisible();
+  await page.getByRole('slider', { name: 'Cifras' }).fill('4');
+  await expect(page.locator(value)).toHaveText(/^\d{4}$/);
+  await page.getByRole('button', { name: 'Generar otro' }).click();
+  await page.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect(page.getByText('PIN copiado')).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator(value).textContent());
 });

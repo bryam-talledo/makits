@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { dragged, drop, image, pdf } from '../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { dragged, drop, image, pdf, test } from '../../e2e/helpers';
 
 const picker = 'input[type=file]';
 
@@ -110,6 +110,7 @@ test('desde la portada, con un .md se elige entre convertirlo y contar sus palab
   await expect(page.getByRole('heading', { name: 'Hola Perú' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+  await expect(page.getByRole('searchbox')).toBeVisible();
   await page.setInputFiles(picker, file);
   await page.getByRole('button', { name: 'Contar palabras' }).click();
   await expect(page.locator('.counter-main dd')).toHaveText('2');
@@ -131,6 +132,7 @@ test('desde la portada, con varias imágenes se elige qué hacer', async ({ page
     await page.getByRole('button', { name }).click();
     await expect(page.locator('.images-list strong').filter({ hasText: /^[ab]\./ })).toHaveText(['a.jpg', 'b.png']);
     await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+    await expect(page.getByRole('searchbox')).toBeVisible();
     await page.setInputFiles(picker, [a, b]);
   }
   await expect(page.locator('.catalog li')).toHaveCount(3);

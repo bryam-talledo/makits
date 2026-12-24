@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openMenu, pagesIn, pdf } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { openMenu, pagesIn, pdf, test } from './helpers';
 
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
@@ -65,6 +65,8 @@ const savedToday = {
   'makits-images-to-pdf': '{"size":"letter","margin":false}',
   'makits-compress-pdf': '{"strength":"strong"}',
   'makits-qr-code': '{"look":"flat"}',
+  'makits-word-counter': '{"limit":"280"}',
+  'makits-contrast-color': '"#1b2f8f"',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
@@ -79,6 +81,9 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
 
   await page.goto('/convertir-colores/');
   await expect(page.getByLabel('O escribe su código')).toHaveValue('#ff0000');
+  await expect(page.getByLabel('Color del fondo')).toHaveValue('#1b2f8f');
+  await page.goto('/contar-palabras/');
+  await expect(page.getByLabel('Límite de caracteres')).toHaveValue('280');
   await page.goto('/generar-contrasenas/');
   await expect(page.locator('.password-value')).toHaveText(/^\d{20}$/);
   await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
@@ -86,7 +91,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
-  await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();
+  await expect(page.getByLabel('País: Perú')).toBeVisible();
   await expect(page.getByLabel('Ciudad')).toBeChecked();
   await expect(page.getByLabel('Correo')).not.toBeChecked();
   await page.goto('/transformar-texto/');
@@ -134,4 +139,22 @@ test('preguntar antes de borrar no borra, y la pregunta se retira sola', async (
   await page.clock.fastForward(5000);
   await expect(page.getByRole('button', { name: 'Borrar todo lo guardado' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(Object.keys(savedToday).length);
+});
+
+test('las opciones agregadas después también se siguen leyendo', async ({ page }) => {
+  await keep(page, {
+    'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1,"mode":"phrase","words":5,"separator":".","capitals":false,"digit":false,"swaps":false,"pinLength":8}',
+    'makits-transform-text': '{"format":"none","spaces":"keep","order":"za","unique":true,"noEmpty":true}',
+    'makits-test-data': '{"format":"csv","selected":["direccion","uuid"],"amount":"3","withTable":true,"country":"MX"}',
+  });
+  await page.goto('/generar-contrasenas/');
+  await expect(page.locator('.password-value')).toHaveText(/^[a-z]+(\.[a-z]+){4}$/);
+  await page.getByRole('radio', { name: 'PIN' }).check();
+  await expect(page.locator('.password-value')).toHaveText(/^\d{8}$/);
+  await page.goto('/transformar-texto/');
+  await expect(page.getByLabel('De la Z a la A')).toBeChecked();
+  await expect(page.getByLabel('Quitar repetidas')).toBeChecked();
+  await expect(page.getByLabel('Quitar vacías')).toBeChecked();
+  await page.goto('/datos-de-prueba/');
+  await expect(page.locator('.data-preview th')).toHaveText(['Dirección', 'UUID']);
 });

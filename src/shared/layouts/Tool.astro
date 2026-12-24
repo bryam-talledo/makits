@@ -3,7 +3,7 @@ import BackLink from './BackLink.astro';
 import Base from './Base.astro';
 import { localize, type Locale } from '../i18n';
 import { texts } from '../texts';
-import type { Tool } from '../tool';
+import { titleOf, type Tool } from '../tool';
 
 interface Props {
   tool: Tool;
@@ -15,13 +15,15 @@ const t = texts[locale];
 const paths = localize((item) => tool[item].path);
 ---
 
-<Base locale={locale} paths={paths} title={`${name} | Makits`} description={`${summary} ${t.toolDescription}`}>
+<Base locale={locale} paths={paths} title={titleOf(tool, locale)} description={`${summary} ${t.toolDescription}`}>
   <div class="wrap tool" data-tool={tool.id}>
     <BackLink locale={locale} />
-    <h1>{name}</h1>
+    <div class="tool-title"><h1>{name}</h1></div>
     <p class="tool-summary">{summary}</p>
     <slot />
   </div>
+  {/* Fuera del recuadro: lo que puede ocupar su lugar */}
+  <slot name="after" />
 </Base>
 
 <script>

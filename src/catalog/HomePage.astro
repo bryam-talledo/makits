@@ -4,6 +4,7 @@ import maki from '../assets/maki.png';
 import { localize, type Locale } from '../shared/i18n';
 import Base from '../shared/layouts/Base.astro';
 import { texts as sharedTexts } from '../shared/texts';
+import ContinueWith from './ContinueWith';
 import Home from './Home';
 import { texts } from './texts';
 
@@ -18,4 +19,5 @@ const mascot = await getImage({ src: maki, width: 680 });
 
 <Base locale={locale} paths={paths} current="tools" title={pageTitle} description={pageDescription}>
   <Home client:load locale={locale} mascot={mascot.src} />
+  <ContinueWith client:load locale={locale} />
 </Base>

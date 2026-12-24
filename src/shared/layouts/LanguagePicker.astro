@@ -1,6 +1,7 @@
 ---
-import { Check, ChevronDown, Languages } from 'lucide-react';
+import { Languages } from 'lucide-react';
 import { localeNames, locales, type Locale, type Localized } from '../i18n';
+import Picker from '../Picker';
 import { texts } from '../texts';
 
 interface Props {
@@ -14,63 +15,27 @@ const { locale, paths, compact } = Astro.props;
 const { language } = texts[locale];
 ---
 
-{/* El <select> del navegador no deja dibujar su lista. Con <details> y enlaces funciona hasta sin JavaScript. */}
-<nav aria-label={language}>
-  {!compact && <p class="label" aria-hidden="true">{language}</p>}
-  <details class:list={['picker', { compact }]}>
-    <summary aria-label={`${language}: ${compact ? `${locale.toUpperCase()}, ` : ''}${localeNames[locale]}`}>
-      <Languages aria-hidden="true" />
-      {compact ? locale.toUpperCase() : localeNames[locale]}
-      <ChevronDown aria-hidden="true" strokeWidth={3} />
-    </summary>
-    <ul>
-      {locales.map((item) => (
-        <li>
-          <a href={paths[item]} hreflang={item} lang={item} aria-current={item === locale ? 'true' : undefined}>
-            {localeNames[item]}
-            {item === locale && <Check aria-hidden="true" strokeWidth={3.5} />}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </details>
+{/* Sin `client:`: son enlaces, y así funciona hasta sin JavaScript. */}
+<nav aria-label={language} data-language>
+  <Picker
+    label={language}
+    icon={Languages}
+    options={locales}
+    value={locale}
+    text={(item: Locale) => localeNames[item]}
+    link={(item: Locale) => ({ href: paths[item], hrefLang: item, lang: item })}
+    short={compact ? locale.toUpperCase() : undefined}
+  />
 </nav>
 
 <script>
+  import { setUpPicker } from '../picker-behavior';
   import { save } from '../storage';
 
-  for (const picker of document.querySelectorAll<HTMLDetailsElement>('.picker')) {
-    const summary = picker.querySelector('summary')!;
-    const links = [...picker.querySelectorAll('a')];
-
-    picker.addEventListener('toggle', () => {
-      // La lista puede ser larga: se abre con el idioma actual a la vista.
-      const list = picker.querySelector('ul')!;
-      const current = picker.querySelector<HTMLElement>('[aria-current]')!;
-      list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
-    });
-
-    // Con teclado se comporta como un select: flechas para moverse y Escape para salir.
-    picker.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && picker.open) {
-        event.preventDefault(); // si está en el menú lateral, que no se cierre también
-        picker.open = false;
-        summary.focus();
-        return;
-      }
-      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-      const edge = { Home: 0, End: links.length - 1 }[event.key];
-      if (step === undefined && (edge === undefined || !picker.open)) return;
-      event.preventDefault();
-      const from = links.indexOf(document.activeElement as HTMLAnchorElement);
-      const current = links.findIndex((link) => link.ariaCurrent);
-      const next = edge ?? (from < 0 ? current : (from + step! + links.length) % links.length);
-      picker.open = true;
-      links[next]!.focus();
-    });
-
+  for (const picker of document.querySelectorAll<HTMLDetailsElement>('[data-language] .picker')) {
+    setUpPicker(picker);
     // Se recuerda en todas las páginas: language.js lo aplica al retroceder o al volver otro día.
-    for (const link of links) {
+    for (const link of picker.querySelectorAll('a')) {
       const remember = () => save('language', link.hreflang);
       link.addEventListener('auxclick', remember);
       link.addEventListener('click', (event) => {
@@ -80,17 +45,5 @@ const { language } = texts[locale];
         location.replace(link.href); // cambiar de idioma no es un paso más del historial
       });
     }
-
-    const closeOutside = (event: Event) => {
-      if (!picker.contains(event.target as Node)) picker.open = false;
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', (event) => {
-      // En iPhone, tocar un enlace no lo enfoca a él, sino al menú lateral que contiene la lista.
-      // Si se cerrara ahí, el toque se perdería y el idioma no cambiaría.
-      if (!(event.target as Node).contains(picker)) closeOutside(event);
-    });
-    // Al volver atrás, la página no debe aparecer con la lista abierta.
-    window.addEventListener('pagehide', () => (picker.open = false));
   }
 </script>

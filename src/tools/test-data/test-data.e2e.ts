@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 const open = (page: Page) => page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
 
@@ -33,6 +34,21 @@ test('la tabla y el archivo tienen tantas personas como se piden', async ({ page
   expect(lines).toHaveLength(251);
 });
 
+test('la cantidad se elige de un toque o se escribe', async ({ page }) => {
+  await open(page);
+  const amount = page.getByLabel('Cantidad de personas');
+  const rows = page.locator('.data-preview tbody tr');
+  await expect(page.getByRole('radio', { name: '10', exact: true })).toBeChecked();
+  await page.getByRole('radio', { name: '100', exact: true }).check();
+  await expect(amount).toHaveValue('100');
+  await expect(rows).toHaveCount(100);
+  await amount.fill('37');
+  await expect(rows).toHaveCount(37);
+  await expect(page.getByRole('group', { name: 'Cantidades rápidas' }).getByRole('radio', { checked: true })).toHaveCount(0);
+  await page.getByRole('radio', { name: '1000' }).or(page.getByRole('radio', { name: '1,000' })).check();
+  await expect(rows).toHaveCount(1000);
+});
+
 test('elegir datos cambia las columnas sin cambiar las personas', async ({ page }) => {
   await open(page);
   const firstName = page.locator('.data-preview tbody tr').first().locator('td').first();
@@ -49,22 +65,56 @@ test('elegir datos cambia las columnas sin cambiar las personas', async ({ page 
   expect(rows[0].nombres).toBe(before);
 });
 
+test('dirección, empresa, precio, estado y UUID salen en el idioma de la página', async ({ page }) => {
+  await page.goto('/en/test-data/', { waitUntil: 'networkidle' });
+  for (const label of ['First name', 'Last name', 'Email', 'Phone', 'SSN']) await page.getByLabel(label).uncheck();
+  for (const label of ['Address', 'Company', 'Price', 'Status', 'UUID']) await page.getByLabel(label).check();
+  await expect(page.locator('.data-preview th')).toHaveText(['Address', 'Company', 'Price', 'Status', 'UUID']);
+  const cells = page.locator('.data-preview tbody tr').first().locator('td');
+  await expect(cells).toHaveText([/^\d+ \w/, / & .* LLC$/, /^\d+\.\d{2}$/, /^(active|inactive|pending)$/, /^[\da-f-]{36}$/]);
+});
+
 test('el país cambia las personas y el nombre de su documento, y se recuerda', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();
-  await page.getByRole('radio', { name: 'Brasil' }).check();
+  await page.getByLabel('País: Perú').click();
+  await page.getByRole('button', { name: 'Brasil' }).click();
+  await expect(page.getByRole('button', { name: 'Brasil' })).toBeHidden();
+  await expect(page.getByLabel('País: Brasil')).toBeFocused();
   await expect(page.locator('.data-preview th').last()).toHaveText('CPF');
   await expect(page.locator('.data-preview tbody tr').first().locator('td').last()).toHaveText(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/);
   const file = await download(page, 'Descargar CSV');
   expect(file.text.split('\r\n')[0]).toBe('\uFEFFnombres,apellidos,correo,celular,cpf');
   await page.reload();
-  await expect(page.getByRole('radio', { name: 'Brasil' })).toBeChecked();
+  await expect(page.getByLabel('País: Brasil')).toBeVisible();
+});
+
+test('la lista de países se usa con teclado y se cierra sola', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await open(page);
+  const picker = page.locator('.data-options .picker');
+  const list = picker.getByRole('list');
+  await picker.locator('summary').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(picker.getByRole('button', { name: 'Perú' })).toBeFocused();
+  await expect(list).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(picker.locator('summary')).toBeFocused();
+  await picker.locator('summary').press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(list).toBeHidden();
+  await expect(page.getByLabel('País: México')).toBeFocused();
+  await picker.locator('summary').click();
+  await expect(list).toBeVisible();
+  await page.getByRole('heading', { name: 'Datos de prueba' }).click();
+  await expect(list).toBeHidden();
 });
 
 test('sin haber elegido país, cada idioma empieza con el suyo', async ({ page }) => {
   for (const [path, country] of [['/en/test-data/', 'United States'], ['/pt/dados-de-teste/', 'Brasil'], ['/de/testdaten/', 'Deutschland']] as const) {
     await page.goto(path, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('radio', { name: country })).toBeChecked();
+    await expect(page.locator('.data-options .picker summary')).toHaveText(country);
   }
 });
 

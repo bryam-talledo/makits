@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 
 const sizes = [
   { device: 'móvil', width: 390, home: 36, title: 28, section: 20, name: 18, text: 16 },

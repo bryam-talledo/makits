@@ -3,10 +3,11 @@ import { withoutExtension } from '../../shared/files';
 import { formatBytes, formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import ImageBoard from '../../shared/image/ImageBoard';
-import { saveAll } from '../../shared/image/save';
+import { asFiles, saveAll } from '../../shared/image/save';
 import { useImages, type ImageItem } from '../../shared/image/useImages';
 import RadioChoices from '../../shared/RadioChoices';
 import { useSaved } from '../../shared/storage';
+import ResultActions from '../../shared/ResultActions';
 import { canWriteWebp, compress, type Compressed } from './compress';
 import { DEFAULTS, EXTENSIONS, formats, isBetween, MIN_QUALITY, modes, restoreOptions, SIDE, sizes, targetType, WEIGHT, type Options } from './processor';
 import { texts } from './texts';
@@ -87,11 +88,7 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
     );
   }
 
-  const download = () =>
-    saveAll(
-      ready.map(({ file, made }) => ({ name: `${withoutExtension(file.name)}-${t.suffix}.${EXTENSIONS[made.type]}`, blob: made.blob })),
-      t.zipName,
-    );
+  const named = ready.map(({ file, made }) => ({ name: `${withoutExtension(file.name)}-${t.suffix}.${EXTENSIONS[made.type]}`, blob: made.blob }));
 
   const number = (id: string, label: string, value: string, isValid: boolean, [min, max]: readonly [number, number], onChange: (value: string) => void) => (
     <div className="compress-number">
@@ -160,10 +157,11 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
 
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={working || !ready.length} onClick={() => void download()}>
+          <button type="button" className="button button-primary" disabled={working || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
             {t.download}
           </button>
         </div>
+        <ResultActions locale={locale} getFiles={() => asFiles(named)} disabled={working || !ready.length} />
         <p className="help" role="status">
           {working ? t.working : ready.length > 0 && t.total(formatBytes(locale, before), formatBytes(locale, after))}
         </p>

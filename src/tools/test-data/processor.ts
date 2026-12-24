@@ -11,6 +11,11 @@ export interface Person {
   dni: string;
   fecha_nacimiento: string;
   ciudad: string;
+  direccion: string;
+  empresa: string;
+  precio: number;
+  estado: string;
+  uuid: string;
 }
 
 export type FieldKey = keyof Person;
@@ -21,6 +26,7 @@ export const MAX_ROWS = 1000;
 /** El orden de esta lista es el orden de las columnas. */
 export const fieldKeys: FieldKey[] = [
   'id', 'nombres', 'apellidos', 'correo', 'celular', 'dni', 'fecha_nacimiento', 'ciudad',
+  'direccion', 'empresa', 'precio', 'estado', 'uuid',
 ];
 
 /** `name` es el nombre de la columna en el archivo; cambia con el idioma. */
@@ -48,8 +54,9 @@ export function createRandom(seed: number): () => number {
 /** Solo letras: sirve para el correo aunque el apellido lleve tildes. */
 const plain = (text: string) => withoutAccents(text).toLowerCase().replace(/[^a-z]/g, '');
 
-export function generatePeople(count: number, seed: number, country: Country): Person[] {
-  const { firstNames, lastNames, surnames, cities, phone, documentNumber } = countryData[country];
+/** `statuses` son los valores de la columna «estado», en el idioma de quien los pide. */
+export function generatePeople(count: number, seed: number, country: Country, statuses: readonly string[]): Person[] {
+  const { firstNames, lastNames, surnames, cities, streets, address, company, phone, documentNumber } = countryData[country];
   const next = createRandom(seed);
   const integer = (min: number, max: number) => min + Math.floor(next() * (max - min + 1));
   const pick = <T>(list: readonly T[]): T => list[integer(0, list.length - 1)]!;
@@ -64,6 +71,10 @@ export function generatePeople(count: number, seed: number, country: Country): P
     return value;
   };
 
+  /** Versión 4: todo al azar menos la versión y la variante, que van fijas. */
+  const uuid = () =>
+    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (place) => (place === 'x' ? integer(0, 15) : integer(8, 11)).toString(16));
+
   return Array.from({ length: count }, (_, index) => {
     const female = next() < 0.5;
     const names = firstNames[female ? 0 : 1];
@@ -74,6 +85,7 @@ export function generatePeople(count: number, seed: number, country: Country): P
     const city = pick(cities);
     const user = `${plain(firstName)}.${plain(own[0]!)}`;
     let attempt = 0;
+    const owner = pick(lastNames);
     return {
       id: index + 1,
       nombres: second === firstName ? firstName : `${firstName} ${second}`,
@@ -84,9 +96,17 @@ export function generatePeople(count: number, seed: number, country: Country): P
       dni: unique(() => documentNumber(random, { female, firstName, lastNames: own, birthDate, city })),
       fecha_nacimiento: birthDate,
       ciudad: city,
+      direccion: address(pick(streets), integer(1, 999)),
+      empresa: company(owner, pick(lastNames.filter((name) => name !== owner))),
+      precio: integer(100, 99_999) / 100,
+      estado: pick(statuses),
+      uuid: uuid(),
     };
   });
 }
+
+/** Un precio lleva siempre sus dos decimales; en JSON y SQL sigue siendo un número. */
+export const cellText = (person: Person, key: FieldKey) => (key === 'precio' ? person.precio.toFixed(2) : person[key]);
 
 const csvCell = (value: string | number) => {
   const text = String(value);
@@ -106,6 +126,11 @@ const sqlTypes = (country: Country): Record<FieldKey, string> => ({
   dni: `CHAR(${countryData[country].document.length})`,
   fecha_nacimiento: 'DATE',
   ciudad: 'VARCHAR(40)',
+  direccion: 'VARCHAR(100)',
+  empresa: 'VARCHAR(100)',
+  precio: 'DECIMAL(8, 2)',
+  estado: 'VARCHAR(20)',
+  uuid: 'CHAR(36)',
 });
 
 /** Con esto el script funciona solo, sin preparar antes la base de datos. */
@@ -120,10 +145,10 @@ export function formatPeople(people: Person[], columns: Column[], format: Format
     const rows = people.map((person) => Object.fromEntries(columns.map(({ key, name }) => [name, person[key]])));
     return JSON.stringify(rows, null, 2);
   }
-  const rows = people.map((person) => columns.map(({ key }) => person[key]));
   if (format === 'csv') {
+    const rows = people.map((person) => columns.map(({ key }) => cellText(person, key)));
     return [names, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
   }
-  const values = rows.map((row) => `  (${row.map(sqlValue).join(', ')})`);
+  const values = people.map((person) => `  (${columns.map(({ key }) => sqlValue(person[key])).join(', ')})`);
   return `INSERT INTO ${table} (${names.join(', ')}) VALUES\n${values.join(',\n')};`;
 }

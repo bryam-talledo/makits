@@ -12,6 +12,9 @@ const es = {
   recents: 'Recientes',
   recentsPath: '/recientes/',
   privacy: 'Tus archivos no salen de tu dispositivo',
+  /** Se parte en dos líneas solo si no cabe en una. */
+  notSaved: 'Tus archivos\nno se guardan',
+  notSavedHelp: 'Solo están abiertos en esta página. Si la recargas o la cierras, se borran y tendrás que elegirlos otra vez.',
   toolDescription: 'Sin subir nada a un servidor.',
   back: 'Volver a las herramientas',
   slogan: 'Todas tus herramientas. En tus manos.',
@@ -30,6 +33,12 @@ const es = {
   copy: 'Copiar',
   copied: 'Copiado',
   copyFailed: 'El navegador no permitió copiar. Selecciona el texto y cópialo a mano.',
+  share: 'Compartir',
+  continueWith: 'Seguir con otra herramienta',
+  /** En el celular, para que quepa junto a «Compartir». */
+  continueShort: 'Seguir con otra',
+  shareAgain: 'Listo. Toca «Compartir» otra vez para elegir a dónde enviarlo.',
+  shareFailed: 'No se pudo compartir. Descárgalo y envíalo desde tus archivos.',
 };
 
 const en: typeof es = {
@@ -44,6 +53,8 @@ const en: typeof es = {
   recents: 'Recent',
   recentsPath: '/en/recent/',
   privacy: 'Your files never leave your device',
+  notSaved: 'Your files\nare not saved',
+  notSavedHelp: 'They are only open on this page. If you reload or close it, they are cleared and you will have to choose them again.',
   toolDescription: 'Nothing is uploaded to a server.',
   back: 'Back to the tools',
   slogan: 'All your tools. In your hands.',
@@ -62,6 +73,11 @@ const en: typeof es = {
   copy: 'Copy',
   copied: 'Copied',
   copyFailed: 'The browser did not allow copying. Select the text and copy it yourself.',
+  share: 'Share',
+  continueWith: 'Continue with another tool',
+  continueShort: 'Use another tool',
+  shareAgain: 'Ready. Tap “Share” again to choose where to send it.',
+  shareFailed: 'It could not be shared. Download it and send it from your files.',
 };
 
 const pt: typeof es = {
@@ -76,6 +92,8 @@ const pt: typeof es = {
   recents: 'Recentes',
   recentsPath: '/pt/recentes/',
   privacy: 'Seus arquivos não saem do seu dispositivo',
+  notSaved: 'Seus arquivos\nnão são salvos',
+  notSavedHelp: 'Eles só estão abertos nesta página. Se você a recarregar ou fechar, eles são apagados e será preciso escolhê-los de novo.',
   toolDescription: 'Sem enviar nada a um servidor.',
   back: 'Voltar às ferramentas',
   slogan: 'Todas as suas ferramentas. Nas suas mãos.',
@@ -94,6 +112,11 @@ const pt: typeof es = {
   copy: 'Copiar',
   copied: 'Copiado',
   copyFailed: 'O navegador não permitiu copiar. Selecione o texto e copie manualmente.',
+  share: 'Compartilhar',
+  continueWith: 'Continuar com outra ferramenta',
+  continueShort: 'Usar em outra',
+  shareAgain: 'Pronto. Toque em “Compartilhar” de novo para escolher para onde enviar.',
+  shareFailed: 'Não foi possível compartilhar. Baixe e envie a partir dos seus arquivos.',
 };
 
 const fr: typeof es = {
@@ -108,6 +131,8 @@ const fr: typeof es = {
   recents: 'Récents',
   recentsPath: '/fr/recents/',
   privacy: 'Vos fichiers ne quittent pas votre appareil',
+  notSaved: 'Vos fichiers ne\nsont pas enregistrés',
+  notSavedHelp: 'Ils sont ouverts uniquement sur cette page. Si vous la rechargez ou la fermez, ils sont effacés et il faudra les choisir à nouveau.',
   toolDescription: 'Rien n’est envoyé à un serveur.',
   back: 'Retour aux outils',
   slogan: 'Tous vos outils. Entre vos mains.',
@@ -126,6 +151,11 @@ const fr: typeof es = {
   copy: 'Copier',
   copied: 'Copié',
   copyFailed: 'Le navigateur n’a pas permis la copie. Sélectionnez le texte et copiez-le vous-même.',
+  share: 'Partager',
+  continueWith: 'Continuer avec un autre outil',
+  continueShort: 'Autre outil',
+  shareAgain: 'C’est prêt. Touchez « Partager » à nouveau pour choisir où l’envoyer.',
+  shareFailed: 'Le partage a échoué. Téléchargez-le et envoyez-le depuis vos fichiers.',
 };
 
 const de: typeof es = {
@@ -140,6 +170,8 @@ const de: typeof es = {
   recents: 'Zuletzt verwendet',
   recentsPath: '/de/zuletzt-verwendet/',
   privacy: 'Deine Dateien verlassen dein Gerät nicht',
+  notSaved: 'Dateien werden\nnicht gespeichert',
+  notSavedHelp: 'Sie sind nur auf dieser Seite geöffnet. Wenn du sie neu lädst oder schließt, werden sie entfernt und du musst sie erneut auswählen.',
   toolDescription: 'Nichts wird auf einen Server hochgeladen.',
   back: 'Zurück zu den Werkzeugen',
   slogan: 'Alle deine Werkzeuge. In deinen Händen.',
@@ -158,6 +190,11 @@ const de: typeof es = {
   copy: 'Kopieren',
   copied: 'Kopiert',
   copyFailed: 'Der Browser hat das Kopieren nicht erlaubt. Markiere den Text und kopiere ihn selbst.',
+  share: 'Teilen',
+  continueWith: 'Mit anderem Werkzeug weitermachen',
+  continueShort: 'Weitermachen',
+  shareAgain: 'Fertig. Tippe noch einmal auf „Teilen“, um das Ziel auszuwählen.',
+  shareFailed: 'Teilen hat nicht geklappt. Lade es herunter und sende es aus deinen Dateien.',
 };
 
 const it: typeof es = {
@@ -172,6 +209,8 @@ const it: typeof es = {
   recents: 'Recenti',
   recentsPath: '/it/recenti/',
   privacy: 'I tuoi file non escono dal tuo dispositivo',
+  notSaved: 'I tuoi file\nnon vengono salvati',
+  notSavedHelp: 'Sono aperti solo in questa pagina. Se la ricarichi o la chiudi, vengono cancellati e dovrai sceglierli di nuovo.',
   toolDescription: 'Senza caricare nulla su un server.',
   back: 'Torna agli strumenti',
   slogan: 'Tutti i tuoi strumenti. Nelle tue mani.',
@@ -190,6 +229,11 @@ const it: typeof es = {
   copy: 'Copia',
   copied: 'Copiato',
   copyFailed: 'Il browser non ha permesso di copiare. Seleziona il testo e copialo a mano.',
+  share: 'Condividi',
+  continueWith: 'Continua con un altro strumento',
+  continueShort: 'Altro strumento',
+  shareAgain: 'Pronto. Tocca di nuovo «Condividi» per scegliere dove inviarlo.',
+  shareFailed: 'Non è stato possibile condividerlo. Scaricalo e invialo dai tuoi file.',
 };
 
 export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

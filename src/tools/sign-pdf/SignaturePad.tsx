@@ -1,4 +1,4 @@
-import { Trash2, Undo2 } from 'lucide-react';
+import { ArrowRight, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import FilePicker from '../../shared/FilePicker';
 import type { Locale } from '../../shared/i18n';
@@ -6,14 +6,17 @@ import { ErrorNotice } from '../../shared/Notices';
 import RadioChoices from '../../shared/RadioChoices';
 import SoftButton from '../../shared/SoftButton';
 import type { Point, Stroke } from './processor';
-import { drawStrokes, signatureFromPhoto, signatureFromStrokes, type Signature } from './signature';
+import { drawStrokes, inks, signatureFromPhoto, signatureFromStrokes, type Ink, type Signature } from './signature';
 import { texts } from './texts';
 
-const inks = { blue: '#1b2f8f', black: '#111111' };
-type Ink = keyof typeof inks;
-
 /** Donde se dibuja la firma, o se saca de una foto. No se guarda en ningún sitio. */
-export default function SignaturePad({ locale, onDone }: { locale: Locale; onDone: (signature: Signature) => void }) {
+export default function SignaturePad({ locale, skip, onDone, onSkip }: {
+  locale: Locale;
+  /** Cómo se llama el botón para seguir sin dibujar nada. */
+  skip: string;
+  onDone: (signature: Signature) => void;
+  onSkip: () => void;
+}) {
   const t = texts[locale];
   const canvas = useRef<HTMLCanvasElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -89,6 +92,7 @@ export default function SignaturePad({ locale, onDone }: { locale: Locale; onDon
       <FilePicker ref={picker} accept="image/*" onFiles={([file]) => file && void signatureFromPhoto(file).catch(() => null).then(finish)} />
       <ErrorNotice>{error}</ErrorNotice>
       <p className="help">{t.photoHelp}</p>
+      <SoftButton icon={ArrowRight} onClick={onSkip}>{skip}</SoftButton>
     </div>
   );
 }

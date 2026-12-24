@@ -3,28 +3,29 @@ import { downloadBlob } from '../files';
 
 export type Work = (signal: AbortSignal, onProgress: (done: number) => void) => Promise<Blob>;
 
-/** Crear un archivo que puede tardar: cuenta el avance, deja cancelar y lo descarga al terminar. */
+/** Crear un archivo que puede tardar: cuenta el avance, deja cancelar y recuerda lo creado. */
 export function useJob() {
   /** Null si no hay nada en marcha. */
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Blob | null>(null);
+  const [downloaded, setDownloaded] = useState(false);
   const running = useRef<AbortController | null>(null);
 
   useEffect(() => () => running.current?.abort(), []);
 
-  /** Devuelve false si falló. Cancelar no cuenta como fallo: lo pidió la persona. */
-  async function start(fileName: string, work: Work): Promise<boolean> {
+  /** Lo ya creado, o uno nuevo. Null si se canceló; si falla, lanza el error. */
+  async function make(work: Work): Promise<Blob | null> {
+    if (result) return result;
     const controller = new AbortController();
     running.current = controller;
-    setResult(null);
     setProgress(0);
     try {
       const blob = await work(controller.signal, setProgress);
       setResult(blob);
-      downloadBlob(blob, fileName);
-      return true;
-    } catch {
-      return controller.signal.aborted;
+      return blob;
+    } catch (error) {
+      if (controller.signal.aborted) return null;
+      throw error;
     } finally {
       running.current = null;
       setProgress(null);
@@ -34,9 +35,18 @@ export function useJob() {
   return {
     progress,
     result,
-    start,
+    /** Ya se descargó: se ofrece hacerlo otra vez. */
+    downloaded,
+    make,
+    download(blob: Blob, fileName: string) {
+      downloadBlob(blob, fileName);
+      setDownloaded(true);
+    },
     cancel: () => running.current?.abort(),
     /** Olvida lo creado: ya no corresponde a lo que se ve. */
-    discard: () => setResult(null),
+    discard() {
+      setResult(null);
+      setDownloaded(false);
+    },
   };
 }

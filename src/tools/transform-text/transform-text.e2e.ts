@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 test('transforma mientras se escribe, copia el resultado y se puede borrar', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -9,7 +10,7 @@ test('transforma mientras se escribe, copia el resultado y se puede borrar', asy
   await text.fill('  Fecha   de pago \nNúmero de teléfono');
   await expect(result).toHaveValue('Fecha de pago\nNúmero de teléfono');
 
-  await page.getByLabel('MAYÚSCULAS').check();
+  await page.getByLabel('MAYÚSCULAS', { exact: true }).check();
   await expect(result).toHaveValue('FECHA DE PAGO\nNÚMERO DE TELÉFONO');
   await page.getByLabel('Quitar todos').check();
   await expect(result).toHaveValue('FECHADEPAGO\nNÚMERODETELÉFONO');
@@ -58,4 +59,30 @@ test('recuerda el formato, pero no el texto', async ({ page }) => {
   await expect(page.getByLabel('PascalCase')).toBeChecked();
   await expect(page.getByLabel('Tu texto')).toHaveValue('');
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('hola');
+});
+
+test('busca y reemplaza, y ordena y limpia las líneas', async ({ page }) => {
+  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  const result = page.getByRole('textbox', { name: 'Resultado' });
+  await page.getByLabel('Tu texto').fill('Pera\nmanzana\n\npera\nmanzana');
+  await page.getByLabel('Buscar', { exact: true }).fill('pera');
+  await expect(page.getByText('2 reemplazos')).toBeVisible();
+  await page.getByLabel('Reemplazar por').fill('uva');
+  await expect(result).toHaveValue('uva\nmanzana\n\nuva\nmanzana');
+  await page.getByLabel('Distinguir mayúsculas').check();
+  await expect(page.getByText('1 reemplazo', { exact: true })).toBeVisible();
+  await page.getByLabel('Buscar', { exact: true }).fill('kiwi');
+  await expect(page.getByText('No está en tu texto')).toBeVisible();
+
+  await page.getByLabel('De la A a la Z').check();
+  await page.getByLabel('Quitar repetidas').check();
+  await page.getByLabel('Quitar vacías').check();
+  await expect(result).toHaveValue('manzana\npera\nPera');
+
+  // Recuerda cómo ordenar, pero no lo que se buscó.
+  await page.reload();
+  await expect(page.getByLabel('De la A a la Z')).toBeChecked();
+  await expect(page.getByLabel('Quitar repetidas')).toBeChecked();
+  await expect(page.getByLabel('Buscar', { exact: true })).toHaveValue('');
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('kiwi');
 });

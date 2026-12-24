@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 
 test('en el celular, el menú lateral reúne todo y se puede cerrar de tres formas', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });

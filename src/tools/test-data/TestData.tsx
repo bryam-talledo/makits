@@ -2,14 +2,16 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
+import { formatNumber } from '../../shared/format';
 import type { Locale, Localized } from '../../shared/i18n';
 import { CopyNotice } from '../../shared/Notices';
+import Picker from '../../shared/Picker';
 import RadioChoices from '../../shared/RadioChoices';
 import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { countries, countryData, type Country } from './countries';
-import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import { cellText, createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
 
@@ -43,6 +45,8 @@ const restore = ({ format, selected, amount, withTable, country }: Partial<Choic
   country: countries.find((item) => item === country),
 });
 
+const QUICK_AMOUNTS = ['10', '50', '100', '1000'];
+
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 export default function TestData({ locale }: { locale: Locale }) {
@@ -66,7 +70,7 @@ export default function TestData({ locale }: { locale: Locale }) {
   const validCount = Number.isInteger(count) && count >= 1 && count <= MAX_ROWS;
   const ready = validCount && selected.length > 0;
 
-  const people = useMemo(() => (validCount ? generatePeople(count, seed, country) : []), [count, seed, validCount, country]);
+  const people = useMemo(() => (validCount ? generatePeople(count, seed, country, t.statuses) : []), [count, seed, validCount, country, t]);
   // El documento se llama distinto en cada país, no en cada idioma.
   const field = (key: FieldKey) => (key === 'dni' ? countryData[country].document : t.fields[key]);
   const keys = fieldKeys.filter((key) => selected.includes(key));
@@ -118,16 +122,9 @@ export default function TestData({ locale }: { locale: Locale }) {
           )}
         </fieldset>
 
-        <fieldset>
-          <legend>{t.country}</legend>
-          <RadioChoices
-            name="country"
-            options={countries}
-            value={country}
-            label={(item) => t.countries[item]}
-            onChange={(item) => change({ country: item })}
-          />
-        </fieldset>
+        <div>
+          <Picker label={t.country} options={countries} value={country} text={(item) => t.countries[item]} onChange={(item) => change({ country: item })} />
+        </div>
 
         <fieldset>
           <legend>{t.data}</legend>
@@ -161,6 +158,15 @@ export default function TestData({ locale }: { locale: Locale }) {
             aria-describedby="data-amount-help"
             onChange={(event) => change({ amount: event.target.value })}
           />
+          <div className="data-quick" role="group" aria-label={t.quickAmounts}>
+            <RadioChoices
+              name="amount"
+              options={QUICK_AMOUNTS}
+              value={amount}
+              label={(item) => formatNumber(locale, Number(item))}
+              onChange={(item) => change({ amount: item })}
+            />
+          </div>
           <p id="data-amount-help" className={validCount ? 'help' : 'help notice-error'}>
             {validCount ? t.maximum(MAX_ROWS) : t.invalidAmount(MAX_ROWS)}
           </p>
@@ -198,7 +204,7 @@ export default function TestData({ locale }: { locale: Locale }) {
                   </thead>
                   <tbody>
                     {people.map((person) => (
-                      <tr key={person.id}>{keys.map((key) => <td key={key}>{person[key]}</td>)}</tr>
+                      <tr key={person.id}>{keys.map((key) => <td key={key}>{cellText(person, key)}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

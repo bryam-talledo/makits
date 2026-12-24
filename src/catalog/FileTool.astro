@@ -1,0 +1,18 @@
+---
+import type { Locale } from '../shared/i18n';
+import ToolLayout from '../shared/layouts/Tool.astro';
+import type { Tool } from '../shared/tool';
+import ContinueWith from './ContinueWith';
+
+/** La página de una herramienta que crea archivos: con el resultado se puede seguir en otra. */
+interface Props {
+  tool: Tool;
+  locale: Locale;
+}
+const { tool, locale } = Astro.props;
+---
+
+<ToolLayout tool={tool} locale={locale}>
+  <slot />
+  <ContinueWith slot="after" client:load locale={locale} />
+</ToolLayout>

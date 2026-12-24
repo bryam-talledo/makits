@@ -7,12 +7,14 @@ import FilePicker from '../../shared/FilePicker';
 import { formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import NotSaved from '../../shared/NotSaved';
 import PointerText from '../../shared/PointerText';
 import RadioChoices from '../../shared/RadioChoices';
 import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { useFileDrop } from '../../shared/useFileDrop';
+import { usePaste } from '../../shared/usePaste';
 import { colorAt, openPhoto, type Photo } from './open-photo';
 import { texts } from './texts';
 import './photo-colors.css';
@@ -41,6 +43,8 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
   }));
   const { copied, failed, copy, reset } = useCopy();
   const { dropping, dropProps } = useFileDrop((files) => void open(files));
+  const board = useRef<HTMLDivElement>(null);
+  usePaste(() => board.current!.isConnected, (files) => void open(files));
   const picker = useRef<HTMLInputElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** Si se elige otra foto mientras una se abre, gana la última. */
@@ -106,7 +110,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
   const choose = () => picker.current?.click();
 
   return (
-    <div className={`photo ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+    <div className={`photo ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
       <FilePicker ref={picker} accept="image/*" onFiles={(files) => void open(files)} />
       {!photo && (
         <DropZone locale={locale} mouse={t.drop} touch={t.choose} opening={opening && t.opening}>
@@ -119,6 +123,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
 
       {photo && (
         <div className="photo-open">
+          <NotSaved locale={locale} />
           <div className="photo-view">
             {/* Tocar un punto es un extra: los colores principales ya están en la lista, al alcance del teclado */}
             <div className="photo-frame" ref={frame} role="img" aria-label={t.photo(photo.name)} onClick={pick}>

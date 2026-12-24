@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 
 test('si el navegador no deja copiar, cada herramienta lo dice', async ({ page }) => {
   await page.addInitScript(() => {

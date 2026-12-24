@@ -1,6 +1,6 @@
 ---
+import FileTool from '../catalog/FileTool.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import CleanPhotos from '../tools/clean-photos/CleanPhotos';
 import { cleanPhotos } from '../tools/clean-photos/tool';
 
@@ -9,4 +9,4 @@ export const getStaticPaths = () => localizedPaths('quitarDatosDeFotos', (locale
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={cleanPhotos} locale={locale}><CleanPhotos client:load locale={locale} /></Tool>
+<FileTool tool={cleanPhotos} locale={locale}><CleanPhotos client:load locale={locale} /></FileTool>

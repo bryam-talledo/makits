@@ -9,13 +9,19 @@
 .sign-sheet { position: relative; max-width: 34rem; margin-top: 0.5rem; overflow: hidden; border: 2.5px solid var(--tinta); background: #ffffff; color: #000000; }
 .sign-sheet > img { width: 100%; height: 100%; }
 .sign-sheet > p { padding: 1rem; }
-.sign-mark { position: absolute; padding: 0; border: 0; outline: 2px dashed #8f6fd6; outline-offset: 0.25rem; background: none; touch-action: none; cursor: grab; }
+.sign-mark { position: absolute; padding: 0; border: 0; outline: 1px dashed #8f6fd6; outline-offset: 0.25rem; background: none; touch-action: none; cursor: grab; }
 /* Una firma pequeña sigue siendo fácil de agarrar con el dedo */
 .sign-mark::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, var(--toque)); height: max(100%, var(--toque)); translate: -50% -50%; }
+/* El que se está cambiando */
+.sign-mark.is-selected { z-index: 1; outline-width: 2px; }
+.sign-mark.is-empty img { opacity: 0.45; }
 .sign-mark:active { cursor: grabbing; }
 .sign-mark:focus-visible { outline: 3px solid #000000; }
 .sign-mark img { width: 100%; height: 100%; pointer-events: none; }
+.sign-add { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .sign-options { display: grid; justify-items: start; gap: 0.5rem; margin-top: 1rem; }
 .sign-options .help { margin: 0; }
-.sign-options > div { width: min(100%, 24rem); }
-.sign-options input { width: 100%; height: var(--toque); margin: 0; accent-color: var(--marca); }
+/* Las opciones para elegir ya ocupan lo suyo */
+.sign-options > div:not(.choices) { width: min(100%, 24rem); }
+.sign-options .field { width: 100%; }
+.sign-options input[type='range'] { width: 100%; height: var(--toque); margin: 0; accent-color: var(--marca); }

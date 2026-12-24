@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { withData } from '../../../e2e/exif';
-import { image, seen } from '../../../e2e/helpers';
+import { image, seen, test } from '../../../e2e/helpers';
 
 const input = 'input[type=file]';
 const result = (page: Page) => page.locator('.compress-result');

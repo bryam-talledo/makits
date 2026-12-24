@@ -11,6 +11,8 @@ const hashes = headScripts.map((path) => {
 });
 
 export default defineConfig({
+  // La dirección pública: con ella se arman el mapa del sitio y la vista previa de los enlaces.
+  site: 'https://makits.netlify.app',
   output: 'static',
   integrations: [react()],
   devToolbar: { enabled: false },

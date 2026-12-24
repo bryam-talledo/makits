@@ -18,6 +18,10 @@ export const formatPercent = (locale: Locale, value: number) =>
 export const formatDate = (locale: Locale, time: number) =>
   new Intl.DateTimeFormat(REGIONS[locale], { dateStyle: 'medium', timeStyle: 'short' }).format(time);
 
+/** Solo el día y en cifras, como en un formulario: 05/03/2027 en Perú y 03/05/2027 en Estados Unidos. */
+export const formatDay = (locale: Locale, time: number) =>
+  new Intl.DateTimeFormat(REGIONS[locale], { day: '2-digit', month: '2-digit', year: 'numeric' }).format(time);
+
 const DURATIONS = [
   ['year', 365.25 * 86400],
   ['day', 86400],
