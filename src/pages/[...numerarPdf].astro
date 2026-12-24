@@ -1,0 +1,12 @@
+---
+import FileTool from '../catalog/FileTool.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import NumberPdf from '../tools/number-pdf/NumberPdf';
+import { numberPdf } from '../tools/number-pdf/tool';
+
+export const getStaticPaths = () => localizedPaths('numerarPdf', (locale) => numberPdf[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<FileTool tool={numberPdf} locale={locale}><NumberPdf client:load locale={locale} /></FileTool>
