@@ -5,7 +5,7 @@ import react from '@astrojs/react';
 import preload from './scripts/preload.mjs';
 
 // Van en línea en el <head>: su hash les da permiso en la CSP.
-const headScripts = ['./src/shared/language.js', './src/shared/theme/theme.js'];
+const headScripts = ['./src/shared/language.js', './src/shared/theme/theme.js', './src/shared/prefetch.json'];
 const hashes = headScripts.map((path) => {
   const script = readFileSync(new URL(path, import.meta.url));
   return `sha256-${createHash('sha256').update(script).digest('base64')}`;
