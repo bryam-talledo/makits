@@ -1,6 +1,6 @@
 ---
+import ToolPage from '../catalog/ToolPage.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import QrCode from '../tools/qr-code/QrCode';
 import { qrCode } from '../tools/qr-code/tool';
 
@@ -9,4 +9,4 @@ export const getStaticPaths = () => localizedPaths('codigoQr', (locale) => qrCod
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={qrCode} locale={locale}><QrCode client:load locale={locale} /></Tool>
+<ToolPage tool={qrCode} locale={locale}><QrCode client:load locale={locale} /></ToolPage>

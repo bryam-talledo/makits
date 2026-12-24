@@ -174,10 +174,15 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
    partida. En su ficha, pon como `id` el nombre de la carpeta y no lo cambies después: con él se guardan
    los favoritos y las recientes. También elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
+   El `title` es para Google: escribe lo que alguien buscaría, en 56 caracteres como máximo.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
+   En `src/catalog/related.ts`, elige tres herramientas parecidas para el final de su página.
 3. Crea su página copiando una de `src/pages/`. El nombre del archivo debe coincidir con el primer dato de
    `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha. Si crea archivos que otra herramienta
    puede abrir, copia una que use `FileTool`, y súmala a las opciones de `src/catalog/OpenedFiles.tsx` si también los abre.
+
+Debajo de la herramienta puede ir una guía: pasos, lo propio de ella y preguntas. Se escribe en `guide.ts`, en su
+carpeta, y se le pasa a la página con `guides`. Si un idioma no la tiene, no se muestra. Copia la de `test-data/`.
 
 Los botones, campos y demás piezas que se ven y se tocan están en `src/shared/ui/`, una por archivo. Si cambias una,
 cambia en todas las herramientas. Antes de escribir algo común, mira si ya está en `src/shared/`:

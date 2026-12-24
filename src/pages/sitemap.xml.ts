@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { tools } from '../catalog/tools';
-import { locales, localize } from '../shared/i18n';
+import { fallbackLocale, locales, localize } from '../shared/i18n';
 import { texts } from '../shared/texts';
 
 /** Las páginas que alguien puede buscar. Recientes y Configuración solo le sirven a quien ya usa Makits. */
@@ -10,7 +10,8 @@ const pages = [localize((locale) => texts[locale].home), ...tools.map((tool) => 
 export const GET: APIRoute = ({ site }) => {
   const full = (path: string) => new URL(path, site).href;
   const entries = pages.flatMap((page) => {
-    const versions = locales.map((locale) => `    <xhtml:link rel="alternate" hreflang="${locale}" href="${full(page[locale])}"/>`).join('\n');
+    const link = (language: string, path: string) => `    <xhtml:link rel="alternate" hreflang="${language}" href="${full(path)}"/>`;
+    const versions = [...locales.map((locale) => link(locale, page[locale])), link('x-default', page[fallbackLocale])].join('\n');
     return locales.map((locale) => `  <url>\n    <loc>${full(page[locale])}</loc>\n${versions}\n  </url>`);
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

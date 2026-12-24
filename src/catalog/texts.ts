@@ -9,6 +9,7 @@ const es = {
   categories: esCategories,
   /** Nombre del filtro en la dirección: ?tipo=texto */
   filterParam: 'tipo',
+  related: 'También te puede servir',
   pageTitle: 'Makits | Herramientas para el día a día en tu navegador',
   pageDescription:
     'Herramientas sencillas para textos, datos, contraseñas, colores y archivos. Funcionan en tu navegador, sin subir nada a un servidor.',
@@ -49,6 +50,7 @@ const es = {
 const en: typeof es = {
   categories: enCategories,
   filterParam: 'type',
+  related: 'You may also need',
   pageTitle: 'Makits | Everyday tools in your browser',
   pageDescription:
     'Simple tools for texts, data, passwords, colors and files. They work in your browser, and nothing is uploaded to a server.',
@@ -89,6 +91,7 @@ const en: typeof es = {
 const pt: typeof es = {
   categories: { text: 'Texto', data: 'Dados', utilities: 'Utilidades', images: 'Imagens', pdf: 'PDF' },
   filterParam: 'tipo',
+  related: 'Também pode ser útil',
   pageTitle: 'Makits | Ferramentas para o dia a dia no seu navegador',
   pageDescription:
     'Ferramentas simples para textos, dados, senhas, cores e arquivos. Funcionam no seu navegador, sem enviar nada a um servidor.',
@@ -129,6 +132,7 @@ const pt: typeof es = {
 const fr: typeof es = {
   categories: { text: 'Texte', data: 'Données', utilities: 'Utilitaires', images: 'Images', pdf: 'PDF' },
   filterParam: 'type',
+  related: 'Peut aussi vous servir',
   pageTitle: 'Makits | Des outils du quotidien dans votre navigateur',
   pageDescription:
     'Des outils simples pour les textes, les données, les mots de passe, les couleurs et les fichiers. Ils fonctionnent dans votre navigateur, sans rien envoyer à un serveur.',
@@ -169,6 +173,7 @@ const fr: typeof es = {
 const de: typeof es = {
   categories: { text: 'Text', data: 'Daten', utilities: 'Praktisches', images: 'Bilder', pdf: 'PDF' },
   filterParam: 'typ',
+  related: 'Das könnte dir auch helfen',
   pageTitle: 'Makits | Werkzeuge für jeden Tag in deinem Browser',
   pageDescription:
     'Einfache Werkzeuge für Texte, Daten, Passwörter, Farben und Dateien. Sie laufen in deinem Browser, ohne etwas auf einen Server hochzuladen.',
@@ -209,6 +214,7 @@ const de: typeof es = {
 const it: typeof es = {
   categories: { text: 'Testo', data: 'Dati', utilities: 'Utilità', images: 'Immagini', pdf: 'PDF' },
   filterParam: 'tipo',
+  related: 'Potrebbe servirti anche',
   pageTitle: 'Makits | Strumenti per ogni giorno nel tuo browser',
   pageDescription:
     'Strumenti semplici per testi, dati, password, colori e file. Funzionano nel tuo browser, senza caricare nulla su un server.',

@@ -370,6 +370,16 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 }
 .tool-summary { margin: 1rem 0 1.5rem; color: var(--gris); }
 
+/* Lo que se lee debajo de la herramienta, en líneas cortas. La raya dice que ahí acaba lo que se usa */
+:is(.guide, .related)::before { content: ''; display: block; margin-block: 3.5rem 2.5rem; border-top: 1px solid var(--linea); }
+.guide > * { max-width: 62ch; }
+.guide h2:not(:first-child) { margin-top: 2.25rem; }
+.guide h3 { margin: 1.25rem 0 0; font-size: var(--letra-texto); }
+.guide p { margin-top: 0.75rem; }
+.guide h3 + p { margin-top: 0.25rem; }
+.guide ol { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding-left: 1.5rem; list-style: decimal; }
+.guide ol ::marker { font-weight: 700; }
+
 /* Con sitio de sobra, la barra vuelve a ser una fila normal de botones */
 @container (width >= 52rem) {
   .action-bar { position: static; margin: 1.25rem 0 0; padding: 0; border: 0; }

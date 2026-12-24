@@ -75,13 +75,13 @@ test('la dirección, el título y el idioma son los de la herramienta que se ve'
   await expect(page).toHaveURL(/\/unir-pdf\/$/);
   await page.getByRole('button', { name: 'Comprimir PDF' }).click();
   await expect(page).toHaveURL(/\/comprimir-pdf\/$/);
-  await expect(page).toHaveTitle('Comprimir PDF | Makits');
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', '/en/compress-pdf/');
+  await expect(page).toHaveTitle('Comprimir PDF escaneado sin subirlo | Makits');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', 'https://makits.netlify.app/en/compress-pdf/');
 
   await page.getByRole('button', { name: 'Volver a Unir PDF' }).click();
   await expect(page).toHaveURL(/\/unir-pdf\/$/);
-  await expect(page).toHaveTitle('Unir PDF | Makits');
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', '/en/merge-pdf/');
+  await expect(page).toHaveTitle('Unir PDF sin subir tus archivos | Makits');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', 'https://makits.netlify.app/en/merge-pdf/');
   // Avanzar no enseña un paso ya cerrado ni pierde lo que hay.
   await page.goForward();
   await expect(page).toHaveURL(/\/unir-pdf\/$/);

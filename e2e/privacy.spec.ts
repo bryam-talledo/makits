@@ -148,6 +148,22 @@ test('funciona sin conexión después de abrir la página', async ({ page, conte
   expect(await widthsOf(await download)).toEqual([100, 200]);
 });
 
+test('lo que las guías dicen que funciona sin conexión, funciona', async ({ page, context }) => {
+  await page.goto('/quitar-datos-de-fotos/', { waitUntil: 'networkidle' });
+  await context.setOffline(true);
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar sin datos', exact: true }).click();
+  await download;
+
+  await context.setOffline(false);
+  await page.goto('/comparar-textos/', { waitUntil: 'networkidle' });
+  await context.setOffline(true);
+  await page.getByRole('textbox', { name: 'Texto original' }).fill('uno');
+  await page.getByRole('textbox', { name: 'Texto cambiado' }).fill('uno dos');
+  await expect(page.locator('.compare-pane ins')).toBeVisible();
+});
+
 test('la web se sirve con sus cabeceras de seguridad', async ({ request }) => {
   const headers = (await request.get('/')).headers();
   for (const rule of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "frame-ancestors 'none'"]) {

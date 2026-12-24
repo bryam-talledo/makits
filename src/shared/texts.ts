@@ -17,6 +17,8 @@ const es = {
   notSavedHelp: 'Solo están abiertos en esta página. Si la recargas o la cierras, se borran y tendrás que elegirlos otra vez.',
   toolDescription: 'Sin subir nada a un servidor.',
   back: 'Volver a las herramientas',
+  howTo: 'Cómo se usa',
+  questions: 'Preguntas frecuentes',
   slogan: 'Todas tus herramientas. En tus manos.',
   about:
     'Makits trabaja dentro de tu navegador. No sube tus textos ni tus archivos, y tampoco los guarda: solo recuerda tus opciones y las herramientas que usas.',
@@ -57,6 +59,8 @@ const en: typeof es = {
   notSavedHelp: 'They are only open on this page. If you reload or close it, they are cleared and you will have to choose them again.',
   toolDescription: 'Nothing is uploaded to a server.',
   back: 'Back to the tools',
+  howTo: 'How to use it',
+  questions: 'Frequently asked questions',
   slogan: 'All your tools. In your hands.',
   about:
     'Makits works inside your browser. It does not upload your texts or files, or keep them: it only remembers your options and the tools you use.',
@@ -96,6 +100,8 @@ const pt: typeof es = {
   notSavedHelp: 'Eles só estão abertos nesta página. Se você a recarregar ou fechar, eles são apagados e será preciso escolhê-los de novo.',
   toolDescription: 'Sem enviar nada a um servidor.',
   back: 'Voltar às ferramentas',
+  howTo: 'Como usar',
+  questions: 'Perguntas frequentes',
   slogan: 'Todas as suas ferramentas. Nas suas mãos.',
   about:
     'O Makits funciona dentro do seu navegador. Não envia seus textos nem seus arquivos, e também não os guarda: só lembra suas opções e as ferramentas que você usa.',
@@ -135,6 +141,8 @@ const fr: typeof es = {
   notSavedHelp: 'Ils sont ouverts uniquement sur cette page. Si vous la rechargez ou la fermez, ils sont effacés et il faudra les choisir à nouveau.',
   toolDescription: 'Rien n’est envoyé à un serveur.',
   back: 'Retour aux outils',
+  howTo: 'Comment l’utiliser',
+  questions: 'Questions fréquentes',
   slogan: 'Tous vos outils. Entre vos mains.',
   about:
     'Makits fonctionne dans votre navigateur. Il n’envoie ni vos textes ni vos fichiers, et ne les conserve pas : il se souvient seulement de vos options et des outils que vous utilisez.',
@@ -174,6 +182,8 @@ const de: typeof es = {
   notSavedHelp: 'Sie sind nur auf dieser Seite geöffnet. Wenn du sie neu lädst oder schließt, werden sie entfernt und du musst sie erneut auswählen.',
   toolDescription: 'Nichts wird auf einen Server hochgeladen.',
   back: 'Zurück zu den Werkzeugen',
+  howTo: 'So funktioniert es',
+  questions: 'Häufige Fragen',
   slogan: 'Alle deine Werkzeuge. In deinen Händen.',
   about:
     'Makits arbeitet in deinem Browser. Deine Texte und Dateien werden weder hochgeladen noch gespeichert: Makits merkt sich nur deine Einstellungen und die Werkzeuge, die du verwendest.',
@@ -213,6 +223,8 @@ const it: typeof es = {
   notSavedHelp: 'Sono aperti solo in questa pagina. Se la ricarichi o la chiudi, vengono cancellati e dovrai sceglierli di nuovo.',
   toolDescription: 'Senza caricare nulla su un server.',
   back: 'Torna agli strumenti',
+  howTo: 'Come si usa',
+  questions: 'Domande frequenti',
   slogan: 'Tutti i tuoi strumenti. Nelle tue mani.',
   about:
     'Makits funziona nel tuo browser. Non carica i tuoi testi né i tuoi file, e non li conserva: ricorda solo le tue opzioni e gli strumenti che usi.',

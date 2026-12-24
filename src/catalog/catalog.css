@@ -38,6 +38,7 @@
 /* Listado: buscador y filtros por tipo */
 /* La altura mínima evita que la página salte cuando un filtro acorta la lista */
 .tools { container-type: inline-size; min-height: calc(100svh - 11rem); padding-top: 1.5rem; }
+.related { container-type: inline-size; }
 .tools-favorites { container-type: inline-size; padding-top: 1.5rem; }
 /* Una onda separa lo propio de todo lo demás. Va dentro de la sección: Home.tsx compensa su altura completa */
 .tools-favorites::after {
