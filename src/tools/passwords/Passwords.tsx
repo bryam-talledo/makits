@@ -1,5 +1,5 @@
 import { Minus, Plus, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
@@ -72,6 +72,8 @@ export default function Passwords({ locale }: { locale: Locale }) {
     const next = !ready ? '' : mode === 'pin' ? generatePin(options.pinLength) : mode === 'phrase' ? generatePhrase(words!, options) : generatePassword(options);
     setPassword(next);
     reset();
+    // En el iPhone, dos toques seguidos pueden seleccionar el texto de al lado y el siguiente solo lo suelta.
+    getSelection()?.removeAllRanges();
     return next;
   }
 
@@ -179,13 +181,14 @@ export default function Passwords({ locale }: { locale: Locale }) {
       <fieldset>
         <legend>{t.extras}</legend>
         <div className="choices">
-          {(['capitals', 'digit'] as const).map((key) => (
+          {(['capitals', 'digit', 'swaps'] as const).map((key) => (
             <label key={key}>
-              <input type="checkbox" autoComplete="off" checked={options[key]} onChange={(event) => change({ [key]: event.target.checked })} />
+              <input type="checkbox" autoComplete="off" checked={options[key]} aria-describedby={key === 'swaps' ? 'phrase-swaps' : undefined} onChange={(event) => change({ [key]: event.target.checked })} />
               {t[key]}
             </label>
           ))}
         </div>
+        <p className="help" id="phrase-swaps">{t.swapsHelp}</p>
       </fieldset>
     </>
   );
@@ -195,7 +198,10 @@ export default function Passwords({ locale }: { locale: Locale }) {
       <div className="password" data-mode={mode}>
         <div className="password-result">
           <h2 className="label">{t.titles[mode]}</h2>
-          <p className="password-value" translate="no" onCopy={() => remember(password)}>{password}</p>
+          <p className="password-value" translate="no" onCopy={() => remember(password)}>
+            {/* Cada palabra entera en su línea, y se puede cortar después del separador */}
+            {mode === 'phrase' ? password.match(/[^-. ]+[-. ]?/g)?.map((word, index) => <Fragment key={index}><span>{word}</span><wbr /></Fragment>) : password}
+          </p>
           {mode === 'pin' ? (
             <p className="password-odds">{t.pinOdds(formatNumber(locale, pinCombinations(options.pinLength)))}</p>
           ) : mode === 'phrase' ? (

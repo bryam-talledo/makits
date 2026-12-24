@@ -91,7 +91,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
-  await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();
+  await expect(page.getByLabel('País')).toHaveValue('PE');
   await expect(page.getByLabel('Ciudad')).toBeChecked();
   await expect(page.getByLabel('Correo')).not.toBeChecked();
   await page.goto('/transformar-texto/');
@@ -143,7 +143,7 @@ test('preguntar antes de borrar no borra, y la pregunta se retira sola', async (
 
 test('las opciones agregadas después también se siguen leyendo', async ({ page }) => {
   await keep(page, {
-    'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1,"mode":"phrase","words":5,"separator":".","capitals":false,"digit":false,"pinLength":8}',
+    'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1,"mode":"phrase","words":5,"separator":".","capitals":false,"digit":false,"swaps":false,"pinLength":8}',
     'makits-transform-text': '{"format":"none","spaces":"keep","order":"za","unique":true,"noEmpty":true}',
     'makits-test-data': '{"format":"csv","selected":["direccion","uuid"],"amount":"3","withTable":true,"country":"MX"}',
   });

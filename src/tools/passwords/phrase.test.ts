@@ -4,7 +4,7 @@ import {
   DEFAULTS, generatePhrase, generatePin, isObvious, loadWords, MAX_PIN, MIN_PIN, MIN_WORDS, phraseCombinations, pinCombinations, restoreChoices,
 } from './phrase';
 
-const plain = { words: 5, separator: '-', capitals: false, digit: false } as const;
+const plain = { words: 5, separator: '-', capitals: false, digit: false, swaps: false } as const;
 
 describe('frases', () => {
   it.each(locales)('la lista tiene 2048 palabras distintas, sin tildes: %s', async (locale) => {
@@ -18,16 +18,39 @@ describe('frases', () => {
     const list = await loadWords('es');
     for (let i = 0; i < 200; i++) {
       expect(generatePhrase(list, plain).split('-').every((word) => list.includes(word))).toBe(true);
-      const full = generatePhrase(list, { words: 6, separator: ' ', capitals: true, digit: true });
+      const full = generatePhrase(list, { words: 6, separator: ' ', capitals: true, digit: true, swaps: false });
       expect(full).toMatch(/^[A-Z][a-z]+\d?( [A-Z][a-z]+\d?){5}$/);
       expect(full.match(/\d/g)).toHaveLength(1);
     }
     expect(new Set(Array.from({ length: 300 }, () => generatePhrase(list, plain))).size).toBe(300);
   });
 
+  it('cambia al azar algunas letras, no todas, y se puede deshacer', async () => {
+    const back: Record<string, string> = { '@': 'a', 8: 'b', 3: 'e', 9: 'g', '!': 'i', 1: 'l', 0: 'o', $: 's', 7: 't', 2: 'z' };
+    const list = await loadWords('es');
+    const swapped = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      const phrase = generatePhrase(list, { ...plain, capitals: true, swaps: true });
+      const words = phrase.split('-');
+      for (const word of words) {
+        expect(word).toMatch(/^[A-Z]/);
+        expect(list).toContain([...word.toLowerCase()].map((letter) => back[letter] ?? letter).join(''));
+      }
+      const changed = words.map((word) => word.replace(/[a-z]/gi, '').length);
+      const total = changed.reduce((sum, count) => sum + count);
+      expect(total).toBeGreaterThan(0);
+      expect(total).toBeLessThanOrEqual(words.length);
+      expect(phrase).toMatch(/[@!$]/);
+      changed.forEach((count) => swapped.add(count));
+    }
+    // Unas palabras quedan igual y otras cambian más de una letra.
+    expect([...swapped]).toEqual(expect.arrayContaining([0, 1, 2]));
+  });
+
   it('cuenta las posibles', () => {
     expect(phraseCombinations(plain)).toBe(2048 ** 5);
     expect(phraseCombinations({ ...plain, digit: true })).toBe(2048 ** 5 * 50);
+    expect(phraseCombinations({ ...plain, swaps: true })).toBe(2048 ** 5);
   });
 });
 

@@ -28,6 +28,8 @@ h1, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 button, input, textarea { font: inherit; color: inherit; }
+/* Dos toques seguidos no deben seleccionar el texto del botón. Safari solo entiende el nombre con -webkit- */
+button, .choices label { -webkit-user-select: none; user-select: none; }
 button { cursor: pointer; }
 h1 { font-family: var(--fuente-titulo); font-weight: 850; letter-spacing: -0.01em; line-height: 1.05; text-wrap: balance; }
 h1:focus { outline: none; }
@@ -199,6 +201,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .action-bar {
   z-index: 1; margin: 1.5rem calc(var(--borde) * -1) 0; padding: 0.75rem var(--borde);
   background: var(--fondo); border-top: 1px solid var(--linea);
+  touch-action: manipulation; /* Tocar entre dos botones no amplía la página */
 }
 @media (height >= 30rem) {
   .action-bar { position: sticky; bottom: 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
@@ -282,6 +285,11 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .check { display: flex; align-items: center; gap: 0.625rem; min-height: var(--toque); cursor: pointer; }
 .check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--marca); cursor: inherit; }
 .field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
+/* Una lista desplegable del navegador, con la flecha dibujada encima */
+.select { position: relative; }
+.select select { width: 100%; padding-right: 3rem; appearance: none; color: inherit; font: inherit; font-weight: 700; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
+.select svg { position: absolute; top: 50%; right: 1rem; width: 1.25rem; height: 1.25rem; translate: 0 -50%; pointer-events: none; }
+.select option { background: var(--fondo); color: var(--tinta); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
 /* Recuadro para elegir o soltar archivos (DropZone.tsx) */

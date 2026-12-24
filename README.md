@@ -19,7 +19,7 @@
 | **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. También busca y reemplaza, ordena las líneas y quita las repetidas o vacías. El resultado se copia o se descarga. |
 | **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento, el teléfono y la dirección de cada uno, además de empresa, precio, estado y UUID, para probar tus programas, en CSV, JSON o un script SQL. |
-| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas, frases de palabras sueltas y PIN. El historial está apagado hasta que lo actives. |
+| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas, frases de palabras sueltas (con símbolos en vez de algunas letras, si quieres) y PIN. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL, y dice si un texto se lee sobre un fondo, según WCAG 2.2. |
 | **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como una ciudad en 3D cuyos techos son el código al verla desde arriba. |
 | **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |

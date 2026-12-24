@@ -72,6 +72,16 @@ export function randomInt(max: number): number {
 const pick = (characters: string, count: number) =>
   Array.from({ length: count }, () => characters[randomInt(characters.length)]!);
 
+/** Fisher-Yates: cada orden posible sale con la misma probabilidad. */
+export function shuffle<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+}
+
 /**
  * Primero salen los mínimos de cada tipo, después el resto entre todos, y al
  * final se barajan: sin barajar, se sabría qué tipo va en cada posición.
@@ -81,12 +91,7 @@ export function generatePassword(options: Options): string {
   if (!chosen.length) return '';
   const result = chosen.flatMap(({ characters, minimum }) => pick(characters, minimum));
   result.push(...pick(chosen.map(({ characters }) => characters).join(''), options.length - result.length));
-  // Fisher-Yates: cada orden posible sale con la misma probabilidad.
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [result[i], result[j]] = [result[j]!, result[i]!];
-  }
-  return result.join('');
+  return shuffle(result).join('');
 }
 
 export type Strength = 'weak' | 'fair' | 'strong';

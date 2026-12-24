@@ -1,5 +1,5 @@
 import type { Locale } from '../../shared/i18n';
-import { randomInt, restoreOptions, DEFAULTS as PASSWORD, type Options } from './processor';
+import { randomInt, restoreOptions, shuffle, DEFAULTS as PASSWORD, type Options } from './processor';
 
 /** Lo que se puede generar. */
 export const modes = ['password', 'phrase', 'pin'] as const;
@@ -21,6 +21,8 @@ export interface PhraseOptions {
   capitals: boolean;
   /** Una cifra al final de una de las palabras: muchos sitios la exigen. */
   digit: boolean;
+  /** Algunas letras, al azar, por un símbolo parecido. */
+  swaps: boolean;
 }
 
 /** Las opciones de las tres. Las de la contraseña van sueltas porque así se guardaron siempre. */
@@ -29,7 +31,7 @@ export interface Choices extends Options, PhraseOptions {
   pinLength: number;
 }
 
-export const DEFAULTS: Choices = { ...PASSWORD, mode: 'password', words: 7, separator: '-', capitals: true, digit: true, pinLength: 6 };
+export const DEFAULTS: Choices = { ...PASSWORD, mode: 'password', words: 7, separator: '-', capitals: true, digit: true, swaps: false, pinLength: 6 };
 
 export function restoreChoices(saved: Partial<Choices>): Choices {
   const between = (value: unknown, min: number, max: number, fallback: number) =>
@@ -41,6 +43,7 @@ export function restoreChoices(saved: Partial<Choices>): Choices {
     separator: separators.find((item) => item === saved.separator) ?? DEFAULTS.separator,
     capitals: saved.capitals !== false,
     digit: saved.digit !== false,
+    swaps: saved.swaps === true,
     pinLength: between(saved.pinLength, MIN_PIN, MAX_PIN, DEFAULTS.pinLength),
   };
 }
@@ -50,14 +53,34 @@ const lists = import.meta.glob<string>('./words/*.ts', { import: 'default' });
 /** Las palabras de un idioma. Cada uno descarga solo las suyas. */
 export const loadWords = async (locale: Locale) => (await lists[`./words/${locale}.ts`]!()).trim().split(/\s+/);
 
-export function generatePhrase(list: readonly string[], { words, separator, capitals, digit }: PhraseOptions): string {
+/** Cada letra tiene siempre el mismo parecido, que sale en cualquier teclado: así la frase se puede releer. */
+const LOOKALIKES: Record<string, string> = { a: '@', b: '8', e: '3', g: '9', i: '!', l: '1', o: '0', s: '$', t: '7', z: '2' };
+
+/**
+ * Cambia unas pocas letras al azar, tantas como palabras hay. Así unas palabras
+ * llevan varias y otras ninguna. La primera letra de cada una se queda, para
+ * reconocerla. Si se puede, sale al menos un símbolo: muchos sitios lo exigen.
+ */
+function swapLetters(words: string[]): string[] {
+  const places = shuffle(
+    words.flatMap((word, index) => [...word].flatMap((letter, at) => (at && LOOKALIKES[letter] ? [{ index, at, sign: LOOKALIKES[letter] }] : []))),
+  );
+  const symbol = places.find(({ sign }) => /\D/.test(sign));
+  const chosen = [...(symbol ? [symbol] : []), ...places.filter((place) => place !== symbol)].slice(0, words.length);
+  return words.map((word, index) =>
+    [...word].map((letter, at) => chosen.find((place) => place.index === index && place.at === at)?.sign ?? letter).join(''),
+  );
+}
+
+export function generatePhrase(list: readonly string[], { words, separator, capitals, digit, swaps }: PhraseOptions): string {
   const chosen = Array.from({ length: words }, () => list[randomInt(list.length)]!);
-  const written = capitals ? chosen.map((word) => word[0]!.toUpperCase() + word.slice(1)) : chosen;
+  const cased = capitals ? chosen.map((word) => word[0]!.toUpperCase() + word.slice(1)) : chosen;
+  const written = swaps ? swapLetters(cased) : cased;
   if (digit) written[randomInt(words)] += randomInt(10);
   return written.join(separator);
 }
 
-/** Cuántas frases distintas pueden salir. Las mayúsculas y el separador no suman: quien ataca los conoce. */
+/** Cuántas frases distintas pueden salir. Las mayúsculas, el separador y las letras cambiadas no suman: quien ataca ya prueba con eso. */
 export const phraseCombinations = ({ words, digit }: PhraseOptions) => LIST_LENGTH ** words * (digit ? words * 10 : 1);
 
 /** 0000, 1234 o 9876: los primeros que prueba cualquiera. */

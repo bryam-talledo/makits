@@ -1,7 +1,8 @@
-import { RefreshCw } from 'lucide-react';
+import { ChevronDown, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
+import { formatNumber } from '../../shared/format';
 import type { Locale, Localized } from '../../shared/i18n';
 import { CopyNotice } from '../../shared/Notices';
 import RadioChoices from '../../shared/RadioChoices';
@@ -42,6 +43,8 @@ const restore = ({ format, selected, amount, withTable, country }: Partial<Choic
   withTable: withTable !== false,
   country: countries.find((item) => item === country),
 });
+
+const QUICK_AMOUNTS = ['10', '50', '100', '1000'];
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
@@ -118,16 +121,15 @@ export default function TestData({ locale }: { locale: Locale }) {
           )}
         </fieldset>
 
-        <fieldset>
-          <legend>{t.country}</legend>
-          <RadioChoices
-            name="country"
-            options={countries}
-            value={country}
-            label={(item) => t.countries[item]}
-            onChange={(item) => change({ country: item })}
-          />
-        </fieldset>
+        <div>
+          <label className="label" htmlFor="data-country">{t.country}</label>
+          <div className="select">
+            <select id="data-country" className="field" autoComplete="off" value={country} onChange={(event) => change({ country: event.target.value as Country })}>
+              {countries.map((item) => <option key={item} value={item}>{t.countries[item]}</option>)}
+            </select>
+            <ChevronDown aria-hidden="true" strokeWidth={3} />
+          </div>
+        </div>
 
         <fieldset>
           <legend>{t.data}</legend>
@@ -161,6 +163,15 @@ export default function TestData({ locale }: { locale: Locale }) {
             aria-describedby="data-amount-help"
             onChange={(event) => change({ amount: event.target.value })}
           />
+          <div className="data-quick" role="group" aria-label={t.quickAmounts}>
+            <RadioChoices
+              name="amount"
+              options={QUICK_AMOUNTS}
+              value={amount}
+              label={(item) => formatNumber(locale, Number(item))}
+              onChange={(item) => change({ amount: item })}
+            />
+          </div>
           <p id="data-amount-help" className={validCount ? 'help' : 'help notice-error'}>
             {validCount ? t.maximum(MAX_ROWS) : t.invalidAmount(MAX_ROWS)}
           </p>

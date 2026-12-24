@@ -174,11 +174,40 @@ test('genera frases con palabras del idioma y recuerda cómo se pidieron', async
   await expect(page.locator(value)).toHaveText(/^\S{16}$/);
 });
 
+test('en una frase, algunas letras pasan a símbolos y se recuerda', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Frase' }).check();
+  await expect(page.getByLabel('Símbolos por letras')).not.toBeChecked();
+  await page.getByLabel('Símbolos por letras').check();
+  await expect(page.locator(value)).toHaveText(/[@!$]/);
+  await expect(page.locator(value)).toHaveText(/^([A-Z][a-z0-9@!$]+-){6}[A-Z][a-z0-9@!$]+$/);
+  await page.reload();
+  await expect(page.locator(value)).toHaveText(/[@!$]/);
+});
+
+test('dos toques seguidos dan otra frase cada vez, aunque hubiera texto seleccionado', async ({ page }) => {
+  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Frase' }).check();
+  const button = page.getByRole('button', { name: 'Generar otra' });
+  const seen = new Set<string | null>();
+  for (let i = 0; i < 5; i++) {
+    await page.locator(value).selectText();
+    await button.dblclick();
+    seen.add(await page.locator(value).textContent());
+    expect(await page.evaluate(() => String(getSelection()))).toBe('');
+  }
+  expect(seen.size).toBe(5);
+  // Safari solo entiende el nombre con prefijo: sin él, el doble toque selecciona texto.
+  const css = await page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).map((rule) => rule.cssText).join());
+  expect(css).toMatch(/button[^{]*\{[^}]*user-select: none/);
+});
+
 test('la frase más larga no mueve los controles', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/fr/generateur-mots-de-passe/', { waitUntil: 'networkidle' });
   await page.getByRole('radio', { name: 'Phrase' }).check();
   const height = () => page.locator(value).evaluate((element) => element.clientHeight);
+  await page.getByLabel('Symboles à la place de lettres').check();
   const before = await height();
   await page.getByRole('slider', { name: 'Mots' }).fill('8');
   for (let i = 0; i < 10; i++) {
