@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import preload from './scripts/preload.mjs';
 
 // Van en línea en el <head>: su hash les da permiso en la CSP.
 const headScripts = ['./src/shared/language.js', './src/shared/theme/theme.js'];
@@ -14,7 +15,9 @@ export default defineConfig({
   // La dirección pública: con ella se arman el mapa del sitio y la vista previa de los enlaces.
   site: 'https://makits.netlify.app',
   output: 'static',
-  integrations: [react()],
+  integrations: [react(), preload()],
+  // Con los estilos dentro de la página se ve al llegar, sin esperar otros archivos: algunas usaban 17.
+  build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
   // Astro calcula los hashes de sus scripts en línea y los pone en un <meta>.
   // `connect-src 'none'` hace que el propio navegador bloquee fetch, XHR,
