@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import DropMore from '../DropMore';
 import DropZone from '../DropZone';
 import FilePicker from '../FilePicker';
 import { formatBytes } from '../format';
@@ -40,11 +41,8 @@ export default function ImageBoard({
   usePaste(() => board.current!.isConnected, add);
   const rowProps = useDragToReorder(busy || !sortable, images.place);
 
-  const addButton = (label: string, className: string) => (
-    <button type="button" id="images-add" className={className} disabled={busy} onClick={() => picker.current?.click()}>
-      {label}
-    </button>
-  );
+  /** Lo llevan los dos recuadros: al quitar una imagen, el foco vuelve al que esté a la vista. */
+  const adder = { id: 'images-add', disabled: busy, onClick: () => picker.current?.click() };
 
   return (
     <div className={`images ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
@@ -52,12 +50,16 @@ export default function ImageBoard({
       <p className="visually-hidden" role="status">{announcement}</p>
       {items.length === 0 ? (
         <div>
-          <DropZone locale={locale} mouse={t.drop} touch={t.choose}>{addButton(t.chooseFiles, 'button button-primary')}</DropZone>
+          <DropZone locale={locale} mouse={t.drop} touch={t.choose}>
+            <button type="button" className="button button-primary" {...adder}>{t.chooseFiles}</button>
+          </DropZone>
           <ErrorNotice>{error}</ErrorNotice>
         </div>
       ) : (
         <>
           <div className="images-files">
+            <DropMore label={t.add} hint={t.drop} {...adder} />
+            <ErrorNotice>{error}</ErrorNotice>
             <ol className="images-list">
               {items.map((item, index) => {
                 const { file, id, opened } = item;
@@ -90,8 +92,6 @@ export default function ImageBoard({
                 );
               })}
             </ol>
-            {addButton(t.add, 'button')}
-            <ErrorNotice>{error}</ErrorNotice>
           </div>
           {children}
         </>

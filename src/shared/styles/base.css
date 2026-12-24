@@ -271,7 +271,15 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: var(--mano);
 }
 .drop-zone-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
-.is-dragging .drop-zone { background: var(--marca); color: var(--sobre-marca); }
+/* Con archivos ya elegidos: igual de ancho, pero bajo, para que la lista quede cerca */
+.drop-zone.drop-more { width: 100%; min-height: 4.5rem; gap: 0.25rem; padding: 0.75rem 1rem; color: inherit; font: inherit; cursor: pointer; }
+.drop-more-label { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
+.drop-more svg { flex: none; width: 1.5rem; height: 1.5rem; }
+.is-dragging .drop-zone, .drop-more:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+@media (hover: hover) {
+  .drop-more:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
+}
+.drop-more:disabled { background: var(--apagado-fondo); color: var(--apagado); border-color: var(--apagado-borde); cursor: not-allowed; }
 
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }

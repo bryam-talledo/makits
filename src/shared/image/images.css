@@ -1,7 +1,7 @@
 /* Móvil: las imágenes, las opciones y la barra. Con sitio, las opciones pasan a la izquierda */
 .images-options { display: grid; align-content: start; gap: 1.5rem; margin-top: 2rem; }
 .images.is-dragging .images-list { outline: 3px dashed var(--tinta); outline-offset: 0.5rem; }
-.images-list { margin-bottom: 1rem; border-top: 1px solid var(--linea); }
+.images-list { margin-top: 1rem; border-top: 1px solid var(--linea); }
 .images-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; padding: 0.75rem 0; border-bottom: 1px solid var(--linea); background: var(--fondo); }
 .images-list li[draggable='true'] { cursor: grab; }
 .images-list li.is-moving { background: var(--marca-suave); }
