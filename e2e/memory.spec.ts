@@ -91,7 +91,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
-  await expect(page.getByLabel('País')).toHaveValue('PE');
+  await expect(page.getByLabel('País: Perú')).toBeVisible();
   await expect(page.getByLabel('Ciudad')).toBeChecked();
   await expect(page.getByLabel('Correo')).not.toBeChecked();
   await page.goto('/transformar-texto/');

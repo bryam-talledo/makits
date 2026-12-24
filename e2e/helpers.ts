@@ -95,7 +95,7 @@ export async function openMenu(page: Page) {
 export async function chooseLanguage(page: Page, name: string) {
   // Configuración tiene el selector en la propia página
   if (!(await page.locator('.settings').count())) await openMenu(page);
-  const picker = page.locator('.picker:visible');
+  const picker = page.locator('[data-language] .picker:visible');
   await picker.locator('summary').click();
   await picker.getByRole('link', { name }).click();
 }

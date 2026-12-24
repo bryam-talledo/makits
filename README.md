@@ -188,7 +188,8 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | El recuadro bajo para añadir más, con la lista ya empezada | `DropMore.tsx` |
 | Avisar de que los archivos abiertos no se guardan | `NotSaved.tsx` |
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
-| Elegir una opción entre varias | `RadioChoices.tsx` |
+| Elegir una opción entre pocas | `RadioChoices.tsx` |
+| Elegir una opción entre muchas, en una lista desplegable | `Picker.tsx`, la misma del idioma |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
 | Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `TextBox.tsx` |
 | Un botón secundario, como borrar o cambiar de archivo | `SoftButton.tsx` |

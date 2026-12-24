@@ -29,7 +29,7 @@ ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 button, input, textarea { font: inherit; color: inherit; }
 /* Dos toques seguidos no deben seleccionar el texto del botón. Safari solo entiende el nombre con -webkit- */
-button, .choices label { -webkit-user-select: none; user-select: none; }
+button, summary, .choices label { -webkit-user-select: none; user-select: none; }
 button { cursor: pointer; }
 h1 { font-family: var(--fuente-titulo); font-weight: 850; letter-spacing: -0.01em; line-height: 1.05; text-wrap: balance; }
 h1:focus { outline: none; }
@@ -84,7 +84,7 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 .menu-panel > nav { display: grid; gap: 0.25rem; padding: 0.75rem; }
 .menu-panel > nav a {
-  display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 0.875rem; border-radius: 1.125rem;
+  display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 0.875rem; border: 0; border-radius: 1.125rem; background: none;
   color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
 }
 .menu-panel > nav svg { width: 1.5rem; height: 1.5rem; }
@@ -240,11 +240,11 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .choices label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
 /* La casilla sigue ahí para el teclado y los lectores de pantalla */
 .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-/* Lista desplegable dibujada, para el idioma */
+/* Lista desplegable dibujada (Picker.tsx) */
 .picker { position: relative; width: 13rem; max-width: 100%; }
 .picker summary {
   display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0 1rem; border: var(--trazo); border-radius: 99rem;
-  background: var(--fondo); font-weight: 700; list-style: none; cursor: pointer; user-select: none; touch-action: manipulation;
+  background: var(--fondo); font-weight: 700; list-style: none; cursor: pointer; touch-action: manipulation;
   --caida: 3px; box-shadow: var(--caida) var(--caida) 0 var(--sombra);
 }
 .picker summary::-webkit-details-marker { display: none; }
@@ -253,7 +253,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .picker svg:last-child { margin-left: auto; transition: rotate 0.15s; }
 .picker[open] summary { background: var(--marca); color: var(--sobre-marca); }
 .picker[open] summary svg:last-child { rotate: 180deg; }
-/* Si algún día hay muchos idiomas, la lista se desplaza por dentro */
+/* Con muchas opciones, la lista se desplaza por dentro */
 .picker ul {
   position: absolute; z-index: 2; inset-inline: 0; max-height: 19rem; margin: 0; padding: 0.375rem; overflow-y: auto; overscroll-behavior: contain;
   border: var(--trazo); border-radius: var(--mano); background: var(--fondo); list-style: none; box-shadow: 4px 4px 0 var(--sombra);
@@ -264,15 +264,15 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .compact summary { gap: 0.375rem; min-height: var(--toque); padding: 0 0.75rem; border-width: 2.5px; box-shadow: none; }
 .compact svg:last-child { width: 1rem; height: 1rem; }
 .compact ul { left: auto; width: 12rem; }
-.picker a {
-  display: flex; align-items: center; min-height: var(--toque); padding: 0 0.875rem; border-radius: 1.125rem;
+.picker :is(a, li button) {
+  display: flex; align-items: center; width: 100%; min-height: var(--toque); padding: 0 0.875rem; border: 0; border-radius: 1.125rem; background: none;
   color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
 }
-.picker a:active { background: var(--marca-suave); }
-.picker a:focus-visible { outline-offset: -3px; }
-.picker [aria-current] { background: var(--marca); color: var(--sobre-marca); }
+.picker :is(a, li button):active { background: var(--marca-suave); }
+.picker :is(a, li button):focus-visible { outline-offset: -3px; }
+.picker :is(a, li button)[aria-current] { background: var(--marca); color: var(--sobre-marca); }
 @media (hover: hover) {
-  .picker a:not([aria-current]):hover, .picker:not([open]) summary:hover { background: var(--marca-suave); }
+  .picker :is(a, li button):not([aria-current]):hover, .picker:not([open]) summary:hover { background: var(--marca-suave); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .picker[open] ul { animation: picker 0.14s ease-out; }
@@ -285,11 +285,6 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .check { display: flex; align-items: center; gap: 0.625rem; min-height: var(--toque); cursor: pointer; }
 .check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--marca); cursor: inherit; }
 .field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
-/* Una lista desplegable del navegador, con la flecha dibujada encima */
-.select { position: relative; }
-.select select { width: 100%; padding-right: 3rem; appearance: none; color: inherit; font: inherit; font-weight: 700; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; }
-.select svg { position: absolute; top: 50%; right: 1rem; width: 1.25rem; height: 1.25rem; translate: 0 -50%; pointer-events: none; }
-.select option { background: var(--fondo); color: var(--tinta); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 
 /* Recuadro para elegir o soltar archivos (DropZone.tsx) */

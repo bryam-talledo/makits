@@ -1,7 +1,7 @@
 .data { display: flex; flex-direction: column; }
 .data .action-bar { order: 1; }
 .data-options { display: grid; align-content: start; gap: 1.5rem; margin-bottom: 1.75rem; }
-.data-options #data-amount { width: 100%; }
+.data-options :is(.picker, #data-amount) { width: 100%; }
 .data-quick { margin-top: 0.625rem; }
 .data-quick .choices label { flex: 1 1 auto; justify-content: center; padding-inline: 0.625rem; }
 .data-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

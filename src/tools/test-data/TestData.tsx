@@ -1,10 +1,11 @@
-import { ChevronDown, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale, Localized } from '../../shared/i18n';
 import { CopyNotice } from '../../shared/Notices';
+import Picker from '../../shared/Picker';
 import RadioChoices from '../../shared/RadioChoices';
 import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
@@ -122,13 +123,7 @@ export default function TestData({ locale }: { locale: Locale }) {
         </fieldset>
 
         <div>
-          <label className="label" htmlFor="data-country">{t.country}</label>
-          <div className="select">
-            <select id="data-country" className="field" autoComplete="off" value={country} onChange={(event) => change({ country: event.target.value as Country })}>
-              {countries.map((item) => <option key={item} value={item}>{t.countries[item]}</option>)}
-            </select>
-            <ChevronDown aria-hidden="true" strokeWidth={3} />
-          </div>
+          <Picker label={t.country} options={countries} value={country} text={(item) => t.countries[item]} onChange={(item) => change({ country: item })} />
         </div>
 
         <fieldset>
