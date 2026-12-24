@@ -19,6 +19,13 @@
   background: var(--fondo); clip-path: polygon(0 100%, 14% 0, 100% 100%);
 }
 .hero h1 { font-size: var(--letra-portada); }
+/* Al cargar, el globo brota de la punta del pico, como si Maki empezara a hablar, y enseguida aparece lo que dice */
+.hero h1 { transform-origin: 1.25rem -2.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 { animation: bubble 0.6s 0.2s ease-out backwards, bubble-text 0.3s 0.5s ease-out backwards; }
+  @keyframes bubble { from { scale: 0; } 55% { scale: 1.04; } 78% { scale: 0.985; } }
+  @keyframes bubble-text { from { color: transparent; } }
+}
 .hero-intro { margin-top: 1.125rem; max-width: 34ch; font-size: var(--letra-intro); line-height: 1.45; }
 .hero-action { margin-top: 1.25rem; min-height: 3.5rem; padding-inline: 1.5rem; }
 /* En móvil, Maki ya está en el logo de la cabecera: el grande sobra */
@@ -81,7 +88,12 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 }
 .star svg { width: 1.5rem; height: 1.5rem; }
 .star[data-favorite='true'] svg { fill: #ffc933; }
-.star:active svg { scale: 0.85; }
+.star:active svg { scale: 0.75; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Al soltarla se pasa un poco de su tamaño y vuelve; así solo se mueve quien la toca, no las que ya estaban */
+  .star svg { transition: scale 0.35s cubic-bezier(0.3, 2.6, 0.5, 1), fill 0.15s; }
+  .star:active svg { transition-duration: 0.05s; }
+}
 .card:active + .star { translate: 4px 4px; }
 .recents-clear { margin-top: 1.75rem; }
 .card:active { --caida: 0; translate: 4px 4px; background: var(--marca-suave); }
@@ -114,7 +126,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 
 @media (width >= 46rem) {
   .hero { padding-block: clamp(1.5rem, 5vw, 3.5rem) 4.5rem; }
-  .hero h1 { padding: 2.125rem 1.875rem 1.875rem; }
+  .hero h1 { padding: 2.125rem 1.875rem 1.875rem; transform-origin: calc(100% + 2.5rem) calc(50% + 0.225rem); }
   .hero h1::after { inset: calc(50% - 1.125rem) auto auto 100%; width: 2.5rem; height: 2.25rem; clip-path: polygon(0 0, 100% 60%, 0 100%); }
   .hero h1::before { inset: calc(50% - 1.125rem + 5px) auto auto calc(100% - 4px); width: calc(2.5rem - 5px); height: calc(2.25rem - 9px); clip-path: polygon(0 0, 100% 62%, 0 100%); }
   .hero-inner { display: grid; grid-template-columns: 1fr minmax(0, 21rem); align-items: center; column-gap: clamp(3rem, 6vw, 4.5rem); }

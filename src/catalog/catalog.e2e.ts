@@ -192,3 +192,32 @@ test('se puede soltar un archivo en cualquier parte de la portada, y volver', as
   await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué necesitas hacer hoy?');
 });
+
+test('el globo de la portada aparece creciendo, sin ensanchar la página ni mover lo demás', async ({ page }) => {
+  await page.goto('/');
+  const frames = await page.getByRole('heading', { level: 1 }).evaluate((bubble) => {
+    const animations = bubble.getAnimations();
+    for (const animation of animations) animation.pause();
+    return [0, 530, 800].map((time) => {
+      for (const animation of animations) animation.currentTime = time;
+      return {
+        width: bubble.getBoundingClientRect().width / (bubble as HTMLElement).offsetWidth,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        intro: document.querySelector('.hero-intro')!.getBoundingClientRect().top,
+      };
+    });
+  });
+  expect(frames[0]!.width).toBe(0);
+  expect(frames[1]!.width).toBeGreaterThan(1);
+  expect(frames[2]!.width).toBeCloseTo(1);
+  expect(frames.map(({ overflow }) => overflow)).toEqual([0, 0, 0]);
+  expect(new Set(frames.map(({ intro }) => intro)).size).toBe(1);
+});
+
+test('con movimiento reducido, el globo está desde el principio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeVisible();
+  expect(await heading.evaluate((bubble) => bubble.getAnimations().length)).toBe(0);
+});
