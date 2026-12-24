@@ -1,7 +1,7 @@
 import { zipSync } from 'fflate';
 import { compressPdf } from './compress';
 import { recompress } from './recompress';
-import type { Strength } from './options';
+import type { Strength } from '../compression/levels';
 import { protectPdf, rotatePages, stampPages, unlockPdf, type StampedImage } from './edit';
 import { createFromImages, extractPages, inspectPdf, mergePdfs, type PageOptions, type PdfImage, type PdfInfo } from './document';
 import { PdfError, type PdfProblem } from './problem';

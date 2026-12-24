@@ -1,3 +1,5 @@
+import type { Strength } from '../../shared/compression/levels';
+
 export const formats = ['same', 'jpeg', 'png', 'webp'] as const;
 export type Format = (typeof formats)[number];
 export const sizes = ['original', '1920', '1280', '800', 'other'] as const;
@@ -21,6 +23,9 @@ export const DEFAULTS: Options = { format: 'same', size: 'original', side: '1000
 export const MIN_QUALITY = 10;
 export const SIDE = [1, 10_000] as const;
 export const WEIGHT = [10, 20_000] as const;
+
+/** La calidad de cada nivel. Se guarda la calidad, no el nivel: así también vale la que se elige deslizando. */
+export const QUALITIES: Record<Strength, number> = { light: 90, medium: DEFAULTS.quality, strong: 50 };
 
 const oneOf = <T extends string>(list: readonly T[], value: unknown, normal: T) => list.find((item) => item === value) ?? normal;
 
@@ -46,6 +51,10 @@ export function targetType(format: Format, original: string, canWebp: boolean): 
   if (original === 'image/png' || original === 'image/gif') return 'image/png';
   return original === 'image/webp' && canWebp ? 'image/webp' : 'image/jpeg';
 }
+
+/** Lo que de verdad cambia el resultado. Dos opciones con la misma clave darían la misma imagen: no hace falta repetirla. */
+export const resultKey = (options: Options, type: ImageType) =>
+  [type, longestSide(options), options.mode === 'weight' ? `max ${weightLimit(options)}` : type === 'image/png' ? '' : options.quality].join(' ');
 
 export const longestSide = ({ size, side }: Options) => (size === 'original' ? Infinity : Number(size === 'other' ? side : size));
 

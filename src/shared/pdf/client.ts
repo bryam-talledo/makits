@@ -1,6 +1,6 @@
 import { PdfError } from './problem';
 import type { PageOptions, PdfImage } from './document';
-import type { Strength } from './options';
+import type { Strength } from '../compression/levels';
 import type { StampedImage } from './edit';
 import type { Part, WorkerRequest, WorkerResponse } from './pdf.worker';
 

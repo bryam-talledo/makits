@@ -2,6 +2,3 @@
 
 export const pageSizes = ['a4', 'letter', 'image'] as const;
 export type PageSize = (typeof pageSizes)[number];
-
-export const strengths = ['light', 'medium', 'strong'] as const;
-export type Strength = (typeof strengths)[number];

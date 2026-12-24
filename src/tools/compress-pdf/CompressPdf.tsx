@@ -1,9 +1,9 @@
-import { ArrowRight } from 'lucide-react';
+import LevelChoices from '../../shared/compression/LevelChoices';
+import { strengths, type Strength } from '../../shared/compression/levels';
+import WeightChange from '../../shared/compression/WeightChange';
 import { downloadBlob } from '../../shared/files';
-import { formatBytes, formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
-import { strengths, type Strength } from '../../shared/pdf/options';
 import { toFiles } from '../../shared/result-files';
 import ResultActions from '../../shared/ResultActions';
 import { useSaved } from '../../shared/storage';
@@ -37,48 +37,25 @@ function Compress({ pdf: { file, name }, locale }: { pdf: OpenedPdf; locale: Loc
   const result = level instanceof Blob ? level : null;
   const others = Object.values(levels).some((item) => item instanceof Blob);
   const fileName = `${name}-${t.suffix}.pdf`;
-  const saved = (size: number) => formatPercent(locale, 1 - size / file.size);
 
-  /** Lo que se sabe de un nivel, en pocas palabras. */
-  function outcome(item: Strength) {
+  /** Lo que quedaría: si no merece la pena, el original. */
+  function weightOf(item: Strength) {
     const known = levels[item];
-    if (known instanceof Blob) return <><strong>{formatBytes(locale, known.size)}</strong> <span>−{saved(known.size)}</span></>;
-    if (known === 'tight') return <span>{t.same}</span>;
-    return item === current && <span>{t.calculating}</span>;
+    return known instanceof Blob ? known.size : known === 'tight' ? file.size : undefined;
   }
 
   return (
     <div className="compress-pdf">
-      <div className="compress-weight">
-        <p><span>{t.now}</span> <strong>{formatBytes(locale, file.size)}</strong></p>
-        <ArrowRight aria-hidden="true" strokeWidth={3} />
-        <p role="status">
-          <span>{t.after}</span>{' '}
-          <strong>{result ? formatBytes(locale, result.size) : level === 'tight' ? formatBytes(locale, file.size) : level ? '?' : '…'}</strong>
-          {result && <em>{t.less(saved(result.size))}</em>}
-          {level === 'tight' && <em>{t.same}</em>}
-          {/* Oculto a los lectores de pantalla: leerían cada avance */}
-          {!level && <em aria-hidden="true">{t.calculating} {formatPercent(locale, progress)}</em>}
-        </p>
-        {/* El recuadro entero es lo que pesa ahora; lo pintado, lo que quedaría */}
-        <div className="compress-bar" aria-hidden="true">
-          <span style={{ width: `${result ? (100 * result.size) / file.size : 100}%` }} />
-        </div>
-      </div>
-
-      <fieldset>
-        <legend>{t.strength}</legend>
-        <div className="compress-levels">
-          {strengths.map((item) => (
-            <label key={item}>
-              <input type="radio" name="strength" autoComplete="off" checked={item === strength} onChange={() => setOptions({ strength: item })} />
-              <span className="compress-level">{t.strengths[item]}</span>
-              <span className="compress-outcome">{outcome(item)}</span>
-              <span className="compress-help">{t.help[item]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <WeightChange locale={locale} before={file.size} after={weightOf(strength)} progress={progress} unknown={level === 'failed'} />
+      <LevelChoices
+        locale={locale}
+        value={strength}
+        help={t.help}
+        before={file.size}
+        weights={{ light: weightOf('light'), medium: weightOf('medium'), strong: weightOf('strong') }}
+        calculating={current}
+        onChange={(item) => setOptions({ strength: item })}
+      />
       <p className="help">{t.onlyImages}</p>
 
       <div className="action-bar">

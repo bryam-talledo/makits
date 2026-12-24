@@ -1,14 +1,7 @@
 import type { Localized } from '../../shared/i18n';
 
 const es = {
-  strength: 'Cuánto comprimir',
-  strengths: { light: 'Poco', medium: 'Medio', strong: 'Mucho' },
   help: { light: 'Las imágenes se ven casi igual. Bueno para imprimir.', medium: 'Buen equilibrio para enviar por correo o leer en pantalla.', strong: 'Pesa lo mínimo, pero en las imágenes se nota.' },
-  now: 'Ahora',
-  after: 'Comprimido',
-  less: (saved: string) => `${saved} menos`,
-  calculating: 'Calculando',
-  same: 'No baja',
   onlyImages: 'El texto no cambia: solo se reducen las imágenes.',
   download: 'Descargar',
   retry: 'Volver a intentar',
@@ -20,14 +13,7 @@ const es = {
 };
 
 const en: typeof es = {
-  strength: 'How much to compress',
-  strengths: { light: 'A little', medium: 'Medium', strong: 'A lot' },
   help: { light: 'Images look almost the same. Good for printing.', medium: 'A good balance for sending by email or reading on screen.', strong: 'As light as possible, but it shows in the images.' },
-  now: 'Now',
-  after: 'Compressed',
-  less: (saved) => `${saved} less`,
-  calculating: 'Calculating',
-  same: 'No change',
   onlyImages: 'The text does not change: only the images are reduced.',
   download: 'Download',
   retry: 'Try again',
@@ -39,14 +25,7 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  strength: 'Quanto comprimir',
-  strengths: { light: 'Pouco', medium: 'Médio', strong: 'Muito' },
   help: { light: 'As imagens ficam quase iguais. Bom para imprimir.', medium: 'Bom equilíbrio para enviar por e-mail ou ler na tela.', strong: 'Pesa o mínimo, mas dá para notar nas imagens.' },
-  now: 'Agora',
-  after: 'Comprimido',
-  less: (saved) => `${saved} menos`,
-  calculating: 'Calculando',
-  same: 'Não diminui',
   onlyImages: 'O texto não muda: só as imagens são reduzidas.',
   download: 'Baixar',
   retry: 'Tentar de novo',
@@ -58,14 +37,7 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  strength: 'Niveau de compression',
-  strengths: { light: 'Léger', medium: 'Moyen', strong: 'Fort' },
   help: { light: 'Les images restent presque identiques. Idéal pour imprimer.', medium: 'Un bon équilibre pour l’envoyer par e-mail ou le lire à l’écran.', strong: 'Le plus léger possible, mais cela se voit sur les images.' },
-  now: 'Actuel',
-  after: 'Compressé',
-  less: (saved) => `${saved} en moins`,
-  calculating: 'Calcul',
-  same: 'Aucun gain',
   onlyImages: 'Le texte ne change pas : seules les images sont réduites.',
   download: 'Télécharger',
   retry: 'Réessayer',
@@ -77,14 +49,7 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  strength: 'Wie stark komprimieren',
-  strengths: { light: 'Wenig', medium: 'Mittel', strong: 'Stark' },
   help: { light: 'Die Bilder sehen fast gleich aus. Gut zum Drucken.', medium: 'Ein guter Mittelweg für E-Mails oder zum Lesen am Bildschirm.', strong: 'So klein wie möglich, aber man sieht es den Bildern an.' },
-  now: 'Jetzt',
-  after: 'Komprimiert',
-  less: (saved) => `${saved} weniger`,
-  calculating: 'Berechnung',
-  same: 'Kein Gewinn',
   onlyImages: 'Der Text bleibt gleich: Nur die Bilder werden verkleinert.',
   download: 'Herunterladen',
   retry: 'Erneut versuchen',
@@ -96,14 +61,7 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  strength: 'Quanto comprimere',
-  strengths: { light: 'Poco', medium: 'Medio', strong: 'Molto' },
   help: { light: 'Le immagini restano quasi uguali. Va bene per stampare.', medium: 'Un buon equilibrio per inviarlo per email o leggerlo sullo schermo.', strong: 'Pesa il minimo, ma nelle immagini si nota.' },
-  now: 'Ora',
-  after: 'Compresso',
-  less: (saved) => `${saved} in meno`,
-  calculating: 'Calcolo',
-  same: 'Non cala',
   onlyImages: 'Il testo non cambia: si riducono solo le immagini.',
   download: 'Scarica',
   retry: 'Riprova',
