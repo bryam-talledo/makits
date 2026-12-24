@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, Fragment, useEffect, useLayoutEffect, useRef, useState } from 'preact/compat';
 import { onContinue, type Opened } from '../shared/continue';
 import { localize, type Locale } from '../shared/i18n';
 import { readPage, showPage, stepOf, stepState, type PageInfo } from '../shared/page';
@@ -81,22 +80,23 @@ export default function ContinueWith({ locale }: { locale: Locale }) {
 
   return (
     <div ref={place}>
-      {steps.map((step, index) =>
-        createPortal(
-          <OpenedFiles
-            opened={step}
-            from={step.from}
-            locale={locale}
-            onChoose={(tool) => {
-              show(latest.current.map((item) => (item.box === step.box ? { ...item, tool } : item)));
-              present(tool);
-            }}
-            onBack={() => history.back()}
-          />,
-          step.box,
-          String(index),
-        ),
-      )}
+      {steps.map((step, index) => (
+        <Fragment key={index}>
+          {createPortal(
+            <OpenedFiles
+              opened={step}
+              from={step.from}
+              locale={locale}
+              onChoose={(tool) => {
+                show(latest.current.map((item) => (item.box === step.box ? { ...item, tool } : item)));
+                present(tool);
+              }}
+              onBack={() => history.back()}
+            />,
+            step.box,
+          )}
+        </Fragment>
+      ))}
     </div>
   );
 }

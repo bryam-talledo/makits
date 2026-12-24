@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import type { LucideIcon } from 'lucide-preact';
+import type { ComponentProps } from 'preact/compat';
 
 /** Una acción secundaria, como borrar o deshacer: se nota que es un botón, sin competir con el principal. */
 export default function SoftButton({ icon: Icon, className = '', children, ...props }: ComponentProps<'button'> & { icon: LucideIcon }) {

@@ -8,6 +8,7 @@ test('genera, cambia con las opciones y copia lo que muestra', async ({ page, co
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/generar-contrasenas/');
   await expect(page.locator(value)).toHaveText(/^\S{16}$/);
+  await expect(page.locator(value), 'el traductor no la cambia').toHaveAttribute('translate', 'no');
 
   const first = await page.locator(value).textContent();
   await page.getByRole('button', { name: 'Generar otra' }).click();

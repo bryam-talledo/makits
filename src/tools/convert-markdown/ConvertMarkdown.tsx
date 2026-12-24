@@ -1,5 +1,5 @@
-import { Printer, Trash2 } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Printer, Trash2 } from 'lucide-preact';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
@@ -42,7 +42,7 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
   const result = useMemo(() => convert[view](settled), [settled, view]);
   const name = `${fileName ? withoutExtension(fileName) : t.fileName}-${t.suffix}`;
 
-  // Lo escrito antes de que React se active ya está en el campo: se recupera aquí.
+  // Lo escrito antes de que Preact se active ya está en el campo: se recupera aquí.
   useEffect(() => {
     if (initialFile) void openFile(initialFile);
     else if (textarea.current?.value) setText(textarea.current.value);
@@ -93,9 +93,9 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
             id="markdown-text"
             ref={textarea}
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => setText(event.currentTarget.value)}
             placeholder={t.placeholder}
-            spellCheck={false}
+            spellcheck={false}
             autoComplete="off"
           />
         </TextBox>
@@ -131,7 +131,7 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
           }
         >
           {view !== 'preview' ? (
-            <textarea className={`is-${view}`} aria-label={t.views[view]} value={result} placeholder={t.empty} readOnly spellCheck={false} autoComplete="off" />
+            <textarea className={`is-${view}`} aria-label={t.views[view]} value={result} placeholder={t.empty} readOnly spellcheck={false} autoComplete="off" />
           ) : result ? (
             // Es seguro: toHtml escapa todo lo escrito y solo pone etiquetas propias.
             <div className="markdown-page" role="region" aria-label={t.views.preview} tabIndex={0} dangerouslySetInnerHTML={{ __html: result }} />

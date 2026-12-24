@@ -1,4 +1,4 @@
-import { RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const rotatePdf: Tool = {

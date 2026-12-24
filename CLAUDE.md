@@ -1,6 +1,6 @@
 # Makits
 
-Web de herramientas (PDF, texto, datos, utilidades) que funcionan enteras en el navegador. Astro genera las páginas, React da vida a cada herramienta y todo va en TypeScript.
+Web de herramientas (PDF, texto, datos, utilidades) que funcionan enteras en el navegador. Astro genera las páginas, Preact da vida a cada herramienta y todo va en TypeScript.
 
 ## Lo que no se negocia
 

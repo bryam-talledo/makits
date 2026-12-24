@@ -1,4 +1,4 @@
-import { LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const pdfPassword: Tool = {

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/compat';
 import { continueWith } from '../shared/continue';
 import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
@@ -166,10 +166,10 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
               aria-label={t.searchLabel}
               placeholder={t.search}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 // Al escribir en japonés o chino, el primer Enter solo confirma la palabra.
-                if (event.key === 'Enter' && !event.nativeEvent.isComposing && query.trim() && results[0]) location.assign(results[0][locale].path);
+                if (event.key === 'Enter' && !event.isComposing && query.trim() && results[0]) location.assign(results[0][locale].path);
               }}
             />
           </div>

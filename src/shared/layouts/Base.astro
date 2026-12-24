@@ -5,6 +5,7 @@ import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
 import { fallbackLocale, locales } from '../i18n';
 import languageScript from '../language.js?raw';
+import prefetchRules from '../prefetch.json?raw';
 import '../styles/index.css';
 import { texts } from '../texts';
 import themeScript from '../theme/theme.js?raw';
@@ -52,6 +53,8 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
     <slot name="head" />
     <script is:inline set:html={languageScript} />
     <script is:inline set:html={themeScript} />
+    {/* Al apuntar o tocar un enlace de Makits, el navegador que sabe hacerlo ya va pidiendo esa página. No la ejecuta */}
+    <script is:inline type="speculationrules" set:html={prefetchRules} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>

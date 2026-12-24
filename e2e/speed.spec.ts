@@ -20,3 +20,19 @@ test('la página anuncia todo su código y no espera hojas de estilo', async ({ 
     expect(late, `código sin anunciar en ${path}`).toEqual([]);
   }
 });
+
+test('al apuntar a una herramienta, su página ya viene en camino', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'en el celular se adelanta al tocar, sin tiempo que comprobar');
+  const problems: string[] = [];
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.goto('/');
+  const link = page.locator('.catalog a[href="/unir-pdf/"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await link.hover();
+  await page.waitForTimeout(500);
+  await link.click();
+  await page.waitForURL('**/unir-pdf/');
+  const how = await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming & { deliveryType: string }).deliveryType);
+  expect(how).toBe('navigational-prefetch');
+  expect(problems, 'la CSP deja pasar las reglas').toEqual([]);
+});

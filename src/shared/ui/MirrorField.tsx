@@ -1,4 +1,4 @@
-import { useLayoutEffect, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, type ReactNode, type RefObject } from 'preact/compat';
 
 /**
  * Un campo de texto que se puede resaltar. Un <textarea> no admite colores, así que
@@ -48,9 +48,9 @@ export default function MirrorField({
           value={text}
           placeholder={placeholder}
           aria-describedby={describedBy}
-          spellCheck={false}
+          spellcheck={false}
           autoComplete="off"
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange(event.currentTarget.value)}
         />
       </div>
     </div>

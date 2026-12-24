@@ -1,5 +1,5 @@
-import { CalendarDays, Files, PenLine, Trash2, Type } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, Files, PenLine, Trash2, Type } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { formatDay } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { stampFile } from '../../shared/pdf/client';

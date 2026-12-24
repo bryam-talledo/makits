@@ -1,4 +1,4 @@
-import { Pipette } from 'lucide-react';
+import { Pipette } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const photoColors: Tool = {

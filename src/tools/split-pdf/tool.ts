@@ -1,4 +1,4 @@
-import { Scissors } from 'lucide-react';
+import { Scissors } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const splitPdf: Tool = {

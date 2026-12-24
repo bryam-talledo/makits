@@ -1,5 +1,5 @@
-import { Check, Copy, Download } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Check, Copy, Download } from 'lucide-preact';
+import type { ReactNode } from 'preact/compat';
 import IconButton from './IconButton';
 
 /** Una caja de texto con su nombre y sus botones en una franja, dentro del mismo contorno. */

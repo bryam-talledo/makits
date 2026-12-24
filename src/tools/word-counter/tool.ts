@@ -1,4 +1,4 @@
-import { WholeWord } from 'lucide-react';
+import { WholeWord } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const wordCounter: Tool = {

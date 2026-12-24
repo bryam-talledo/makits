@@ -1,4 +1,4 @@
-import { FileDiff } from 'lucide-react';
+import { FileDiff } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const compareTexts: Tool = {

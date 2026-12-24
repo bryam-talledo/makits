@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps } from 'preact/compat';
 import { formatBytes } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import type { PdfInfo } from '../../shared/pdf/document';

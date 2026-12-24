@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import Button from './Button';
 
 /** Para lo que no se puede deshacer: el primer toque pregunta y el segundo lo hace. */

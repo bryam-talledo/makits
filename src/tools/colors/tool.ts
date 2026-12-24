@@ -1,4 +1,4 @@
-import { Palette } from 'lucide-react';
+import { Palette } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const colors: Tool = {

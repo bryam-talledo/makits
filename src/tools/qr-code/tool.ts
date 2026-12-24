@@ -1,4 +1,4 @@
-import { QrCode } from 'lucide-react';
+import { QrCode } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const qrCode: Tool = {

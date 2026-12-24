@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import type { Preview } from './preview';
 
 /** Miniatura de una página. Se dibuja al acercarse a la pantalla; mientras tanto muestra su número. */

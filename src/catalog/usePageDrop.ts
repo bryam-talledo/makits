@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import { dragHasFiles } from '../shared/files';
 
 /** Deja soltar archivos en cualquier punto de la página, no solo en un recuadro. */
