@@ -47,7 +47,8 @@ herramientas.
 
 Todo se procesa en el navegador: no hay servidor que reciba tus archivos, ni cuentas. Además, la web
 lleva una política de seguridad (CSP) con `connect-src 'none'`, que hace que el navegador bloquee
-`fetch`, XHR, WebSocket y `sendBeacon`. Las pruebas automáticas lo comprueban.
+`fetch`, XHR, WebSocket y `sendBeacon`. La cabecera `Connection-Allowlist` cierra además WebRTC en los
+navegadores que ya la admiten. Las pruebas automáticas lo comprueban.
 
 ## Empezar
 

@@ -1,3 +1,5 @@
+import { createSocket } from 'node:dgram';
+import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { expect, type Request } from '@playwright/test';
 import { pdf, test, widthsOf } from './helpers';
@@ -139,6 +141,35 @@ test('el navegador bloquea cualquier envío, en la página y en el worker', asyn
   expect(await worker.evaluate(attempt)).toBe('bloqueado');
 });
 
+test('tampoco sale nada por WebRTC, que la CSP no alcanza', async ({ page }) => {
+  const outside = createSocket('udp4');
+  let packets = 0;
+  outside.on('message', () => packets++);
+  outside.bind(0, '127.0.0.1');
+  await once(outside, 'listening');
+  const attempt = async (port: number) => {
+    try {
+      const connection = new RTCPeerConnection({ iceServers: [{ urls: `stun:127.0.0.1:${port}` }] });
+      connection.createDataChannel('x');
+      await connection.setLocalDescription(await connection.createOffer());
+    } catch {} // según la versión, el navegador puede negarse a crearla
+    await new Promise((done) => setTimeout(done, 1500));
+  };
+  const { port } = outside.address();
+
+  // Sin las cabeceras sí sale: así se sabe que la prueba detectaría una fuga.
+  await page.route('**/sin-proteger', (route) => route.fulfill({ contentType: 'text/html', body: '<title>x</title>' }));
+  await page.goto('/sin-proteger');
+  await page.evaluate(attempt, port);
+  expect(packets).toBeGreaterThan(0);
+
+  await page.goto('/contar-palabras/');
+  packets = 0;
+  await page.evaluate(attempt, port);
+  expect(packets).toBe(0);
+  outside.close();
+});
+
 test('funciona sin conexión después de abrir la página', async ({ page, context }) => {
   await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
   await context.setOffline(true);
@@ -170,6 +201,7 @@ test('la web se sirve con sus cabeceras de seguridad', async ({ request }) => {
     expect(headers['content-security-policy']).toContain(rule);
   }
   expect(headers).toMatchObject({
+    'connection-allowlist': '(response-origin "https://*:*/*" "http://*:*/*"); redirects=allow',
     'referrer-policy': 'no-referrer',
     'x-content-type-options': 'nosniff',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',

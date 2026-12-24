@@ -26,6 +26,11 @@
 .compress-outcome { font-variant-numeric: tabular-nums; }
 .compress-help { grid-column: 1 / -1; font-size: var(--letra-nota); }
 
+/* Con la letra del equipo muy grande, las dos cifras y el peso de cada nivel van uno debajo de otro */
+@container (width < 14rem) {
+  .compress-weight, .compress-levels label { grid-template-columns: minmax(0, 1fr); }
+  .compress-weight svg { margin: 0; rotate: 90deg; }
+}
 @container (width >= 40rem) {
   .compress-levels { grid-template-columns: repeat(3, 1fr); }
 }

@@ -1,2 +1,2 @@
-.compress-pdf { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.compress-pdf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
 .compress-pdf .help { margin: -0.75rem 0 0; }

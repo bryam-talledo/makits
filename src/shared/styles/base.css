@@ -21,9 +21,12 @@ body {
   flex-direction: column;
   background: var(--fondo);
   color: var(--tinta);
+  overflow-wrap: break-word; /* Una palabra que no cabe entera se corta: la página nunca se sale de lado */
   font: 400 var(--letra-texto)/1.5 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
 }
 main { flex: 1; }
+/* Solo recibe el foco al saltar al contenido: un contorno alrededor de la página entera no diría nada */
+main:focus { outline: none; }
 h1, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
@@ -31,7 +34,7 @@ button, input, textarea { font: inherit; color: inherit; }
 /* Dos toques seguidos no deben seleccionar el texto del botón. Safari solo entiende el nombre con -webkit- */
 button, summary, .choices label { -webkit-user-select: none; user-select: none; }
 button { cursor: pointer; }
-h1 { font-family: var(--fuente-titulo); font-weight: 850; letter-spacing: -0.01em; line-height: 1.05; text-wrap: balance; }
+h1 { font-family: var(--fuente-titulo); font-weight: 850; letter-spacing: -0.01em; line-height: 1.05; text-wrap: balance; max-width: 100%; }
 h1:focus { outline: none; }
 h2 { margin: 0; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
 strong { font-weight: 700; }
@@ -45,6 +48,13 @@ strong { font-weight: 700; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
+
+/* Lo primero que alcanza el tabulador: se ve solo entonces, encima de la cabecera y sin moverla */
+.skip-link {
+  position: absolute; z-index: 4; top: 0.375rem; left: max(var(--borde), env(safe-area-inset-left)); display: flex; align-items: center; min-height: var(--toque); padding: 0 1.25rem;
+  border-radius: 99rem; background: var(--tinta); color: var(--fondo); font-weight: 700; text-decoration: none;
+}
+.skip-link:not(:focus) { clip-path: inset(50%); }
 
 /* Arrastrar archivos no existe en pantallas táctiles: allí se cambia el texto */
 .only-touch { display: none; }
@@ -122,7 +132,7 @@ a.github { color: inherit; gap: 0.75rem; margin-top: 1.25rem; padding-inline: 0.
 /* Botones */
 .button {
   min-height: 3rem; padding: 0.5rem 1.375rem; border: var(--trazo); border-radius: 99rem;
-  background: var(--fondo); font-weight: 700; white-space: nowrap; touch-action: manipulation;
+  max-width: 100%; background: var(--fondo); font-weight: 700; touch-action: manipulation;
   --caida: 3px; box-shadow: var(--caida) var(--caida) 0 var(--color-sombra, var(--sombra));
 }
 a.button { display: inline-flex; align-items: center; text-decoration: none; }
@@ -231,7 +241,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choices label {
   position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
-  border: 2.5px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none;
+  border: 2.5px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none; overflow-wrap: anywhere;
 }
 @media (hover: hover) {
   .choices label:hover { background: var(--marca-suave); }
@@ -296,7 +306,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 
 /* Recuadro para elegir o soltar archivos (DropZone.tsx) */
 .drop-zone {
-  display: grid; place-items: center; align-content: center; gap: 1.25rem;
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; align-content: center; gap: 1.25rem;
   min-height: 16rem; padding: 2rem 1rem; text-align: center;
   background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: var(--mano);
 }
@@ -387,6 +397,21 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   .actions .button { flex: none; padding-inline: 1.375rem; }
   .result-actions { margin-top: 0.75rem; }
   .result-actions .button-soft { flex: none; padding-inline: 0.875rem 1rem; }
+}
+
+/* Con la letra del equipo muy grande, en el hueco apenas cabe una palabra: lo que iba al lado pasa debajo */
+@container (width < 14rem) {
+  .text-box-head { flex-wrap: wrap; }
+}
+
+/*
+ * Con alto contraste, el sistema quita los fondos y no se sabría qué está elegido. Aquí se
+ * conservan los de Makits, que ya contrastan. Las casillas normales (.check) no lo necesitan.
+ */
+@media (forced-colors: active) {
+  :is([aria-pressed='true']:not(.sign-mark), [aria-current], label:not(.check):has(:checked)) { forced-color-adjust: none; }
+  /* El sistema pone un fondo detrás de lo escrito, que taparía los subrayados de la copia */
+  .mirror-sheet textarea { forced-color-adjust: none; color: CanvasText; }
 }
 
 @media (width >= 46rem) {

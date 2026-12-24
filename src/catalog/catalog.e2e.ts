@@ -62,6 +62,13 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
 
   await search.fill('contar caracteres');
   await expect(page.locator('.catalog li')).toHaveCount(1);
+  // El Enter que confirma una palabra a medio componer (japonés, chino) no abre nada.
+  const opened = await search.evaluate((input) => {
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+    input.dispatchEvent(enter);
+    return new Promise((done) => setTimeout(() => done(location.pathname), 300));
+  });
+  expect(opened).toBe('/');
   await search.press('Enter');
   await expect(page).toHaveURL(/contar-palabras/);
 });
