@@ -14,8 +14,15 @@ export const test = base.extend({
     const goto = page.goto.bind(page);
     page.goto = async (url, options) => {
       const response = await goto(url, options);
-      // Astro quita esta marca de cada pieza cuando ya está en marcha.
-      await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+      // Astro quita su marca `ssr` cuando React empieza, no cuando termina: en un equipo lento pasa
+      // casi un segundo entre una cosa y otra. React deja la suya en cada elemento que ya atiende.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('astro-island')].every(
+          ({ firstElementChild: first }) => !first || Object.keys(first).some((key) => key.startsWith('__reactProps')),
+        ),
+      );
+      // Y un instante después corren los efectos, que son los que escuchan.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
       return response;
     };
     await use(page);

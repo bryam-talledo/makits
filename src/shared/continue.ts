@@ -8,15 +8,27 @@ export interface Opened {
   tool?: Tool;
 }
 
+/** Lo pedido antes de que alguien escuche, si la página aún está arrancando. */
+let waiting: Opened | undefined;
+let listening = 0;
+
 /**
  * Pide abrir estos archivos en otra herramienta. Las herramientas no se conocen
  * entre sí: quien escucha y muestra las opciones es `catalog/ContinueWith.tsx`.
  */
-export const continueWith = (files: File[], tool?: Tool) =>
-  dispatchEvent(new CustomEvent<Opened>(EVENT, { detail: { files, tool } }));
+export function continueWith(files: File[], tool?: Tool) {
+  if (listening) dispatchEvent(new CustomEvent<Opened>(EVENT, { detail: { files, tool } }));
+  else waiting = { files, tool };
+}
 
 export function onContinue(open: (opened: Opened) => void) {
   const listen = (event: Event) => open((event as CustomEvent<Opened>).detail);
   addEventListener(EVENT, listen);
-  return () => removeEventListener(EVENT, listen);
+  listening++;
+  if (waiting) open(waiting);
+  waiting = undefined;
+  return () => {
+    removeEventListener(EVENT, listen);
+    listening--;
+  };
 }
