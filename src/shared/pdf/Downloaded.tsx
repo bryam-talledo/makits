@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download } from 'lucide-preact';
 import { downloadBlob } from '../files';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';

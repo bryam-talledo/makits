@@ -1,5 +1,5 @@
-import { Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Trash2 } from 'lucide-preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
@@ -7,6 +7,7 @@ import { useSaved } from '../../shared/storage';
 import Button from '../../shared/ui/Button';
 import FilePicker from '../../shared/ui/FilePicker';
 import MirrorField from '../../shared/ui/MirrorField';
+import { noTranslate } from '../../shared/ui/no-translate';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
@@ -41,7 +42,7 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
   const openFirst = ([file]: File[]) => file && void openFile(file);
   const { dropping, dropProps } = useFileDrop(openFirst);
 
-  // Lo escrito antes de que React se active ya está en el campo: se recupera aquí.
+  // Lo escrito antes de que Preact se active ya está en el campo: se recupera aquí.
   useEffect(() => {
     if (initialFile) void openFile(initialFile);
     else if (textarea.current?.value) setText(textarea.current.value);
@@ -111,9 +112,9 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
               id="counter-text"
               ref={textarea}
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => setText(event.currentTarget.value)}
               placeholder={t.placeholder}
-              spellCheck={false}
+              spellcheck={false}
               autoComplete="off"
             />
           )}
@@ -131,7 +132,7 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
             value={choices.limit}
             aria-invalid={limit === undefined}
             aria-describedby="counter-limit-help"
-            onChange={(event) => setChoices({ limit: event.target.value })}
+            onChange={(event) => setChoices({ limit: event.currentTarget.value })}
           />
           <p id="counter-limit-help" className={over || limit === undefined ? 'help notice-error' : 'help'}>
             {/* Con un texto enorme, la cuenta llega un momento después */}
@@ -177,7 +178,7 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
           <ol>
             {stats.repeated.map(({ word, count }) => (
               <li key={word}>
-                <span translate="no">{word}</span>
+                <span {...noTranslate}>{word}</span>
                 <strong>{formatNumber(locale, count)}</strong>
               </li>
             ))}

@@ -1,4 +1,4 @@
-import { Signature } from 'lucide-react';
+import { Signature } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const signPdf: Tool = {

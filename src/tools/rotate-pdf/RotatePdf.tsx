@@ -1,5 +1,5 @@
-import { RotateCw } from 'lucide-react';
-import { useState } from 'react';
+import { RotateCw } from 'lucide-preact';
+import { useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import { rotateFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'preact/compat';
 
 /** Copia al portapapeles y recuerda qué se copió, para que el botón lo confirme. */
 export function useCopy() {

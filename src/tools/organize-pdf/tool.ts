@@ -1,4 +1,4 @@
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const organizePdf: Tool = {

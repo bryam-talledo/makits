@@ -1,4 +1,4 @@
-import { Shrink } from 'lucide-react';
+import { Shrink } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const compressPdf: Tool = {

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
+import preact from '@astrojs/preact';
 import preload from './scripts/preload.mjs';
 
 // Van en línea en el <head>: su hash les da permiso en la CSP.
@@ -15,7 +15,7 @@ export default defineConfig({
   // La dirección pública: con ella se arman el mapa del sitio y la vista previa de los enlaces.
   site: 'https://makits.netlify.app',
   output: 'static',
-  integrations: [react(), preload()],
+  integrations: [preact({ compat: true }), preload()],
   // Con los estilos dentro de la página se ve al llegar, sin esperar otros archivos: algunas usaban 17.
   build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },

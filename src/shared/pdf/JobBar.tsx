@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'preact/compat';
 import type { Locale } from '../i18n';
 import { toFiles } from '../result-files';
 import ResultActions from '../ResultActions';

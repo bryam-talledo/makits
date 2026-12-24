@@ -1,4 +1,4 @@
-import { CaseSensitive } from 'lucide-react';
+import { CaseSensitive } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const transformText: Tool = {

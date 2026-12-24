@@ -136,6 +136,8 @@ test('preguntar antes de borrar no borra, y la pregunta se retira sola', async (
   await page.goto('/configuracion/');
   await page.getByRole('button', { name: 'Borrar todo lo guardado' }).click();
   await expect(page.getByRole('button', { name: 'Toca otra vez para borrar' })).toBeVisible();
+  // La cuenta empieza un instante después de verse la pregunta, y ese instante también depende del reloj.
+  await page.clock.runFor(200);
   await page.clock.fastForward(5000);
   await expect(page.getByRole('button', { name: 'Borrar todo lo guardado' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(Object.keys(savedToday).length);

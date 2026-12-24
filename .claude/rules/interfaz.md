@@ -13,3 +13,4 @@ paths:
 - Antes de crear una clase, mira las de `src/shared/styles/base.css` (`.button`, `.choices`, `.notice`).
 - Estilo: cómic suave y simple. Fondo liso, tinta, lila como único color de marca y títulos gruesos. Sin adornos de más, miniaturas en las tarjetas ni bloques de color por categoría.
 - Todo control tiene nombre accesible; los errores van en `ErrorNotice`.
+- Los componentes son de Preact: se importa de `preact/compat`, no de `react`. Los atributos de texto que el DOM guarda como sí o no engañan: para `translate="no"` usa `noTranslate`, y se escribe `spellcheck`.

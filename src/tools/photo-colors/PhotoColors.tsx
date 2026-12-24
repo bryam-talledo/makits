@@ -1,5 +1,5 @@
-import { ImageUp } from 'lucide-react';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { ImageUp } from 'lucide-preact';
+import { useEffect, useRef, useState, type MouseEvent } from 'preact/compat';
 import { formatColor, formats, type Format, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import { formatPercent } from '../../shared/format';

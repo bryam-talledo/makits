@@ -1,6 +1,6 @@
-import { ArrowLeftRight, ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { ArrowLeftRight, ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/compat';
+import { flushSync } from 'preact/compat';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
@@ -46,7 +46,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   const picker = useRef<HTMLInputElement>(null);
   const picking = useRef<SideName>('before');
 
-  // Lo escrito antes de que React se active ya está en los campos: se recupera aquí.
+  // Lo escrito antes de que Preact se active ya está en los campos: se recupera aquí.
   useEffect(() => {
     const [before, after] = [fields.before.current?.value, fields.after.current?.value];
     if (before || after) setSources({ before: { text: before ?? '', file: '' }, after: { text: after ?? '', file: '' } });
@@ -182,7 +182,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
         if (!dragHasFiles(event)) return;
         event.preventDefault();
         setDropping(null);
-        void openFiles(Array.from(event.dataTransfer.files), sideAt(event.target) ?? 'before');
+        void openFiles(Array.from(event.dataTransfer!.files), sideAt(event.target) ?? 'before');
       }}
     >
       <FilePicker ref={picker} multiple onFiles={(files) => void openFiles(files, picking.current)} />
@@ -274,5 +274,5 @@ const ChangeCount = ({ short, full }: { short: string; full: string }) => (
 /** Los tramos de una caja: los mismos, y en el mismo orden, en las dos. */
 const partsOf = (box: HTMLElement) => box.querySelector('.mirror-text')!.children as HTMLCollectionOf<HTMLElement>;
 
-const sideAt = (target: EventTarget) =>
+const sideAt = (target: EventTarget | null) =>
   ((target as Element).closest<HTMLElement>('[data-side]')?.dataset.side as SideName | undefined) ?? null;

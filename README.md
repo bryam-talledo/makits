@@ -109,8 +109,9 @@ justo esas. Ninguna se actualiza sola, tampoco para corregir una falla: revisa d
 
 ## Cómo está hecho
 
-[Astro](https://astro.build) genera las páginas estáticas, [React](https://react.dev) da vida a cada
-herramienta y todo está escrito en TypeScript. Los PDF se crean con
+[Astro](https://astro.build) genera las páginas estáticas, [Preact](https://preactjs.com) da vida a cada
+herramienta y todo está escrito en TypeScript. Preact se escribe como React y pesa mucho menos: por eso se importa
+de `preact/compat`. Los PDF se crean con
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`, y
 sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
 Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de

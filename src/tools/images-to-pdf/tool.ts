@@ -1,4 +1,4 @@
-import { Images } from 'lucide-react';
+import { Images } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const imagesToPdf: Tool = {

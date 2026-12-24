@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import ExtractBar from '../../shared/pdf/ExtractBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
@@ -159,8 +159,8 @@ function Position({
       data-control={control}
       disabled={disabled}
       value={text}
-      onChange={(event) => setText(event.target.value)}
-      onFocus={(event) => event.target.select()}
+      onChange={(event) => setText(event.currentTarget.value)}
+      onFocus={(event) => event.currentTarget.select()}
       onKeyDown={(event) => {
         if (event.key !== 'Enter') return;
         skipBlur.current = true;

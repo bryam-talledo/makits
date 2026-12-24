@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { isImage } from '../files';
 import type { Locale } from '../i18n';
 import { move } from '../reorder';

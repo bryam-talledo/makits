@@ -1,4 +1,4 @@
-import { UsersRound } from 'lucide-react';
+import { UsersRound } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const testData: Tool = {

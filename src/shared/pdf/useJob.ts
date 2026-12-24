@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { downloadBlob } from '../files';
 
 export type Work = (signal: AbortSignal, onProgress: (done: number) => void) => Promise<Blob>;

@@ -1,5 +1,5 @@
-import { ArrowLeft } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { ArrowLeft } from 'lucide-preact';
+import { lazy, Suspense, useEffect, useRef } from 'preact/compat';
 import type { Opened } from '../shared/continue';
 import { isImage, isPdf } from '../shared/files';
 import type { Locale } from '../shared/i18n';

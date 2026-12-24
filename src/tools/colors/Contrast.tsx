@@ -1,5 +1,5 @@
-import { ArrowLeftRight, Check, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeftRight, Check, X } from 'lucide-preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/compat';
 import { toHex, type Rgb } from '../../shared/color';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
@@ -57,7 +57,7 @@ export default function Contrast({ locale, color }: { locale: Locale; color: Rgb
               autoComplete="off"
               aria-label={swapped ? t.pickText : t.pickBackground}
               value={toHex(other)}
-              onChange={(event) => change(event.target.value)}
+              onChange={(event) => change(event.currentTarget.value)}
             />
             <input
               id="contrast-code"
@@ -65,11 +65,11 @@ export default function Contrast({ locale, color }: { locale: Locale; color: Rgb
               type="text"
               autoComplete="off"
               autoCapitalize="off"
-              spellCheck={false}
+              spellcheck={false}
               value={code}
               aria-invalid={invalid}
               aria-describedby={invalid ? 'contrast-invalid' : undefined}
-              onChange={(event) => change(event.target.value)}
+              onChange={(event) => change(event.currentTarget.value)}
             />
           </div>
           {invalid && <p id="contrast-invalid" className="help notice-error">{t.invalid}</p>}

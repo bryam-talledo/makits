@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import { formatSize } from '../shared/format';
 import type { Locale } from '../shared/i18n';
 import { forgetAll, usage } from '../shared/storage';

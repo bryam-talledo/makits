@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'preact/compat';
 import type { Matrix } from './encoder';
 import { buildCity } from './city';
 import { between, MAX_TILT, openScene, SIDE, TOP, type Scene, type View } from './scene';

@@ -1,4 +1,4 @@
-import { KeyRound } from 'lucide-react';
+import { KeyRound } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const passwords: Tool = {

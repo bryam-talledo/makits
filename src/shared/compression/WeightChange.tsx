@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-preact';
 import { formatBytes, formatPercent } from '../format';
 import type { Locale } from '../i18n';
 import { difference } from './difference';

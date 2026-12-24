@@ -1,5 +1,5 @@
-import { RefreshCw } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import { formatNumber } from '../../shared/format';

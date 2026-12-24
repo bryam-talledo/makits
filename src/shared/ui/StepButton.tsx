@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-preact';
 
 /** Botón redondo que resta o suma uno. */
 export default function StepButton({ step, label, disabled, onClick }: { step: -1 | 1; label: string; disabled?: boolean; onClick: () => void }) {

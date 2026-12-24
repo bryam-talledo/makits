@@ -1,5 +1,5 @@
-import { Trash2 } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Trash2 } from 'lucide-preact';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
@@ -65,7 +65,7 @@ export default function TransformText({ locale }: { locale: Locale }) {
     [replaced, format, spaces, order, unique, noEmpty, locale],
   );
 
-  // Lo escrito antes de que React se active ya está en el campo: se recupera aquí.
+  // Lo escrito antes de que Preact se active ya está en el campo: se recupera aquí.
   useEffect(() => {
     if (textarea.current?.value) setText(textarea.current.value);
   }, []);
@@ -106,9 +106,9 @@ export default function TransformText({ locale }: { locale: Locale }) {
           id="transform-text"
           ref={textarea}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => setText(event.currentTarget.value)}
           placeholder={t.placeholder}
-          spellCheck={false}
+          spellcheck={false}
           autoComplete="off"
         />
       </TextBox>
@@ -128,7 +128,7 @@ export default function TransformText({ locale }: { locale: Locale }) {
             />
           }
         >
-          <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellCheck={false} autoComplete="off" />
+          <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellcheck={false} autoComplete="off" />
         </TextBox>
       </div>
 
@@ -176,7 +176,7 @@ export default function TransformText({ locale }: { locale: Locale }) {
               id="transform-find"
               label={t.find}
               autoCapitalize="off"
-              spellCheck={false}
+              spellcheck={false}
               aria-describedby="transform-count"
               value={find}
               onChange={setFind}
@@ -187,7 +187,7 @@ export default function TransformText({ locale }: { locale: Locale }) {
               id="transform-replacement"
               label={t.replaceWith}
               autoCapitalize="off"
-              spellCheck={false}
+              spellcheck={false}
               value={replacement}
               onChange={setReplacement}
             />

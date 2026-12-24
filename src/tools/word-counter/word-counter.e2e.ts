@@ -17,6 +17,7 @@ test('muestra las palabras más repetidas y el tiempo de lectura', async ({ page
   await expect(list).toHaveCount(0);
   await page.getByLabel('Tu texto').fill('El maki de atún y el maki de palta. '.repeat(60));
   await expect(list.getByRole('listitem')).toHaveText(['maki120', 'atún60', 'palta60']);
+  await expect(list.locator('span').first(), 'el traductor no la cambia').toHaveAttribute('translate', 'no');
   await expect(page.locator('.counter-stats div', { hasText: 'Lectura' })).toContainText('2 min');
   await page.getByRole('button', { name: 'Borrar texto' }).click();
   await expect(list).toHaveCount(0);

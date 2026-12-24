@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from 'react';
+import { Component, type ReactNode } from 'preact/compat';
 import { ErrorNotice } from '../shared/ui/Notices';
 
 /** El código de una herramienta se descarga al elegirla: sin conexión, se avisa en vez de dejar la página en blanco. */

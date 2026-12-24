@@ -1,5 +1,5 @@
-import { ArrowRight, Share2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Share2 } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { continueWith } from './continue';
 import type { Locale } from './i18n';
 import { texts } from './texts';

@@ -1,5 +1,5 @@
-import { Check, Copy, Eye, EyeOff, X } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Copy, Eye, EyeOff, X } from 'lucide-preact';
+import { useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { formatDate } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
@@ -7,6 +7,7 @@ import { texts as sharedTexts } from '../../shared/texts';
 import Checkbox from '../../shared/ui/Checkbox';
 import ConfirmButton from '../../shared/ui/ConfirmButton';
 import IconButton from '../../shared/ui/IconButton';
+import { noTranslate } from '../../shared/ui/no-translate';
 import { CopyNotice } from '../../shared/ui/Notices';
 import type { SavedHistory } from './saved-history';
 import { texts } from './texts';
@@ -46,7 +47,7 @@ export default function History({
               return (
                 <li key={password}>
                   <div>
-                    <p translate="no">{shown ? password : '•'.repeat(12)}</p>
+                    <p {...noTranslate}>{shown ? password : '•'.repeat(12)}</p>
                     <span>{formatDate(locale, time)}</span>
                   </div>
                   <div className="icon-buttons">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import { withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import ImageBoard from '../../shared/image/ImageBoard';

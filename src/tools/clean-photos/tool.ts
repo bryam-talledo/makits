@@ -1,4 +1,4 @@
-import { MapPinOff } from 'lucide-react';
+import { MapPinOff } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const cleanPhotos: Tool = {

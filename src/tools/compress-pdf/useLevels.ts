@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import { strengths, type Strength } from '../../shared/compression/levels';
 import { compressFile } from '../../shared/pdf/client';
 import { isWorthIt } from './processor';
