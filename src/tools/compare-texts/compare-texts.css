@@ -80,6 +80,6 @@
   /* A la altura de los nombres, para no tapar texto */
   .compare-swap { top: 1.75rem; }
   /* Tan altas como se pueda sin empujar el resumen fuera de la pantalla */
-  .compare-pane { height: clamp(12rem, 100svh - 26.75rem, 32rem); max-height: none; }
+  .compare-pane { height: clamp(12rem, 100svh - 27.375rem, 32rem); max-height: none; }
   .compare-bar { position: static; }
 }
