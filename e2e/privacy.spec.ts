@@ -84,8 +84,7 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
 
   await page.goto('/comprimir-pdf/');
   await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
-  await page.getByRole('button', { name: 'Comprimir y descargar' }).click();
-  await expect(page.locator('.action-bar').getByText(/PDF comprimido|ya está muy ajustado/)).toBeVisible();
+  await expect(page.locator('.action-bar').getByText('ya está muy ajustado')).toBeVisible();
 
   await page.goto('/codigo-qr/');
   await page.getByLabel('Tu enlace o texto').fill(SECRET);

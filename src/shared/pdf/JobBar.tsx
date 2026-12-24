@@ -30,7 +30,7 @@ export default function JobBar({
   steps?: number;
   fileName: string;
   label: string;
-  done: string | ((result: Blob) => string);
+  done: string;
   disabled?: boolean;
   /** Un mensaje propio para un fallo concreto. Sin él, sale el general. */
   explain?: (error: unknown) => string | undefined;
@@ -93,7 +93,7 @@ export default function JobBar({
           <progress max={steps} value={progress} />
         </p>
       )}
-      {result && <Downloaded locale={locale} result={result} fileName={fileName} done={typeof done === 'string' ? done : done(result)} again={downloaded} />}
+      {result && <Downloaded locale={locale} result={result} fileName={fileName} done={done} again={downloaded} />}
       <ErrorNotice>{error}</ErrorNotice>
     </div>
   );

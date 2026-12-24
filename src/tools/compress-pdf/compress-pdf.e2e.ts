@@ -14,20 +14,31 @@ async function scan(page: Page) {
   return { name: 'escaneo.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await document.save()) };
 }
 
-test('reduce las imágenes, más cuanto más se pide', async ({ page }) => {
+const level = (page: Page, name: string) => page.locator('.compress-levels label').filter({ has: page.getByRole('radio', { name }) });
+
+test('dice cuánto pesa y cuánto pesaría con cada nivel, y descarga justo eso', async ({ page }) => {
   await page.goto('/comprimir-pdf/');
   const original = await scan(page);
   await page.setInputFiles(input, original);
+  const shown = (bytes: number) => `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  const weight = page.locator('.compress-weight');
+  await expect(weight).toContainText(`Ahora ${shown(original.buffer.length)}`);
+  // Los tres pesos salen sin pedir nada.
+  for (const name of ['Poco', 'Medio', 'Mucho']) await expect(level(page, name)).toContainText(/\d+(\.\d)? [KM]B −\d+\s?%/, { timeout: 20_000 });
+
   const sizes = [original.buffer.length];
-  for (const strength of ['Poco', 'Mucho']) {
-    await page.getByRole('radio', { name: strength }).check();
+  for (const name of ['Poco', 'Medio', 'Mucho']) {
+    await page.getByRole('radio', { name }).check();
     const event = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Comprimir y descargar' }).click();
+    await page.getByRole('button', { name: 'Descargar', exact: true }).click();
     expect((await event).suggestedFilename()).toBe('escaneo-comprimido.pdf');
     const bytes = await readFile(await (await event).path());
     sizes.push(bytes.length);
-    await expect(page.getByText(/PDF comprimido: pesa un \d+\s?% menos/)).toBeVisible();
-    if (strength === 'Poco') continue;
+    const promised = bytes.length < 1024 ** 2 ? `${Math.round(bytes.length / 1024)} KB` : shown(bytes.length);
+    await expect(weight).toContainText(`Comprimido ${promised}`);
+    await expect(weight).toContainText(new RegExp(`${Math.round(100 - (100 * bytes.length) / original.buffer.length)}\\s?% menos`));
+    await expect(level(page, name)).toContainText(promised);
+    if (name !== 'Mucho') continue;
 
     const document = await PDFDocument.load(bytes);
     expect(document.getPageCount()).toBe(2);
@@ -36,12 +47,23 @@ test('reduce las imágenes, más cuanto más se pide', async ({ page }) => {
     expect(images.map((dict) => String(dict.get(PDFName.of('Filter'))))).toEqual(['/DCTDecode', '/DCTDecode']);
   }
   expect(sizes[1]).toBeLessThan(sizes[0]!);
-  expect(sizes[2]).toBeLessThan(sizes[1]! / 2);
+  expect(sizes[2]).toBeLessThan(sizes[1]!);
+  expect(sizes[3]).toBeLessThan(sizes[1]! / 2);
 });
 
 test('dice cuándo no merece la pena', async ({ page }) => {
   await page.goto('/comprimir-pdf/');
   await page.setInputFiles(input, await pdf('texto.pdf', [100]));
-  await page.getByRole('button', { name: 'Comprimir y descargar' }).click();
-  await expect(page.getByRole('alert')).toContainText('ya está muy ajustado');
+  await expect(page.getByText('ya está muy ajustado')).toContainText('Quédate con el original.');
+  await expect(level(page, 'Mucho')).toContainText('No baja');
+  await expect(page.getByRole('button', { name: 'Descargar', exact: true })).toBeDisabled();
+});
+
+test('al cambiar de PDF, vuelve a calcular', async ({ page }) => {
+  await page.goto('/comprimir-pdf/');
+  await page.setInputFiles(input, await pdf('texto.pdf', [100]));
+  await expect(page.getByText('ya está muy ajustado')).toBeVisible();
+  await page.setInputFiles(input, await scan(page));
+  await expect(page.locator('.compress-weight')).toContainText('% menos', { timeout: 20_000 });
+  await expect(page.getByText('ya está muy ajustado')).toHaveCount(0);
 });

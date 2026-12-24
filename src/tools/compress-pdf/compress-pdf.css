@@ -1,1 +1,36 @@
-.compress-pdf { margin-top: 1.5rem; }
+.compress-pdf { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.compress-pdf .help { margin: -0.75rem 0 0; }
+
+/* Cuánto pesa y cuánto pesaría: las dos cifras y, debajo, la barra que las compara */
+.compress-weight { display: grid; grid-template-columns: auto auto 1fr; align-items: start; gap: 1rem 0.875rem; }
+.compress-weight p { display: grid; justify-items: start; }
+.compress-weight p span { color: var(--gris); font-size: var(--letra-nota); }
+.compress-weight strong { font-family: var(--fuente-titulo); font-size: var(--letra-titulo); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.compress-weight svg { width: 1.5rem; height: 1.5rem; margin-top: 1.875rem; }
+.compress-weight em { margin-top: 0.25rem; padding: 0.125rem 0.75rem; border-radius: 99rem; background: var(--marca); color: var(--sobre-marca); font-style: normal; font-weight: 700; }
+.compress-bar { grid-column: 1 / -1; height: 2.25rem; border: 5px solid var(--tinta); border-radius: 99rem; overflow: hidden; }
+.compress-bar span { display: block; min-width: 0.5rem; height: 100%; background: var(--marca); transition: width 0.4s; }
+
+/* Los niveles, cada uno con su peso. En el celular van uno bajo otro */
+.compress-levels { display: grid; gap: 0.625rem; }
+.compress-levels label {
+  position: relative; display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 0.125rem 0.75rem; min-height: var(--toque); padding: 0.75rem 1.125rem;
+  border: 2.5px solid var(--tinta); border-radius: var(--mano-2); cursor: pointer; touch-action: manipulation;
+}
+@media (hover: hover) {
+  .compress-levels label:hover { background: var(--marca-suave); }
+}
+.compress-levels label:has(:checked) { background: var(--marca); color: var(--sobre-marca); }
+.compress-levels label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+/* La casilla sigue ahí para el teclado y los lectores de pantalla */
+.compress-levels input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.compress-level { font-weight: 700; }
+.compress-outcome { font-variant-numeric: tabular-nums; }
+.compress-help { grid-column: 1 / -1; font-size: var(--letra-nota); }
+
+@container (width >= 44rem) {
+  .compress-levels { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compress-bar span { transition: none; }
+}
