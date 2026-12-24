@@ -63,3 +63,9 @@ test('la guía y las herramientas parecidas llegan en la página, sin esperar al
   // Sin guía en un idioma, no sale la de otro.
   expect(await (await request.get('/de/passwort-generator/')).text()).not.toContain('Häufige Fragen');
 });
+
+test('Google puede comprobar que la web es nuestra', async ({ request }) => {
+  // Lo da Search Console. Google lo revisa de vez en cuando: si falta o cambia, se pierde el acceso.
+  const file = 'google7af5bee614e8c2d2.html';
+  expect((await (await request.get(`/${file}`)).text()).trim()).toBe(`google-site-verification: ${file}`);
+});
