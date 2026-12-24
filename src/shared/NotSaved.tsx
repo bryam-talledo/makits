@@ -1,5 +1,5 @@
 import { Info } from 'lucide-preact';
-import { useEffect, useId, useRef, useState } from 'preact/compat';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/compat';
 import { createPortal } from 'preact/compat';
 import type { Locale } from './i18n';
 import { texts } from './texts';
@@ -18,7 +18,8 @@ export default function NotSaved({ locale }: { locale: Locale }) {
 
   useEffect(() => setTitle(here.current!.closest('.tool')!.querySelector('.tool-title')), []);
 
-  useEffect(() => {
+  // Antes de pintar: con useEffect, Escape no hacía nada si se pulsaba en cuanto salía el texto.
+  useLayoutEffect(() => {
     if (!open) return;
     const outside = (event: Event) => {
       if (!box.current?.contains(event.target as Node)) setOpen(false);

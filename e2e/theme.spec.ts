@@ -68,8 +68,8 @@ test('el modo se aplica antes de pintar la página', async ({ page }) => {
 
 test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
   await page.goto('/datos-de-prueba/');
-  const link = page.getByRole('link', { name: 'bryamjesus en GitHub' });
-  await expect(link).toHaveAttribute('href', 'https://github.com/bryamjesus');
+  const link = page.getByRole('link', { name: 'bryam-talledo en GitHub' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/bryam-talledo');
   await expect(link).toHaveAttribute('target', '_blank');
 });
 

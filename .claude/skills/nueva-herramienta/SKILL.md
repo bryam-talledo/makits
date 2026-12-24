@@ -19,6 +19,7 @@ description: Pasos para agregar una herramienta nueva a Makits, de la ficha a la
    - `src/catalog/addresses.test.ts`: su `id` y sus direcciones.
    - `e2e/privacy.spec.ts`: úsala ahí con el texto secreto.
    - `e2e/memory.spec.ts`: si recuerda opciones, un ejemplo en `savedToday`.
+   - `src/catalog/catalog.e2e.ts`, `src/catalog/favorites.e2e.ts` y `e2e/i18n.spec.ts`: el total de herramientas.
    - `README.md`: la tabla de herramientas y el árbol de carpetas.
 8. Comprueba: `npm run check`, `npm test`, `npm run test:e2e -- src/tools/<id> e2e/` y que `npm run dev` abra la página.
 
