@@ -208,7 +208,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | El recuadro bajo para añadir más, con la lista ya empezada | `ui/DropMore.tsx` |
 | Avisar de que los archivos abiertos no se guardan | `NotSaved.tsx` |
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
-| Elegir una opción entre pocas | `ui/RadioChoices.tsx` |
+| Elegir una opción entre pocas | `ui/RadioChoices.tsx`; con `icon`, grande, si decide qué otras opciones se ven |
 | Elegir una opción entre muchas, en una lista desplegable | `ui/Picker.tsx`, la misma del idioma |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `ui/Notices.tsx` |
 | Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `ui/TextBox.tsx` |

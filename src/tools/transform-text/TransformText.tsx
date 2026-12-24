@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-preact';
+import { Code, PenLine, Trash2 } from 'lucide-preact';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
@@ -18,11 +18,13 @@ import {
   codeFormats,
   isCodeFormat,
   lineOrders,
+  modes,
   proseFormats,
   replaceText,
   spaceModes,
   transform,
   type LineOptions,
+  type Mode,
   type SpaceMode,
   type TextFormat,
 } from './processor';
@@ -30,27 +32,39 @@ import { texts } from './texts';
 import './transform-text.css';
 
 interface Choices extends LineOptions {
+  /** El que se aplica. Dice también si es para escribir o para programar. */
   format: TextFormat;
+  /** El último elegido del otro grupo, para volver a él. */
+  otherFormat: TextFormat;
   spaces: SpaceMode;
 }
 
-const DEFAULTS: Choices = { format: 'none', spaces: 'extra', order: 'keep', unique: false, noEmpty: false };
+const DEFAULTS: Choices = { format: 'none', otherFormat: 'snake', spaces: 'extra', order: 'keep', unique: false, noEmpty: false };
 
 /** Lo guardado puede ser de una versión anterior: lo que no se reconozca vuelve a lo normal. */
-const restore = ({ format, spaces, order, unique, noEmpty }: Partial<Choices>): Choices => ({
-  format: [...proseFormats, ...codeFormats].find((item) => item === format) ?? DEFAULTS.format,
-  spaces: spaceModes.find((item) => item === spaces) ?? DEFAULTS.spaces,
-  order: lineOrders.find((item) => item === order) ?? DEFAULTS.order,
-  unique: unique === true,
-  noEmpty: noEmpty === true,
-});
+const restore = ({ format: savedFormat, otherFormat, spaces, order, unique, noEmpty }: Partial<Choices>): Choices => {
+  const format = [...proseFormats, ...codeFormats].find((item) => item === savedFormat) ?? DEFAULTS.format;
+  return {
+    format,
+    otherFormat: isCodeFormat(format)
+      ? (proseFormats.find((item) => item === otherFormat) ?? 'none')
+      : (codeFormats.find((item) => item === otherFormat) ?? 'snake'),
+    spaces: spaceModes.find((item) => item === spaces) ?? DEFAULTS.spaces,
+    order: lineOrders.find((item) => item === order) ?? DEFAULTS.order,
+    unique: unique === true,
+    noEmpty: noEmpty === true,
+  };
+};
+
+const modeIcons = { prose: PenLine, code: Code };
 
 export default function TransformText({ locale }: { locale: Locale }) {
   const t = texts[locale];
   const shared = sharedTexts[locale];
   const [text, setText] = useState('');
   const [choices, setChoices] = useSaved('transform-text', DEFAULTS, restore);
-  const { format, spaces, order, unique, noEmpty } = choices;
+  const { format, otherFormat, spaces, order, unique, noEmpty } = choices;
+  const mode: Mode = isCodeFormat(format) ? 'code' : 'prose';
   const change = (changes: Partial<Choices>) => setChoices({ ...choices, ...changes });
   // Lo que se busca es texto de la persona: no se guarda.
   const [find, setFind] = useState('');
@@ -61,9 +75,13 @@ export default function TransformText({ locale }: { locale: Locale }) {
   // Con un texto muy largo, escribir va primero y el resultado llega después.
   const settled = useDeferredValue(text);
   const replaced = useMemo(() => replaceText(settled, find, replacement, matchCase), [settled, find, replacement, matchCase]);
+  // Para programar solo cuenta el formato: lo que no está a la vista no cambia el resultado.
   const result = useMemo(
-    () => arrangeLines(transform(replaced.text, format, spaces, locale), { order, unique, noEmpty }, locale),
-    [replaced, format, spaces, order, unique, noEmpty, locale],
+    () =>
+      isCodeFormat(format)
+        ? transform(settled, format, spaces, locale)
+        : arrangeLines(transform(replaced.text, format, spaces, locale), { order, unique, noEmpty }, locale),
+    [settled, replaced, format, spaces, order, unique, noEmpty, locale],
   );
 
   // Lo escrito antes de que Preact se active ya está en el campo: se recupera aquí.
@@ -135,68 +153,83 @@ export default function TransformText({ locale }: { locale: Locale }) {
       </div>
 
       <div className="transform-options">
-        <fieldset>
-          <legend>{t.prose}</legend>
-          {formatChoices(proseFormats)}
-        </fieldset>
-        <fieldset>
-          <legend>{t.code}</legend>
-          {formatChoices(codeFormats)}
-          <p className="help">{t.codeHelp}</p>
-        </fieldset>
-        {/* Los formatos para programar ya quitan los espacios: no hay nada que elegir */}
-        <fieldset disabled={isCodeFormat(format)}>
-          <legend>{t.spaces}</legend>
+        <fieldset className="transform-mode">
+          <legend className="visually-hidden">{t.mode}</legend>
           <RadioChoices
-            name="spaces"
-            options={spaceModes}
-            value={spaces}
-            label={(mode) => t.spaceModes[mode]}
-            onChange={(mode) => change({ spaces: mode })}
+            name="mode"
+            options={modes}
+            value={mode}
+            label={(item) => t.modes[item]}
+            icon={(item) => modeIcons[item]}
+            onChange={() => change({ format: otherFormat, otherFormat: format })}
           />
         </fieldset>
-        <fieldset>
-          <legend>{t.lines}</legend>
-          <RadioChoices
-            name="order"
-            options={lineOrders}
-            value={order}
-            label={(item) => t.lineOrders[item]}
-            onChange={(item) => change({ order: item })}
-          />
-          <CheckChoices
-            options={['unique', 'noEmpty'] as const}
-            checked={(key) => choices[key]}
-            label={(key) => t[key]}
-            onChange={(key, checked) => change({ [key]: checked })}
-          />
-        </fieldset>
-        <fieldset className="transform-replace">
-          <legend>{t.replace}</legend>
-          <div>
-            <TextField
-              id="transform-find"
-              label={t.find}
-              autoCapitalize="off"
-              spellcheck={false}
-              aria-describedby="transform-count"
-              value={find}
-              onChange={setFind}
-            />
-          </div>
-          <div>
-            <TextField
-              id="transform-replacement"
-              label={t.replaceWith}
-              autoCapitalize="off"
-              spellcheck={false}
-              value={replacement}
-              onChange={setReplacement}
-            />
-          </div>
-          <Checkbox checked={matchCase} onChange={setMatchCase}>{t.matchCase}</Checkbox>
-          <p className="help" id="transform-count">{find && text ? t.replacements(replaced.count) : t.replaceHelp}</p>
-        </fieldset>
+        {mode === 'code' ? (
+          <fieldset className="transform-code">
+            <legend>{t.codeFormat}</legend>
+            {formatChoices(codeFormats)}
+            <p className="help">{t.codeHelp}</p>
+          </fieldset>
+        ) : (
+          <>
+            <fieldset>
+              <legend>{t.proseFormat}</legend>
+              {formatChoices(proseFormats)}
+            </fieldset>
+            <fieldset>
+              <legend>{t.spaces}</legend>
+              <RadioChoices
+                name="spaces"
+                options={spaceModes}
+                value={spaces}
+                label={(mode) => t.spaceModes[mode]}
+                onChange={(mode) => change({ spaces: mode })}
+              />
+            </fieldset>
+            <fieldset>
+              <legend>{t.lines}</legend>
+              <RadioChoices
+                name="order"
+                options={lineOrders}
+                value={order}
+                label={(item) => t.lineOrders[item]}
+                onChange={(item) => change({ order: item })}
+              />
+              <CheckChoices
+                options={['unique', 'noEmpty'] as const}
+                checked={(key) => choices[key]}
+                label={(key) => t[key]}
+                onChange={(key, checked) => change({ [key]: checked })}
+              />
+            </fieldset>
+            <fieldset className="transform-replace">
+              <legend>{t.replace}</legend>
+              <div>
+                <TextField
+                  id="transform-find"
+                  label={t.find}
+                  autoCapitalize="off"
+                  spellcheck={false}
+                  aria-describedby="transform-count"
+                  value={find}
+                  onChange={setFind}
+                />
+              </div>
+              <div>
+                <TextField
+                  id="transform-replacement"
+                  label={t.replaceWith}
+                  autoCapitalize="off"
+                  spellcheck={false}
+                  value={replacement}
+                  onChange={setReplacement}
+                />
+              </div>
+              <Checkbox checked={matchCase} onChange={setMatchCase}>{t.matchCase}</Checkbox>
+              <p className="help" id="transform-count">{find && text ? t.replacements(replaced.count) : t.replaceHelp}</p>
+            </fieldset>
+          </>
+        )}
       </div>
     </div>
   );

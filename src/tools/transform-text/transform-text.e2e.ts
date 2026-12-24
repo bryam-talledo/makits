@@ -15,9 +15,9 @@ test('transforma mientras se escribe, copia el resultado y se puede borrar', asy
   await page.getByLabel('Quitar todos').check();
   await expect(result).toHaveValue('FECHADEPAGO\nNÚMERODETELÉFONO');
 
-  await page.getByLabel('snake_case').check();
+  await page.getByLabel('Para programar').check();
+  await expect(page.getByLabel('snake_case')).toBeChecked();
   await expect(result).toHaveValue('fecha_de_pago\nnumero_de_telefono');
-  await expect(page.getByLabel('Quitar todos')).toBeDisabled();
 
   await page.getByRole('button', { name: 'Copiar resultado' }).click();
   await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible();
@@ -46,6 +46,7 @@ test('copiar y descargar están encima del resultado y siguen a la vista al eleg
     const box = (await button.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(top);
   }
+  await page.getByLabel('Para programar').check();
   await page.getByLabel('dot.case').check();
   for (const button of buttons) await expect(button).toBeInViewport({ ratio: 1 });
 });
@@ -74,12 +75,40 @@ test('texto y resultado forman un solo cuadro, y al bajar no se pierde de vista 
 test('recuerda el formato, pero no el texto', async ({ page }) => {
   await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('hola');
+  await page.getByLabel('Para programar').check();
   await page.getByLabel('PascalCase').check();
   await page.goto('/contar-palabras/');
   await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
   await expect(page.getByLabel('PascalCase')).toBeChecked();
   await expect(page.getByLabel('Tu texto')).toHaveValue('');
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('hola');
+});
+
+test('para escribir y para programar muestran solo sus opciones, y lo que no se ve no cambia el resultado', async ({ page }) => {
+  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  const result = page.getByRole('textbox', { name: 'Resultado' });
+  const [prose, code] = [page.getByLabel('Para escribir'), page.getByLabel('Para programar')];
+  const groups = page.locator('.transform-options legend');
+  await expect(prose).toBeChecked();
+  await expect(groups).toHaveText(['¿Para qué lo necesitas?', 'Formato', 'Espacios', 'Líneas', 'Buscar y reemplazar']);
+  await page.getByLabel('Tu texto').fill('Pera verde\nManzana roja');
+  await page.getByLabel('MAYÚSCULAS', { exact: true }).check();
+  await page.getByLabel('De la A a la Z').check();
+  await page.getByLabel('Buscar', { exact: true }).fill('verde');
+  await page.getByLabel('Reemplazar por').fill('madura');
+  await expect(result).toHaveValue('MANZANA ROJA\nPERA MADURA');
+
+  await code.check();
+  await expect(groups).toHaveText(['¿Para qué lo necesitas?', 'Tipo de nombre']);
+  await expect(result).toHaveValue('pera_verde\nmanzana_roja');
+  await page.getByLabel('camelCase').check();
+
+  // Al volver, cada uno conserva lo elegido.
+  await prose.check();
+  await expect(result).toHaveValue('MANZANA ROJA\nPERA MADURA');
+  await expect(page.getByLabel('Buscar', { exact: true })).toHaveValue('verde');
+  await code.check();
+  await expect(result).toHaveValue('peraVerde\nmanzanaRoja');
 });
 
 test('busca y reemplaza, y ordena y limpia las líneas', async ({ page }) => {

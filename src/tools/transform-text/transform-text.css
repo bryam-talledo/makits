@@ -9,8 +9,6 @@
 .transform-replace .label { margin-bottom: 0.375rem; font-weight: 400; }
 .transform-replace .field { width: 100%; }
 .transform-replace :is(.check, .help) { grid-column: 1 / -1; margin: 0; }
-.transform fieldset:disabled .choices label { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
-.transform fieldset:disabled input { cursor: not-allowed; }
 
 /*
  * Al bajar por los formatos se ve cómo cambia el resultado. En móvil, el cuadro sube
@@ -26,6 +24,7 @@
   .transform { --alto: clamp(9rem, 30svh, 18rem); }
   .transform-texts { position: static; }
   .transform-options { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2rem; }
+  .transform-options > :is(.transform-mode, .transform-code) { grid-column: 1 / -1; }
 }
 /* Con ancho se queda el cuadro entero, si además deja sitio para los formatos */
 @media (height >= 40rem) {

@@ -12,6 +12,8 @@ export const lineOrders = ['keep', 'az', 'za'] as const;
 type ProseFormat = (typeof proseFormats)[number];
 type CodeFormat = (typeof codeFormats)[number];
 export type TextFormat = ProseFormat | CodeFormat;
+export const modes = ['prose', 'code'] as const;
+export type Mode = (typeof modes)[number];
 export type SpaceMode = (typeof spaceModes)[number];
 export type LineOrder = (typeof lineOrders)[number];
 
