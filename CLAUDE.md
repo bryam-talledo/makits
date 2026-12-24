@@ -26,4 +26,8 @@ Código en inglés; comentarios, pruebas y variables CSS en español.
 - Mientras trabajas, solo lo que tocas: `npx vitest run src/tools/<herramienta>` y `npm run test:e2e -- src/tools/<herramienta>`.
 - Al terminar: `npm run check` y `npm test`. La suite completa de navegador (`npm run test:e2e`) es larga: solo antes de un PR o si cambiaste algo de `src/shared/`.
 
-Los commits y el push los hace Bryam, en la rama `develop`.
+## Git
+
+- En la Mac de Bryam, los commits y el push los hace él, en `develop`, salvo que te los pida.
+- En la nube, con acceso a GitHub: parte de `develop` en una rama propia y abre un PR hacia `develop`, que se une con squash. Push directo a `develop`, solo si Bryam lo pide.
+- `main` es la web publicada: solo cambia con un PR desde `develop` y el visto bueno de Bryam. Los pasos están en la skill `publicar`.
