@@ -3,6 +3,7 @@ import type { Localized } from './i18n';
 const es = {
   home: '/',
   toolsAnchor: 'herramientas',
+  skip: 'Saltar al contenido',
   logo: 'Makits, inicio',
   mainNav: 'Principal',
   menu: 'Menú',
@@ -46,6 +47,7 @@ const es = {
 const en: typeof es = {
   home: '/en/',
   toolsAnchor: 'tools',
+  skip: 'Skip to content',
   logo: 'Makits, home',
   mainNav: 'Main',
   menu: 'Menu',
@@ -87,6 +89,7 @@ const en: typeof es = {
 const pt: typeof es = {
   home: '/pt/',
   toolsAnchor: 'ferramentas',
+  skip: 'Pular para o conteúdo',
   logo: 'Makits, início',
   mainNav: 'Principal',
   menu: 'Menu',
@@ -128,6 +131,7 @@ const pt: typeof es = {
 const fr: typeof es = {
   home: '/fr/',
   toolsAnchor: 'outils',
+  skip: 'Aller au contenu',
   logo: 'Makits, accueil',
   mainNav: 'Principale',
   menu: 'Menu',
@@ -169,6 +173,7 @@ const fr: typeof es = {
 const de: typeof es = {
   home: '/de/',
   toolsAnchor: 'werkzeuge',
+  skip: 'Zum Inhalt springen',
   logo: 'Makits, Startseite',
   mainNav: 'Hauptnavigation',
   menu: 'Menü',
@@ -210,6 +215,7 @@ const de: typeof es = {
 const it: typeof es = {
   home: '/it/',
   toolsAnchor: 'strumenti',
+  skip: 'Vai al contenuto',
   logo: 'Makits, pagina iniziale',
   mainNav: 'Principale',
   menu: 'Menu',

@@ -1,4 +1,4 @@
-.color { display: grid; gap: 1.5rem; }
+.color { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 /* El propio selector del navegador, en grande: es la muestra y el botón a la vez */
 #color-picker {
   display: block; width: 100%; height: 11rem; padding: 0; overflow: hidden; cursor: pointer;
@@ -9,7 +9,7 @@
 #color-picker::-moz-color-swatch { border: 0; border-radius: 0; }
 #color-code { width: 100%; }
 .color-codes dl { margin-top: 1.25rem; }
-.color-codes dl > div { display: grid; grid-template-columns: 3rem 1fr; align-items: center; padding-block: 0.75rem; border-top: 1px solid var(--linea); }
+.color-codes dl > div { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; padding-block: 0.75rem; border-top: 1px solid var(--linea); }
 .color-codes dt { color: var(--gris); font-size: var(--letra-nota); font-weight: 700; }
 .color-codes dd { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .color-codes dd span { font-weight: 700; user-select: all; }
@@ -17,14 +17,14 @@
 .color-codes .button { min-width: 6.75rem; padding-inline: 0.75rem; }
 
 .contrast { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
-.contrast-parts { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+.contrast-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.25rem; }
 .contrast-other { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
 .contrast-other input[type='color'] { flex: none; width: 3rem; height: 3rem; padding: 0; overflow: hidden; border: 2.5px solid var(--tinta); border-radius: 50%; background: none; cursor: pointer; appearance: none; }
 .contrast-other input::-webkit-color-swatch-wrapper { padding: 0; }
 .contrast-other input::-webkit-color-swatch { border: 0; border-radius: 0; }
 .contrast-other input::-moz-color-swatch { border: 0; border-radius: 0; }
 .contrast-other .field { flex: 1; min-width: 0; }
-.contrast-sample { display: grid; align-content: center; gap: 0.5rem; min-height: 9rem; padding: 1.25rem; border: var(--trazo); border-radius: var(--mano-2); }
+.contrast-sample { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.5rem; min-height: 9rem; padding: 1.25rem; border: var(--trazo); border-radius: var(--mano-2); }
 .contrast-sample p:first-child { font-size: var(--letra-seccion); font-weight: 700; }
 .contrast-ratio strong { font-family: var(--fuente-titulo); font-size: var(--letra-titulo); }
 .contrast dl > div { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem; align-items: center; min-height: var(--toque); border-top: 1px solid var(--linea); }
@@ -32,6 +32,12 @@
 .contrast dd svg { flex: none; width: 1.25rem; height: 1.25rem; }
 .contrast dd[data-passes='false'] { color: var(--error); }
 
+/* Con la letra del equipo muy grande, el botón va debajo de su código */
+@container (width < 14rem) {
+  .color-codes dl > div { grid-template-columns: minmax(0, 1fr); }
+  .color-codes dd { flex-wrap: wrap; }
+  .color-codes dd span { min-width: 0; }
+}
 @container (width >= 42rem) {
   .contrast-parts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 5vw, 4rem); }
   .contrast-parts > :last-child { grid-area: 1 / 2 / span 2; }

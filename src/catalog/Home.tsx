@@ -168,7 +168,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && query.trim() && results[0]) location.assign(results[0][locale].path);
+                // Al escribir en japonés o chino, el primer Enter solo confirma la palabra.
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing && query.trim() && results[0]) location.assign(results[0][locale].path);
               }}
             />
           </div>

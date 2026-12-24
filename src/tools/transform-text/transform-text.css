@@ -1,6 +1,6 @@
 /* En móvil el resultado va junto al texto: así se ve cambiar al tocar un formato */
 .transform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-.transform-options { display: grid; gap: 1.25rem; }
+.transform-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .transform-result .notice { margin: 0 0 0.75rem; }
 .transform textarea { min-height: 6rem; max-height: 30svh; resize: vertical; field-sizing: content; }
 .transform-options .choices + .choices { margin-top: 0.5rem; }

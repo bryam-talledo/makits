@@ -1,7 +1,7 @@
 .photo.is-dragging .photo-frame { outline: 3px dashed var(--tinta); outline-offset: 0.5rem; }
 .photo > .notice-error { margin-bottom: 1.25rem; }
 
-.photo-open { display: grid; gap: 1.5rem; }
+.photo-open { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 /* El marco se ajusta a la foto, para que la marca se mida sobre ella. Los cuadros delatan lo transparente */
 .photo-frame {
   position: relative; width: fit-content; max-width: 100%; margin-inline: auto; overflow: hidden; cursor: crosshair; touch-action: manipulation;
@@ -25,6 +25,10 @@
 /* Mismo ancho con «Copiar» y «Copiado» */
 .photo-list .button { flex: none; min-width: 6.75rem; padding-inline: 0.75rem; }
 
+/* Con la letra del equipo muy grande, el botón va debajo del color */
+@container (width < 14rem) {
+  .photo-list li { flex-wrap: wrap; }
+}
 @container (width >= 52rem) {
   .photo-open { grid-template-columns: minmax(0, 1fr) 23rem; gap: 2.5rem; align-items: start; }
   /* La foto acompaña mientras se baja por la lista */
