@@ -14,10 +14,13 @@ interface Props {
 const { locale } = Astro.props;
 const { pageTitle, pageDescription } = texts[locale];
 const paths = localize((item) => sharedTexts[item].home);
+// El nombre que Google muestra encima de cada resultado. Es un dato, no código: no se ejecuta.
+const site = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Makits', url: Astro.site });
 const mascot = await getImage({ src: maki, width: 680 });
 ---
 
 <Base locale={locale} paths={paths} current="tools" title={pageTitle} description={pageDescription}>
+  <script is:inline slot="head" type="application/ld+json" set:html={site} />
   <Home client:load locale={locale} mascot={mascot.src} />
   <ContinueWith client:load locale={locale} />
 </Base>

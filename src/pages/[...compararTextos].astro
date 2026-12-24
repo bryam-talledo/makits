@@ -1,7 +1,8 @@
 ---
+import ToolPage from '../catalog/ToolPage.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import CompareTexts from '../tools/compare-texts/CompareTexts';
+import { guides } from '../tools/compare-texts/guide';
 import { compareTexts } from '../tools/compare-texts/tool';
 
 export const getStaticPaths = () => localizedPaths('compararTextos', (locale) => compareTexts[locale].path);
@@ -9,4 +10,4 @@ export const getStaticPaths = () => localizedPaths('compararTextos', (locale) =>
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={compareTexts} locale={locale}><CompareTexts client:load locale={locale} /></Tool>
+<ToolPage tool={compareTexts} locale={locale} guides={guides}><CompareTexts client:load locale={locale} /></ToolPage>

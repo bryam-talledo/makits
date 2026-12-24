@@ -8,6 +8,9 @@ export const localeNames = {
   it: 'Italiano',
 };
 
+/** El de quien llega sin ninguno de estos idiomas. language.js usa el mismo en la portada. */
+export const fallbackLocale = 'en';
+
 export type Locale = keyof typeof localeNames;
 export type Localized<T> = Record<Locale, T>;
 

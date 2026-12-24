@@ -1,0 +1,20 @@
+---
+import type { Guide } from '../guide';
+import type { Locale } from '../i18n';
+import { texts } from '../texts';
+
+interface Props {
+  guide: Guide;
+  locale: Locale;
+}
+const { guide, locale } = Astro.props;
+const t = texts[locale];
+---
+
+<article class="wrap guide">
+  <h2>{t.howTo}</h2>
+  <ol>{guide.steps.map((step) => <li>{step}</li>)}</ol>
+  {guide.sections.map(({ title, text }) => <><h2>{title}</h2>{text.map((paragraph) => <p>{paragraph}</p>)}</>)}
+  <h2>{t.questions}</h2>
+  {guide.questions.map(({ question, answer }) => <><h3>{question}</h3><p>{answer}</p></>)}
+</article>

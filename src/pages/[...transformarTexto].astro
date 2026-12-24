@@ -1,7 +1,8 @@
 ---
+import ToolPage from '../catalog/ToolPage.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import TransformText from '../tools/transform-text/TransformText';
+import { guides } from '../tools/transform-text/guide';
 import { transformText } from '../tools/transform-text/tool';
 
 export const getStaticPaths = () => localizedPaths('transformarTexto', (locale) => transformText[locale].path);
@@ -9,4 +10,4 @@ export const getStaticPaths = () => localizedPaths('transformarTexto', (locale) 
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={transformText} locale={locale}><TransformText client:load locale={locale} /></Tool>
+<ToolPage tool={transformText} locale={locale} guides={guides}><TransformText client:load locale={locale} /></ToolPage>

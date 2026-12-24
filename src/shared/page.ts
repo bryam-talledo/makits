@@ -1,4 +1,4 @@
-import type { Locale, Localized } from './i18n';
+import { fallbackLocale, type Locale, type Localized } from './i18n';
 
 /** Cómo se presenta una página: el título de la pestaña y su dirección en cada idioma. */
 export interface PageInfo {
@@ -11,13 +11,17 @@ const translations = () => [...document.querySelectorAll<HTMLLinkElement | HTMLA
 
 export const readPage = (): PageInfo => ({
   title: document.title,
-  paths: Object.fromEntries(translations().map((link) => [link.hreflang, link.getAttribute('href')!])) as Localized<string>,
+  paths: Object.fromEntries(translations().map((link) => [link.hreflang, new URL(link.href).pathname])) as Localized<string>,
 });
 
 /** Al cambiar de herramienta sin salir de la página: así el idioma también cambia en la que se está viendo. */
 export function showPage({ title, paths }: PageInfo) {
   document.title = title;
-  for (const link of translations()) link.setAttribute('href', paths[link.hreflang as Locale]);
+  for (const link of translations()) {
+    const path = paths[link.hreflang === 'x-default' ? fallbackLocale : (link.hreflang as Locale)];
+    // Los de los buscadores llevan el dominio publicado; los del selector, solo la ruta.
+    link.setAttribute('href', link.matches('link') ? new URL(path, link.href).href : path);
+  }
 }
 
 /**

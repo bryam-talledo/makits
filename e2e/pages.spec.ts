@@ -34,7 +34,7 @@ for (const locale of locales) {
       expect({ ...found, links: [] }, path).toEqual({
         description: true,
         headings: 1,
-        languages: locales.length,
+        languages: locales.length + 1, // y la de quien no habla ninguno
         repeatedIds: [],
         withoutName: [],
         links: [],

@@ -18,10 +18,12 @@ export interface Tool extends Localized<ToolTexts> {
 interface ToolTexts {
   path: string;
   name: string;
+  /** Para la pestaña y los buscadores: lo que alguien escribiría en Google. Las tarjetas usan `name`. */
+  title: string;
   summary: string;
   /** Términos extra con los que la gente podría buscarla. */
   keywords: string;
 }
 
 /** El título de la pestaña. */
-export const titleOf = (tool: Tool, locale: Locale) => `${tool[locale].name} | Makits`;
+export const titleOf = (tool: Tool, locale: Locale) => `${tool[locale].title} | Makits`;
