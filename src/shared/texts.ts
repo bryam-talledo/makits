@@ -23,7 +23,7 @@ const es = {
   slogan: 'Todas tus herramientas. En tus manos.',
   about:
     'Makits trabaja dentro de tu navegador. No sube tus textos ni tus archivos, y tampoco los guarda: solo recuerda tus opciones y las herramientas que usas.',
-  github: 'bryamjesus en GitHub',
+  github: 'bryam-talledo en GitHub',
   language: 'Idioma',
   darkMode: 'Modo oscuro',
   settings: 'Configuración',
@@ -66,7 +66,7 @@ const en: typeof es = {
   slogan: 'All your tools. In your hands.',
   about:
     'Makits works inside your browser. It does not upload your texts or files, or keep them: it only remembers your options and the tools you use.',
-  github: 'bryamjesus on GitHub',
+  github: 'bryam-talledo on GitHub',
   language: 'Language',
   darkMode: 'Dark mode',
   settings: 'Settings',
@@ -108,7 +108,7 @@ const pt: typeof es = {
   slogan: 'Todas as suas ferramentas. Nas suas mãos.',
   about:
     'O Makits funciona dentro do seu navegador. Não envia seus textos nem seus arquivos, e também não os guarda: só lembra suas opções e as ferramentas que você usa.',
-  github: 'bryamjesus no GitHub',
+  github: 'bryam-talledo no GitHub',
   language: 'Idioma',
   darkMode: 'Modo escuro',
   settings: 'Configurações',
@@ -150,7 +150,7 @@ const fr: typeof es = {
   slogan: 'Tous vos outils. Entre vos mains.',
   about:
     'Makits fonctionne dans votre navigateur. Il n’envoie ni vos textes ni vos fichiers, et ne les conserve pas : il se souvient seulement de vos options et des outils que vous utilisez.',
-  github: 'bryamjesus sur GitHub',
+  github: 'bryam-talledo sur GitHub',
   language: 'Langue',
   darkMode: 'Mode sombre',
   settings: 'Paramètres',
@@ -192,7 +192,7 @@ const de: typeof es = {
   slogan: 'Alle deine Werkzeuge. In deinen Händen.',
   about:
     'Makits arbeitet in deinem Browser. Deine Texte und Dateien werden weder hochgeladen noch gespeichert: Makits merkt sich nur deine Einstellungen und die Werkzeuge, die du verwendest.',
-  github: 'bryamjesus auf GitHub',
+  github: 'bryam-talledo auf GitHub',
   language: 'Sprache',
   darkMode: 'Dunkler Modus',
   settings: 'Einstellungen',
@@ -234,7 +234,7 @@ const it: typeof es = {
   slogan: 'Tutti i tuoi strumenti. Nelle tue mani.',
   about:
     'Makits funziona nel tuo browser. Non carica i tuoi testi né i tuoi file, e non li conserva: ricorda solo le tue opzioni e gli strumenti che usi.',
-  github: 'bryamjesus su GitHub',
+  github: 'bryam-talledo su GitHub',
   language: 'Lingua',
   darkMode: 'Modalità scura',
   settings: 'Impostazioni',
