@@ -1,9 +1,7 @@
-.markdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-.markdown textarea { min-height: 11rem; max-height: 50svh; resize: vertical; field-sizing: content; }
-.markdown.is-dragging .markdown-input .text-box { background: var(--marca-suave); }
-.markdown .actions { margin-top: 0.75rem; }
-.markdown-views { margin-bottom: 1rem; }
-.markdown-result .notice { margin: 0 0 0.75rem; }
+.markdown textarea { min-height: 9rem; max-height: 40svh; resize: vertical; field-sizing: content; }
+.markdown-result .split-body { grid-template-rows: auto minmax(0, 1fr); }
+.markdown-views { padding: 0.75rem 1.125rem 0.25rem; }
+.markdown > .help { margin-top: 0.75rem; }
 .markdown textarea.is-html { font: 400 var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .markdown-page { min-height: 11rem; padding: 0.875rem 1.125rem 1rem; overflow: auto; line-height: 1.6; overflow-wrap: break-word; }
 .markdown-page:focus-visible { outline-offset: -4px; }
@@ -36,10 +34,10 @@
 /* La descripción de una imagen que no se carga */
 .markdown-page .image { padding: 0.125rem 0.5rem; border: 2px dashed var(--linea); border-radius: 0.5rem; color: var(--gris); }
 
-@container (width >= 52rem) {
-  .markdown { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .markdown textarea { min-height: 28rem; max-height: none; field-sizing: fixed; }
-  .markdown-page { height: 28rem; }
+@container (width >= 42rem) {
+  .markdown .split-side { height: clamp(24rem, 100svh - 14rem, 44rem); }
+  .markdown textarea { height: 100%; min-height: 0; max-height: none; resize: none; field-sizing: fixed; }
+  .markdown-page { min-height: 0; }
 }
 
 /* En papel, o en PDF, solo queda la hoja: sin caja, en claro y con la tinta justa */
@@ -50,10 +48,11 @@
     --fondo: #ffffff; --tinta: #000000; --gris: #55584f; --linea: #b9bdb1; --marca: #c9b3f7; --marca-suave: #f6f3fd;
     --letra-titulo: 1.75rem; --letra-seccion: 1.375rem; --letra-nombre: 1.125rem; --letra-texto: 1rem;
   }
-  html:has(.markdown-page) :is(.site-header, .site-footer, .menu, .tool > :not(astro-island), .markdown-input, .markdown-result > :not(.text-box), .text-box-head) { display: none; }
-  html:has(.markdown-page) :is(body, .markdown, .markdown-result) { display: block; }
+  html:has(.markdown-page) :is(.site-header, .site-footer, .menu, .tool > :not(astro-island), .markdown > :not(.split), .split-side:not(.markdown-result), .split-head, .split-tools, .markdown-views) { display: none; }
+  html:has(.markdown-page) :is(body, .split-box, .markdown-result, .split-body) { display: block; height: auto; }
   html:has(.markdown-page) .tool { max-width: none; padding: 0; container-type: normal; }
-  .markdown-result .text-box { overflow: visible; border: 0; border-radius: 0; }
+  .markdown .split-box { overflow: visible; border: 0; border-radius: 0; }
+  .split-side + .markdown-result { border: 0; }
   .tool .markdown-page { height: auto; min-height: 0; padding: 0; overflow: visible; background: var(--fondo); }
   .markdown-page :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
   .markdown-page :is(tr, img, li > input) { break-inside: avoid; }

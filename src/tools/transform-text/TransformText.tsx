@@ -7,10 +7,11 @@ import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import Checkbox from '../../shared/ui/Checkbox';
 import CheckChoices from '../../shared/ui/CheckChoices';
+import IconButton from '../../shared/ui/IconButton';
 import { CopyNotice } from '../../shared/ui/Notices';
 import RadioChoices from '../../shared/ui/RadioChoices';
-import SoftButton from '../../shared/ui/SoftButton';
-import TextBox, { ResultButtons } from '../../shared/ui/TextBox';
+import SplitBox, { SplitSide } from '../../shared/ui/SplitBox';
+import { ResultButtons } from '../../shared/ui/TextBox';
 import TextField from '../../shared/ui/TextField';
 import {
   arrangeLines,
@@ -85,51 +86,52 @@ export default function TransformText({ locale }: { locale: Locale }) {
 
   return (
     <div className="transform">
-      <TextBox
-        className="transform-input"
-        label={<label htmlFor="transform-text">{t.label}</label>}
-        actions={
-          text && (
-            <SoftButton
-              icon={Trash2}
-              onClick={() => {
-                setText('');
-                textarea.current?.focus();
-              }}
-            >
-              {t.clear}
-            </SoftButton>
-          )
-        }
-      >
-        <textarea
-          id="transform-text"
-          ref={textarea}
-          value={text}
-          onChange={(event) => setText(event.currentTarget.value)}
-          placeholder={t.placeholder}
-          spellcheck={false}
-          autoComplete="off"
-        />
-      </TextBox>
-
-      <div className="transform-result">
-        <CopyNotice done={copied && shared.copied} error={failed && shared.copyFailed} />
-        <TextBox
-          className="is-result"
-          label={<label htmlFor="transform-result">{t.result}</label>}
-          actions={
-            <ResultButtons
-              labels={{ copy: t.copy, copied: shared.copied, download: t.downloadResult }}
-              disabled={!result}
-              copied={copied !== null}
-              onCopy={() => copy(result)}
-              onDownload={() => downloadBlob(new Blob([result], { type: 'text/plain;charset=utf-8' }), `${t.fileName}.txt`)}
+      <div className="transform-texts">
+        <SplitBox>
+          <SplitSide
+            label={<label htmlFor="transform-text">{t.label}</label>}
+            tools={
+              <div className="icon-buttons">
+                <IconButton
+                  icon={Trash2}
+                  label={t.clear}
+                  title={t.clear}
+                  disabled={!text}
+                  onClick={() => {
+                    setText('');
+                    textarea.current?.focus();
+                  }}
+                />
+              </div>
+            }
+          >
+            <textarea
+              id="transform-text"
+              ref={textarea}
+              value={text}
+              onChange={(event) => setText(event.currentTarget.value)}
+              placeholder={t.placeholder}
+              spellcheck={false}
+              autoComplete="off"
             />
-          }
-        >
-          <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellcheck={false} autoComplete="off" />
-        </TextBox>
+          </SplitSide>
+          <SplitSide
+            isResult
+            label={<label htmlFor="transform-result">{t.result}</label>}
+            tools={
+              <ResultButtons
+                labels={{ copy: t.copy, copied: shared.copied, download: t.downloadResult }}
+                disabled={!result}
+                copied={copied !== null}
+                onCopy={() => copy(result)}
+                onDownload={() => downloadBlob(new Blob([result], { type: 'text/plain;charset=utf-8' }), `${t.fileName}.txt`)}
+              />
+            }
+          >
+            <textarea id="transform-result" value={result} placeholder={t.resultPlaceholder} readOnly spellcheck={false} autoComplete="off" />
+          </SplitSide>
+        </SplitBox>
+        <CopyNotice done={copied && shared.copied} error={failed && shared.copyFailed} />
       </div>
 
       <div className="transform-options">

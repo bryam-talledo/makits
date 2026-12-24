@@ -1,16 +1,17 @@
-import { Printer, Trash2 } from 'lucide-preact';
+import { FolderOpen, Printer, Trash2 } from 'lucide-preact';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
 import { texts as sharedTexts } from '../../shared/texts';
-import Button from '../../shared/ui/Button';
 import FilePicker from '../../shared/ui/FilePicker';
+import IconButton from '../../shared/ui/IconButton';
 import { CopyNotice, ErrorNotice } from '../../shared/ui/Notices';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import SoftButton from '../../shared/ui/SoftButton';
-import TextBox, { ResultButtons } from '../../shared/ui/TextBox';
+import SplitBox, { SplitSide } from '../../shared/ui/SplitBox';
+import { ResultButtons } from '../../shared/ui/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
 import { toHtml, toHtmlPage, toText } from './processor';
 import { texts } from './texts';
@@ -86,9 +87,20 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
   }
 
   return (
-    <div className={`markdown ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
-      <div className="markdown-input">
-        <TextBox label={<label htmlFor="markdown-text">{t.label}</label>}>
+    <div className="markdown" {...dropProps}>
+      <FilePicker ref={picker} accept=".md,.markdown,.txt,text/markdown,text/plain" onFiles={openFirst} />
+      <SplitBox>
+        <SplitSide
+          className={dropping ? 'is-dropping' : ''}
+          label={<label htmlFor="markdown-text">{t.label}</label>}
+          note={text && fileName}
+          tools={
+            <div className="icon-buttons">
+              <IconButton icon={FolderOpen} label={t.open} title={t.open} onClick={() => picker.current?.click()} />
+              <IconButton icon={Trash2} label={t.clear} title={t.clear} disabled={!text} onClick={clear} />
+            </div>
+          }
+        >
           <textarea
             id="markdown-text"
             ref={textarea}
@@ -98,25 +110,13 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
             spellcheck={false}
             autoComplete="off"
           />
-        </TextBox>
-        <div className="actions">
-          <Button onClick={() => picker.current?.click()}>{t.open}</Button>
-          <SoftButton icon={Trash2} onClick={clear} disabled={!text}>{t.clear}</SoftButton>
-          <FilePicker ref={picker} accept=".md,.markdown,.txt,text/markdown,text/plain" onFiles={openFirst} />
-        </div>
-        <ErrorNotice>{error}</ErrorNotice>
-      </div>
+        </SplitSide>
 
-      <div className="markdown-result">
-        <fieldset className="markdown-views">
-          <legend>{t.result}</legend>
-          <RadioChoices name="view" options={views} value={view} label={(item) => t.views[item]} onChange={setView} />
-        </fieldset>
-        <CopyNotice done={copied && shared.copied} error={failed && shared.copyFailed} />
-        <TextBox
-          className={view === 'preview' ? 'is-page' : 'is-result'}
-          label={<span>{t.views[view]}</span>}
-          actions={
+        <SplitSide
+          className="markdown-result"
+          isResult={view !== 'preview'}
+          label={<span>{t.result}</span>}
+          tools={
             view === 'preview' ? (
               <SoftButton icon={Printer} disabled={!result} onClick={print}>{t.pdf}</SoftButton>
             ) : (
@@ -130,6 +130,10 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
             )
           }
         >
+          <fieldset className="markdown-views">
+            <legend className="visually-hidden">{t.result}</legend>
+            <RadioChoices name="view" options={views} value={view} label={(item) => t.views[item]} onChange={setView} />
+          </fieldset>
           {view !== 'preview' ? (
             <textarea className={`is-${view}`} aria-label={t.views[view]} value={result} placeholder={t.empty} readOnly spellcheck={false} autoComplete="off" />
           ) : result ? (
@@ -138,9 +142,11 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
           ) : (
             <p className="markdown-page is-empty">{t.empty}</p>
           )}
-        </TextBox>
-        <p className="help">{t.help[view]}</p>
-      </div>
+        </SplitSide>
+      </SplitBox>
+      <ErrorNotice>{error}</ErrorNotice>
+      <CopyNotice done={copied && shared.copied} error={failed && shared.copyFailed} />
+      <p className="help">{t.help[view]}</p>
     </div>
   );
 }

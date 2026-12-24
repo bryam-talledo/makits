@@ -14,7 +14,7 @@ test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ p
   await after(page).fill('Hola\nNos vemos el martes a las 5\nSaludos\nAna');
 
   await expect(page.getByRole('heading', { name: '2 diferencias' })).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.compare-head strong')).toContainText(['1 línea quitada', '2 líneas agregadas']);
+  await expect(page.locator('.split-head strong')).toContainText(['1 línea quitada', '2 líneas agregadas']);
   await expect(page.locator('.compare-pane del')).toHaveText(['lunes']);
   await expect(page.locator('.compare-pane ins')).toHaveText(['martes']);
   await expect(page.locator('[data-side=before] .is-gap')).toHaveCount(1);
@@ -49,16 +49,16 @@ test('Tab pasa de un texto al otro y los botones siguen al alcance del teclado',
 
 test('invertir es un icono en la unión de las dos cajas y no tapa nada', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles([file('un-nombre-de-archivo-bastante-largo.txt', 'uno\n'.repeat(1200)), file('b.txt', 'dos\n'.repeat(1200))]);
-  await expect(page.locator('.compare-head strong')).toHaveCount(2);
+  await expect(page.locator('.split-head strong')).toHaveCount(2);
   for (const width of [320, 412, 700, 820, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     const found = await page.evaluate(() => {
       const box = (element: Element) => element.getBoundingClientRect();
       const button = document.querySelector('.compare-swap')!;
       const swap = box(button);
-      const [first, second] = [...document.querySelectorAll('.compare-boxes > div')].map(box);
+      const [first, second] = [...document.querySelectorAll('.split-side')].map(box);
       const stacked = second!.top > first!.top + 1;
-      const covered = [...document.querySelectorAll('.compare-name > *, .compare-head strong, .compare-open button')].filter((element) => {
+      const covered = [...document.querySelectorAll('.split-name > *, .split-head strong, .split-tools button')].filter((element) => {
         const it = box(element);
         return it.left < swap.right && it.right > swap.left && it.top < swap.bottom && it.bottom > swap.top;
       });
@@ -79,11 +79,11 @@ test('invertir intercambia los textos con sus archivos', async ({ page }) => {
   const swap = page.getByRole('button', { name: 'Invertir los textos' });
   await expect(swap).toBeDisabled();
   await page.locator('input[type=file]').setInputFiles([file('a.txt', 'nos vemos el lunes'), file('b.txt', 'nos vemos el martes')]);
-  await expect(page.locator('.compare-name span')).toHaveText(['a.txt', 'b.txt']);
+  await expect(page.locator('.split-name span')).toHaveText(['a.txt', 'b.txt']);
   await swap.click();
   await expect(before(page)).toHaveValue('nos vemos el martes');
   await expect(after(page)).toHaveValue('nos vemos el lunes');
-  await expect(page.locator('.compare-name span')).toHaveText(['b.txt', 'a.txt']);
+  await expect(page.locator('.split-name span')).toHaveText(['b.txt', 'a.txt']);
   await expect(page.locator('.compare-pane del')).toHaveText(['martes']);
   await expect(page.locator('.compare-pane ins')).toHaveText(['lunes']);
 });
@@ -133,7 +133,7 @@ test('las dos cajas avanzan juntas y el cursor no se pierde al escribir al final
 test('abre archivos de texto y explica por qué rechaza los demás', async ({ page }) => {
   const picker = page.locator('input[type=file]');
   await picker.setInputFiles([file('a.csv', 'id,ciudad\n1,Lima'), file('b.py', Buffer.from('id,ciudad\n1,Junín', 'latin1'))]);
-  await expect(page.locator('.compare-name span')).toHaveText(['a.csv', 'b.py']);
+  await expect(page.locator('.split-name span')).toHaveText(['a.csv', 'b.py']);
   await expect(page.locator('.compare-pane ins')).toHaveText(['Junín']);
 
   const choose = async (side: string, content: ReturnType<typeof file>) => {
@@ -165,7 +165,7 @@ test('descarga las diferencias en el formato de Git', async ({ page }) => {
     text: '--- a/texto.txt\n+++ b/texto.txt\n@@ -1,2 +1,2 @@\n uno\n-dos\n+trés\n',
   });
   await page.locator('input[type=file]').setInputFiles([file('datos.csv', 'a\n'), file('nuevo.csv', 'b\n')]);
-  await expect(page.locator('.compare-name span')).toHaveText(['datos.csv', 'nuevo.csv']);
+  await expect(page.locator('.split-name span')).toHaveText(['datos.csv', 'nuevo.csv']);
   const { name, text } = await download();
   expect(name).toBe('datos-diferencias.diff');
   expect(text).toMatch(/^--- a\/datos\.csv\n\+\+\+ b\/nuevo\.csv\n/);

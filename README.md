@@ -212,6 +212,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Elegir una opción entre muchas, en una lista desplegable | `ui/Picker.tsx`, la misma del idioma |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `ui/Notices.tsx` |
 | Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `ui/TextBox.tsx` |
+| Dos textos en un cuadro partido, como un original y su resultado | `ui/SplitBox.tsx` |
 | Compartir un resultado o seguir con él en otra herramienta | `ResultActions.tsx`; `pdf/JobBar.tsx` ya lo trae |
 | Pegar archivos con Ctrl+V | `usePaste.ts` |
 | Mostrar un error | `ErrorNotice`, en `ui/Notices.tsx` |

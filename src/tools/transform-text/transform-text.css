@@ -1,8 +1,9 @@
-/* En móvil el resultado va junto al texto: así se ve cambiar al tocar un formato */
-.transform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+/* Los dos textos miden siempre lo mismo: se desplazan por dentro */
+.transform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; --alto: 7.5rem; }
+.transform-texts { padding-bottom: 0.75rem; background: var(--fondo); }
+.transform-texts .notice { margin-top: 0.75rem; }
+.transform-texts textarea { height: var(--alto); resize: none; }
 .transform-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-.transform-result .notice { margin: 0 0 0.75rem; }
-.transform textarea { min-height: 6rem; max-height: 30svh; resize: vertical; field-sizing: content; }
 .transform-options .choices + .choices { margin-top: 0.5rem; }
 .transform-replace { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem; }
 .transform-replace .label { margin-bottom: 0.375rem; font-weight: 400; }
@@ -11,22 +12,27 @@
 .transform fieldset:disabled .choices label { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
 .transform fieldset:disabled input { cursor: not-allowed; }
 
-/* Al bajar por los formatos, el resultado y sus botones se quedan arriba. En pantallas muy bajas taparían demasiado */
+/*
+ * Al bajar por los formatos se ve cómo cambia el resultado. En móvil, el cuadro sube
+ * hasta que solo queda su segunda mitad: lo que se resta es lo que mide la primera.
+ */
 @media (height >= 30rem) {
-  .transform-result { position: sticky; top: 0; z-index: 1; padding-block: 0.5rem 0.75rem; background: var(--fondo); }
-}
-/* Lo que recibe el foco no debe quedar detrás. Desde 57rem el resultado ya va al lado */
-@media (height >= 30rem) and (width < 57rem) {
-  html:has(.transform) { scroll-padding-top: 45svh; }
+  .transform-texts { position: sticky; top: calc(-3.25rem - var(--alto) - 3px); z-index: 1; }
+  /* Lo que recibe el foco no debe quedar detrás */
+  html:has(.transform) { scroll-padding-top: 13rem; }
 }
 
-@container (width >= 52rem) {
-  /* A la izquierda lo que se elige; a la derecha, el resultado a la misma altura */
-  .transform { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; }
-  .transform textarea { min-height: 11rem; max-height: none; field-sizing: fixed; }
-  .transform-result { grid-area: 1 / 2 / span 2; position: static; padding: 0; display: flex; flex-direction: column; }
-  .transform-result .text-box { flex: 1; display: flex; flex-direction: column; }
-  /* La caja es alta: al bajar, sus botones la acompañan */
-  .transform-result .text-box-head { position: sticky; top: 0; z-index: 1; }
-  .transform-result textarea { flex: 1; resize: none; }
+@container (width >= 42rem) {
+  .transform { --alto: clamp(9rem, 30svh, 18rem); }
+  .transform-texts { position: static; }
+  .transform-options { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2rem; }
+}
+/* Con ancho se queda el cuadro entero, si además deja sitio para los formatos */
+@media (height >= 40rem) {
+  @container (width >= 42rem) {
+    .transform-texts { position: sticky; top: 0; padding-top: 0.5rem; margin-top: -0.5rem; }
+  }
+}
+@media (height >= 40rem) and (width >= 46rem) {
+  html:has(.transform) { scroll-padding-top: calc(clamp(9rem, 30svh, 18rem) + 5.5rem); }
 }

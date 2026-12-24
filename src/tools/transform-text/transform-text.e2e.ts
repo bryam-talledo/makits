@@ -50,6 +50,27 @@ test('copiar y descargar están encima del resultado y siguen a la vista al eleg
   for (const button of buttons) await expect(button).toBeInViewport({ ratio: 1 });
 });
 
+test('texto y resultado forman un solo cuadro, y al bajar no se pierde de vista el resultado', async ({ page, isMobile }) => {
+  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  const text = page.getByLabel('Tu texto');
+  const result = page.getByRole('textbox', { name: 'Resultado' });
+  await text.fill('una línea\n'.repeat(40));
+  const [first, second] = [(await text.boundingBox())!, (await result.boundingBox())!];
+  if (isMobile) expect(second.y).toBeGreaterThan(first.y + first.height);
+  else expect([second.y, second.x - first.x - first.width]).toEqual([first.y, 3]);
+
+  // En el celular, al llegar a la última opción solo queda la mitad del resultado; en una pantalla ancha, todo el cuadro.
+  const find = page.getByLabel('Reemplazar por');
+  await find.focus();
+  await expect(find).toBeInViewport({ ratio: 1 });
+  await expect(result).toBeInViewport({ ratio: 1 });
+  const covered = await find.evaluate((field) => {
+    const { left, top, height } = field.getBoundingClientRect();
+    return document.elementFromPoint(left + 20, top + height / 2) !== field;
+  });
+  expect(covered).toBe(false);
+});
+
 test('recuerda el formato, pero no el texto', async ({ page }) => {
   await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('hola');
