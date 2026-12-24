@@ -1,4 +1,4 @@
-import { FileOutput } from 'lucide-react';
+import { FileOutput } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const convertMarkdown: Tool = {

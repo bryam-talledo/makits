@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import { load, save } from '../shared/storage';
 import type { Tool } from '../shared/tool';
 import { tools } from './tools';

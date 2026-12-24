@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import type { Locale } from '../shared/i18n';
 import { RECENTS } from '../shared/recents';
 import { texts as sharedTexts } from '../shared/texts';

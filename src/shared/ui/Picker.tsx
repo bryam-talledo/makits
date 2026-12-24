@@ -1,5 +1,5 @@
-import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, type AnchorHTMLAttributes } from 'react';
+import { Check, ChevronDown, type LucideIcon } from 'lucide-preact';
+import { useEffect, useRef, type AnchorHTMLAttributes } from 'preact/compat';
 import { setUpPicker } from './picker-behavior';
 
 /**

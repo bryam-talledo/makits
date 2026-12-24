@@ -96,6 +96,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await expect(page.getByLabel('Correo')).not.toBeChecked();
   await page.goto('/transformar-texto/');
   await expect(page.getByLabel('kebab-case')).toBeChecked();
+  await page.getByLabel('Para escribir').check();
   await expect(page.getByLabel('Quitar todos')).toBeChecked();
   await page.goto('/colores-de-una-foto/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
@@ -136,6 +137,8 @@ test('preguntar antes de borrar no borra, y la pregunta se retira sola', async (
   await page.goto('/configuracion/');
   await page.getByRole('button', { name: 'Borrar todo lo guardado' }).click();
   await expect(page.getByRole('button', { name: 'Toca otra vez para borrar' })).toBeVisible();
+  // La cuenta empieza un instante después de verse la pregunta, y ese instante también depende del reloj.
+  await page.clock.runFor(200);
   await page.clock.fastForward(5000);
   await expect(page.getByRole('button', { name: 'Borrar todo lo guardado' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(Object.keys(savedToday).length);
@@ -144,7 +147,7 @@ test('preguntar antes de borrar no borra, y la pregunta se retira sola', async (
 test('las opciones agregadas después también se siguen leyendo', async ({ page }) => {
   await keep(page, {
     'makits-passwords': '{"length":20,"keys":["numbers"],"avoidLookalikes":false,"minNumbers":3,"minSymbols":1,"mode":"phrase","words":5,"separator":".","capitals":false,"digit":false,"swaps":false,"pinLength":8}',
-    'makits-transform-text': '{"format":"none","spaces":"keep","order":"za","unique":true,"noEmpty":true}',
+    'makits-transform-text': '{"format":"none","otherFormat":"dot","spaces":"keep","order":"za","unique":true,"noEmpty":true}',
     'makits-test-data': '{"format":"csv","selected":["direccion","uuid"],"amount":"3","withTable":true,"country":"MX"}',
   });
   await page.goto('/generar-contrasenas/');
@@ -155,6 +158,8 @@ test('las opciones agregadas después también se siguen leyendo', async ({ page
   await expect(page.getByLabel('De la Z a la A')).toBeChecked();
   await expect(page.getByLabel('Quitar repetidas')).toBeChecked();
   await expect(page.getByLabel('Quitar vacías')).toBeChecked();
+  await page.getByLabel('Para programar').check();
+  await expect(page.getByLabel('dot.case')).toBeChecked();
   await page.goto('/datos-de-prueba/');
   await expect(page.locator('.data-preview th')).toHaveText(['Dirección', 'UUID']);
 });

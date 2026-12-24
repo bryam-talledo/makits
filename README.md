@@ -47,7 +47,8 @@ herramientas.
 
 Todo se procesa en el navegador: no hay servidor que reciba tus archivos, ni cuentas. Además, la web
 lleva una política de seguridad (CSP) con `connect-src 'none'`, que hace que el navegador bloquee
-`fetch`, XHR, WebSocket y `sendBeacon`. Las pruebas automáticas lo comprueban.
+`fetch`, XHR, WebSocket y `sendBeacon`. La cabecera `Connection-Allowlist` cierra además WebRTC en los
+navegadores que ya la admiten. Las pruebas automáticas lo comprueban.
 
 ## Empezar
 
@@ -108,8 +109,9 @@ justo esas. Ninguna se actualiza sola, tampoco para corregir una falla: revisa d
 
 ## Cómo está hecho
 
-[Astro](https://astro.build) genera las páginas estáticas, [React](https://react.dev) da vida a cada
-herramienta y todo está escrito en TypeScript. Los PDF se crean con
+[Astro](https://astro.build) genera las páginas estáticas, [Preact](https://preactjs.com) da vida a cada
+herramienta y todo está escrito en TypeScript. Preact se escribe como React y pesa mucho menos: por eso se importa
+de `preact/compat`. Los PDF se crean con
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`, y
 sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
 Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
@@ -162,6 +164,7 @@ src/
 ├── assets/                      logo y mascota
 └── pages/                       solo rutas: un archivo por página, que Astro crea en cada idioma
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
+scripts/preload.mjs              anota en cada página el código que usará, para que se pida todo a la vez
 public/_headers                  cabeceras de seguridad para Netlify
 public/_redirects                página 404 de cada idioma, también para Netlify
 public/google….html              prueba ante Google Search Console de que la web es nuestra: no se borra ni se cambia
@@ -205,10 +208,11 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | El recuadro bajo para añadir más, con la lista ya empezada | `ui/DropMore.tsx` |
 | Avisar de que los archivos abiertos no se guardan | `NotSaved.tsx` |
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
-| Elegir una opción entre pocas | `ui/RadioChoices.tsx` |
+| Elegir una opción entre pocas | `ui/RadioChoices.tsx`; con `icon`, grande, si decide qué otras opciones se ven |
 | Elegir una opción entre muchas, en una lista desplegable | `ui/Picker.tsx`, la misma del idioma |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `ui/Notices.tsx` |
 | Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `ui/TextBox.tsx` |
+| Dos textos en un cuadro partido, como un original y su resultado | `ui/SplitBox.tsx` |
 | Compartir un resultado o seguir con él en otra herramienta | `ResultActions.tsx`; `pdf/JobBar.tsx` ya lo trae |
 | Pegar archivos con Ctrl+V | `usePaste.ts` |
 | Mostrar un error | `ErrorNotice`, en `ui/Notices.tsx` |

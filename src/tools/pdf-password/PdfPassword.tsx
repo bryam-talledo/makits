@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import { protectFile, unlockFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
@@ -35,7 +35,7 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         // No es una cuenta: el navegador no debe ofrecer guardarla ni rellenarla.
         autoComplete="off"
         autoCapitalize="none"
-        spellCheck={false}
+        spellcheck={false}
         value={password}
         onChange={setPassword}
       >

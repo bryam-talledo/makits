@@ -1,6 +1,6 @@
-import { ArrowLeftRight, ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { ArrowLeftRight, ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/compat';
+import { flushSync } from 'preact/compat';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
@@ -9,6 +9,7 @@ import FilePicker from '../../shared/ui/FilePicker';
 import IconButton from '../../shared/ui/IconButton';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import SoftButton from '../../shared/ui/SoftButton';
+import SplitBox, { SplitSide } from '../../shared/ui/SplitBox';
 import Differences from './Differences';
 import Pane from './Pane';
 import { compareTexts, toSegments, type SideName } from './processor';
@@ -46,7 +47,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   const picker = useRef<HTMLInputElement>(null);
   const picking = useRef<SideName>('before');
 
-  // Lo escrito antes de que React se active ya está en los campos: se recupera aquí.
+  // Lo escrito antes de que Preact se active ya está en los campos: se recupera aquí.
   useEffect(() => {
     const [before, after] = [fields.before.current?.value, fields.after.current?.value];
     if (before || after) setSources({ before: { text: before ?? '', file: '' }, after: { text: after ?? '', file: '' } });
@@ -153,7 +154,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   );
 
   const openButton = (side: SideName) => (
-    <div className="compare-open icon-buttons">
+    <div className="icon-buttons">
       <IconButton
         icon={FolderOpen}
         label={`${t.open}: ${t[side]}`}
@@ -182,51 +183,52 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
         if (!dragHasFiles(event)) return;
         event.preventDefault();
         setDropping(null);
-        void openFiles(Array.from(event.dataTransfer.files), sideAt(event.target) ?? 'before');
+        void openFiles(Array.from(event.dataTransfer!.files), sideAt(event.target) ?? 'before');
       }}
     >
       <FilePicker ref={picker} multiple onFiles={(files) => void openFiles(files, picking.current)} />
 
-      <div className="compare-inputs">
-        <div className="compare-boxes">
-          {SIDES.map((side) => (
-            <div key={side} data-side={side} className={dropping === side ? 'is-dropping' : undefined}>
-              <div className="compare-head">
-                <div className="compare-name">
-                  <label htmlFor={`compare-${side}`}>{t[side]}</label>
-                  {sources[side].file && <span title={sources[side].file}>{sources[side].file}</span>}
-                </div>
-                {changes[side]}
-              </div>
-              {side === 'before' && openButton(side)}
-              <Pane
-                id={`compare-${side}`}
-                side={side}
-                text={sources[side].text}
-                segments={segments}
-                current={current}
-                placeholder={t.placeholder}
-                box={boxes[side]}
-                field={fields[side]}
-                onChange={(text) => put({ [side]: { text, file: text && sources[side].file } })}
-                onScroll={() => follow(side)}
-              />
-              {/* Se ve arriba, pero va después de la caja: así Tab pasa directo de un texto al otro */}
-              {side === 'after' && openButton(side)}
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="compare-swap"
-          aria-label={t.swapTexts}
-          title={t.swapTexts}
-          disabled={!sources.before.text && !sources.after.text}
-          onClick={() => put({ before: sources.after, after: sources.before })}
-        >
-          <ArrowLeftRight aria-hidden="true" strokeWidth={2.75} />
-        </button>
-      </div>
+      <SplitBox
+        middle={
+          <button
+            type="button"
+            className="compare-swap"
+            aria-label={t.swapTexts}
+            title={t.swapTexts}
+            disabled={!sources.before.text && !sources.after.text}
+            onClick={() => put({ before: sources.after, after: sources.before })}
+          >
+            <ArrowLeftRight aria-hidden="true" strokeWidth={2.75} />
+          </button>
+        }
+      >
+        {SIDES.map((side) => (
+          <SplitSide
+            key={side}
+            data-side={side}
+            className={dropping === side ? 'is-dropping' : ''}
+            label={<label htmlFor={`compare-${side}`}>{t[side]}</label>}
+            note={sources[side].file}
+            badge={changes[side]}
+            tools={openButton(side)}
+            // Así Tab pasa directo de un texto al otro
+            toolsLast={side === 'after'}
+          >
+            <Pane
+              id={`compare-${side}`}
+              side={side}
+              text={sources[side].text}
+              segments={segments}
+              current={current}
+              placeholder={t.placeholder}
+              box={boxes[side]}
+              field={fields[side]}
+              onChange={(text) => put({ [side]: { text, file: text && sources[side].file } })}
+              onScroll={() => follow(side)}
+            />
+          </SplitSide>
+        ))}
+      </SplitBox>
       <ErrorNotice>{error}</ErrorNotice>
 
       <div className="compare-bar">
@@ -274,5 +276,5 @@ const ChangeCount = ({ short, full }: { short: string; full: string }) => (
 /** Los tramos de una caja: los mismos, y en el mismo orden, en las dos. */
 const partsOf = (box: HTMLElement) => box.querySelector('.mirror-text')!.children as HTMLCollectionOf<HTMLElement>;
 
-const sideAt = (target: EventTarget) =>
+const sideAt = (target: EventTarget | null) =>
   ((target as Element).closest<HTMLElement>('[data-side]')?.dataset.side as SideName | undefined) ?? null;

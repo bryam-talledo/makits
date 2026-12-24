@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { isPdf, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import NotSaved from '../../shared/NotSaved';

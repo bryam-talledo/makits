@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from 'preact/compat';
 
 /** Un error que los lectores de pantalla leen en cuanto aparece. Sin texto no dibuja nada. */
 export function ErrorNotice({ children }: { children: ReactNode }) {

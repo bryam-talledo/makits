@@ -1,4 +1,4 @@
-import { ImageDown } from 'lucide-react';
+import { ImageDown } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const compressImages: Tool = {

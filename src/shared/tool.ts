@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-preact';
 import type { Locale, Localized } from './i18n';
 
 /** Tipos de herramienta, en el orden en que salen en el listado. Sus nombres están en catalog/texts.ts. */

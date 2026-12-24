@@ -5,6 +5,7 @@ import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
 import { fallbackLocale, locales } from '../i18n';
 import languageScript from '../language.js?raw';
+import prefetchRules from '../prefetch.json?raw';
 import '../styles/index.css';
 import { texts } from '../texts';
 import themeScript from '../theme/theme.js?raw';
@@ -52,12 +53,15 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
     <slot name="head" />
     <script is:inline set:html={languageScript} />
     <script is:inline set:html={themeScript} />
+    {/* Al apuntar o tocar un enlace de Makits, el navegador que sabe hacerlo ya va pidiendo esa página. No la ejecuta */}
+    <script is:inline type="speculationrules" set:html={prefetchRules} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
+    <a class="skip-link" href="#contenido">{t.skip}</a>
     <Header locale={locale} paths={paths} current={current} />
-    <main><slot /></main>
+    <main id="contenido"><slot /></main>
     <footer class="site-footer">
       <div class="wrap">
         <p>{t.slogan}</p>
@@ -80,6 +84,17 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
       import { openRightPage } from '../page';
 
       openRightPage();
+
+      // Solo mueve el foco. Seguir el enlace sumaría un paso al historial, y con un archivo abierto
+      // en otra herramienta eso la cerraría (ContinueWith.tsx).
+      const main = document.querySelector('main')!;
+      document.querySelector('.skip-link')!.addEventListener('click', (event) => {
+        event.preventDefault();
+        main.tabIndex = -1;
+        main.focus();
+      });
+      // Fuera de ese momento no se enfoca: tocar un hueco de la página no debe hacerlo.
+      main.addEventListener('blur', () => main.removeAttribute('tabindex'));
     </script>
   </body>
 </html>

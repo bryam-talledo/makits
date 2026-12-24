@@ -4,7 +4,7 @@ export const guides: Guides = {
   es: {
     steps: [
       'Escribe o pega tu texto.',
-      'Elige el formato y, si hace falta, qué hacer con los espacios y las líneas.',
+      'Elige si es para escribir o para programar, y el formato. Para escribir, también puedes limpiar los espacios y las líneas.',
       'Copia el resultado o descárgalo. Cambia mientras escribes.',
     ],
     sections: [
@@ -31,7 +31,7 @@ export const guides: Guides = {
   en: {
     steps: [
       'Type or paste your text.',
-      'Choose the format and, if you need to, what to do with spaces and lines.',
+      'Choose whether it is for writing or for coding, and the format. For writing, you can also clean up spaces and lines.',
       'Copy the result or download it. It changes as you type.',
     ],
     sections: [

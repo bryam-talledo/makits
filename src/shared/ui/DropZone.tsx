@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from 'preact/compat';
 import type { Locale } from '../i18n';
 import PointerText from './PointerText';
 import { texts } from '../texts';

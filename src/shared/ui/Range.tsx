@@ -1,8 +1,8 @@
-import type { ComponentProps } from 'react';
+import type { InputHTMLAttributes } from 'preact/compat';
 import StepButton from './StepButton';
 
 /** Un número que se elige deslizando y, con `steps`, también de uno en uno. */
-export default function Range({ id, label, value, min, max, showValue, steps, onChange, ...props }: Omit<ComponentProps<'input'>, 'onChange'> & {
+export default function Range({ id, label, value, min, max, showValue, steps, onChange, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'type' | 'role'> & {
   id: string;
   label: string;
   value: number;
@@ -23,7 +23,7 @@ export default function Range({ id, label, value, min, max, showValue, steps, on
       min={min}
       max={max}
       value={value}
-      onChange={(event) => onChange(event.target.valueAsNumber)}
+      onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
       {...props}
     />
   );

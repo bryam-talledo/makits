@@ -1,5 +1,5 @@
-import { ArrowRight, Trash2, Undo2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Trash2, Undo2 } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import Button from '../../shared/ui/Button';
 import FilePicker from '../../shared/ui/FilePicker';
@@ -67,7 +67,7 @@ export default function SignaturePad({ locale, skip, onDone, onSkip }: {
         onPointerMove={(event) => {
           if (drawing.current !== event.pointerId) return;
           // El navegador junta varios movimientos en uno: con todos, la curva sale suave.
-          const events = event.nativeEvent.getCoalescedEvents?.() ?? [];
+          const events = event.getCoalescedEvents?.() ?? [];
           const points = (events.length ? events : [event]).map(pointOf);
           setStrokes((current) => [...current.slice(0, -1), [...current.at(-1)!, ...points]]);
         }}

@@ -22,7 +22,7 @@ export default function CheckChoices<T extends string>({
             autoComplete="off"
             checked={checked(option)}
             aria-describedby={describedBy?.(option)}
-            onChange={(event) => onChange(option, event.target.checked)}
+            onChange={(event) => onChange(option, event.currentTarget.checked)}
           />
           {label(option)}
         </label>

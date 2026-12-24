@@ -1,4 +1,4 @@
-import { Files } from 'lucide-react';
+import { Files } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
 
 export const mergePdf: Tool = {

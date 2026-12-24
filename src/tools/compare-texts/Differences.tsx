@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import Button from '../../shared/ui/Button';
 import { foldEqual, wordsOf, type Block, type Comparison, type Row, type SideName } from './processor';

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { difference } from '../../shared/compression/difference';
 import LevelChoices from '../../shared/compression/LevelChoices';
 import { strengths, type Strength } from '../../shared/compression/levels';

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 import { formatColor, formats, toHex, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
@@ -51,12 +51,12 @@ export default function Colors({ locale }: { locale: Locale }) {
             type="color"
             autoComplete="off"
             value={toHex(color)}
-            onChange={(event) => change(event.target.value)}
+            onChange={(event) => change(event.currentTarget.value)}
           />
         </div>
 
         <div className="color-codes">
-          <TextField id="color-code" label={t.code} help={t.help} error={invalid && t.invalid} autoCapitalize="off" spellCheck={false} value={code} onChange={change} />
+          <TextField id="color-code" label={t.code} help={t.help} error={invalid && t.invalid} autoCapitalize="off" spellcheck={false} value={code} onChange={change} />
 
           <h2 className="visually-hidden">{t.codes}</h2>
           <dl>

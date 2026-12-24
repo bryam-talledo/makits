@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Star } from 'lucide-preact';
 import type { Locale } from '../shared/i18n';
 import type { Tool } from '../shared/tool';
 import { texts } from './texts';

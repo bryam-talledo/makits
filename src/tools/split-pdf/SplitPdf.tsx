@@ -1,5 +1,5 @@
-import { CheckCheck, X } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCheck, X } from 'lucide-preact';
+import { useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import ExtractBar from '../../shared/pdf/ExtractBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';

@@ -1,7 +1,7 @@
 /**
  * Hace que una lista de Picker.tsx se maneje como un select: flechas para
  * moverse, Escape para salir, y se cierra al tocar fuera. Va aparte porque el
- * selector de idioma es HTML sin React, que funciona hasta sin JavaScript.
+ * selector de idioma es HTML sin Preact, que funciona hasta sin JavaScript.
  */
 export function setUpPicker(picker: HTMLDetailsElement, signal?: AbortSignal) {
   const summary = picker.querySelector('summary')!;

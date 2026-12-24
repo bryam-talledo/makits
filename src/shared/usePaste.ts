@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'preact/compat';
 
 /** Recibe los archivos copiados, como una captura de pantalla, al pegarlos en cualquier punto de la página. */
 export function usePaste(isActive: () => boolean, onFiles: (files: File[]) => void) {

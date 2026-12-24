@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'preact/compat';
 import { withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { cleanImage } from '../../shared/image/clean';
@@ -7,6 +7,7 @@ import { asFiles, saveAll } from '../../shared/image/save';
 import { useImages, type ImageItem } from '../../shared/image/useImages';
 import ResultActions from '../../shared/ResultActions';
 import Button from '../../shared/ui/Button';
+import { noTranslate } from '../../shared/ui/no-translate';
 import { hiddenData, type HiddenData } from './processor';
 import { texts } from './texts';
 import './clean-photos.css';
@@ -55,7 +56,7 @@ export default function CleanPhotos({ locale, initialFiles }: { locale: Locale; 
         {rows.length > 0 && (
           <dl>
             {rows.map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd translate="no">{value}</dd></div>
+              <div key={label}><dt>{label}</dt><dd {...noTranslate}>{value}</dd></div>
             ))}
           </dl>
         )}

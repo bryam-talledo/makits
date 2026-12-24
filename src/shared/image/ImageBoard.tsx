@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'preact/compat';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';
 import NotSaved from '../NotSaved';

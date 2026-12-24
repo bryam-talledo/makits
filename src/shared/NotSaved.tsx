@@ -1,6 +1,6 @@
-import { Info } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Info } from 'lucide-preact';
+import { useEffect, useId, useRef, useState } from 'preact/compat';
+import { createPortal } from 'preact/compat';
 import type { Locale } from './i18n';
 import { texts } from './texts';
 

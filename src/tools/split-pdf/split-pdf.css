@@ -10,6 +10,10 @@
 @media (hover: hover) {
   .split-page:hover { border-color: var(--tinta); }
 }
+/* Con la letra del equipo muy grande, el botón va debajo del texto */
+@container (width < 14rem) {
+  .split-head { flex-wrap: wrap; }
+}
 @container (width >= 42rem) {
   .split-options { grid-template-columns: minmax(0, 1fr) auto; gap: 2.5rem; }
 }

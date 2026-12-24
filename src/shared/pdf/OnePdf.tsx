@@ -1,5 +1,5 @@
-import { FileUp } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { FileUp } from 'lucide-preact';
+import { useEffect, useRef, useState, type ReactNode } from 'preact/compat';
 import { isPdf, withoutExtension } from '../files';
 import type { Locale } from '../i18n';
 import NotSaved from '../NotSaved';

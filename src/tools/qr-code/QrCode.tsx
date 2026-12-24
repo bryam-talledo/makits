@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'preact/compat';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { encode } from '../../shared/image/canvas';
@@ -81,12 +81,12 @@ export default function QrCode({ locale }: { locale: Locale }) {
         {content === 'text' ? (
           <div>
             <label className="label" htmlFor="qr-text">{t.text}</label>
-            <textarea id="qr-text" rows={1} autoComplete="off" spellCheck={false} placeholder={SAMPLE} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea id="qr-text" rows={1} autoComplete="off" spellcheck={false} placeholder={SAMPLE} value={text} onChange={(event) => setText(event.currentTarget.value)} />
           </div>
         ) : (
           <>
             <div>
-              <TextField id="qr-wifi" label={t.network} autoCapitalize="none" spellCheck={false} value={wifi.name} onChange={(name) => setWifi({ ...wifi, name })} />
+              <TextField id="qr-wifi" label={t.network} autoCapitalize="none" spellcheck={false} value={wifi.name} onChange={(name) => setWifi({ ...wifi, name })} />
             </div>
             <div>
               <TextField
@@ -94,7 +94,7 @@ export default function QrCode({ locale }: { locale: Locale }) {
                 label={t.password}
                 help={t.passwordHelp}
                 autoCapitalize="none"
-                spellCheck={false}
+                spellcheck={false}
                 value={wifi.password}
                 onChange={(password) => setWifi({ ...wifi, password })}
               />

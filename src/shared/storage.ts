@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/compat';
 
 /**
  * La memoria de Makits: localStorage, que se queda en el navegador. Aquí van

@@ -1,8 +1,12 @@
 # Netlify lee este archivo. Un worker no hereda el <meta> CSP de la página:
 # obedece las cabeceras con las que se sirve su propio archivo. Por eso
 # connect-src 'none' también tiene que estar aquí.
+# La CSP no alcanza a WebRTC, que podría enviar datos. Connection-Allowlist lo cierra en los
+# navegadores que ya la admiten. Las direcciones que permite son para abrir enlaces, como los de
+# un Markdown: fetch y los demás envíos los sigue bloqueando la CSP.
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Connection-Allowlist: (response-origin "https://*:*/*" "http://*:*/*"); redirects=allow
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()

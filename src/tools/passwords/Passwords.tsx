@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
@@ -6,6 +6,7 @@ import { load, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import Button from '../../shared/ui/Button';
 import CheckChoices from '../../shared/ui/CheckChoices';
+import { noTranslate } from '../../shared/ui/no-translate';
 import { CopyNotice, ErrorNotice } from '../../shared/ui/Notices';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import Range from '../../shared/ui/Range';
@@ -160,7 +161,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
       <div className="password" data-mode={mode}>
         <div className="password-result">
           <h2 className="label">{t.titles[mode]}</h2>
-          <p className="password-value" translate="no" onCopy={() => remember(password)}>
+          <p className="password-value" {...noTranslate} onCopy={() => remember(password)}>
             {/* Cada palabra entera en su línea, y se puede cortar después del separador */}
             {mode === 'phrase' ? password.match(/[^-. ]+[-. ]?/g)?.map((word, index) => <Fragment key={index}><span>{word}</span><wbr /></Fragment>) : password}
           </p>
