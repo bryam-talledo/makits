@@ -65,6 +65,23 @@ for (const locale of locales) {
         });
       });
       expect(overlaps, tool.id).toBe(false);
+      // Si se lee la frase, va pegada a la derecha y separada del título.
+      const space = await notice.evaluate((button) => {
+        const box = (element: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getBoundingClientRect();
+        };
+        const text = box(button.querySelector('span')!);
+        return text.width ? {
+          left: button.querySelector('svg')!.getBoundingClientRect().left - box(document.querySelector('main h1')!).right,
+          right: document.querySelector('.tool-title')!.getBoundingClientRect().right - text.right,
+        } : null;
+      });
+      if (space) {
+        expect(space.left, tool.id).toBeGreaterThanOrEqual(15.5);
+        expect(space.right, tool.id).toBeLessThanOrEqual(1);
+      }
     }
   });
 }

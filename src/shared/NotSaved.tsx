@@ -42,7 +42,7 @@ export default function NotSaved({ locale }: { locale: Locale }) {
       {title && createPortal(
         <div className="not-saved" ref={box}>
           {/* El nombre va aparte: junto a un título largo solo cabe el icono */}
-          <button type="button" aria-label={t.notSaved} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <button type="button" aria-label={t.notSaved.replace('\n', ' ')} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
             <Info aria-hidden="true" strokeWidth={2.5} />
             <span>{t.notSaved}</span>
           </button>
