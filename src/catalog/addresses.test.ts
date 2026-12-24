@@ -84,6 +84,10 @@ const published: Record<string, string[]> = {
     '/codigo-qr/', '/en/qr-code/', '/pt/codigo-qr/',
     '/fr/code-qr/', '/de/qr-code/', '/it/codice-qr/',
   ],
+  'wheel': [
+    '/ruleta-para-decidir/', '/en/decision-wheel/', '/pt/roleta-para-decidir/',
+    '/fr/roue-aleatoire/', '/de/gluecksrad/', '/it/ruota-per-decidere/',
+  ],
 };
 
 it('las herramientas publicadas conservan su id y sus direcciones', () => {

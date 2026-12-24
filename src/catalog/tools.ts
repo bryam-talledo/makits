@@ -19,6 +19,7 @@ import { signPdf } from '../tools/sign-pdf/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
 import { testData } from '../tools/test-data/tool';
 import { transformText } from '../tools/transform-text/tool';
+import { wheel } from '../tools/wheel/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { texts } from './texts';
 
@@ -32,6 +33,7 @@ export const tools: Tool[] = [
   passwords,
   colors,
   qrCode,
+  wheel,
   compressImages,
   cleanPhotos,
   photoColors,

@@ -1,0 +1,12 @@
+---
+import ToolPage from '../catalog/ToolPage.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Wheel from '../tools/wheel/Wheel';
+import { wheel } from '../tools/wheel/tool';
+
+export const getStaticPaths = () => localizedPaths('ruletaParaDecidir', (locale) => wheel[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<ToolPage tool={wheel} locale={locale}><Wheel client:load locale={locale} /></ToolPage>
