@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import { strengths, type Strength } from '../../shared/compression/levels';
 import { compressFile } from '../../shared/pdf/client';
-import { strengths, type Strength } from '../../shared/pdf/options';
 import { isWorthIt } from './processor';
 
 /** El PDF ya comprimido, o por qué no lo hay: no bajaría de peso, o falló. */

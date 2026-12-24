@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULTS, fitWeight, isBetween, longestSide, restoreOptions, targetType, weightLimit, WEIGHT } from './processor';
+import { DEFAULTS, fitWeight, isBetween, longestSide, QUALITIES, restoreOptions, resultKey, targetType, weightLimit, WEIGHT } from './processor';
 
 describe('targetType', () => {
   it('mantiene el formato si el navegador sabe escribirlo', () => {
@@ -70,3 +70,20 @@ describe('opciones', () => {
     expect(isBetween('10', WEIGHT)).toBe(true);
   });
 });
+
+describe('resultKey', () => {
+  it('cambia con lo que cambia la imagen', () => {
+    const key = resultKey(DEFAULTS, 'image/jpeg');
+    expect(resultKey({ ...DEFAULTS, quality: QUALITIES.strong }, 'image/jpeg')).not.toBe(key);
+    expect(resultKey({ ...DEFAULTS, size: '800' }, 'image/jpeg')).not.toBe(key);
+    expect(resultKey({ ...DEFAULTS, mode: 'weight' }, 'image/jpeg')).not.toBe(key);
+    expect(resultKey(DEFAULTS, 'image/webp')).not.toBe(key);
+  });
+  it('no repite el trabajo por algo que no influye', () => {
+    expect(resultKey({ ...DEFAULTS, quality: QUALITIES.strong }, 'image/png')).toBe(resultKey(DEFAULTS, 'image/png'));
+    expect(resultKey({ ...DEFAULTS, side: '7', weight: '9' }, 'image/jpeg')).toBe(resultKey(DEFAULTS, 'image/jpeg'));
+    expect(resultKey({ ...DEFAULTS, mode: 'weight', quality: 10 }, 'image/jpeg')).toBe(resultKey({ ...DEFAULTS, mode: 'weight' }, 'image/jpeg'));
+  });
+});
+
+it('el nivel medio es la calidad de siempre', () => expect(QUALITIES.medium).toBe(80));

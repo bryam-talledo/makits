@@ -99,3 +99,55 @@ test('avisa de lo que no puede abrir y deja seguir con el resto', async ({ page 
   await page.getByRole('button', { name: 'Quitar rota.jpg' }).click();
   await expect(page.locator('.images-list li')).toHaveCount(1);
 });
+
+const level = (page: Page, name: string) => page.locator('.compress-levels label').filter({ has: page.getByRole('radio', { name }) });
+const kilobytes = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
+
+test('dice cuánto pesan todas y cuánto pesarían con cada nivel, y descarga justo eso', async ({ page }) => {
+  const photos = [await image(page, 'uno.jpg', [900, 600]), await image(page, 'dos.jpg', [600, 900])];
+  await page.setInputFiles(input, photos);
+  const weight = page.locator('.compress-weight');
+  await expect(weight).toContainText(`Ahora ${kilobytes(photos[0]!.buffer.length + photos[1]!.buffer.length)}`);
+  await expect(page.getByRole('radio', { name: 'Medio' })).toBeChecked();
+  // Los tres pesos salen sin pedir nada.
+  for (const name of ['Poco', 'Medio', 'Mucho']) await expect(level(page, name)).toContainText(/\d+ KB −\d+\s?%/);
+
+  const totals: number[] = [];
+  for (const name of ['Poco', 'Medio', 'Mucho']) {
+    await page.getByRole('radio', { name }).check();
+    await expect(weight).toContainText('% menos');
+    const files = Object.values(unzipSync(await readFile(await (await download(page)).path())));
+    const total = files.reduce((sum, { length }) => sum + length, 0);
+    totals.push(total);
+    await expect(weight).toContainText(`Comprimido ${kilobytes(total)}`);
+    await expect(level(page, name)).toContainText(kilobytes(total));
+  }
+  expect(totals[1]).toBeLessThan(totals[0]!);
+  expect(totals[2]).toBeLessThan(totals[1]!);
+});
+
+test('el nivel y el deslizador mandan sobre la misma calidad', async ({ page }) => {
+  await page.setInputFiles(input, await image(page, 'uno.jpg', [300, 200]));
+  const slider = page.getByRole('slider', { name: 'Calidad de la imagen' });
+  await page.getByRole('radio', { name: 'Mucho' }).check();
+  await expect(slider).toHaveValue('50');
+  await slider.fill('65');
+  await expect(page.locator('.compress-levels :checked')).toHaveCount(0);
+  await page.reload();
+  await page.setInputFiles(input, await image(page, 'uno.jpg', [300, 200]));
+  await expect(slider).toHaveValue('65');
+  await slider.fill('80');
+  await expect(page.getByRole('radio', { name: 'Medio' })).toBeChecked();
+});
+
+test('dice cuándo no baja o pesaría más', async ({ page }) => {
+  await page.setInputFiles(input, await image(page, 'foto.jpg', [600, 400]));
+  const weight = page.locator('.compress-weight');
+  await page.getByRole('radio', { name: 'PNG' }).check();
+  await expect(weight).toContainText('% más');
+  // Un PNG no tiene calidad: no hay niveles que elegir.
+  await expect(page.locator('.compress-levels')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Peso máximo' }).check();
+  await page.getByLabel('Peso máximo de cada una, en KB').fill('1');
+  await expect(weight).toContainText('?');
+});

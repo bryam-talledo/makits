@@ -2,7 +2,7 @@ import {
   decodePDFRawStream, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream, type PDFObject,
 } from '@cantoo/pdf-lib';
 import { load } from './document';
-import type { Strength } from './options';
+import type { Strength } from '../compression/levels';
 import { removeUnused } from './unused';
 
 export interface Limits {

@@ -210,6 +210,8 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Subir, bajar o quitar una fila | `ui/RowButtons.tsx` |
 | Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
 | Reducir una imagen o cambiar su formato | `image/canvas.ts` |
+| Decir cuánto pesa algo y cuánto pesaría | `compression/WeightChange.tsx` |
+| Elegir cuánto comprimir, con el peso de cada nivel | `compression/LevelChoices.tsx` |
 | Abrir un solo PDF | `pdf/OnePdf.tsx` |
 | Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` o, si la barra es distinta, `pdf/useJob.ts` |
 
