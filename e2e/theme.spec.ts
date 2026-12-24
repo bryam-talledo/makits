@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openMenu } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { openMenu, test } from './helpers';
 
 const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
 /** La barra del navegador debe llevar el mismo color que la cabecera. */

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { dragged, drop, image, pdf } from '../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { dragged, drop, image, pdf, test } from '../../e2e/helpers';
 
 const picker = 'input[type=file]';
 

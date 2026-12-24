@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { drop } from '../../../e2e/helpers';
+import { expect, type Page } from '@playwright/test';
+import { drop, test } from '../../../e2e/helpers';
 
 const input = 'input[type=file]';
 

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 const before = (page: Page) => page.getByRole('textbox', { name: 'Texto original' });
 const after = (page: Page) => page.getByRole('textbox', { name: 'Texto cambiado' });

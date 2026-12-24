@@ -1,9 +1,26 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Download, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Download, type Locator, type Page } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { tools } from '../src/catalog/tools';
 import { localize, type Locale } from '../src/shared/i18n';
 import { texts } from '../src/shared/texts';
+
+/**
+ * El de Playwright, pero al abrir una página espera a que responda. Lo que se ve llega antes que
+ * su código: un archivo elegido en ese instante se perdía y la prueba fallaba de vez en cuando.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      // Astro quita esta marca de cada pieza cuando ya está en marcha.
+      await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+      return response;
+    };
+    await use(page);
+  },
+});
 
 /** Todas las páginas de un idioma. Salen de las fichas: una herramienta nueva se prueba sola. */
 export const pagesIn = (locale: Locale) => [

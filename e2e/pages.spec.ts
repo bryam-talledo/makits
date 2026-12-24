@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { localeNames, locales } from '../src/shared/i18n';
-import { pagesIn } from './helpers';
+import { pagesIn, test } from './helpers';
 
 // Lo básico de toda página: que cargue sin errores, que se pueda encontrar y que un lector de pantalla la entienda.
 for (const locale of locales) {

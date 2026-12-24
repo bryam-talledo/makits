@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { drop } from '../../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { drop, test } from '../../../e2e/helpers';
 
 test('cuenta mientras se escribe y se puede borrar', async ({ page }) => {
   await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });

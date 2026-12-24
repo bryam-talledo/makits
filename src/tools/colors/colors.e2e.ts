@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 test('convierte lo que se elige y lo que se escribe', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

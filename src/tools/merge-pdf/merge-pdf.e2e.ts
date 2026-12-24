@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { drop, formPdf, pdf, widthsOf } from '../../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { drop, formPdf, pdf, test, widthsOf } from '../../../e2e/helpers';
 
 const picker = 'input[type=file]';
 

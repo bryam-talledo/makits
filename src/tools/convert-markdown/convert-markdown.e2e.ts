@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 import { PDFDocument } from '@cantoo/pdf-lib';
 
 const SAMPLE = '# Plan\n\nHola **mundo**.\n\n- [x] uno\n- [ ] dos\n\n| a | b |\n| - | -: |\n| 1 | 2 |\n';

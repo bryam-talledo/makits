@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { texts } from '../src/catalog/texts';
 import { locales } from '../src/shared/i18n';
 import { mergePdf } from '../src/tools/merge-pdf/tool';
-import { image, paste, pdf, widthsOf } from './helpers';
+import { image, paste, pdf, test, widthsOf } from './helpers';
 
 // Lo que se puede hacer con un resultado sin descargarlo, y pegar imágenes en vez de abrirlas.
 

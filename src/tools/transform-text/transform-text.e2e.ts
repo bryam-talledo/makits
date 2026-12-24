@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 
 test('transforma mientras se escribe, copia el resultado y se puede borrar', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openMenu, pagesIn, pdf } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { openMenu, pagesIn, pdf, test } from './helpers';
 
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });

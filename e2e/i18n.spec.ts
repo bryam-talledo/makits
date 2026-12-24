@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { localeNames, locales, type Locale } from '../src/shared/i18n';
-import { chooseLanguage, openMenu, pagesIn, pdf } from './helpers';
+import { chooseLanguage, openMenu, pagesIn, pdf, test } from './helpers';
 
 for (const [index, path] of pagesIn('es').entries()) {
   test(`el selector lleva a la misma página en cada idioma: ${path}`, async ({ page }) => {

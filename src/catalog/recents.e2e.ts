@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { openMenu, pdf } from '../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { openMenu, pdf, test } from '../../e2e/helpers';
 
 test('recientes muestra las últimas herramientas usadas y se puede borrar', async ({ page }) => {
   await page.goto('/recientes/');

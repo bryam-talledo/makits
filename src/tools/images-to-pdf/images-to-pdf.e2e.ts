@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { withData } from '../../../e2e/exif';
-import { image } from '../../../e2e/helpers';
+import { image, test } from '../../../e2e/helpers';
 
 const input = 'input[type=file]';
 

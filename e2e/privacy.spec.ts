@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Request } from '@playwright/test';
-import { pdf, widthsOf } from './helpers';
+import { expect, type Request } from '@playwright/test';
+import { pdf, test, widthsOf } from './helpers';
 
 const SECRET = 'secreto-9f3a';
 
