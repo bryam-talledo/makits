@@ -82,7 +82,7 @@ export default function OpenedFiles({
         <ArrowLeft aria-hidden="true" strokeWidth={2.75} />
         <span>{origin ? t.backTo(origin[locale].name) : sharedTexts[locale].back}</span>
       </button>
-      <h1 ref={heading} tabIndex={-1}>{tool ? tool[locale].name : question}</h1>
+      <div className="tool-title"><h1 ref={heading} tabIndex={-1}>{tool ? tool[locale].name : question}</h1></div>
       <p className="tool-summary">{tool ? tool[locale].summary : several ? imageTexts[locale].images(files.length) : file.name}</p>
       {!tool && (
         <ul className="catalog">

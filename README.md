@@ -186,6 +186,7 @@ Antes de escribir algo común, mira si ya está en `src/shared/`:
 | Soltar archivos sobre la herramienta | `useFileDrop.ts` |
 | El recuadro cuando aún no hay archivos | `DropZone.tsx` |
 | El recuadro bajo para añadir más, con la lista ya empezada | `DropMore.tsx` |
+| Avisar de que los archivos abiertos no se guardan | `NotSaved.tsx` |
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
 | Elegir una opción entre varias | `RadioChoices.tsx` |
 | Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |

@@ -7,6 +7,7 @@ import FilePicker from '../../shared/FilePicker';
 import { formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import NotSaved from '../../shared/NotSaved';
 import PointerText from '../../shared/PointerText';
 import RadioChoices from '../../shared/RadioChoices';
 import SoftButton from '../../shared/SoftButton';
@@ -122,6 +123,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
 
       {photo && (
         <div className="photo-open">
+          <NotSaved locale={locale} />
           <div className="photo-view">
             {/* Tocar un punto es un extra: los colores principales ya están en la lista, al alcance del teclado */}
             <div className="photo-frame" ref={frame} role="img" aria-label={t.photo(photo.name)} onClick={pick}>

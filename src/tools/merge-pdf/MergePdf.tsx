@@ -5,6 +5,7 @@ import FilePicker from '../../shared/FilePicker';
 import { isPdf, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { ErrorNotice } from '../../shared/Notices';
+import NotSaved from '../../shared/NotSaved';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
 import Downloaded from '../../shared/pdf/Downloaded';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
@@ -142,6 +143,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
         </>
       ) : (
         <>
+          <NotSaved locale={locale} />
           <DropMore label={t.add} hint={t.dropHere} {...add} />
 
           <ol className="merge-list">

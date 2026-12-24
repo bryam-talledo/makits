@@ -5,6 +5,7 @@ import FilePicker from '../FilePicker';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';
 import { ErrorNotice } from '../Notices';
+import NotSaved from '../NotSaved';
 import { useDragToReorder } from '../reorder';
 import RowButtons, { refocusMove } from '../RowButtons';
 import { useFileDrop } from '../useFileDrop';
@@ -58,6 +59,7 @@ export default function ImageBoard({
       ) : (
         <>
           <div className="images-files">
+            <NotSaved locale={locale} />
             <DropMore label={t.add} hint={t.drop} {...adder} />
             <ErrorNotice>{error}</ErrorNotice>
             <ol className="images-list">
