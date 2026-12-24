@@ -5,8 +5,9 @@ import ExtractBar from '../../shared/pdf/ExtractBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextField from '../../shared/ui/TextField';
 import { formatPages, pagesOf, parseRanges, toParts, type Mode } from './processor';
 import { texts } from './texts';
 import './split-pdf.css';
@@ -41,19 +42,15 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
     <div className="split">
       <div className="split-options">
         <div>
-          <label className="label" htmlFor="split-pages">{t.pages}</label>
-          <input
+          <TextField
             id="split-pages"
-            className="field"
-            type="text"
-            autoComplete="off"
+            label={t.pages}
+            help={t.help}
+            error={!ranges && t.invalid(pdf.pages)}
             placeholder={t.example}
             value={text}
-            aria-invalid={!ranges}
-            aria-describedby="split-help"
-            onChange={(event) => setText(event.target.value)}
+            onChange={setText}
           />
-          <p id="split-help" className={ranges ? 'help' : 'help notice-error'}>{ranges ? t.help : t.invalid(pdf.pages)}</p>
         </div>
         <fieldset>
           <legend>{t.result}</legend>

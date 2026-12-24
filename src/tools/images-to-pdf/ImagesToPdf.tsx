@@ -4,16 +4,18 @@ import type { Locale } from '../../shared/i18n';
 import ImageBoard from '../../shared/image/ImageBoard';
 import { texts as imageTexts } from '../../shared/image/texts';
 import { useImages } from '../../shared/image/useImages';
-import { ErrorNotice } from '../../shared/Notices';
 import { discardWorker, imagesToPdf, prepareWorker } from '../../shared/pdf/client';
-import { pageSizes, type PageSize } from '../../shared/pdf/options';
 import Downloaded from '../../shared/pdf/Downloaded';
+import { pageSizes, type PageSize } from '../../shared/pdf/options';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useJob } from '../../shared/pdf/useJob';
-import RadioChoices from '../../shared/RadioChoices';
-import { useSaved } from '../../shared/storage';
-import ResultActions from '../../shared/ResultActions';
 import { toFiles } from '../../shared/result-files';
+import ResultActions from '../../shared/ResultActions';
+import { useSaved } from '../../shared/storage';
+import Button from '../../shared/ui/Button';
+import Checkbox from '../../shared/ui/Checkbox';
+import { ErrorNotice } from '../../shared/ui/Notices';
+import RadioChoices from '../../shared/ui/RadioChoices';
 import { prepareImage } from './prepare';
 import { texts } from './texts';
 
@@ -88,10 +90,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
           <RadioChoices name="page" options={pageSizes} value={size} label={(item) => t.sizes[item]} onChange={(item) => setChoices({ ...choices, size: item })} />
           <p className="help">{t.sizeHelp[size]}</p>
           {size !== 'image' && (
-            <label className="check">
-              <input type="checkbox" autoComplete="off" checked={margin} onChange={(event) => setChoices({ ...choices, margin: event.target.checked })} />
-              {t.margin}
-            </label>
+            <Checkbox checked={margin} onChange={(checked) => setChoices({ ...choices, margin: checked })}>{t.margin}</Checkbox>
           )}
         </fieldset>
       </div>
@@ -99,9 +98,9 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
       <div className="action-bar">
         <div className="actions">
           {busy ? (
-            <button type="button" className="button" onClick={cancel}>{t.cancel}</button>
+            <Button onClick={cancel}>{t.cancel}</Button>
           ) : (
-            <button type="button" className="button button-primary" disabled={opening || !usable.length} onClick={() => void createAndDownload()}>{t.create}</button>
+            <Button primary disabled={opening || !usable.length} onClick={() => void createAndDownload()}>{t.create}</Button>
           )}
         </div>
         <ResultActions locale={locale} getFiles={getFiles} hidden={opening || !usable.length || busy} />

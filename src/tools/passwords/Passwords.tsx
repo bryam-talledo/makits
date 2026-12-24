@@ -1,12 +1,15 @@
-import { Minus, Plus, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
-import { CopyNotice, ErrorNotice } from '../../shared/Notices';
-import RadioChoices from '../../shared/RadioChoices';
 import { load, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import Button from '../../shared/ui/Button';
+import CheckChoices from '../../shared/ui/CheckChoices';
+import { CopyNotice, ErrorNotice } from '../../shared/ui/Notices';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import Range from '../../shared/ui/Range';
+import StepButton from '../../shared/ui/StepButton';
 import History from './History';
 import Meter from './Meter';
 import {
@@ -17,40 +20,6 @@ import { combinations, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, se
 import { addToHistory, NO_HISTORY, restoreHistory, type SavedHistory } from './saved-history';
 import { texts } from './texts';
 import './passwords.css';
-
-/** Botón redondo que suma o resta uno. */
-function StepButton({ icon: Icon, label, disabled, onClick }: { icon: LucideIcon; label: string; disabled: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className="password-step" aria-label={label} disabled={disabled} onClick={onClick}>
-      <Icon aria-hidden="true" strokeWidth={3} />
-    </button>
-  );
-}
-
-/** Un número que se elige con un control deslizante, o de uno en uno. */
-function Amount({ id, label, value, min, max, step, onChange }: {
-  id: string;
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  /** Nombre de los botones de restar y sumar. */
-  step: [less: string, more: string];
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div>
-      <label className="label" htmlFor={id}>
-        {label}: <output htmlFor={id}>{value}</output>
-      </label>
-      <div className="password-length">
-        <StepButton icon={Minus} label={step[0]} disabled={value <= min} onClick={() => onChange(value - 1)} />
-        <input id={id} type="range" autoComplete="off" min={min} max={max} value={value} onChange={(event) => onChange(event.target.valueAsNumber)} />
-        <StepButton icon={Plus} label={step[1]} disabled={value >= max} onClick={() => onChange(value + 1)} />
-      </div>
-    </div>
-  );
-}
 
 export default function Passwords({ locale }: { locale: Locale }) {
   const t = texts[locale];
@@ -97,42 +66,33 @@ export default function Passwords({ locale }: { locale: Locale }) {
 
   const passwordOptions = (
     <>
-      <Amount
-        id="password-length"
-        label={t.length}
-        value={options.length}
-        min={MIN_LENGTH}
-        max={MAX_LENGTH}
-        step={[t.less(t.length), t.more(t.length)]}
-        onChange={(length) => change({ length })}
-      />
+      <div>
+        <Range
+          id="password-length"
+          label={t.length}
+          showValue
+          value={options.length}
+          min={MIN_LENGTH}
+          max={MAX_LENGTH}
+          steps={[t.less(t.length), t.more(t.length)]}
+          onChange={(length) => change({ length })}
+        />
+      </div>
       <fieldset>
         <legend>{t.characters}</legend>
-        <div className="choices">
-          {setKeys.map((key) => (
-            <label key={key}>
-              <input
-                type="checkbox"
-                autoComplete="off"
-                checked={options.keys.includes(key)}
-                onChange={(event) =>
-                  change({ keys: setKeys.filter((item) => (item === key ? event.target.checked : options.keys.includes(item))) })
-                }
-              />
-              {t.sets[key]}
-            </label>
-          ))}
-          <label>
-            <input
-              type="checkbox"
-              autoComplete="off"
-              aria-describedby="password-lookalikes"
-              checked={options.avoidLookalikes}
-              onChange={(event) => change({ avoidLookalikes: event.target.checked })}
-            />
-            {t.lookalikes}
-          </label>
-        </div>
+        <CheckChoices
+          options={[...setKeys, 'avoidLookalikes']}
+          checked={(key) => (key === 'avoidLookalikes' ? options.avoidLookalikes : options.keys.includes(key))}
+          label={(key) => (key === 'avoidLookalikes' ? t.lookalikes : t.sets[key])}
+          describedBy={(key) => (key === 'avoidLookalikes' ? 'password-lookalikes' : undefined)}
+          onChange={(key, checked) =>
+            change(
+              key === 'avoidLookalikes'
+                ? { avoidLookalikes: checked }
+                : { keys: setKeys.filter((item) => (item === key ? checked : options.keys.includes(item))) },
+            )
+          }
+        />
         <p className="help" id="password-lookalikes">{t.lookalikesHelp}</p>
       </fieldset>
 
@@ -143,10 +103,10 @@ export default function Passwords({ locale }: { locale: Locale }) {
         return (
           <div className="password-minimum" key={field} role="group" aria-label={label}>
             <span>{label}</span>
-            <StepButton icon={Minus} label={t.less(label)} disabled={value <= 1} onClick={() => set(value - 1)} />
+            <StepButton step={-1} label={t.less(label)} disabled={value <= 1} onClick={() => set(value - 1)} />
             <output>{value}</output>
             <StepButton
-              icon={Plus}
+              step={1}
               label={t.more(label)}
               disabled={fitMinimums({ ...options, [field]: value + 1 })[field] === value}
               onClick={() => set(value + 1)}
@@ -159,15 +119,18 @@ export default function Passwords({ locale }: { locale: Locale }) {
 
   const phraseOptions = (
     <>
-      <Amount
-        id="phrase-words"
-        label={t.words}
-        value={options.words}
-        min={MIN_WORDS}
-        max={MAX_WORDS}
-        step={[t.less(t.words), t.more(t.words)]}
-        onChange={(count) => change({ words: count })}
-      />
+      <div>
+        <Range
+          id="phrase-words"
+          label={t.words}
+          showValue
+          value={options.words}
+          min={MIN_WORDS}
+          max={MAX_WORDS}
+          steps={[t.less(t.words), t.more(t.words)]}
+          onChange={(count) => change({ words: count })}
+        />
+      </div>
       <fieldset>
         <legend>{t.separator}</legend>
         <RadioChoices
@@ -180,14 +143,13 @@ export default function Passwords({ locale }: { locale: Locale }) {
       </fieldset>
       <fieldset>
         <legend>{t.extras}</legend>
-        <div className="choices">
-          {(['capitals', 'digit', 'swaps'] as const).map((key) => (
-            <label key={key}>
-              <input type="checkbox" autoComplete="off" checked={options[key]} aria-describedby={key === 'swaps' ? 'phrase-swaps' : undefined} onChange={(event) => change({ [key]: event.target.checked })} />
-              {t[key]}
-            </label>
-          ))}
-        </div>
+        <CheckChoices
+          options={['capitals', 'digit', 'swaps'] as const}
+          checked={(key) => options[key]}
+          label={(key) => t[key]}
+          describedBy={(key) => (key === 'swaps' ? 'phrase-swaps' : undefined)}
+          onChange={(key, checked) => change({ [key]: checked })}
+        />
         <p className="help" id="phrase-swaps">{t.swapsHelp}</p>
       </fieldset>
     </>
@@ -226,15 +188,18 @@ export default function Passwords({ locale }: { locale: Locale }) {
           {mode === 'password' && passwordOptions}
           {mode === 'phrase' && phraseOptions}
           {mode === 'pin' && (
-            <Amount
-              id="pin-length"
-              label={t.pinLength}
-              value={options.pinLength}
-              min={MIN_PIN}
-              max={MAX_PIN}
-              step={[t.less(t.pinLength), t.more(t.pinLength)]}
-              onChange={(pinLength) => change({ pinLength })}
-            />
+            <div>
+              <Range
+                id="pin-length"
+                label={t.pinLength}
+                showValue
+                value={options.pinLength}
+                min={MIN_PIN}
+                max={MAX_PIN}
+                steps={[t.less(t.pinLength), t.more(t.pinLength)]}
+                onChange={(pinLength) => change({ pinLength })}
+              />
+            </div>
           )}
         </div>
 
@@ -245,10 +210,10 @@ export default function Passwords({ locale }: { locale: Locale }) {
 
         <div className="action-bar">
           <div className="actions">
-            <button type="button" className="button button-primary" disabled={!password} onClick={() => { void copy(password); remember(password); }}>
+            <Button primary disabled={!password} onClick={() => { void copy(password); remember(password); }}>
               {copied ? shared.copied : shared.copy}
-            </button>
-            <button type="button" className="button" disabled={!ready} onClick={() => remember(generate())}>{mode === 'pin' ? t.regeneratePin : t.regenerate}</button>
+            </Button>
+            <Button disabled={!ready} onClick={() => remember(generate())}>{mode === 'pin' ? t.regeneratePin : t.regenerate}</Button>
           </div>
           <CopyNotice done={copied && t.copiedStatuses[mode]} error={failed && shared.copyFailed} />
         </div>

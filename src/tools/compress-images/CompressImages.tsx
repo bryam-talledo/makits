@@ -5,9 +5,12 @@ import type { Locale } from '../../shared/i18n';
 import ImageBoard from '../../shared/image/ImageBoard';
 import { asFiles, saveAll } from '../../shared/image/save';
 import { useImages, type ImageItem } from '../../shared/image/useImages';
-import RadioChoices from '../../shared/RadioChoices';
-import { useSaved } from '../../shared/storage';
 import ResultActions from '../../shared/ResultActions';
+import { useSaved } from '../../shared/storage';
+import Button from '../../shared/ui/Button';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import Range from '../../shared/ui/Range';
+import TextField from '../../shared/ui/TextField';
 import { canWriteWebp, compress, type Compressed } from './compress';
 import { DEFAULTS, EXTENSIONS, formats, isBetween, MIN_QUALITY, modes, restoreOptions, SIDE, sizes, targetType, WEIGHT, type Options } from './processor';
 import { texts } from './texts';
@@ -92,20 +95,17 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
 
   const number = (id: string, label: string, value: string, isValid: boolean, [min, max]: readonly [number, number], onChange: (value: string) => void) => (
     <div className="compress-number">
-      <label className="label" htmlFor={id}>{label}</label>
-      <input
+      <TextField
         id={id}
-        className="field"
+        label={label}
+        error={!isValid && t.between(min, max)}
         type="number"
         inputMode="numeric"
         min={min}
         max={max}
         value={value}
-        aria-invalid={!isValid}
-        aria-describedby={isValid ? undefined : `${id}-error`}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={onChange}
       />
-      {!isValid && <p id={`${id}-error`} className="help notice-error">{t.between(min, max)}</p>}
     </div>
   );
 
@@ -139,17 +139,7 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
             <p className="help">{t.pngHelp}</p>
           ) : (
             <div className="compress-number">
-              <label className="label" htmlFor="compress-quality">{t.quality}: <output htmlFor="compress-quality">{quality}</output></label>
-              <input
-                id="compress-quality"
-                type="range"
-                autoComplete="off"
-                min={MIN_QUALITY}
-                max={100}
-                step={5}
-                value={quality}
-                onChange={(event) => change({ quality: event.target.valueAsNumber })}
-              />
+              <Range id="compress-quality" label={t.quality} showValue min={MIN_QUALITY} max={100} step={5} value={quality} onChange={(value) => change({ quality: value })} />
             </div>
           )}
         </fieldset>
@@ -157,9 +147,9 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
 
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={working || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
+          <Button primary disabled={working || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
             {t.download}
-          </button>
+          </Button>
         </div>
         <ResultActions locale={locale} getFiles={() => asFiles(named)} disabled={working || !ready.length} />
         <p className="help" role="status">

@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { continueWith } from '../shared/continue';
-import FilePicker from '../shared/FilePicker';
 import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
 import { withoutAccents } from '../shared/plain-text';
 import { texts as sharedTexts } from '../shared/texts';
 import { categories, type Category } from '../shared/tool';
+import Button from '../shared/ui/Button';
+import FilePicker from '../shared/ui/FilePicker';
 import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
@@ -192,7 +193,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
           {results.length === 0 && (
             <div className="tools-empty">
               <p>{t.noResults(query.trim(), filter ? t.categories[filter] : undefined)}</p>
-              <button type="button" className="button" onClick={showAll}>{t.showAll}</button>
+              <Button onClick={showAll}>{t.showAll}</Button>
             </div>
           )}
 
@@ -202,7 +203,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
               <p>{t.unsureHelp} <span className="only-mouse">{t.unsureMouse}</span></p>
               {error && <p className="notice-error" role="alert">{error}</p>}
             </div>
-            <button type="button" className="button" onClick={() => picker.current?.click()}>{t.openFile}</button>
+            <Button onClick={() => picker.current?.click()}>{t.openFile}</Button>
           </div>
           <FilePicker ref={picker} accept=".pdf,.txt,.md,.markdown,.heic,.heif,application/pdf,text/plain,text/markdown,image/*" multiple onFiles={open} />
         </section>

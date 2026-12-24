@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { formatColor, formats, toHex, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
-import { CopyNotice } from '../../shared/Notices';
 import { load, save } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import Button from '../../shared/ui/Button';
+import { CopyNotice } from '../../shared/ui/Notices';
+import TextField from '../../shared/ui/TextField';
 import Contrast from './Contrast';
 import { parseColor } from './processor';
 import { texts } from './texts';
@@ -54,20 +56,7 @@ export default function Colors({ locale }: { locale: Locale }) {
         </div>
 
         <div className="color-codes">
-          <label className="label" htmlFor="color-code">{t.code}</label>
-          <input
-            id="color-code"
-            className="field"
-            type="text"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={code}
-            aria-invalid={invalid}
-            aria-describedby="color-help"
-            onChange={(event) => change(event.target.value)}
-          />
-          <p id="color-help" className={invalid ? 'help notice-error' : 'help'}>{invalid ? t.invalid : t.help}</p>
+          <TextField id="color-code" label={t.code} help={t.help} error={invalid && t.invalid} autoCapitalize="off" spellCheck={false} value={code} onChange={change} />
 
           <h2 className="visually-hidden">{t.codes}</h2>
           <dl>
@@ -78,9 +67,9 @@ export default function Colors({ locale }: { locale: Locale }) {
                   <dt>{format}</dt>
                   <dd>
                     <span>{value}</span>
-                    <button type="button" className="button" aria-label={t.copyCode(format)} onClick={() => copy(value, format)}>
+                    <Button aria-label={t.copyCode(format)} onClick={() => copy(value, format)}>
                       {copied === format ? shared.copied : shared.copy}
-                    </button>
+                    </Button>
                   </dd>
                 </div>
               );

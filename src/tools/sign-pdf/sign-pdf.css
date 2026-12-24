@@ -24,4 +24,3 @@
 /* Las opciones para elegir ya ocupan lo suyo */
 .sign-options > div:not(.choices) { width: min(100%, 24rem); }
 .sign-options .field { width: 100%; }
-.sign-options input[type='range'] { width: 100%; height: var(--toque); margin: 0; accent-color: var(--marca); }

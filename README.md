@@ -154,6 +154,7 @@ src/
 ├── settings/                    página de configuración
 ├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas,
 │   │                            memoria y funciones comunes
+│   ├── ui/                      piezas de la interfaz: botones, campos, casillas, listas y avisos
 │   ├── image/                   lo que comparten las herramientas de imágenes: abrirlas, limpiarlas
 │   │                            y volver a guardarlas
 │   └── pdf/                     lo que comparten las herramientas de PDF; trabajan en un worker
@@ -178,26 +179,35 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
    `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha. Si crea archivos que otra herramienta
    puede abrir, copia una que use `FileTool`, y súmala a las opciones de `src/catalog/OpenedFiles.tsx` si también los abre.
 
-Antes de escribir algo común, mira si ya está en `src/shared/`:
+Los botones, campos y demás piezas que se ven y se tocan están en `src/shared/ui/`, una por archivo. Si cambias una,
+cambia en todas las herramientas. Antes de escribir algo común, mira si ya está en `src/shared/`:
 
 | Para | Usa |
 | --- | --- |
-| Elegir archivos con un botón | `FilePicker.tsx` |
+| Un botón; con `primary`, el de la acción principal | `ui/Button.tsx` |
+| Un botón secundario, como borrar o cambiar de archivo | `ui/SoftButton.tsx` |
+| Un botón que solo lleva un icono | `ui/IconButton.tsx`, dentro de `.icon-buttons` |
+| Un botón que pregunta antes de hacer algo sin vuelta atrás | `ui/ConfirmButton.tsx` |
+| Un campo de una línea, con su nombre, su ayuda y su error | `ui/TextField.tsx` |
+| Un número que se elige deslizando | `ui/Range.tsx` |
+| Sumar o restar uno | `ui/StepButton.tsx` |
+| Una casilla suelta, para activar algo | `ui/Checkbox.tsx` |
+| Elegir varias opciones | `ui/CheckChoices.tsx` |
+| Elegir archivos con un botón | `ui/FilePicker.tsx` |
 | Soltar archivos sobre la herramienta | `useFileDrop.ts` |
-| El recuadro cuando aún no hay archivos | `DropZone.tsx` |
-| El recuadro bajo para añadir más, con la lista ya empezada | `DropMore.tsx` |
+| El recuadro cuando aún no hay archivos | `ui/DropZone.tsx` |
+| El recuadro bajo para añadir más, con la lista ya empezada | `ui/DropMore.tsx` |
 | Avisar de que los archivos abiertos no se guardan | `NotSaved.tsx` |
 | Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
-| Elegir una opción entre pocas | `RadioChoices.tsx` |
-| Elegir una opción entre muchas, en una lista desplegable | `Picker.tsx`, la misma del idioma |
-| Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `Notices.tsx` |
-| Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `TextBox.tsx` |
-| Un botón secundario, como borrar o cambiar de archivo | `SoftButton.tsx` |
+| Elegir una opción entre pocas | `ui/RadioChoices.tsx` |
+| Elegir una opción entre muchas, en una lista desplegable | `ui/Picker.tsx`, la misma del idioma |
+| Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `ui/Notices.tsx` |
+| Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `ui/TextBox.tsx` |
 | Compartir un resultado o seguir con él en otra herramienta | `ResultActions.tsx`; `pdf/JobBar.tsx` ya lo trae |
 | Pegar archivos con Ctrl+V | `usePaste.ts` |
-| Mostrar un error | `ErrorNotice`, en `Notices.tsx` |
+| Mostrar un error | `ErrorNotice`, en `ui/Notices.tsx` |
 | Ordenar una lista arrastrando | `reorder.ts` |
-| Subir, bajar o quitar una fila | `RowButtons.tsx` |
+| Subir, bajar o quitar una fila | `ui/RowButtons.tsx` |
 | Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
 | Reducir una imagen o cambiar su formato | `image/canvas.ts` |
 | Abrir un solo PDF | `pdf/OnePdf.tsx` |

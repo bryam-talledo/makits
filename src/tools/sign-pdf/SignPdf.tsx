@@ -6,8 +6,13 @@ import { stampFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
+import Button from '../../shared/ui/Button';
+import IconButton from '../../shared/ui/IconButton';
+import { Left, Right } from '../../shared/ui/icons';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import Range from '../../shared/ui/Range';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextField from '../../shared/ui/TextField';
 import Mark from './Mark';
 import { keepInside, placeText, resize, START, TEXT_SIZES, WIDTHS, type Place } from './processor';
 import { inks, textImage, type Ink, type Signature } from './signature';
@@ -140,15 +145,13 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       <div className="sign-pages">
         <div className="icon-buttons">
           {([-1, 1] as const).map((step) => (
-            <button
+            <IconButton
               key={step}
-              type="button"
-              aria-label={step < 0 ? t.previous : t.next}
+              icon={step < 0 ? Left : Right}
+              label={step < 0 ? t.previous : t.next}
               disabled={busy || page + step < 0 || page + step >= pdf.pages}
               onClick={() => setPage(page + step)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={step < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
-            </button>
+            />
           ))}
         </div>
         <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
@@ -202,30 +205,25 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         {chosen ? (
           <>
             <div>
-              <label className="label" htmlFor="sign-text">{t.text}</label>
-              <input
+              <TextField
                 id="sign-text"
+                label={t.text}
                 ref={field}
-                className="field"
-                type="text"
-                autoComplete="off"
                 maxLength={MAX_TEXT}
                 disabled={busy}
                 value={chosen.text}
-                onChange={(event) => changeText(chosen.id, { text: event.target.value })}
+                onChange={(text) => changeText(chosen.id, { text })}
               />
             </div>
             <div>
-              <label className="label" htmlFor="sign-text-size">{t.textSize}</label>
-              <input
+              <Range
                 id="sign-text-size"
-                type="range"
-                autoComplete="off"
+                label={t.textSize}
                 disabled={busy}
                 min={TEXT_SIZES.min * 1000}
                 max={TEXT_SIZES.max * 1000}
                 value={chosen.size * 1000}
-                onChange={(event) => changeText(chosen.id, { size: event.target.valueAsNumber / 1000 })}
+                onChange={(size) => changeText(chosen.id, { size: size / 1000 })}
               />
             </div>
             <RadioChoices
@@ -241,16 +239,14 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         ) : !signature ? null : place ? (
           <>
             <div>
-              <label className="label" htmlFor="sign-size">{t.size}</label>
-              <input
+              <Range
                 id="sign-size"
-                type="range"
-                autoComplete="off"
+                label={t.size}
                 disabled={busy}
                 min={WIDTHS[0] * 100}
                 max={WIDTHS[1] * 100}
                 value={place.width * 100}
-                onChange={(event) => put(resize(place, event.target.valueAsNumber / 100, ratio, pageRatio))}
+                onChange={(width) => put(resize(place, width / 100, ratio, pageRatio))}
               />
             </div>
             <p className="help">{t.help}</p>
@@ -266,14 +262,12 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
             )}
           </>
         ) : (
-          <button
-            type="button"
-            className="button"
+          <Button
             disabled={busy}
             onClick={() => put(keepInside([...places.values()].at(-1) ?? START, ratio, pageRatio))}
           >
             {t.put}
-          </button>
+          </Button>
         )}
       </div>
 

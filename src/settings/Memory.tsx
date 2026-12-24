@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import ConfirmButton from '../shared/ConfirmButton';
 import { formatSize } from '../shared/format';
 import type { Locale } from '../shared/i18n';
 import { forgetAll, usage } from '../shared/storage';
+import ConfirmButton from '../shared/ui/ConfirmButton';
 import { texts } from './texts';
 
 const groups = ['options', 'history', 'favorites', 'recents', 'theme'] as const;

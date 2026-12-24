@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
+import Button from './Button';
 
 /** Para lo que no se puede deshacer: el primer toque pregunta y el segundo lo hace. */
 export default function ConfirmButton({
   label,
   confirm,
   onConfirm,
-  className = 'button',
   disabled,
 }: {
   label: string;
   confirm: string;
   onConfirm: () => void;
-  className?: string;
   disabled?: boolean;
 }) {
   const [asking, setAsking] = useState(false);
@@ -23,9 +22,7 @@ export default function ConfirmButton({
   }, [asking]);
 
   return (
-    <button
-      type="button"
-      className={className}
+    <Button
       disabled={disabled}
       onBlur={() => setAsking(false)}
       onClick={() => {
@@ -34,6 +31,6 @@ export default function ConfirmButton({
       }}
     >
       {asking ? confirm : label}
-    </button>
+    </Button>
   );
 }

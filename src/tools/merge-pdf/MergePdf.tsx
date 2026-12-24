@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import DropMore from '../../shared/DropMore';
-import DropZone from '../../shared/DropZone';
-import FilePicker from '../../shared/FilePicker';
 import { isPdf, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { ErrorNotice } from '../../shared/Notices';
 import NotSaved from '../../shared/NotSaved';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
 import Downloaded from '../../shared/pdf/Downloaded';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useJob } from '../../shared/pdf/useJob';
 import { move, useDragToReorder } from '../../shared/reorder';
-import { refocusMove } from '../../shared/RowButtons';
-import { useFileDrop } from '../../shared/useFileDrop';
-import ResultActions from '../../shared/ResultActions';
 import { toFiles } from '../../shared/result-files';
+import ResultActions from '../../shared/ResultActions';
+import Button from '../../shared/ui/Button';
+import DropMore from '../../shared/ui/DropMore';
+import DropZone from '../../shared/ui/DropZone';
+import FilePicker from '../../shared/ui/FilePicker';
+import { ErrorNotice } from '../../shared/ui/Notices';
+import { refocusMove } from '../../shared/ui/RowButtons';
+import { useFileDrop } from '../../shared/useFileDrop';
 import MergeRow, { type Item } from './MergeRow';
 import { texts } from './texts';
 import './merge-pdf.css';
@@ -137,7 +138,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
       {items.length === 0 ? (
         <>
           <DropZone locale={locale} mouse={t.dropHere} touch={t.chooseHere}>
-            <button type="button" className="button button-primary" {...add}>{t.choose}</button>
+            <Button primary {...add}>{t.choose}</Button>
           </DropZone>
           {failure}
         </>
@@ -177,13 +178,13 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
           <div className="action-bar">
             <div className="actions">
               {busy ? (
-                <button type="button" className="button" onClick={cancel}>
+                <Button onClick={cancel}>
                   {t.cancel}
-                </button>
+                </Button>
               ) : (
-                <button type="button" className="button button-primary" disabled={!ready} onClick={() => void mergeAndDownload()}>
+                <Button primary disabled={!ready} onClick={() => void mergeAndDownload()}>
                   {t.merge}
-                </button>
+                </Button>
               )}
             </div>
             <ResultActions locale={locale} getFiles={getFiles} hidden={!ready || busy} />

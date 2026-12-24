@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '../shared/i18n';
 import { RECENTS } from '../shared/recents';
 import { texts as sharedTexts } from '../shared/texts';
+import Button from '../shared/ui/Button';
 import { useFavorites } from './favorites';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
@@ -32,16 +33,15 @@ export default function Recents({ locale }: { locale: Locale }) {
               <ToolCard key={tool.id} tool={tool} locale={locale} favorite={favorites.includes(tool)} onToggle={() => toggle(tool)} />
             ))}
           </ul>
-          <button
-            type="button"
-            className="button recents-clear"
+          <Button
+            className="recents-clear"
             onClick={() => {
               setRecents([]);
               setCleared(true);
             }}
           >
             {t.clearRecents}
-          </button>
+          </Button>
         </>
       )}
       {recents?.length === 0 && (

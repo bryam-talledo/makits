@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { toHex, type Rgb } from '../../shared/color';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
-import SoftButton from '../../shared/SoftButton';
 import { load, save } from '../../shared/storage';
+import SoftButton from '../../shared/ui/SoftButton';
 import { contrast, parseColor, uses } from './processor';
 import { texts } from './texts';
 

@@ -2,7 +2,7 @@ import { Download } from 'lucide-react';
 import { downloadBlob } from '../files';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';
-import SoftButton from '../SoftButton';
+import SoftButton from '../ui/SoftButton';
 import { texts } from './texts';
 
 /** Aviso de que el archivo está listo y, si ya se descargó, la opción de hacerlo otra vez. */

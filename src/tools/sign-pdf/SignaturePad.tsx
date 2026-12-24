@@ -1,10 +1,11 @@
 import { ArrowRight, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import FilePicker from '../../shared/FilePicker';
 import type { Locale } from '../../shared/i18n';
-import { ErrorNotice } from '../../shared/Notices';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
+import Button from '../../shared/ui/Button';
+import FilePicker from '../../shared/ui/FilePicker';
+import { ErrorNotice } from '../../shared/ui/Notices';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
 import type { Point, Stroke } from './processor';
 import { drawStrokes, inks, signatureFromPhoto, signatureFromStrokes, type Ink, type Signature } from './signature';
 import { texts } from './texts';
@@ -79,15 +80,14 @@ export default function SignaturePad({ locale, skip, onDone, onSkip }: {
         <SoftButton icon={Trash2} disabled={!strokes.length} onClick={() => setStrokes([])}>{t.clear}</SoftButton>
       </div>
       <div className="actions">
-        <button
-          type="button"
-          className="button button-primary"
+        <Button
+          primary
           disabled={!strokes.length}
           onClick={() => finish(signatureFromStrokes(strokes, inks[ink]))}
         >
           {t.use}
-        </button>
-        <button type="button" className="button" onClick={() => picker.current?.click()}>{t.photo}</button>
+        </Button>
+        <Button onClick={() => picker.current?.click()}>{t.photo}</Button>
       </div>
       <FilePicker ref={picker} accept="image/*" onFiles={([file]) => file && void signatureFromPhoto(file).catch(() => null).then(finish)} />
       <ErrorNotice>{error}</ErrorNotice>

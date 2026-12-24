@@ -1,7 +1,7 @@
 ---
 import { Languages } from 'lucide-react';
 import { localeNames, locales, type Locale, type Localized } from '../i18n';
-import Picker from '../Picker';
+import Picker from '../ui/Picker';
 import { texts } from '../texts';
 
 interface Props {
@@ -29,7 +29,7 @@ const { language } = texts[locale];
 </nav>
 
 <script>
-  import { setUpPicker } from '../picker-behavior';
+  import { setUpPicker } from '../ui/picker-behavior';
   import { save } from '../storage';
 
   for (const picker of document.querySelectorAll<HTMLDetailsElement>('[data-language] .picker')) {
