@@ -1,5 +1,6 @@
 import { Check, Copy, Download } from 'lucide-react';
 import type { ReactNode } from 'react';
+import IconButton from './IconButton';
 
 /** Una caja de texto con su nombre y sus botones en una franja, dentro del mismo contorno. */
 export default function TextBox({ label, actions, className = '', children }: { label: ReactNode; actions?: ReactNode; className?: string; children: ReactNode }) {
@@ -31,12 +32,8 @@ export function ResultButtons({
   const copyLabel = copied ? labels.copied : labels.copy;
   return (
     <div className="icon-buttons">
-      <button type="button" aria-label={labels.download} title={labels.download} disabled={disabled} onClick={onDownload}>
-        <Download aria-hidden="true" />
-      </button>
-      <button type="button" aria-label={copyLabel} title={copyLabel} disabled={disabled} onClick={onCopy}>
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-      </button>
+      <IconButton icon={Download} label={labels.download} title={labels.download} disabled={disabled} onClick={onDownload} />
+      <IconButton icon={copied ? Check : Copy} label={copyLabel} title={copyLabel} disabled={disabled} onClick={onCopy} />
     </div>
   );
 }

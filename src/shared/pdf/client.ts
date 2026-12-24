@@ -1,7 +1,7 @@
 import { PdfError } from './problem';
 import type { PageOptions, PdfImage } from './document';
-import type { Strength } from './options';
-import type { Stamp } from './edit';
+import type { Strength } from '../compression/levels';
+import type { StampedImage } from './edit';
 import type { Part, WorkerRequest, WorkerResponse } from './pdf.worker';
 
 const createWorker = () =>
@@ -96,8 +96,8 @@ export const rotateFile = (file: File, turns: number[], signal: AbortSignal) => 
 export const protectFile = (file: File, password: string, signal: AbortSignal) => edit({ type: 'protect', file, password }, signal);
 /** Falla con PdfError «password» si no es la contraseña. */
 export const unlockFile = (file: File, password: string, signal: AbortSignal) => edit({ type: 'unlock', file, password }, signal);
-export const stampFile = (file: File, image: Uint8Array<ArrayBuffer>, stamps: Stamp[], signal: AbortSignal) =>
-  edit({ type: 'stamp', file, image, stamps }, signal);
+export const stampFile = (file: File, images: StampedImage[], signal: AbortSignal) =>
+  edit({ type: 'stamp', file, images }, signal);
 /** El avance va de 0 a 1. */
 export const compressFile = (file: File, strength: Strength, signal: AbortSignal, onProgress: OnProgress) =>
   edit({ type: 'compress', file, strength }, signal, onProgress);

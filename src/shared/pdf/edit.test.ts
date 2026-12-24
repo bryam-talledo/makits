@@ -39,10 +39,10 @@ describe('contraseñas', () => {
 
 describe('stampPages', () => {
   it('pone la imagen donde se ve, aunque la página esté girada', async () => {
-    const png = readFileSync('public/favicon.png'); // cuadrada
+    const png = new Uint8Array(readFileSync('public/favicon.png')); // cuadrada
     // Un cuadro de la mitad del ancho, pegado arriba a la izquierda de lo que se ve.
     const stamps = [0, 1, 2, 3].map((page) => ({ page, left: 0, top: 0, width: 0.5 }));
-    const result = await open(await stampPages(await makePdf([0, 90, 180, 270]), png, stamps));
+    const result = await open(await stampPages(await makePdf([0, 90, 180, 270]), [{ png, stamps }]));
     // Lo último que se dibuja en cada página: a dónde se mueve la imagen y cuánto gira.
     const places = result.getPages().map(({ node }) => {
       const contents = node.lookup(PDFName.of('Contents'), PDFArray);

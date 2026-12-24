@@ -1,6 +1,6 @@
 ---
+import FileTool from '../catalog/FileTool.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import OrganizePdf from '../tools/organize-pdf/OrganizePdf';
 import { organizePdf } from '../tools/organize-pdf/tool';
 
@@ -9,4 +9,4 @@ export const getStaticPaths = () => localizedPaths('ordenarPdf', (locale) => org
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={organizePdf} locale={locale}><OrganizePdf client:load locale={locale} /></Tool>
+<FileTool tool={organizePdf} locale={locale}><OrganizePdf client:load locale={locale} /></FileTool>

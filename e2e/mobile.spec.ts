@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { localeNames, locales } from '../src/shared/i18n';
-import { openFiles, pagesIn, pdf } from './helpers';
+import { openFiles, pagesIn, pdf, test } from './helpers';
 
 test.beforeEach(({ isMobile }) => test.skip(!isMobile, 'solo aplica a pantallas táctiles'));
 

@@ -1,13 +1,21 @@
-import { Files, PenLine, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { CalendarDays, Files, PenLine, Trash2, Type } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { formatDay } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { stampFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import SoftButton from '../../shared/SoftButton';
-import { keepInside, resize, START, WIDTHS, type Place } from './processor';
-import type { Signature } from './signature';
+import Button from '../../shared/ui/Button';
+import IconButton from '../../shared/ui/IconButton';
+import { Left, Right } from '../../shared/ui/icons';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import Range from '../../shared/ui/Range';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextField from '../../shared/ui/TextField';
+import Mark from './Mark';
+import { keepInside, placeText, resize, START, TEXT_SIZES, WIDTHS, type Place } from './processor';
+import { inks, textImage, type Ink, type Signature } from './signature';
 import SignaturePad from './SignaturePad';
 import { texts } from './texts';
 import './sign-pdf.css';
@@ -22,13 +30,28 @@ export default function SignPdf({ locale, initialFile }: { locale: Locale; initi
 
 /** Lado mayor con el que se dibuja la página, en píxeles. */
 const DETAIL = 1400;
-const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-const STEP = 0.01;
+const MAX_TEXT = 120;
+
+interface TextMark {
+  id: number;
+  page: number;
+  text: string;
+  ink: Ink;
+  /** Alto de la línea, en partes del ancho de la página. */
+  size: number;
+  image: Signature;
+  place: Place;
+}
 
 function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
   const { page: pageLabel } = pdfTexts[locale];
   const [signature, setSignature] = useState<Signature | null>(null);
+  /** Empieza por la firma: es lo que casi todos vienen a poner. */
+  const [drawing, setDrawing] = useState(true);
+  const [marks, setMarks] = useState<TextMark[]>([]);
+  /** El texto que se está cambiando. Null es la firma. */
+  const [selected, setSelected] = useState<number | null>(null);
   // Se suele firmar al final.
   const [page, setPage] = useState(pdf.pages - 1);
   const [places, setPlaces] = useState<ReadonlyMap<number, Place>>(new Map());
@@ -38,7 +61,8 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const [pageRatio, setPageRatio] = useState(Math.SQRT2);
   const [busy, setBusy] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
-  const grabbed = useRef<{ x: number; y: number; place: Place } | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const nextId = useRef(1);
 
   useEffect(() => {
     if (!pdf.preview) return;
@@ -62,6 +86,8 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
 
   function use(next: Signature) {
     setSignature(next);
+    setDrawing(false);
+    setSelected(null);
     // Al cambiar de firma, las que ya estaban puestas se quedan en su sitio.
     setPlaces(
       places.size
@@ -70,42 +96,66 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
     );
   }
 
-  function drag(event: PointerEvent) {
-    if (!grabbed.current) return;
-    const { width, height } = sheet.current!.getBoundingClientRect();
-    const { x, y, place: from } = grabbed.current;
-    put(keepInside({ ...from, left: from.left + (event.clientX - x) / width, top: from.top + (event.clientY - y) / height }, ratio, pageRatio));
+  /** Lo que aún no se ha escrito se ve como una guía. */
+  const draw = (text: string, ink: Ink) => textImage(text.trim() ? text : t.textGuide, ink);
+
+  function addText(text: string) {
+    const image = draw(text, 'blue');
+    // Uno debajo de otro, para que no se tapen.
+    const top = 0.5 + (0.09 * (marks.filter((mark) => mark.page === page).length % 5)) / pageRatio;
+    const id = nextId.current++;
+    const size = TEXT_SIZES.normal;
+    setMarks([...marks, { id, page, text, ink: 'blue', size, image, place: placeText({ left: 0.1, top }, size, image.ratio, pageRatio) }]);
+    setSelected(id);
   }
 
-  function nudge(event: KeyboardEvent) {
-    const arrow = ARROWS[event.key];
-    if (!arrow || !place) return;
-    event.preventDefault();
-    put(keepInside({ ...place, left: place.left + arrow[0] * STEP, top: place.top + arrow[1] * STEP }, ratio, pageRatio));
+  function changeText(id: number, changes: Partial<Pick<TextMark, 'text' | 'ink' | 'size'>> & { left?: number; top?: number }) {
+    setMarks((current) =>
+      current.map((mark) => {
+        if (mark.id !== id) return mark;
+        const next = { ...mark, ...changes };
+        const image = next.text === mark.text && next.ink === mark.ink ? mark.image : draw(next.text, next.ink);
+        const at = { left: changes.left ?? mark.place.left, top: changes.top ?? mark.place.top };
+        return { id, page: mark.page, text: next.text, ink: next.ink, size: next.size, image, place: placeText(at, next.size, image.ratio, pageRatio) };
+      }),
+    );
   }
 
-  if (!signature) return <SignaturePad locale={locale} onDone={use} />;
+  const chosen = marks.find((mark) => mark.id === selected && mark.page === page);
+  // Un texto recién puesto se escribe sin tener que tocar el campo.
+  useEffect(() => {
+    if (chosen && !chosen.text) field.current?.focus();
+  }, [chosen?.id]);
 
-  const stamps = [...places].sort(([a], [b]) => a - b).map(([at, where]) => ({ page: at, ...where }));
+  if (drawing) {
+    return <SignaturePad locale={locale} skip={signature || marks.length ? t.back : t.onlyText} onDone={use} onSkip={() => setDrawing(false)} />;
+  }
+
+  const stamps = signature ? [...places].sort(([a], [b]) => a - b).map(([at, where]) => ({ page: at, ...where })) : [];
+  const written = marks.filter((mark) => mark.text.trim());
+  const images = [
+    ...(signature && stamps.length ? [{ png: signature.bytes, stamps }] : []),
+    ...written.map((mark) => ({ png: mark.image.bytes, stamps: [{ page: mark.page, ...mark.place }] })),
+  ];
+  const summary = !stamps.length ? t.onlyTexts(written.length)
+    : t.done(stamps.length) + (written.length ? ` + ${t.texts(written.length)}` : '');
 
   return (
     <div className="sign">
       <div className="sign-pages">
         <div className="icon-buttons">
           {([-1, 1] as const).map((step) => (
-            <button
+            <IconButton
               key={step}
-              type="button"
-              aria-label={step < 0 ? t.previous : t.next}
+              icon={step < 0 ? Left : Right}
+              label={step < 0 ? t.previous : t.next}
               disabled={busy || page + step < 0 || page + step >= pdf.pages}
               onClick={() => setPage(page + step)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={step < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
-            </button>
+            />
           ))}
         </div>
         <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
-        <SoftButton icon={PenLine} disabled={busy} onClick={() => setSignature(null)}>{t.change}</SoftButton>
+        <SoftButton icon={PenLine} disabled={busy} onClick={() => setDrawing(true)}>{signature ? t.change : t.add}</SoftButton>
       </div>
 
       <div className="sign-sheet" ref={sheet} style={{ aspectRatio: 1 / pageRatio }}>
@@ -118,41 +168,85 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
           />
         )}
         {failed && <p>{t.noPreview}</p>}
-        {place && (
-          <button
-            type="button"
-            className="sign-mark"
-            aria-label={t.mark}
+        {signature && place && (
+          <Mark
+            image={signature}
+            place={place}
+            label={t.mark}
+            selected={!chosen}
             disabled={busy}
-            style={{ left: `${place.left * 100}%`, top: `${place.top * 100}%`, width: `${place.width * 100}%`, aspectRatio: 1 / ratio }}
-            onPointerDown={(event) => {
-              event.currentTarget.setPointerCapture(event.pointerId);
-              grabbed.current = { x: event.clientX, y: event.clientY, place };
-            }}
-            onPointerMove={drag}
-            onPointerUp={() => (grabbed.current = null)}
-            onPointerCancel={() => (grabbed.current = null)}
-            onKeyDown={nudge}
-          >
-            <img src={signature.url} alt="" draggable={false} />
-          </button>
+            sheet={sheet}
+            onSelect={() => setSelected(null)}
+            onMove={(left, top) => put(keepInside({ ...place, left, top }, ratio, pageRatio))}
+          />
         )}
+        {marks.filter((mark) => mark.page === page).map((mark) => (
+          <Mark
+            key={mark.id}
+            image={mark.image}
+            place={mark.place}
+            label={t.textMark(mark.text || t.textGuide)}
+            selected={mark === chosen}
+            empty={!mark.text.trim()}
+            disabled={busy}
+            sheet={sheet}
+            onSelect={() => setSelected(mark.id)}
+            onMove={(left, top) => changeText(mark.id, { left, top })}
+          />
+        ))}
+      </div>
+
+      <div className="sign-add">
+        <SoftButton icon={Type} disabled={busy} onClick={() => addText('')}>{t.addText}</SoftButton>
+        <SoftButton icon={CalendarDays} disabled={busy} onClick={() => addText(formatDay(locale, Date.now()))}>{t.addDate}</SoftButton>
       </div>
 
       <div className="sign-options">
-        {place ? (
+        {chosen ? (
           <>
             <div>
-              <label className="label" htmlFor="sign-size">{t.size}</label>
-              <input
+              <TextField
+                id="sign-text"
+                label={t.text}
+                ref={field}
+                maxLength={MAX_TEXT}
+                disabled={busy}
+                value={chosen.text}
+                onChange={(text) => changeText(chosen.id, { text })}
+              />
+            </div>
+            <div>
+              <Range
+                id="sign-text-size"
+                label={t.textSize}
+                disabled={busy}
+                min={TEXT_SIZES.min * 1000}
+                max={TEXT_SIZES.max * 1000}
+                value={chosen.size * 1000}
+                onChange={(size) => changeText(chosen.id, { size: size / 1000 })}
+              />
+            </div>
+            <RadioChoices
+              name="text-ink"
+              options={Object.keys(inks) as Ink[]}
+              value={chosen.ink}
+              label={(item) => t.inks[item]}
+              onChange={(ink) => changeText(chosen.id, { ink })}
+            />
+            <p className="help">{t.textHelp}</p>
+            <SoftButton icon={Trash2} disabled={busy} onClick={() => setMarks(marks.filter((mark) => mark !== chosen))}>{t.removeText}</SoftButton>
+          </>
+        ) : !signature ? null : place ? (
+          <>
+            <div>
+              <Range
                 id="sign-size"
-                type="range"
-                autoComplete="off"
+                label={t.size}
                 disabled={busy}
                 min={WIDTHS[0] * 100}
                 max={WIDTHS[1] * 100}
                 value={place.width * 100}
-                onChange={(event) => put(resize(place, event.target.valueAsNumber / 100, ratio, pageRatio))}
+                onChange={(width) => put(resize(place, width / 100, ratio, pageRatio))}
               />
             </div>
             <p className="help">{t.help}</p>
@@ -168,28 +262,26 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
             )}
           </>
         ) : (
-          <button
-            type="button"
-            className="button"
+          <Button
             disabled={busy}
             onClick={() => put(keepInside([...places.values()].at(-1) ?? START, ratio, pageRatio))}
           >
             {t.put}
-          </button>
+          </Button>
         )}
       </div>
 
       <JobBar
         locale={locale}
-        request={JSON.stringify([stamps, signature.url.length])}
-        work={(signal) => stampFile(pdf.file, signature.bytes, stamps, signal)}
-        fileName={`${pdf.name}-${t.suffix}.pdf`}
-        label={t.action}
-        done={t.done(stamps.length)}
-        disabled={!stamps.length}
+        request={JSON.stringify([stamps, signature?.url.length, written.map(({ id, page, text, ink, place }) => [id, page, text, ink, place])])}
+        work={(signal) => stampFile(pdf.file, images, signal)}
+        fileName={`${pdf.name}-${stamps.length ? t.suffix : t.textSuffix}.pdf`}
+        label={stamps.length || !written.length ? t.action : t.textAction}
+        done={summary}
+        disabled={!images.length}
         onBusy={setBusy}
       />
-      <p className="help">{t.note}</p>
+      {signature && <p className="help">{t.note}</p>}
     </div>
   );
 }

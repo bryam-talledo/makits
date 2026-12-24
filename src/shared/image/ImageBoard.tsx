@@ -1,12 +1,16 @@
 import { useRef, type ReactNode } from 'react';
-import DropZone from '../DropZone';
-import FilePicker from '../FilePicker';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';
-import { ErrorNotice } from '../Notices';
+import NotSaved from '../NotSaved';
 import { useDragToReorder } from '../reorder';
-import RowButtons, { refocusMove } from '../RowButtons';
+import Button from '../ui/Button';
+import DropMore from '../ui/DropMore';
+import DropZone from '../ui/DropZone';
+import FilePicker from '../ui/FilePicker';
+import { ErrorNotice } from '../ui/Notices';
+import RowButtons, { refocusMove } from '../ui/RowButtons';
 import { useFileDrop } from '../useFileDrop';
+import { usePaste } from '../usePaste';
 import { texts } from './texts';
 import type { ImageItem, Images } from './useImages';
 import './images.css';
@@ -34,27 +38,31 @@ export default function ImageBoard({
   const { items, error, announcement } = images;
   const picker = useRef<HTMLInputElement>(null);
   const add = (files: File[]) => !busy && images.add(files);
+  const board = useRef<HTMLDivElement>(null);
   const { dropping, dropProps } = useFileDrop(add);
+  usePaste(() => board.current!.isConnected, add);
   const rowProps = useDragToReorder(busy || !sortable, images.place);
 
-  const addButton = (label: string, className: string) => (
-    <button type="button" id="images-add" className={className} disabled={busy} onClick={() => picker.current?.click()}>
-      {label}
-    </button>
-  );
+  /** Lo llevan los dos recuadros: al quitar una imagen, el foco vuelve al que esté a la vista. */
+  const adder = { id: 'images-add', disabled: busy, onClick: () => picker.current?.click() };
 
   return (
-    <div className={`images ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+    <div className={`images ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
       <FilePicker ref={picker} accept="image/*,.heic,.heif" multiple onFiles={add} />
       <p className="visually-hidden" role="status">{announcement}</p>
       {items.length === 0 ? (
         <div>
-          <DropZone locale={locale} mouse={t.drop} touch={t.choose}>{addButton(t.chooseFiles, 'button button-primary')}</DropZone>
+          <DropZone locale={locale} mouse={t.drop} touch={t.choose}>
+            <Button primary {...adder}>{t.chooseFiles}</Button>
+          </DropZone>
           <ErrorNotice>{error}</ErrorNotice>
         </div>
       ) : (
         <>
           <div className="images-files">
+            <NotSaved locale={locale} />
+            <DropMore label={t.add} hint={t.drop} {...adder} />
+            <ErrorNotice>{error}</ErrorNotice>
             <ol className="images-list">
               {items.map((item, index) => {
                 const { file, id, opened } = item;
@@ -87,8 +95,6 @@ export default function ImageBoard({
                 );
               })}
             </ol>
-            {addButton(t.add, 'button')}
-            <ErrorNotice>{error}</ErrorNotice>
           </div>
           {children}
         </>

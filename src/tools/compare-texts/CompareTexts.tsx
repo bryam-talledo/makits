@@ -1,12 +1,14 @@
 import { ArrowLeftRight, ChevronDown, ChevronUp, FolderOpen, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import FilePicker from '../../shared/FilePicker';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { ErrorNotice } from '../../shared/Notices';
 import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
-import SoftButton from '../../shared/SoftButton';
+import Button from '../../shared/ui/Button';
+import FilePicker from '../../shared/ui/FilePicker';
+import IconButton from '../../shared/ui/IconButton';
+import { ErrorNotice } from '../../shared/ui/Notices';
+import SoftButton from '../../shared/ui/SoftButton';
 import Differences from './Differences';
 import Pane from './Pane';
 import { compareTexts, toSegments, type SideName } from './processor';
@@ -147,22 +149,20 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   }
 
   const download = differences > 0 && (
-    <button type="button" className="button compare-download" onClick={downloadDiff}>{t.download}</button>
+    <Button className="compare-download" onClick={downloadDiff}>{t.download}</Button>
   );
 
   const openButton = (side: SideName) => (
     <div className="compare-open icon-buttons">
-      <button
-        type="button"
-        aria-label={`${t.open}: ${t[side]}`}
+      <IconButton
+        icon={FolderOpen}
+        label={`${t.open}: ${t[side]}`}
         title={t.open}
         onClick={() => {
           picking.current = side;
           picker.current?.click();
         }}
-      >
-        <FolderOpen aria-hidden="true" />
-      </button>
+      />
     </div>
   );
 
@@ -235,12 +235,8 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
         </div>
         {differences > 0 && (
           <div className="compare-steps icon-buttons">
-            <button type="button" aria-label={t.previous} onClick={() => goTo(((current ?? 0) - 1 + differences) % differences)}>
-              <ChevronUp aria-hidden="true" />
-            </button>
-            <button type="button" aria-label={t.next} onClick={() => goTo(current === null ? 0 : (current + 1) % differences)}>
-              <ChevronDown aria-hidden="true" />
-            </button>
+            <IconButton icon={ChevronUp} label={t.previous} onClick={() => goTo(((current ?? 0) - 1 + differences) % differences)} />
+            <IconButton icon={ChevronDown} label={t.next} onClick={() => goTo(current === null ? 0 : (current + 1) % differences)} />
             <span role="status">{current !== null && t.position(current + 1, differences)}</span>
           </div>
         )}
@@ -276,7 +272,7 @@ const ChangeCount = ({ short, full }: { short: string; full: string }) => (
 );
 
 /** Los tramos de una caja: los mismos, y en el mismo orden, en las dos. */
-const partsOf = (box: HTMLElement) => box.querySelector('.compare-mirror')!.children as HTMLCollectionOf<HTMLElement>;
+const partsOf = (box: HTMLElement) => box.querySelector('.mirror-text')!.children as HTMLCollectionOf<HTMLElement>;
 
 const sideAt = (target: EventTarget) =>
   ((target as Element).closest<HTMLElement>('[data-side]')?.dataset.side as SideName | undefined) ?? null;

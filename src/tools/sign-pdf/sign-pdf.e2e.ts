@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { PDFDocument, PDFDict, PDFName } from '@cantoo/pdf-lib';
-import { pdf } from '../../../e2e/helpers';
+import { pdf, test } from '../../../e2e/helpers';
 
 const input = 'input[type=file]';
 
@@ -97,4 +97,62 @@ test('saca la firma de una foto en papel', async ({ page }) => {
   // Solo queda el trazo: 200 × 20.
   await expect.poll(() => mark.evaluate((element: HTMLImageElement) => [element.naturalWidth, element.naturalHeight])).toEqual([200, 20]);
   expect((await signedPages(page)).pages).toEqual([3]);
+});
+
+/** Cuántas imágenes tiene cada página. */
+async function imagesIn(page: Page, action: string) {
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', { name: action }).click();
+  const document = await PDFDocument.load(await readFile(await (await event).path()));
+  const counts = document.getPages().map(({ node }) => node.Resources()?.lookupMaybe(PDFName.of('XObject'), PDFDict)?.keys().length ?? 0);
+  return { name: (await event).suggestedFilename(), counts };
+}
+
+test('pone textos y la fecha de hoy junto a la firma', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 2, 5, 12));
+  await draw(page);
+  await page.getByRole('button', { name: 'Usar esta firma' }).click();
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  const field = page.getByRole('textbox', { name: 'Texto' });
+  await expect(field).toBeFocused();
+  // Sin escribir nada se ve una guía, que no cuenta.
+  await expect(page.getByRole('button', { name: /^Tu texto/ })).toBeVisible();
+  await field.fill('Ana Quispe Ñahui 日本');
+  const name = page.getByRole('button', { name: /^Ana Quispe/ });
+  const narrow = (await name.boundingBox())!;
+  await field.fill('Ana Quispe Ñahui 日本, gerente');
+  const wide = (await name.boundingBox())!;
+  expect(wide.width).toBeGreaterThan(narrow.width);
+  expect(wide.height).toBeCloseTo(narrow.height, 0);
+
+  await page.getByRole('button', { name: 'Página anterior' }).click();
+  await page.getByRole('button', { name: 'Fecha de hoy' }).click();
+  const date = page.getByRole('button', { name: /^05\/03\/2027/ });
+  await expect(date).toBeVisible();
+  await expect(name).toHaveCount(0);
+  const before = (await date.boundingBox())!;
+  await date.press('ArrowRight');
+  expect((await date.boundingBox())!.x).toBeGreaterThan(before.x);
+
+  expect(await imagesIn(page, 'Firmar y descargar')).toEqual({ name: 'contrato-firmado.pdf', counts: [0, 1, 2] });
+  await expect(page.getByText('PDF firmado: 1 firma + 2 textos')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Quitar este texto' }).click();
+  await expect(date).toHaveCount(0);
+  expect((await imagesIn(page, 'Firmar y descargar')).counts).toEqual([0, 0, 2]);
+});
+
+test('se puede rellenar sin firmar, y firmar después', async ({ page }) => {
+  await page.getByRole('button', { name: 'Solo poner texto o fecha' }).click();
+  await expect(page.getByRole('button', { name: 'Firmar y descargar' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Firmar y descargar' })).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Texto' }).fill('Aprobado');
+  expect(await imagesIn(page, 'Descargar PDF')).toEqual({ name: 'contrato-completado.pdf', counts: [0, 0, 1] });
+
+  await page.getByRole('button', { name: 'Poner firma' }).click();
+  await draw(page);
+  await page.getByRole('button', { name: 'Usar esta firma' }).click();
+  await expect(page.getByRole('button', { name: /^Aprobado/ })).toBeVisible();
+  expect((await imagesIn(page, 'Firmar y descargar')).counts).toEqual([0, 0, 2]);
 });

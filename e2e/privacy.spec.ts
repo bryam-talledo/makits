@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Request } from '@playwright/test';
-import { pdf, widthsOf } from './helpers';
+import { expect, type Request } from '@playwright/test';
+import { pdf, test, widthsOf } from './helpers';
 
 const SECRET = 'secreto-9f3a';
 
@@ -23,6 +23,8 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.goto('/transformar-texto/');
   await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
   await expect(page.getByRole('textbox', { name: 'Resultado' })).toHaveValue(`Hola ${SECRET}`);
+  await page.getByLabel('Buscar', { exact: true }).fill(SECRET);
+  await page.getByLabel('Reemplazar por').fill(`otro ${SECRET}`);
 
   await page.goto('/convertir-markdown/');
   await page.getByLabel('Tu Markdown').fill(`# ${SECRET}\n\n![foto](https://example.com/${SECRET}.png)\n\n<img src="https://example.com/${SECRET}">`);
@@ -80,12 +82,13 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
   await page.locator('.sign-pad canvas').click();
   await page.getByRole('button', { name: 'Usar esta firma' }).click();
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Texto' }).fill(SECRET);
   await saved('Firmar y descargar');
 
   await page.goto('/comprimir-pdf/');
   await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
-  await page.getByRole('button', { name: 'Comprimir y descargar' }).click();
-  await expect(page.locator('.action-bar').getByText(/PDF comprimido|ya está muy ajustado/)).toBeVisible();
+  await expect(page.locator('.action-bar').getByText('ya está muy ajustado')).toBeVisible();
 
   await page.goto('/codigo-qr/');
   await page.getByLabel('Tu enlace o texto').fill(SECRET);
@@ -96,6 +99,13 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();
   await download;
+  // Seguir en otra herramienta tampoco deja rastro del archivo en el historial del navegador.
+  await page.getByRole('button', { name: /^Seguir con otra/ }).click();
+  await page.getByRole('button', { name: 'Girar PDF' }).click();
+  await expect(page.getByText(`${SECRET}-unido.pdf`)).toBeVisible();
+  // Solo el número de paso y cuándo se abrió la página. Y en la dirección, la herramienta.
+  expect(await page.evaluate(() => history.state)).toEqual({ step: 1, page: await page.evaluate(() => performance.timeOrigin) });
+  expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/girar-pdf/');
 
   expect(requests.length).toBeGreaterThan(0);
   for (const request of requests.filter((request) => !request.url().startsWith('blob:'))) {
@@ -136,6 +146,22 @@ test('funciona sin conexión después de abrir la página', async ({ page, conte
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();
   expect(await widthsOf(await download)).toEqual([100, 200]);
+});
+
+test('lo que las guías dicen que funciona sin conexión, funciona', async ({ page, context }) => {
+  await page.goto('/quitar-datos-de-fotos/', { waitUntil: 'networkidle' });
+  await context.setOffline(true);
+  await page.setInputFiles('input[type=file]', 'public/favicon.png');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar sin datos', exact: true }).click();
+  await download;
+
+  await context.setOffline(false);
+  await page.goto('/comparar-textos/', { waitUntil: 'networkidle' });
+  await context.setOffline(true);
+  await page.getByRole('textbox', { name: 'Texto original' }).fill('uno');
+  await page.getByRole('textbox', { name: 'Texto cambiado' }).fill('uno dos');
+  await expect(page.locator('.compare-pane ins')).toBeVisible();
 });
 
 test('la web se sirve con sus cabeceras de seguridad', async ({ request }) => {

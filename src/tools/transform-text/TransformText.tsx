@@ -3,27 +3,45 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { CopyNotice } from '../../shared/Notices';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
-import TextBox, { ResultButtons } from '../../shared/TextBox';
-import { codeFormats, isCodeFormat, proseFormats, spaceModes, transform, type SpaceMode, type TextFormat } from './processor';
+import Checkbox from '../../shared/ui/Checkbox';
+import CheckChoices from '../../shared/ui/CheckChoices';
+import { CopyNotice } from '../../shared/ui/Notices';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextBox, { ResultButtons } from '../../shared/ui/TextBox';
+import TextField from '../../shared/ui/TextField';
+import {
+  arrangeLines,
+  codeFormats,
+  isCodeFormat,
+  lineOrders,
+  proseFormats,
+  replaceText,
+  spaceModes,
+  transform,
+  type LineOptions,
+  type SpaceMode,
+  type TextFormat,
+} from './processor';
 import { texts } from './texts';
 import './transform-text.css';
 
-interface Choices {
+interface Choices extends LineOptions {
   format: TextFormat;
   spaces: SpaceMode;
 }
 
-const DEFAULTS: Choices = { format: 'none', spaces: 'extra' };
+const DEFAULTS: Choices = { format: 'none', spaces: 'extra', order: 'keep', unique: false, noEmpty: false };
 
 /** Lo guardado puede ser de una versión anterior: lo que no se reconozca vuelve a lo normal. */
-const restore = ({ format, spaces }: Partial<Choices>): Choices => ({
+const restore = ({ format, spaces, order, unique, noEmpty }: Partial<Choices>): Choices => ({
   format: [...proseFormats, ...codeFormats].find((item) => item === format) ?? DEFAULTS.format,
   spaces: spaceModes.find((item) => item === spaces) ?? DEFAULTS.spaces,
+  order: lineOrders.find((item) => item === order) ?? DEFAULTS.order,
+  unique: unique === true,
+  noEmpty: noEmpty === true,
 });
 
 export default function TransformText({ locale }: { locale: Locale }) {
@@ -31,12 +49,21 @@ export default function TransformText({ locale }: { locale: Locale }) {
   const shared = sharedTexts[locale];
   const [text, setText] = useState('');
   const [choices, setChoices] = useSaved('transform-text', DEFAULTS, restore);
-  const { format, spaces } = choices;
+  const { format, spaces, order, unique, noEmpty } = choices;
+  const change = (changes: Partial<Choices>) => setChoices({ ...choices, ...changes });
+  // Lo que se busca es texto de la persona: no se guarda.
+  const [find, setFind] = useState('');
+  const [replacement, setReplacement] = useState('');
+  const [matchCase, setMatchCase] = useState(false);
   const { copied, failed, copy, reset } = useCopy();
   const textarea = useRef<HTMLTextAreaElement>(null);
   // Con un texto muy largo, escribir va primero y el resultado llega después.
   const settled = useDeferredValue(text);
-  const result = useMemo(() => transform(settled, format, spaces, locale), [settled, format, spaces, locale]);
+  const replaced = useMemo(() => replaceText(settled, find, replacement, matchCase), [settled, find, replacement, matchCase]);
+  const result = useMemo(
+    () => arrangeLines(transform(replaced.text, format, spaces, locale), { order, unique, noEmpty }, locale),
+    [replaced, format, spaces, order, unique, noEmpty, locale],
+  );
 
   // Lo escrito antes de que React se active ya está en el campo: se recupera aquí.
   useEffect(() => {
@@ -52,7 +79,7 @@ export default function TransformText({ locale }: { locale: Locale }) {
       options={items}
       value={format}
       label={(item) => t.formats[item]}
-      onChange={(item) => setChoices({ ...choices, format: item })}
+      onChange={(item) => change({ format: item })}
     />
   );
 
@@ -123,8 +150,50 @@ export default function TransformText({ locale }: { locale: Locale }) {
             options={spaceModes}
             value={spaces}
             label={(mode) => t.spaceModes[mode]}
-            onChange={(mode) => setChoices({ ...choices, spaces: mode })}
+            onChange={(mode) => change({ spaces: mode })}
           />
+        </fieldset>
+        <fieldset>
+          <legend>{t.lines}</legend>
+          <RadioChoices
+            name="order"
+            options={lineOrders}
+            value={order}
+            label={(item) => t.lineOrders[item]}
+            onChange={(item) => change({ order: item })}
+          />
+          <CheckChoices
+            options={['unique', 'noEmpty'] as const}
+            checked={(key) => choices[key]}
+            label={(key) => t[key]}
+            onChange={(key, checked) => change({ [key]: checked })}
+          />
+        </fieldset>
+        <fieldset className="transform-replace">
+          <legend>{t.replace}</legend>
+          <div>
+            <TextField
+              id="transform-find"
+              label={t.find}
+              autoCapitalize="off"
+              spellCheck={false}
+              aria-describedby="transform-count"
+              value={find}
+              onChange={setFind}
+            />
+          </div>
+          <div>
+            <TextField
+              id="transform-replacement"
+              label={t.replaceWith}
+              autoCapitalize="off"
+              spellCheck={false}
+              value={replacement}
+              onChange={setReplacement}
+            />
+          </div>
+          <Checkbox checked={matchCase} onChange={setMatchCase}>{t.matchCase}</Checkbox>
+          <p className="help" id="transform-count">{find && text ? t.replacements(replaced.count) : t.replaceHelp}</p>
         </fieldset>
       </div>
     </div>

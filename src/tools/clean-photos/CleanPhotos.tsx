@@ -3,8 +3,10 @@ import { withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { cleanImage } from '../../shared/image/clean';
 import ImageBoard from '../../shared/image/ImageBoard';
-import { saveAll } from '../../shared/image/save';
+import { asFiles, saveAll } from '../../shared/image/save';
 import { useImages, type ImageItem } from '../../shared/image/useImages';
+import ResultActions from '../../shared/ResultActions';
+import Button from '../../shared/ui/Button';
 import { hiddenData, type HiddenData } from './processor';
 import { texts } from './texts';
 import './clean-photos.css';
@@ -62,23 +64,20 @@ export default function CleanPhotos({ locale, initialFiles }: { locale: Locale; 
     );
   }
 
-  const download = () =>
-    saveAll(
-      ready.map(({ item: { file }, blob }) => {
-        const extension = file.name.match(/.(\.[^.]*)$/)?.[1] ?? '';
-        return { name: `${withoutExtension(file.name)}-${t.suffix}${extension}`, blob };
-      }),
-      t.zipName,
-    );
+  const named = ready.map(({ item: { file }, blob }) => {
+    const extension = file.name.match(/.(\.[^.]*)$/)?.[1] ?? '';
+    return { name: `${withoutExtension(file.name)}-${t.suffix}${extension}`, blob };
+  });
 
   return (
     <ImageBoard locale={locale} images={images} detail={detail}>
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={reading || !ready.length} onClick={() => void download()}>
+          <Button primary disabled={reading || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
             {t.download}
-          </button>
+          </Button>
         </div>
+        <ResultActions locale={locale} getFiles={() => asFiles(named)} disabled={reading || !ready.length} />
         <p className="help">{t.help}</p>
       </div>
     </ImageBoard>

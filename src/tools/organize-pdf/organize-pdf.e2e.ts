@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { pdf, widthsOf } from '../../../e2e/helpers';
+import { expect, type Page } from '@playwright/test';
+import { pdf, test, widthsOf } from '../../../e2e/helpers';
 
 async function open(page: Page) {
   await page.goto('/ordenar-pdf/');

@@ -2,17 +2,20 @@ import { ImageUp } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { formatColor, formats, type Format, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
-import DropZone from '../../shared/DropZone';
-import FilePicker from '../../shared/FilePicker';
 import { formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
-import { ErrorNotice } from '../../shared/Notices';
-import PointerText from '../../shared/PointerText';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
+import NotSaved from '../../shared/NotSaved';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import Button from '../../shared/ui/Button';
+import DropZone from '../../shared/ui/DropZone';
+import FilePicker from '../../shared/ui/FilePicker';
+import { ErrorNotice } from '../../shared/ui/Notices';
+import PointerText from '../../shared/ui/PointerText';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
 import { useFileDrop } from '../../shared/useFileDrop';
+import { usePaste } from '../../shared/usePaste';
 import { colorAt, openPhoto, type Photo } from './open-photo';
 import { texts } from './texts';
 import './photo-colors.css';
@@ -41,6 +44,8 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
   }));
   const { copied, failed, copy, reset } = useCopy();
   const { dropping, dropProps } = useFileDrop((files) => void open(files));
+  const board = useRef<HTMLDivElement>(null);
+  usePaste(() => board.current!.isConnected, (files) => void open(files));
   const picker = useRef<HTMLInputElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** Si se elige otra foto mientras una se abre, gana la última. */
@@ -96,9 +101,9 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
           <strong>{code}</strong>
           <span>{note}</span>
         </span>
-        <button type="button" className="button" aria-label={t.copyCode(code)} onClick={() => copy(code, id)}>
+        <Button aria-label={t.copyCode(code)} onClick={() => copy(code, id)}>
           {copied === id ? shared.copied : shared.copy}
-        </button>
+        </Button>
       </li>
     );
   };
@@ -106,19 +111,20 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
   const choose = () => picker.current?.click();
 
   return (
-    <div className={`photo ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
+    <div className={`photo ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
       <FilePicker ref={picker} accept="image/*" onFiles={(files) => void open(files)} />
       {!photo && (
         <DropZone locale={locale} mouse={t.drop} touch={t.choose} opening={opening && t.opening}>
-          <button type="button" className="button button-primary" disabled={opening} onClick={choose}>
+          <Button primary disabled={opening} onClick={choose}>
             {t.chooseFile}
-          </button>
+          </Button>
         </DropZone>
       )}
       <ErrorNotice>{error}</ErrorNotice>
 
       {photo && (
         <div className="photo-open">
+          <NotSaved locale={locale} />
           <div className="photo-view">
             {/* Tocar un punto es un extra: los colores principales ya están en la lista, al alcance del teclado */}
             <div className="photo-frame" ref={frame} role="img" aria-label={t.photo(photo.name)} onClick={pick}>
@@ -148,13 +154,12 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
             {photo.colors.length > 0 && (
               <div className="action-bar">
                 <div className="actions">
-                  <button
-                    type="button"
-                    className="button button-primary"
+                  <Button
+                    primary
                     onClick={() => copy(photo.colors.map(({ rgb }) => formatColor(rgb, format)).join('\n'), 'all')}
                   >
                     {copied === 'all' ? shared.copied : t.copyAll}
-                  </button>
+                  </Button>
                 </div>
                 <ErrorNotice>{failed && shared.copyFailed}</ErrorNotice>
               </div>

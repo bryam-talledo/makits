@@ -16,7 +16,25 @@
 /* Mismo ancho con «Copiar» y «Copiado» */
 .color-codes .button { min-width: 6.75rem; padding-inline: 0.75rem; }
 
+.contrast { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
+.contrast-parts { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+.contrast-other { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.contrast-other input[type='color'] { flex: none; width: 3rem; height: 3rem; padding: 0; overflow: hidden; border: 2.5px solid var(--tinta); border-radius: 50%; background: none; cursor: pointer; appearance: none; }
+.contrast-other input::-webkit-color-swatch-wrapper { padding: 0; }
+.contrast-other input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.contrast-other input::-moz-color-swatch { border: 0; border-radius: 0; }
+.contrast-other .field { flex: 1; min-width: 0; }
+.contrast-sample { display: grid; align-content: center; gap: 0.5rem; min-height: 9rem; padding: 1.25rem; border: var(--trazo); border-radius: var(--mano-2); }
+.contrast-sample p:first-child { font-size: var(--letra-seccion); font-weight: 700; }
+.contrast-ratio strong { font-family: var(--fuente-titulo); font-size: var(--letra-titulo); }
+.contrast dl > div { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem; align-items: center; min-height: var(--toque); border-top: 1px solid var(--linea); }
+.contrast dd { display: flex; align-items: center; gap: 0.25rem; font-weight: 700; }
+.contrast dd svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.contrast dd[data-passes='false'] { color: var(--error); }
+
 @container (width >= 42rem) {
+  .contrast-parts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 5vw, 4rem); }
+  .contrast-parts > :last-child { grid-area: 1 / 2 / span 2; }
   .color { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); }
   .color-pick { display: flex; flex-direction: column; }
   #color-picker { flex: 1; height: auto; min-height: 18rem; }

@@ -1,6 +1,6 @@
 ---
+import FileTool from '../catalog/FileTool.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
-import Tool from '../shared/layouts/Tool.astro';
 import ImagesToPdf from '../tools/images-to-pdf/ImagesToPdf';
 import { imagesToPdf } from '../tools/images-to-pdf/tool';
 
@@ -9,4 +9,4 @@ export const getStaticPaths = () => localizedPaths('imagenesAPdf', (locale) => i
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<Tool tool={imagesToPdf} locale={locale}><ImagesToPdf client:load locale={locale} /></Tool>
+<FileTool tool={imagesToPdf} locale={locale}><ImagesToPdf client:load locale={locale} /></FileTool>

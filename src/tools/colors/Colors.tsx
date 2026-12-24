@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { formatColor, formats, toHex, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
-import { CopyNotice } from '../../shared/Notices';
 import { load, save } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import Button from '../../shared/ui/Button';
+import { CopyNotice } from '../../shared/ui/Notices';
+import TextField from '../../shared/ui/TextField';
+import Contrast from './Contrast';
 import { parseColor } from './processor';
 import { texts } from './texts';
 import './colors.css';
@@ -39,53 +42,43 @@ export default function Colors({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="color">
-      <div className="color-pick">
-        <label className="label" htmlFor="color-picker">{t.pick}</label>
-        <input
-          id="color-picker"
-          type="color"
-          autoComplete="off"
-          value={toHex(color)}
-          onChange={(event) => change(event.target.value)}
-        />
-      </div>
+    <>
+      <div className="color">
+        <div className="color-pick">
+          <label className="label" htmlFor="color-picker">{t.pick}</label>
+          <input
+            id="color-picker"
+            type="color"
+            autoComplete="off"
+            value={toHex(color)}
+            onChange={(event) => change(event.target.value)}
+          />
+        </div>
 
-      <div className="color-codes">
-        <label className="label" htmlFor="color-code">{t.code}</label>
-        <input
-          id="color-code"
-          className="field"
-          type="text"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={code}
-          aria-invalid={invalid}
-          aria-describedby="color-help"
-          onChange={(event) => change(event.target.value)}
-        />
-        <p id="color-help" className={invalid ? 'help notice-error' : 'help'}>{invalid ? t.invalid : t.help}</p>
+        <div className="color-codes">
+          <TextField id="color-code" label={t.code} help={t.help} error={invalid && t.invalid} autoCapitalize="off" spellCheck={false} value={code} onChange={change} />
 
-        <h2 className="visually-hidden">{t.codes}</h2>
-        <dl>
-          {formats.map((format) => {
-            const value = formatColor(color, format);
-            return (
-              <div key={format}>
-                <dt>{format}</dt>
-                <dd>
-                  <span>{value}</span>
-                  <button type="button" className="button" aria-label={t.copyCode(format)} onClick={() => copy(value, format)}>
-                    {copied === format ? shared.copied : shared.copy}
-                  </button>
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-        <CopyNotice done={copied && t.copiedStatus(copied)} error={failed && shared.copyFailed} />
+          <h2 className="visually-hidden">{t.codes}</h2>
+          <dl>
+            {formats.map((format) => {
+              const value = formatColor(color, format);
+              return (
+                <div key={format}>
+                  <dt>{format}</dt>
+                  <dd>
+                    <span>{value}</span>
+                    <Button aria-label={t.copyCode(format)} onClick={() => copy(value, format)}>
+                      {copied === format ? shared.copied : shared.copy}
+                    </Button>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <CopyNotice done={copied && t.copiedStatus(copied)} error={failed && shared.copyFailed} />
+        </div>
       </div>
-    </div>
+      <Contrast locale={locale} color={color} />
+    </>
   );
 }

@@ -2,14 +2,20 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
+import { formatNumber } from '../../shared/format';
 import type { Locale, Localized } from '../../shared/i18n';
-import { CopyNotice } from '../../shared/Notices';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
+import Button from '../../shared/ui/Button';
+import Checkbox from '../../shared/ui/Checkbox';
+import CheckChoices from '../../shared/ui/CheckChoices';
+import { CopyNotice } from '../../shared/ui/Notices';
+import Picker from '../../shared/ui/Picker';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextField from '../../shared/ui/TextField';
 import { countries, countryData, type Country } from './countries';
-import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import { cellText, createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
 
@@ -43,6 +49,8 @@ const restore = ({ format, selected, amount, withTable, country }: Partial<Choic
   country: countries.find((item) => item === country),
 });
 
+const QUICK_AMOUNTS = ['10', '50', '100', '1000'];
+
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 export default function TestData({ locale }: { locale: Locale }) {
@@ -66,7 +74,7 @@ export default function TestData({ locale }: { locale: Locale }) {
   const validCount = Number.isInteger(count) && count >= 1 && count <= MAX_ROWS;
   const ready = validCount && selected.length > 0;
 
-  const people = useMemo(() => (validCount ? generatePeople(count, seed, country) : []), [count, seed, validCount, country]);
+  const people = useMemo(() => (validCount ? generatePeople(count, seed, country, t.statuses) : []), [count, seed, validCount, country, t]);
   // El documento se llama distinto en cada país, no en cada idioma.
   const field = (key: FieldKey) => (key === 'dni' ? countryData[country].document : t.fields[key]);
   const keys = fieldKeys.filter((key) => selected.includes(key));
@@ -111,70 +119,58 @@ export default function TestData({ locale }: { locale: Locale }) {
           />
           <p className="help">{t.formatHelp[format]}</p>
           {format === 'sql' && (
-            <label className="check">
-              <input type="checkbox" checked={withTable} onChange={(event) => change({ withTable: event.target.checked })} />
-              {t.createTable}
-            </label>
+            <Checkbox checked={withTable} onChange={(checked) => change({ withTable: checked })}>{t.createTable}</Checkbox>
           )}
         </fieldset>
 
-        <fieldset>
-          <legend>{t.country}</legend>
-          <RadioChoices
-            name="country"
-            options={countries}
-            value={country}
-            label={(item) => t.countries[item]}
-            onChange={(item) => change({ country: item })}
-          />
-        </fieldset>
+        <div>
+          <Picker label={t.country} options={countries} value={country} text={(item) => t.countries[item]} onChange={(item) => change({ country: item })} />
+        </div>
 
         <fieldset>
           <legend>{t.data}</legend>
-          <div className="choices">
-            {fieldKeys.map((key) => (
-              <label key={key}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(key)}
-                  onChange={(event) =>
-                    change({ selected: event.target.checked ? [...selected, key] : selected.filter((item) => item !== key) })
-                  }
-                />
-                {field(key).label}
-              </label>
-            ))}
-          </div>
+          <CheckChoices
+            options={fieldKeys}
+            checked={(key) => selected.includes(key)}
+            label={(key) => field(key).label}
+            onChange={(key, checked) => change({ selected: checked ? [...selected, key] : selected.filter((item) => item !== key) })}
+          />
         </fieldset>
 
         <div>
-          <label className="label" htmlFor="data-amount">{t.amount}</label>
-          <input
+          <TextField
             id="data-amount"
-            className="field"
+            label={t.amount}
+            help={t.maximum(MAX_ROWS)}
+            error={!validCount && t.invalidAmount(MAX_ROWS)}
             type="number"
             inputMode="numeric"
             min={1}
             max={MAX_ROWS}
             value={amount}
-            aria-invalid={!validCount}
-            aria-describedby="data-amount-help"
-            onChange={(event) => change({ amount: event.target.value })}
-          />
-          <p id="data-amount-help" className={validCount ? 'help' : 'help notice-error'}>
-            {validCount ? t.maximum(MAX_ROWS) : t.invalidAmount(MAX_ROWS)}
-          </p>
+            onChange={(value) => change({ amount: value })}
+          >
+            <div className="data-quick" role="group" aria-label={t.quickAmounts}>
+              <RadioChoices
+                name="amount"
+                options={QUICK_AMOUNTS}
+                value={amount}
+                label={(item) => formatNumber(locale, Number(item))}
+                onChange={(item) => change({ amount: item })}
+              />
+            </div>
+          </TextField>
         </div>
       </div>
 
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={!ready} onClick={download}>
+          <Button primary disabled={!ready} onClick={download}>
             {t.download[format]}
-          </button>
-          <button type="button" className="button" disabled={!ready} onClick={() => copy(write(people))}>
+          </Button>
+          <Button disabled={!ready} onClick={() => copy(write(people))}>
             {copied ? shared.copied : shared.copy}
-          </button>
+          </Button>
         </div>
         <CopyNotice done={copied && t.copiedStatus} error={failed && t.copyFailed} />
       </div>
@@ -198,7 +194,7 @@ export default function TestData({ locale }: { locale: Locale }) {
                   </thead>
                   <tbody>
                     {people.map((person) => (
-                      <tr key={person.id}>{keys.map((key) => <td key={key}>{person[key]}</td>)}</tr>
+                      <tr key={person.id}>{keys.map((key) => <td key={key}>{cellText(person, key)}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

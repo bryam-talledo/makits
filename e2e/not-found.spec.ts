@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { texts as catalogTexts } from '../src/catalog/texts';
 import { localeNames, locales } from '../src/shared/i18n';
 import { texts } from '../src/shared/texts';

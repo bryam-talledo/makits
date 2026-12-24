@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 
 const sizes = [
   { device: 'móvil', width: 390, home: 36, title: 28, section: 20, name: 18, text: 16 },
@@ -16,6 +17,6 @@ for (const { device, width, home, title, section, name, text } of sizes) {
     await expect(page.getByRole('searchbox')).toHaveCSS('font-size', `${text}px`);
     await page.goto('/datos-de-prueba/');
     await expect(page.locator('h1')).toHaveCSS('font-size', `${title}px`);
-    await expect(page.locator('h2')).toHaveCSS('font-size', `${section}px`);
+    for (const heading of await page.locator('h2').all()) await expect(heading).toHaveCSS('font-size', `${section}px`);
   });
 }

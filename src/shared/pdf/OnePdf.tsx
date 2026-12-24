@@ -1,11 +1,13 @@
 import { FileUp } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import DropZone from '../DropZone';
-import FilePicker from '../FilePicker';
 import { isPdf, withoutExtension } from '../files';
 import type { Locale } from '../i18n';
-import { ErrorNotice } from '../Notices';
-import SoftButton from '../SoftButton';
+import NotSaved from '../NotSaved';
+import Button from '../ui/Button';
+import DropZone from '../ui/DropZone';
+import FilePicker from '../ui/FilePicker';
+import { ErrorNotice } from '../ui/Notices';
+import SoftButton from '../ui/SoftButton';
 import { useFileDrop } from '../useFileDrop';
 import { discardWorker, inspectFiles, prepareWorker } from './client';
 import type { PdfInfo } from './document';
@@ -102,6 +104,7 @@ export default function OnePdf({
       <FilePicker ref={picker} accept=".pdf,application/pdf" onFiles={(files) => void open(files)} />
       {opened ? (
         <>
+          <NotSaved locale={locale} />
           <div className="pdf-file">
             <p>
               <strong>{opened.file.name}</strong> {!opened.locked && <span>{t.pages(opened.info.pages)}</span>}
@@ -113,7 +116,7 @@ export default function OnePdf({
         </>
       ) : (
         <DropZone locale={locale} mouse={t.dropOne} touch={t.chooseOne} opening={reading && t.readingFile}>
-          <button type="button" className="button button-primary" disabled={reading} onClick={choose}>{t.chooseFile}</button>
+          <Button primary disabled={reading} onClick={choose}>{t.chooseFile}</Button>
         </DropZone>
       )}
       <ErrorNotice>{error}</ErrorNotice>

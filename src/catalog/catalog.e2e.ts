@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { dragged, drop, image, pdf } from '../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { dragged, drop, image, pdf, test } from '../../e2e/helpers';
 
 const picker = 'input[type=file]';
 
@@ -110,6 +110,7 @@ test('desde la portada, con un .md se elige entre convertirlo y contar sus palab
   await expect(page.getByRole('heading', { name: 'Hola Perú' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+  await expect(page.getByRole('searchbox')).toBeVisible();
   await page.setInputFiles(picker, file);
   await page.getByRole('button', { name: 'Contar palabras' }).click();
   await expect(page.locator('.counter-main dd')).toHaveText('2');
@@ -131,6 +132,7 @@ test('desde la portada, con varias imágenes se elige qué hacer', async ({ page
     await page.getByRole('button', { name }).click();
     await expect(page.locator('.images-list strong').filter({ hasText: /^[ab]\./ })).toHaveText(['a.jpg', 'b.png']);
     await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
+    await expect(page.getByRole('searchbox')).toBeVisible();
     await page.setInputFiles(picker, [a, b]);
   }
   await expect(page.locator('.catalog li')).toHaveCount(3);
@@ -189,4 +191,33 @@ test('se puede soltar un archivo en cualquier parte de la portada, y volver', as
   await expect(page.locator('.organize-row span')).toHaveText(['Página 1', 'Página 2']);
   await page.getByRole('button', { name: 'Volver a las herramientas' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué necesitas hacer hoy?');
+});
+
+test('el globo de la portada aparece creciendo, sin ensanchar la página ni mover lo demás', async ({ page }) => {
+  await page.goto('/');
+  const frames = await page.getByRole('heading', { level: 1 }).evaluate((bubble) => {
+    const animations = bubble.getAnimations();
+    for (const animation of animations) animation.pause();
+    return [0, 530, 800].map((time) => {
+      for (const animation of animations) animation.currentTime = time;
+      return {
+        width: bubble.getBoundingClientRect().width / (bubble as HTMLElement).offsetWidth,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        intro: document.querySelector('.hero-intro')!.getBoundingClientRect().top,
+      };
+    });
+  });
+  expect(frames[0]!.width).toBe(0);
+  expect(frames[1]!.width).toBeGreaterThan(1);
+  expect(frames[2]!.width).toBeCloseTo(1);
+  expect(frames.map(({ overflow }) => overflow)).toEqual([0, 0, 0]);
+  expect(new Set(frames.map(({ intro }) => intro)).size).toBe(1);
+});
+
+test('con movimiento reducido, el globo está desde el principio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeVisible();
+  expect(await heading.evaluate((bubble) => bubble.getAnimations().length)).toBe(0);
 });

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { drop, formPdf, pdf, widthsOf } from '../../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { drop, formPdf, pdf, test, widthsOf } from '../../../e2e/helpers';
 
 const picker = 'input[type=file]';
 
@@ -80,6 +80,28 @@ test('añade más PDF, deja fuera lo que no lo es y pide al menos dos', async ({
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.merge-list li').nth(1)).toContainText('Tiene campos rellenables');
   await expect(merge).toBeEnabled();
+});
+
+test('el recuadro sigue a la vista con archivos: igual de ancho, más bajo y con la barra de páginas tras la lista', async ({ page, isMobile }) => {
+  await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
+  const zone = page.locator('.drop-zone');
+  const empty = (await zone.boundingBox())!;
+  await page.setInputFiles(picker, [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
+  await expect(page.getByText('El PDF final tendrá 2 páginas')).toBeVisible();
+
+  const small = (await zone.boundingBox())!;
+  expect(small.width).toBe(empty.width);
+  expect(small.height).toBeLessThan(empty.height / 2);
+  const list = (await page.locator('.merge-list').boundingBox())!;
+  const bar = (await page.locator('.roll').boundingBox())!;
+  expect(list.y).toBeGreaterThan(small.y + small.height);
+  expect(bar.y).toBeGreaterThan(list.y + list.height);
+  // El recuadro es el único botón para añadir.
+  await expect(page.getByRole('button', { name: 'Añadir PDF' })).toHaveCount(1);
+
+  if (isMobile) return;
+  await drop(zone, [await pdf('c.pdf', [300])]);
+  await expect(page.locator('.merge-list strong')).toHaveText(['a.pdf', 'b.pdf', 'c.pdf']);
 });
 
 test('se puede descargar otra vez, hasta que la lista cambia', async ({ page }) => {

@@ -1,0 +1,43 @@
+---
+import type { Guides } from '../shared/guide';
+import type { Locale } from '../shared/i18n';
+import Guide from '../shared/layouts/Guide.astro';
+import ToolLayout from '../shared/layouts/Tool.astro';
+import type { Tool } from '../shared/tool';
+import './catalog.css';
+import { relatedTo } from './related';
+import { texts } from './texts';
+
+/** La página de una herramienta: ella primero y, debajo, su guía y otras que pueden servir. */
+interface Props {
+  tool: Tool;
+  locale: Locale;
+  guides?: Guides;
+}
+const { tool, locale, guides } = Astro.props;
+const guide = guides?.[locale];
+---
+
+<ToolLayout tool={tool} locale={locale}>
+  <slot />
+  <Fragment slot="after">
+    {guide && <Guide guide={guide} locale={locale} />}
+    <nav class="wrap related" aria-labelledby="related-title">
+      <h2 id="related-title">{texts[locale].related}</h2>
+      <ul class="catalog">
+        {
+          relatedTo(tool).map((item) => (
+            <li>
+              <a class="card" data-category={item.category} href={item[locale].path}>
+                <item.icon aria-hidden="true" strokeWidth={2.5} />
+                <strong>{item[locale].name}</strong>
+                <span>{item[locale].summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <slot name="after" />
+  </Fragment>
+</ToolLayout>

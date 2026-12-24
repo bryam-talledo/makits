@@ -20,3 +20,10 @@ it('dos archivos no se distinguen solo por mayúsculas o por la extensión', () 
   const names = globSync('src/**/*.{ts,tsx}').map((file) => file.replace(/\.tsx?$/, '').toLowerCase());
   expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
 });
+
+it('los botones, casillas, deslizadores y listas salen de shared/ui', () => {
+  // Una copia hecha a mano se queda atrás cuando cambia la pieza común.
+  const handmade = /<button[^>]*className="button|className="check"|type="range"|<select\b/;
+  const files = globSync('src/**/*.tsx').filter((file) => !file.startsWith(join('src', 'shared', 'ui')));
+  expect(files.filter((file) => handmade.test(readFileSync(file, 'utf8')))).toEqual([]);
+});

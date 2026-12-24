@@ -77,6 +77,24 @@ const READING_SPEED = 238;
 /** Minutos de lectura, redondeados. Cero significa «menos de uno». */
 export const readingMinutes = (words: number) => (words < READING_SPEED ? 0 : Math.round(words / READING_SPEED));
 
+export const MAX_LIMIT = 1_000_000;
+
+/** El límite escrito: un entero, null si no hay ninguno, o undefined si no se entiende. */
+export function readLimit(text: string): number | null | undefined {
+  if (!text.trim()) return null;
+  const limit = Number(text);
+  return Number.isInteger(limit) && limit >= 1 && limit <= MAX_LIMIT ? limit : undefined;
+}
+
+/** Dónde cortar el texto para que el primer trozo tenga `limit` caracteres, contados como en analyzeText. */
+export function cutAt(text: string, limit: number): number {
+  // Un carácter ocupa como mínimo una posición: un texto corto cabe seguro.
+  if (text.length <= limit) return text.length;
+  let count = 0;
+  for (const { index } of graphemeSegmenter.segment(text)) if (count++ === limit) return index;
+  return text.length;
+}
+
 export function analyzeText(text: string): TextStats {
   // Un carácter es un grafema: lo que la persona ve como un solo símbolo.
   // "👨‍👩‍👧".length es 8 y "é" puede medir 2, pero ambos se leen como uno.

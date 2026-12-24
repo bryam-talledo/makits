@@ -18,6 +18,12 @@ export function uniqueNames(names: string[]): string[] {
   });
 }
 
+/** Para compartirlas o seguir con ellas en otra herramienta. */
+export function asFiles(files: NamedBlob[]): File[] {
+  const names = uniqueNames(files.map(({ name }) => name));
+  return files.map(({ blob }, index) => new File([blob], names[index]!, { type: blob.type }));
+}
+
 /** Una imagen se descarga tal cual; varias, juntas en un ZIP, porque el navegador puede bloquear muchas descargas seguidas. */
 export async function saveAll(files: NamedBlob[], zipName: string) {
   if (files.length === 1) return downloadBlob(files[0]!.blob, files[0]!.name);

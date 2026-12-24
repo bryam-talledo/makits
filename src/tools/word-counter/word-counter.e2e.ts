@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { drop } from '../../../e2e/helpers';
+import { expect } from '@playwright/test';
+import { drop, test } from '../../../e2e/helpers';
 
 test('cuenta mientras se escribe y se puede borrar', async ({ page }) => {
   await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
@@ -57,4 +57,44 @@ test('también cuenta un texto muy largo', async ({ page }) => {
   await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('palabra '.repeat(10_000));
   await expect(page.locator('.counter-main dd')).toHaveText('10,000');
+});
+
+test('con un límite, dice cuánto queda y resalta solo lo que se pasa', async ({ page }) => {
+  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  const text = page.getByLabel('Tu texto');
+  const limit = page.getByLabel('Límite de caracteres');
+  const mark = page.locator('.counter-field mark');
+  await text.fill('Hola Perú');
+  await limit.fill('10');
+  await expect(text).toHaveValue('Hola Perú');
+  await expect(page.getByText('Te queda 1 carácter')).toBeVisible();
+  await expect(mark).toHaveCount(0);
+
+  await text.fill('Hola Perú 👨‍👩‍👧 y más');
+  await expect(mark).toHaveText('👨‍👩‍👧 y más', { useInnerText: false });
+  await expect(page.getByText('Te pasaste por 7 caracteres')).toBeVisible();
+  // El calco mide lo mismo que el campo: el color cae justo detrás de las letras.
+  await text.fill('una línea bastante larga para que se parta '.repeat(40));
+  const [sheet, field] = await page.locator('.mirror-sheet').evaluate((element) => {
+    const textarea = element.querySelector('textarea')!;
+    return [element.querySelector('.mirror-text')!.clientHeight, textarea.scrollHeight] as const;
+  });
+  expect(field).toBeLessThanOrEqual(sheet);
+  expect(sheet - field).toBeLessThan(80);
+
+  await limit.fill('2.5');
+  await expect(page.getByText('Escribe un número entero de 1 a')).toBeVisible();
+  await limit.fill('');
+  await expect(mark).toHaveCount(0);
+  await expect(text).toHaveValue(/^una línea/);
+});
+
+test('recuerda el límite, pero no el texto', async ({ page }) => {
+  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.getByLabel('Límite de caracteres').fill('280');
+  await page.getByLabel('Tu texto').fill('secreto');
+  await page.reload();
+  await expect(page.getByLabel('Límite de caracteres')).toHaveValue('280');
+  await expect(page.getByLabel('Tu texto')).toHaveValue('');
+  expect(await page.evaluate(() => ({ ...localStorage })['makits-word-counter'])).toBe('{"limit":"280"}');
 });

@@ -1,15 +1,12 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
+import MirrorField from '../../shared/ui/MirrorField';
 import { wordsOf, type Segment, type SideName } from './processor';
 import Words from './Words';
 
 /** Con más diferencias que estas, las palabras solo se buscan en lo que está a la vista. */
 const LAZY_FROM = 500;
 
-/**
- * Un campo de texto que se resalta solo. Un <textarea> no admite colores, así que
- * detrás lleva un calco con el mismo texto, invisible, que pinta los fondos. El
- * calco da la altura y quien se desplaza es la caja: así nunca se separan.
- */
+/** Un lado de la comparación, con sus diferencias resaltadas mientras se escribe. */
 export default function Pane({
   id,
   side,
@@ -34,44 +31,22 @@ export default function Pane({
   onChange: (text: string) => void;
   onScroll: () => void;
 }) {
-  // Al escribir al final, el navegador puede desplazar el campo antes de que el calco crezca.
-  useLayoutEffect(() => {
-    const textarea = field.current!;
-    if (!textarea.scrollTop) return;
-    box.current!.scrollTop += textarea.scrollTop;
-    textarea.scrollTop = 0;
-  });
-
-  // Con -1, Firefox no detiene el tabulador en la caja antes de llegar al campo.
   return (
-    <div className="compare-pane" ref={box} tabIndex={-1} onScroll={onScroll}>
-      <div className="compare-sheet">
-        <div className="compare-mirror" aria-hidden="true">
-          {segments ? (
-            segments.map((segment, index) => (
-              <Highlight
-                key={index}
-                segment={segment}
-                side={side}
-                lazy={segments.length > LAZY_FROM * 2}
-                current={segment.difference !== undefined && segment.difference === current}
-              />
-            ))
-          ) : (
-            <div>{`${text}\n`}</div>
-          )}
-        </div>
-        <textarea
-          id={id}
-          ref={field}
-          value={text}
-          placeholder={placeholder}
-          spellCheck={false}
-          autoComplete="off"
-          onChange={(event) => onChange(event.target.value)}
-        />
-      </div>
-    </div>
+    <MirrorField className="compare-pane" id={id} text={text} placeholder={placeholder} box={box} field={field} onChange={onChange} onScroll={onScroll}>
+      {segments ? (
+        segments.map((segment, index) => (
+          <Highlight
+            key={index}
+            segment={segment}
+            side={side}
+            lazy={segments.length > LAZY_FROM * 2}
+            current={segment.difference !== undefined && segment.difference === current}
+          />
+        ))
+      ) : (
+        <div>{`${text}\n`}</div>
+      )}
+    </MirrorField>
   );
 }
 

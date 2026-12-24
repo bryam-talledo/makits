@@ -13,6 +13,7 @@ Web de herramientas (PDF, texto, datos, utilidades) que funcionan enteras en el 
 
 - `src/tools/<herramienta>/`: todo lo de una herramienta. La lógica va en `processor.ts`, sin nada de interfaz. Una herramienta no importa de otra.
 - `src/shared/`: lo común; no importa herramientas. Míralo antes de escribir algo. Algo pasa aquí cuando dos herramientas lo necesitan por la misma razón; si solo se parecen, cada una se queda con lo suyo.
+- `src/shared/ui/`: botones, campos, casillas, listas y avisos (`Button`, `TextField`, `Range`, `Picker`…). Las herramientas los usan en vez de dibujar los suyos; la tabla del README dice cuál va para cada cosa.
 - `src/catalog/`: portada, listado, favoritos y recientes. `src/settings/`: configuración.
 - `src/pages/`: solo rutas.
 - No crees capas `domain`, `application` o `infrastructure`.

@@ -10,7 +10,7 @@
 .merge.is-dragging .merge-list { outline: 3px dashed var(--tinta); outline-offset: 0.5rem; }
 
 /* El rollo: cada tramo es un archivo y su largo, el número de páginas */
-.roll { display: flex; height: 3.25rem; border: 5px solid var(--tinta); border-radius: 99rem; overflow: hidden; background: var(--tinta); gap: 5px; }
+.roll { display: flex; height: 3.25rem; margin-top: 1.5rem; border: 5px solid var(--tinta); border-radius: 99rem; overflow: hidden; background: var(--tinta); gap: 5px; }
 .roll-slice { flex: 1 1 0.75rem; min-width: 0.25rem; }
 .tone-0 { background: var(--coral); }
 .tone-1 { background: var(--palta); }

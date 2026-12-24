@@ -7,10 +7,20 @@ export const proseFormats = ['none', 'upper', 'lower', 'sentence', 'title'] as c
 export const codeFormats = ['snake', 'camel', 'pascal', 'kebab', 'constant', 'dot'] as const;
 export const spaceModes = ['keep', 'extra', 'all'] as const;
 
+export const lineOrders = ['keep', 'az', 'za'] as const;
+
 type ProseFormat = (typeof proseFormats)[number];
 type CodeFormat = (typeof codeFormats)[number];
 export type TextFormat = ProseFormat | CodeFormat;
 export type SpaceMode = (typeof spaceModes)[number];
+export type LineOrder = (typeof lineOrders)[number];
+
+export interface LineOptions {
+  order: LineOrder;
+  /** Deja solo la primera de las que se repiten. */
+  unique: boolean;
+  noEmpty: boolean;
+}
 
 export const isCodeFormat = (format: TextFormat): format is CodeFormat => (codeFormats as readonly string[]).includes(format);
 
@@ -72,4 +82,35 @@ export function transform(text: string, format: TextFormat, spaces: SpaceMode, l
   if (isCodeFormat(format)) return lines.split('\n').map((line) => joinWords[format](splitWords(line))).join('\n');
   // Los espacios van al final: sin ellos ya no se sabría dónde empieza cada palabra.
   return cleanSpaces[spaces](changeCase[format](lines, locale));
+}
+
+/** Cambia cada `find` por `replacement`, tal cual se escribieron, y dice cuántas veces. */
+export function replaceText(text: string, find: string, replacement: string, matchCase: boolean): { text: string; count: number } {
+  if (!find) return { text, count: 0 };
+  let count = 0;
+  const pattern = new RegExp(find.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&'), matchCase ? 'g' : 'gi');
+  // Con una función, un «$&» escrito en el reemplazo es solo texto.
+  const changed = text.replace(pattern, () => {
+    count++;
+    return replacement;
+  });
+  return { text: changed, count };
+}
+
+export function arrangeLines(text: string, { order, unique, noEmpty }: LineOptions, locale: Locale): string {
+  let lines = text.split('\n');
+  if (noEmpty) lines = lines.filter((line) => line.trim());
+  if (unique) {
+    const seen = new Set<string>();
+    // Las vacías separan párrafos: no cuentan como repetidas.
+    lines = lines.filter((line) => !line.trim() || (!seen.has(line) && seen.add(line)));
+  }
+  if (order !== 'keep') {
+    // Como en un diccionario del idioma, y con los números por su valor: 2 antes que 10.
+    const { compare } = new Intl.Collator(locale, { numeric: true });
+    const written = lines.filter((line) => line.trim()).sort(order === 'az' ? compare : (a, b) => compare(b, a));
+    // Las vacías ya no separan nada: quedan al final.
+    lines = [...written, ...lines.filter((line) => !line.trim())];
+  }
+  return lines.join('\n');
 }

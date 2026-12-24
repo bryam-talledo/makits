@@ -2,8 +2,12 @@ import { useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { encode } from '../../shared/image/canvas';
-import RadioChoices from '../../shared/RadioChoices';
+import { toFiles } from '../../shared/result-files';
+import ResultActions from '../../shared/ResultActions';
 import { useSaved } from '../../shared/storage';
+import Button from '../../shared/ui/Button';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import TextField from '../../shared/ui/TextField';
 import { buildCity } from './city';
 import CityView from './CityView';
 import { encodeQr, type Matrix } from './encoder';
@@ -64,9 +68,8 @@ export default function QrCode({ locale }: { locale: Locale }) {
   const matrix = useMemo(() => encodeQr(value || SAMPLE), [value]);
   const look = no3d ? 'flat' : chosen;
 
-  async function download() {
-    downloadBlob(look === 'flat' ? await flatImage(matrix!) : await cityImage(matrix!, view.current), `${t.fileName}.png`);
-  }
+  const fileName = `${t.fileName}.png`;
+  const image = () => (look === 'flat' ? flatImage(matrix!) : cityImage(matrix!, view.current));
 
   return (
     <div className="qr">
@@ -83,13 +86,18 @@ export default function QrCode({ locale }: { locale: Locale }) {
         ) : (
           <>
             <div>
-              <label className="label" htmlFor="qr-wifi">{t.network}</label>
-              <input id="qr-wifi" className="field" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} value={wifi.name} onChange={(event) => setWifi({ ...wifi, name: event.target.value })} />
+              <TextField id="qr-wifi" label={t.network} autoCapitalize="none" spellCheck={false} value={wifi.name} onChange={(name) => setWifi({ ...wifi, name })} />
             </div>
             <div>
-              <label className="label" htmlFor="qr-password">{t.password}</label>
-              <input id="qr-password" className="field" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="qr-password-help" value={wifi.password} onChange={(event) => setWifi({ ...wifi, password: event.target.value })} />
-              <p className="help" id="qr-password-help">{t.passwordHelp}</p>
+              <TextField
+                id="qr-password"
+                label={t.password}
+                help={t.passwordHelp}
+                autoCapitalize="none"
+                spellCheck={false}
+                value={wifi.password}
+                onChange={(password) => setWifi({ ...wifi, password })}
+              />
             </div>
           </>
         )}
@@ -118,7 +126,7 @@ export default function QrCode({ locale }: { locale: Locale }) {
             <RadioChoices name="look" options={no3d ? ['flat'] : looks} value={look} label={(item) => t.looks[item]} onChange={(item) => setOptions({ look: item })} />
           </fieldset>
           {matrix && look === 'city' && (
-            <button type="button" className="button" onClick={() => setFromTop(!fromTop)}>{fromTop ? t.toSide : t.toTop}</button>
+            <Button onClick={() => setFromTop(!fromTop)}>{fromTop ? t.toSide : t.toTop}</Button>
           )}
         </div>
         {no3d && <p className="help">{t.no3d}</p>}
@@ -128,13 +136,14 @@ export default function QrCode({ locale }: { locale: Locale }) {
 
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={!value || !matrix} onClick={() => void download()}>{t.png}</button>
+          <Button primary disabled={!value || !matrix} onClick={async () => downloadBlob(await image(), fileName)}>{t.png}</Button>
           {look === 'flat' && (
-            <button type="button" className="button" disabled={!value || !matrix} onClick={() => downloadBlob(new Blob([toSvg(matrix!)], { type: 'image/svg+xml' }), `${t.fileName}.svg`)}>
+            <Button disabled={!value || !matrix} onClick={() => downloadBlob(new Blob([toSvg(matrix!)], { type: 'image/svg+xml' }), `${t.fileName}.svg`)}>
               {t.svg}
-            </button>
+            </Button>
           )}
         </div>
+        <ResultActions locale={locale} getFiles={async () => toFiles(await image(), fileName)} hidden={!value || !matrix} continues={false} />
       </div>
     </div>
   );

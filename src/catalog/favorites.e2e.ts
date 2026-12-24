@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../e2e/helpers';
 
 const favorites = (page: Page) => page.getByRole('region', { name: 'Favoritos' });
 const list = (page: Page) => page.getByRole('region', { name: 'Herramientas' });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { codeFormats, splitWords, transform, type SpaceMode, type TextFormat } from './processor';
+import { arrangeLines, codeFormats, replaceText, splitWords, transform, type SpaceMode, type TextFormat } from './processor';
 
 const to = (text: string, format: TextFormat, spaces: SpaceMode = 'keep') => transform(text, format, spaces, 'es');
 
@@ -45,4 +45,30 @@ describe('espacios', () => {
   it('se combina con el formato sin perder dónde empieza cada palabra', () =>
     expect(to('hola   a todos', 'title', 'all')).toBe('HolaATodos'));
   it('sin nada elegido, no cambia el texto', () => expect(to('  a  B ', 'none')).toBe('  a  B '));
+});
+
+describe('buscar y reemplazar', () => {
+  it('cambia lo escrito tal cual, sin leerlo como expresión regular', () => {
+    expect(replaceText('a.b (a.b) axb', 'a.b', '$&', false)).toEqual({ text: '$& ($&) axb', count: 2 });
+    for (const find of ['[x]', '\\d', 'a-b', '^', '{2}', 'a|b', 'n/a']) expect(replaceText(`1${find}2`, find, '-', true)).toEqual({ text: '1-2', count: 1 });
+  });
+  it('distingue mayúsculas solo si se pide', () => {
+    expect(replaceText('Año año AÑO', 'año', 'mes', false)).toEqual({ text: 'mes mes mes', count: 3 });
+    expect(replaceText('Año año AÑO', 'año', 'mes', true)).toEqual({ text: 'Año mes AÑO', count: 1 });
+  });
+  it('sin nada que buscar no cambia el texto, y sin reemplazo borra', () => {
+    expect(replaceText('hola', '', 'x', false)).toEqual({ text: 'hola', count: 0 });
+    expect(replaceText('h-o-l-a', '-', '', false).text).toBe('hola');
+  });
+});
+
+describe('líneas', () => {
+  const keep = { order: 'keep', unique: false, noEmpty: false } as const;
+  it('ordena como un diccionario y los números por su valor', () => {
+    expect(arrangeLines('zeta\nÁrbol\nítem 10\nítem 2\nnube\nñandú\nojo', { ...keep, order: 'az' }, 'es')).toBe('Árbol\nítem 2\nítem 10\nnube\nñandú\nojo\nzeta');
+    expect(arrangeLines('a\n\nc\nb', { ...keep, order: 'za' }, 'es')).toBe('c\nb\na\n');
+  });
+  it('quita las repetidas y deja la primera, sin juntar párrafos', () =>
+    expect(arrangeLines('uno\n\ndos\n\nuno\nUno', { ...keep, unique: true }, 'es')).toBe('uno\n\ndos\n\nUno'));
+  it('quita las vacías', () => expect(arrangeLines('\na\n  \nb\n', { ...keep, noEmpty: true }, 'es')).toBe('a\nb'));
 });

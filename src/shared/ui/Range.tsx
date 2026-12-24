@@ -1,0 +1,44 @@
+import type { ComponentProps } from 'react';
+import StepButton from './StepButton';
+
+/** Un número que se elige deslizando y, con `steps`, también de uno en uno. */
+export default function Range({ id, label, value, min, max, showValue, steps, onChange, ...props }: Omit<ComponentProps<'input'>, 'onChange'> & {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  /** Escribe el número junto al nombre. */
+  showValue?: boolean;
+  /** Los nombres de los botones de restar y sumar uno. */
+  steps?: [less: string, more: string];
+  onChange: (value: number) => void;
+}) {
+  const range = (
+    <input
+      id={id}
+      className="range"
+      type="range"
+      autoComplete="off"
+      min={min}
+      max={max}
+      value={value}
+      onChange={(event) => onChange(event.target.valueAsNumber)}
+      {...props}
+    />
+  );
+  return (
+    <>
+      <label className="label" htmlFor={id}>
+        {label}{showValue && <>: <output htmlFor={id}>{value}</output></>}
+      </label>
+      {steps ? (
+        <div className="range-steps">
+          <StepButton step={-1} label={steps[0]} disabled={value <= min} onClick={() => onChange(value - 1)} />
+          {range}
+          <StepButton step={1} label={steps[1]} disabled={value >= max} onClick={() => onChange(value + 1)} />
+        </div>
+      ) : range}
+    </>
+  );
+}

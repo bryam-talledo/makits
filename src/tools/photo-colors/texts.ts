@@ -1,7 +1,7 @@
 import type { Localized } from '../../shared/i18n';
 
 const es = {
-  drop: 'Suelta aquí tu foto',
+  drop: 'Suelta o pega aquí tu foto',
   choose: 'Elige una foto',
   chooseFile: 'Elegir foto',
   changeFile: 'Cambiar foto',
@@ -21,7 +21,7 @@ const es = {
 };
 
 const en: typeof es = {
-  drop: 'Drop your photo here',
+  drop: 'Drop or paste your photo here',
   choose: 'Choose a photo',
   chooseFile: 'Choose photo',
   changeFile: 'Change photo',
@@ -41,7 +41,7 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  drop: 'Solte sua foto aqui',
+  drop: 'Solte ou cole sua foto aqui',
   choose: 'Escolha uma foto',
   chooseFile: 'Escolher foto',
   changeFile: 'Trocar foto',
@@ -61,7 +61,7 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  drop: 'Déposez votre photo ici',
+  drop: 'Déposez ou collez votre photo ici',
   choose: 'Choisissez une photo',
   chooseFile: 'Choisir une photo',
   changeFile: 'Changer de photo',
@@ -81,7 +81,7 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  drop: 'Lege dein Foto hier ab',
+  drop: 'Lege dein Foto hier ab oder füge es ein',
   choose: 'Wähle ein Foto',
   chooseFile: 'Foto auswählen',
   changeFile: 'Anderes Foto',
@@ -101,7 +101,7 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  drop: 'Rilascia qui la tua foto',
+  drop: 'Rilascia o incolla qui la tua foto',
   choose: 'Scegli una foto',
   chooseFile: 'Scegli foto',
   changeFile: 'Cambia foto',

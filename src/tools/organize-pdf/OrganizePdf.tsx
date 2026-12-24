@@ -4,8 +4,11 @@ import ExtractBar from '../../shared/pdf/ExtractBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import PointerText from '../../shared/PointerText';
 import { move, useDragToReorder } from '../../shared/reorder';
+import Button from '../../shared/ui/Button';
+import IconButton from '../../shared/ui/IconButton';
+import { Cross, Left, Right } from '../../shared/ui/icons';
+import PointerText from '../../shared/ui/PointerText';
 import { parsePosition } from './processor';
 import { texts } from './texts';
 import './organize-pdf.css';
@@ -71,23 +74,19 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
               </div>
               <div className="icon-buttons">
                 {([-1, 1] as const).map((step) => (
-                  <button
+                  <IconButton
                     key={step}
-                    type="button"
+                    icon={step < 0 ? Left : Right}
+                    label={step < 0 ? t.back(number) : t.forward(number)}
                     data-control={`${page}:${step}`}
-                    aria-label={step < 0 ? t.back(number) : t.forward(number)}
                     aria-disabled={busy || order[index + step] === undefined}
                     onClick={() => placeAndFocus(index, index + step, String(step))}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d={step < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-                    </svg>
-                  </button>
+                  />
                 ))}
-                <button
-                  type="button"
+                <IconButton
+                  icon={Cross}
+                  label={t.remove(number)}
                   data-control={`${page}:remove`}
-                  aria-label={t.remove(number)}
                   disabled={busy}
                   onClick={() => {
                     const next = order[index + 1] ?? order[index - 1];
@@ -97,9 +96,7 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
                       list.current?.querySelector<HTMLElement>(`[data-control="${next}:remove"]`)?.focus(),
                     );
                   }}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-                </button>
+                />
               </div>
             </li>
           );
@@ -117,9 +114,9 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         disabled={!order.length || !changed}
         onBusy={setBusy}
       >
-        <button type="button" className="button" disabled={busy || !changed} onClick={() => setOrder(originalOrder(pdf.pages))}>
+        <Button disabled={busy || !changed} onClick={() => setOrder(originalOrder(pdf.pages))}>
           {t.reset}
-        </button>
+        </Button>
       </ExtractBar>
       {!changed && <p className="help">{t.unchanged}</p>}
     </div>

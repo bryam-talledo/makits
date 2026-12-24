@@ -12,6 +12,7 @@ const es = {
   side: 'Lado más largo, en px',
   mode: 'Comprimir según',
   modes: { quality: 'Calidad', weight: 'Peso máximo' },
+  help: { light: 'Se ve casi igual que la original.', medium: 'Buen equilibrio para enviar o subir a una web.', strong: 'Pesa mucho menos, pero se nota.' },
   quality: 'Calidad de la imagen',
   weight: 'Peso máximo de cada una, en KB',
   pngHelp: 'Un PNG no pierde calidad, así que apenas baja de peso. Para fotos, elige JPG o WebP.',
@@ -20,7 +21,7 @@ const es = {
   tooHeavy: 'No se pudo bajar tanto. Sube el peso máximo o elige JPG.',
   failed: 'No se pudo comprimir. Prueba con un tamaño menor.',
   download: 'Descargar',
-  total: (before: string, after: string) => `De ${before} a ${after}. También se quitan los datos ocultos, como el lugar.`,
+  hidden: 'También se quitan los datos ocultos, como el lugar.',
 };
 
 const en: typeof es = {
@@ -34,6 +35,7 @@ const en: typeof es = {
   side: 'Longest side, in px',
   mode: 'Compress by',
   modes: { quality: 'Quality', weight: 'Maximum file size' },
+  help: { light: 'Looks almost the same as the original.', medium: 'A good balance for sending or uploading.', strong: 'Much lighter, but it shows.' },
   quality: 'Image quality',
   weight: 'Maximum for each one, in KB',
   pngHelp: 'A PNG does not lose quality, so it hardly gets lighter. For photos, choose JPG or WebP.',
@@ -42,7 +44,7 @@ const en: typeof es = {
   tooHeavy: 'It could not be made that light. Raise the maximum or choose JPG.',
   failed: 'It could not be compressed. Try a smaller size.',
   download: 'Download',
-  total: (before, after) => `From ${before} to ${after}. Hidden data, such as the place, is removed too.`,
+  hidden: 'Hidden data, such as the place, is removed too.',
 };
 
 const pt: typeof es = {
@@ -56,6 +58,7 @@ const pt: typeof es = {
   side: 'Lado mais longo, em px',
   mode: 'Comprimir por',
   modes: { quality: 'Qualidade', weight: 'Peso máximo' },
+  help: { light: 'Fica quase igual à original.', medium: 'Bom equilíbrio para enviar ou publicar em um site.', strong: 'Pesa muito menos, mas dá para notar.' },
   quality: 'Qualidade da imagem',
   weight: 'Peso máximo de cada uma, em KB',
   pngHelp: 'Um PNG não perde qualidade, por isso quase não fica mais leve. Para fotos, escolha JPG ou WebP.',
@@ -64,7 +67,7 @@ const pt: typeof es = {
   tooHeavy: 'Não foi possível reduzir tanto. Aumente o peso máximo ou escolha JPG.',
   failed: 'Não foi possível comprimir. Tente com um tamanho menor.',
   download: 'Baixar',
-  total: (before, after) => `De ${before} para ${after}. Os dados ocultos, como o lugar, também são removidos.`,
+  hidden: 'Os dados ocultos, como o lugar, também são removidos.',
 };
 
 const fr: typeof es = {
@@ -78,6 +81,7 @@ const fr: typeof es = {
   side: 'Côté le plus long, en px',
   mode: 'Compresser selon',
   modes: { quality: 'Qualité', weight: 'Poids maximum' },
+  help: { light: 'Presque identique à l’original.', medium: 'Un bon équilibre pour l’envoyer ou la mettre en ligne.', strong: 'Beaucoup plus légère, mais cela se voit.' },
   quality: 'Qualité de l’image',
   weight: 'Poids maximum de chacune, en Ko',
   pngHelp: 'Un PNG ne perd pas en qualité, il s’allège donc à peine. Pour des photos, choisissez JPG ou WebP.',
@@ -86,7 +90,7 @@ const fr: typeof es = {
   tooHeavy: 'Impossible de l’alléger autant. Augmentez le poids maximum ou choisissez JPG.',
   failed: 'La compression a échoué. Essayez une taille plus petite.',
   download: 'Télécharger',
-  total: (before, after) => `De ${before} à ${after}. Les données cachées, comme le lieu, sont aussi supprimées.`,
+  hidden: 'Les données cachées, comme le lieu, sont aussi supprimées.',
 };
 
 const de: typeof es = {
@@ -100,6 +104,7 @@ const de: typeof es = {
   side: 'Längste Seite, in px',
   mode: 'Komprimieren nach',
   modes: { quality: 'Qualität', weight: 'Höchstgröße' },
+  help: { light: 'Sieht fast wie das Original aus.', medium: 'Ein guter Mittelweg zum Senden oder Hochladen.', strong: 'Viel leichter, aber man sieht es.' },
   quality: 'Bildqualität',
   weight: 'Höchstens pro Bild, in KB',
   pngHelp: 'Ein PNG verliert keine Qualität und wird deshalb kaum leichter. Wähle für Fotos JPG oder WebP.',
@@ -108,7 +113,7 @@ const de: typeof es = {
   tooHeavy: 'So klein ging es nicht. Erhöhe die Höchstgröße oder wähle JPG.',
   failed: 'Das Komprimieren ist fehlgeschlagen. Versuche es mit einer kleineren Größe.',
   download: 'Herunterladen',
-  total: (before, after) => `Von ${before} auf ${after}. Versteckte Daten wie der Ort werden auch entfernt.`,
+  hidden: 'Versteckte Daten wie der Ort werden auch entfernt.',
 };
 
 const it: typeof es = {
@@ -122,6 +127,7 @@ const it: typeof es = {
   side: 'Lato più lungo, in px',
   mode: 'Comprimi in base a',
   modes: { quality: 'Qualità', weight: 'Peso massimo' },
+  help: { light: 'Resta quasi uguale all’originale.', medium: 'Un buon equilibrio per inviarla o caricarla su un sito.', strong: 'Pesa molto meno, ma si nota.' },
   quality: 'Qualità dell’immagine',
   weight: 'Peso massimo di ognuna, in KB',
   pngHelp: 'Un PNG non perde qualità, quindi si alleggerisce poco. Per le foto, scegli JPG o WebP.',
@@ -130,7 +136,7 @@ const it: typeof es = {
   tooHeavy: 'Non è stato possibile ridurla così tanto. Aumenta il peso massimo o scegli JPG.',
   failed: 'Non è stato possibile comprimerla. Prova con dimensioni minori.',
   download: 'Scarica',
-  total: (before, after) => `Da ${before} a ${after}. Vengono tolti anche i dati nascosti, come il luogo.`,
+  hidden: 'Vengono tolti anche i dati nascosti, come il luogo.',
 };
 
 export const texts: Localized<typeof es> = { es, en, pt, fr, de, it };

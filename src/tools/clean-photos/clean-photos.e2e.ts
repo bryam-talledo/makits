@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { withData } from '../../../e2e/exif';
-import { drop, image, seen } from '../../../e2e/helpers';
+import { drop, image, seen, test } from '../../../e2e/helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/quitar-datos-de-fotos/', { waitUntil: 'networkidle' });

@@ -5,6 +5,8 @@ import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import { PdfError } from '../../shared/pdf/problem';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
+import Checkbox from '../../shared/ui/Checkbox';
+import TextField from '../../shared/ui/TextField';
 import { texts } from './texts';
 import './pdf-password.css';
 
@@ -25,24 +27,20 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
 
   return (
     <div className="pdf-password">
-      <label className="label" htmlFor="pdf-password">{mode.label}</label>
-      <input
+      <TextField
         id="pdf-password"
-        className="field"
+        label={mode.label}
+        help={mode.help}
         type={visible ? 'text' : 'password'}
         // No es una cuenta: el navegador no debe ofrecer guardarla ni rellenarla.
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
         value={password}
-        aria-describedby="pdf-password-help"
-        onChange={(event) => setPassword(event.target.value)}
-      />
-      <label className="check">
-        <input type="checkbox" autoComplete="off" checked={visible} onChange={(event) => setVisible(event.target.checked)} />
-        {t.show}
-      </label>
-      <p id="pdf-password-help" className="help">{mode.help}</p>
+        onChange={setPassword}
+      >
+        <Checkbox checked={visible} onChange={setVisible}>{t.show}</Checkbox>
+      </TextField>
 
       <JobBar
         locale={locale}
@@ -52,6 +50,8 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         label={mode.action}
         done={mode.done}
         disabled={!password}
+        // Con contraseña, las demás herramientas no podrían abrirlo.
+        continues={pdf.locked}
         explain={(error) => (error instanceof PdfError && error.problem === 'password' ? pdfTexts[locale].password : undefined)}
       />
     </div>

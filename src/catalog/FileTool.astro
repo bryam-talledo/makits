@@ -1,0 +1,20 @@
+---
+import type { Guides } from '../shared/guide';
+import type { Locale } from '../shared/i18n';
+import type { Tool } from '../shared/tool';
+import ContinueWith from './ContinueWith';
+import ToolPage from './ToolPage.astro';
+
+/** La página de una herramienta que crea archivos: con el resultado se puede seguir en otra. */
+interface Props {
+  tool: Tool;
+  locale: Locale;
+  guides?: Guides;
+}
+const { tool, locale, guides } = Astro.props;
+---
+
+<ToolPage tool={tool} locale={locale} guides={guides}>
+  <slot />
+  <ContinueWith slot="after" client:load locale={locale} />
+</ToolPage>

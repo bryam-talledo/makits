@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
 import { PDFDocument } from '@cantoo/pdf-lib';
 
 const SAMPLE = '# Plan\n\nHola **mundo**.\n\n- [x] uno\n- [ ] dos\n\n| a | b |\n| - | -: |\n| 1 | 2 |\n';
@@ -57,7 +58,7 @@ test('el PDF lleva solo el documento, en claro, y el nombre del archivo', async 
   expect(await page.title()).toBe(title);
 
   await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
-  for (const selector of ['.site-header', '.site-footer', '.tool > h1', '.markdown-input', '.markdown-result .text-box-head', '.help']) {
+  for (const selector of ['.site-header', '.site-footer', '.tool-title', '.markdown-input', '.markdown-result .text-box-head', '.help']) {
     await expect(page.locator(selector).first()).toBeHidden();
   }
   await expect(preview(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');

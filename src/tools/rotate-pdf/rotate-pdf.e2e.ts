@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { formPdf, pdf } from '../../../e2e/helpers';
+import { formPdf, pdf, test } from '../../../e2e/helpers';
 
 test('gira una página o todas y descarga el PDF', async ({ page }) => {
   await page.goto('/girar-pdf/');

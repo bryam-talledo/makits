@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import type { Localized } from './i18n';
+import type { Locale, Localized } from './i18n';
 
 /** Tipos de herramienta, en el orden en que salen en el listado. Sus nombres están en catalog/texts.ts. */
 export const categories = ['text', 'data', 'utilities', 'images', 'pdf'] as const;
@@ -18,7 +18,12 @@ export interface Tool extends Localized<ToolTexts> {
 interface ToolTexts {
   path: string;
   name: string;
+  /** Para la pestaña y los buscadores: lo que alguien escribiría en Google. Las tarjetas usan `name`. */
+  title: string;
   summary: string;
   /** Términos extra con los que la gente podría buscarla. */
   keywords: string;
 }
+
+/** El título de la pestaña. */
+export const titleOf = (tool: Tool, locale: Locale) => `${tool[locale].title} | Makits`;

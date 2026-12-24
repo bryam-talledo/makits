@@ -1,15 +1,16 @@
 import { Printer, Trash2 } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
-import FilePicker from '../../shared/FilePicker';
 import { downloadBlob, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { CopyNotice, ErrorNotice } from '../../shared/Notices';
-import RadioChoices from '../../shared/RadioChoices';
 import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
-import SoftButton from '../../shared/SoftButton';
-import TextBox, { ResultButtons } from '../../shared/TextBox';
 import { texts as sharedTexts } from '../../shared/texts';
+import Button from '../../shared/ui/Button';
+import FilePicker from '../../shared/ui/FilePicker';
+import { CopyNotice, ErrorNotice } from '../../shared/ui/Notices';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextBox, { ResultButtons } from '../../shared/ui/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
 import { toHtml, toHtmlPage, toText } from './processor';
 import { texts } from './texts';
@@ -99,7 +100,7 @@ export default function ConvertMarkdown({ locale, initialFile }: { locale: Local
           />
         </TextBox>
         <div className="actions">
-          <button type="button" className="button" onClick={() => picker.current?.click()}>{t.open}</button>
+          <Button onClick={() => picker.current?.click()}>{t.open}</Button>
           <SoftButton icon={Trash2} onClick={clear} disabled={!text}>{t.clear}</SoftButton>
           <FilePicker ref={picker} accept=".md,.markdown,.txt,text/markdown,text/plain" onFiles={openFirst} />
         </div>

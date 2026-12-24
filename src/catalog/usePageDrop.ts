@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import { dragHasFiles } from '../shared/files';
 
 /** Deja soltar archivos en cualquier punto de la página, no solo en un recuadro. */
-export function usePageDrop(enabled: boolean, onFiles: (files: File[]) => void) {
+export function usePageDrop(isActive: () => boolean, onFiles: (files: File[]) => void) {
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
     const over = (event: DragEvent) => {
-      if (!dragHasFiles(event)) return;
+      if (!dragHasFiles(event) || !isActive()) return;
       event.preventDefault();
       setDragging(true);
     };
@@ -16,7 +15,7 @@ export function usePageDrop(enabled: boolean, onFiles: (files: File[]) => void) 
       if (!event.relatedTarget) setDragging(false);
     };
     const drop = (event: DragEvent) => {
-      if (!dragHasFiles(event)) return;
+      if (!dragHasFiles(event) || !isActive()) return;
       event.preventDefault();
       setDragging(false);
       onFiles(Array.from(event.dataTransfer!.files));
@@ -29,7 +28,7 @@ export function usePageDrop(enabled: boolean, onFiles: (files: File[]) => void) 
       document.removeEventListener('dragleave', leave);
       document.removeEventListener('drop', drop);
     };
-  }, [enabled]);
+  }, []);
 
   return dragging;
 }

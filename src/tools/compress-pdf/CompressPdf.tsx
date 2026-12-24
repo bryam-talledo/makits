@@ -1,14 +1,16 @@
-import { useState } from 'react';
-import { formatBytes, formatPercent } from '../../shared/format';
+import LevelChoices from '../../shared/compression/LevelChoices';
+import { strengths, type Strength } from '../../shared/compression/levels';
+import WeightChange from '../../shared/compression/WeightChange';
+import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { compressFile } from '../../shared/pdf/client';
-import { strengths, type Strength } from '../../shared/pdf/options';
-import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
-import RadioChoices from '../../shared/RadioChoices';
+import { toFiles } from '../../shared/result-files';
+import ResultActions from '../../shared/ResultActions';
 import { useSaved } from '../../shared/storage';
-import { isWorthIt } from './processor';
+import Button from '../../shared/ui/Button';
+import { ErrorNotice } from '../../shared/ui/Notices';
 import { texts } from './texts';
+import { useLevels } from './useLevels';
 import './compress-pdf.css';
 
 interface Options {
@@ -17,8 +19,6 @@ interface Options {
 
 const DEFAULTS: Options = { strength: 'medium' };
 const restore = ({ strength }: Partial<Options>): Options => ({ strength: strengths.find((item) => item === strength) ?? DEFAULTS.strength });
-
-class NotSmaller extends Error {}
 
 export default function CompressPdf({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   return (
@@ -31,31 +31,45 @@ export default function CompressPdf({ locale, initialFile }: { locale: Locale; i
 function Compress({ pdf: { file, name }, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
   const [{ strength }, setOptions] = useSaved<Options>('compress-pdf', DEFAULTS, restore);
-  const [busy, setBusy] = useState(false);
+  const { levels, current, progress, retry } = useLevels(file, strength);
+
+  const level = levels[strength];
+  const result = level instanceof Blob ? level : null;
+  const others = Object.values(levels).some((item) => item instanceof Blob);
+  const fileName = `${name}-${t.suffix}.pdf`;
+
+  /** Lo que quedaría: si no merece la pena, el original. */
+  function weightOf(item: Strength) {
+    const known = levels[item];
+    return known instanceof Blob ? known.size : known === 'tight' ? file.size : undefined;
+  }
 
   return (
     <div className="compress-pdf">
-      <fieldset disabled={busy}>
-        <legend>{t.strength}</legend>
-        <RadioChoices name="strength" options={strengths} value={strength} label={(item) => t.strengths[item]} onChange={(item) => setOptions({ strength: item })} />
-      </fieldset>
-      <p className="help">{t.help[strength]}</p>
-      <p className="help">{t.weight(formatBytes(locale, file.size))}</p>
-
-      <JobBar
+      <WeightChange locale={locale} before={file.size} after={weightOf(strength)} progress={progress} unknown={level === 'failed'} />
+      <LevelChoices
         locale={locale}
-        request={strength}
-        work={async (signal, onProgress) => {
-          const result = await compressFile(file, strength, signal, onProgress);
-          if (!isWorthIt(file.size, result.size)) throw new NotSmaller();
-          return result;
-        }}
-        fileName={`${name}-${t.suffix}.pdf`}
-        label={t.action}
-        done={(result) => t.done(formatPercent(locale, 1 - result.size / file.size))}
-        explain={(error) => (error instanceof NotSmaller ? t.notSmaller : undefined)}
-        onBusy={setBusy}
+        value={strength}
+        help={t.help}
+        before={file.size}
+        weights={{ light: weightOf('light'), medium: weightOf('medium'), strong: weightOf('strong') }}
+        calculating={current}
+        onChange={(item) => setOptions({ strength: item })}
       />
+      <p className="help">{t.onlyImages}</p>
+
+      <div className="action-bar">
+        <div className="actions">
+          {level === 'failed' ? (
+            <Button primary onClick={retry}>{t.retry}</Button>
+          ) : (
+            <Button primary disabled={!result} onClick={() => downloadBlob(result!, fileName)}>{t.download}</Button>
+          )}
+        </div>
+        <ResultActions locale={locale} getFiles={() => toFiles(result!, fileName)} disabled={!result} hidden={level === 'tight' || level === 'failed'} />
+        {level === 'tight' && <p className="notice" role="status">{t.tight} {others ? t.tryOther : !current && t.keep}</p>}
+        <ErrorNotice>{level === 'failed' && t.failed}</ErrorNotice>
+      </div>
     </div>
   );
 }

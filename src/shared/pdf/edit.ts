@@ -1,4 +1,4 @@
-import { degrees, PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, type PDFImage } from '@cantoo/pdf-lib';
 import { load } from './document';
 import { PdfError } from './problem';
 import { removeUnused } from './unused';
@@ -48,29 +48,39 @@ export interface Stamp {
   width: number;
 }
 
-/** Pone un PNG sobre las páginas que se digan. */
-export async function stampPages(bytes: Uint8Array, png: Uint8Array, stamps: Stamp[]): Promise<Uint8Array> {
-  const document = await load(bytes);
-  const image = await document.embedPng(png);
-  for (const { page: index, left, top, width } of stamps) {
-    const page = document.getPage(index);
-    const box = page.getCropBox();
-    const turn = ((page.getRotation().angle % 360) + 360) % 360;
-    const lying = turn === 90 || turn === 270;
-    const [seenWidth, seenHeight] = lying ? [box.height, box.width] : [box.width, box.height];
+/** Un PNG y todos los sitios donde va. */
+export interface StampedImage {
+  png: Uint8Array<ArrayBuffer>;
+  stamps: Stamp[];
+}
 
-    const drawnWidth = width * seenWidth;
-    const drawnHeight = (drawnWidth * image.height) / image.width;
-    // La esquina de abajo a la izquierda de la imagen, como se ve. En otra página más baja no debe salirse.
-    const across = left * seenWidth;
-    const down = Math.min(top * seenHeight + drawnHeight, seenHeight);
-    // La misma esquina en las medidas del PDF, que empiezan abajo y no cuentan el giro.
-    const [x, y] =
-      turn === 90 ? [down, across]
-      : turn === 180 ? [box.width - across, down]
-      : turn === 270 ? [box.width - down, box.height - across]
-      : [across, box.height - down];
-    page.drawImage(image, { x: box.x + x, y: box.y + y, width: drawnWidth, height: drawnHeight, rotate: degrees(turn) });
+/** Pone cada imagen sobre las páginas que se digan. */
+export async function stampPages(bytes: Uint8Array, images: StampedImage[]): Promise<Uint8Array> {
+  const document = await load(bytes);
+  for (const { png, stamps } of images) {
+    const image = await document.embedPng(png);
+    for (const stamp of stamps) drawStamp(document, image, stamp);
   }
   return save(document);
+}
+
+function drawStamp(document: PDFDocument, image: PDFImage, { page: index, left, top, width }: Stamp) {
+  const page = document.getPage(index);
+  const box = page.getCropBox();
+  const turn = ((page.getRotation().angle % 360) + 360) % 360;
+  const lying = turn === 90 || turn === 270;
+  const [seenWidth, seenHeight] = lying ? [box.height, box.width] : [box.width, box.height];
+
+  const drawnWidth = width * seenWidth;
+  const drawnHeight = (drawnWidth * image.height) / image.width;
+  // La esquina de abajo a la izquierda de la imagen, como se ve. En otra página más baja no debe salirse.
+  const across = left * seenWidth;
+  const down = Math.min(top * seenHeight + drawnHeight, seenHeight);
+  // La misma esquina en las medidas del PDF, que empiezan abajo y no cuentan el giro.
+  const [x, y] =
+    turn === 90 ? [down, across]
+    : turn === 180 ? [box.width - across, down]
+    : turn === 270 ? [box.width - down, box.height - across]
+    : [across, box.height - down];
+  page.drawImage(image, { x: box.x + x, y: box.y + y, width: drawnWidth, height: drawnHeight, rotate: degrees(turn) });
 }

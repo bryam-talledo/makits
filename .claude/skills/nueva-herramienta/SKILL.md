@@ -8,12 +8,12 @@ description: Pasos para agregar una herramienta nueva a Makits, de la ficha a la
 1. Si no está claro qué entra, qué sale o qué queda fuera, pregúntalo antes de escribir código.
 2. Lee la herramienta que más se parezca, no todas: `word-counter` (texto), `test-data` (opciones y descarga), `photo-colors` (abrir una imagen), `split-pdf` (PDF). Lee también la tabla «Antes de escribir algo común» del README.
 3. Crea `src/tools/<id>/`, con el `id` en inglés y con guiones:
-   - `tool.ts`: ficha con categoría, icono de Lucide que ninguna otra use, y nombre, dirección, resumen y búsqueda en cada idioma. No importa el código de la herramienta.
+   - `tool.ts`: ficha con categoría, icono de Lucide que ninguna otra use, y nombre, título para Google, dirección, resumen y búsqueda en cada idioma. No importa el código de la herramienta.
    - `processor.ts` y `processor.test.ts`: lógica sin interfaz y su prueba.
    - `texts.ts`, `<Nombre>.tsx` y `<id>.css`.
-   - `<id>.e2e.ts`: el uso normal, un error y lo que se copia o descarga.
-4. Súmala a la lista de `src/catalog/tools.ts`.
-5. Copia una página de `src/pages/`. El nombre del archivo, `[...nombre].astro`, coincide con el primer dato de `localizedPaths`.
+   - `<id>.e2e.ts`: el uso normal, un error y lo que se copia o descarga. Importa `test` de `e2e/helpers`, que espera a que la página responda.
+4. Súmala a la lista de `src/catalog/tools.ts` y elige sus tres parecidas en `src/catalog/related.ts`.
+5. Copia una página de `src/pages/`. El nombre del archivo, `[...nombre].astro`, coincide con el primer dato de `localizedPaths`. Si crea archivos que otra herramienta puede abrir, usa `FileTool` como `[...unirPdf].astro`; si abre archivos, súmala a `src/catalog/OpenedFiles.tsx`.
 6. Si estrena categoría: `categories` en `src/shared/tool.ts` y su nombre en `src/catalog/texts.ts`.
 7. Completa lo que no se prueba solo:
    - `src/catalog/addresses.test.ts`: su `id` y sus direcciones.

@@ -30,7 +30,8 @@
     if (!language || language === root.lang) return;
     const same = versions.find((link) => link.hreflang === language);
     // replace: no suma un paso al historial, así retroceder sigue funcionando.
-    if (same) location.replace(same.href);
+    // Solo la ruta: los enlaces llevan el dominio publicado, y esto también corre en local y en las webs de prueba.
+    if (same) location.replace(new URL(same.href).pathname);
   }
 
   addEventListener('pageshow', (event) => event.persisted && follow()); // se volvió atrás

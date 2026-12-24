@@ -72,6 +72,16 @@ export function randomInt(max: number): number {
 const pick = (characters: string, count: number) =>
   Array.from({ length: count }, () => characters[randomInt(characters.length)]!);
 
+/** Fisher-Yates: cada orden posible sale con la misma probabilidad. */
+export function shuffle<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+}
+
 /**
  * Primero salen los mínimos de cada tipo, después el resto entre todos, y al
  * final se barajan: sin barajar, se sabría qué tipo va en cada posición.
@@ -81,12 +91,7 @@ export function generatePassword(options: Options): string {
   if (!chosen.length) return '';
   const result = chosen.flatMap(({ characters, minimum }) => pick(characters, minimum));
   result.push(...pick(chosen.map(({ characters }) => characters).join(''), options.length - result.length));
-  // Fisher-Yates: cada orden posible sale con la misma probabilidad.
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [result[i], result[j]] = [result[j]!, result[i]!];
-  }
-  return result.join('');
+  return shuffle(result).join('');
 }
 
 export type Strength = 'weak' | 'fair' | 'strong';
@@ -119,10 +124,10 @@ export function combinations(options: Options): number {
 }
 
 /** Bits: cuántas veces hay que duplicar un solo intento para llegar a todas las combinaciones. */
-export const entropy = (options: Options) => Math.log2(Math.max(1, combinations(options)));
+export const entropy = (total: number) => Math.log2(Math.max(1, total));
 
-export function strength(options: Options): Strength {
-  const bits = entropy(options);
+export function strength(total: number): Strength {
+  const bits = entropy(total);
   return bits < 70 ? 'weak' : bits < 80 ? 'fair' : 'strong';
 }
 
@@ -134,4 +139,4 @@ export function strength(options: Options): Strength {
 export const GUESSES_PER_SECOND = 1e12;
 
 /** Segundos, en promedio: quien prueba todas acierta a mitad de camino. */
-export const crackSeconds = (options: Options) => combinations(options) / 2 / GUESSES_PER_SECOND;
+export const crackSeconds = (total: number) => total / 2 / GUESSES_PER_SECOND;
