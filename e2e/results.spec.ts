@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { texts } from '../src/catalog/texts';
 import { locales } from '../src/shared/i18n';
 import { mergePdf } from '../src/tools/merge-pdf/tool';
-import { image, paste, pdf, test, widthsOf } from './helpers';
+import { chooseLanguage, image, paste, pdf, test, widthsOf } from './helpers';
 
 // Lo que se puede hacer con un resultado sin descargarlo, y pegar imágenes en vez de abrirlas.
 
@@ -68,16 +68,85 @@ test('al volver, cada herramienta sigue como estaba', async ({ page }) => {
   expect(await widthsOf(await download)).toEqual([100, 200]);
 });
 
-test('después de recargar a medio camino, se puede seguir y volver', async ({ page }) => {
+test('la dirección, el título y el idioma son los de la herramienta que se ve', async ({ page }) => {
+  await openMerge(page);
+  await next(page).click();
+  // Mientras se elige, sigue siendo la página de la que se viene.
+  await expect(page).toHaveURL(/\/unir-pdf\/$/);
+  await page.getByRole('button', { name: 'Comprimir PDF' }).click();
+  await expect(page).toHaveURL(/\/comprimir-pdf\/$/);
+  await expect(page).toHaveTitle('Comprimir PDF | Makits');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', '/en/compress-pdf/');
+
+  await page.getByRole('button', { name: 'Volver a Unir PDF' }).click();
+  await expect(page).toHaveURL(/\/unir-pdf\/$/);
+  await expect(page).toHaveTitle('Unir PDF | Makits');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', '/en/merge-pdf/');
+  // Avanzar no enseña un paso ya cerrado ni pierde lo que hay.
+  await page.goForward();
+  await expect(page).toHaveURL(/\/unir-pdf\/$/);
+  await expect(page.locator('.merge-list strong')).toHaveText(['a.pdf', 'b.pdf']);
+
+  await next(page).click();
+  await page.getByRole('button', { name: 'Comprimir PDF' }).click();
+  await chooseLanguage(page, 'English');
+  await expect(heading(page)).toHaveText('Compress PDF');
+});
+
+test('al recargar se queda en la herramienta que se veía, y atrás lleva a la anterior', async ({ page }) => {
+  await openMerge(page);
+  await next(page).click();
+  await page.getByRole('button', { name: 'Girar PDF' }).click();
+  await page.getByRole('button', { name: 'Girar todas' }).click();
+  await next(page).click();
+  await page.getByRole('button', { name: 'Comprimir PDF' }).click();
+  await expect(page.locator('.compress-weight')).toBeVisible();
+
+  await page.reload();
+  await expect(heading(page)).toHaveText('Comprimir PDF');
+  await expect(page.locator('.drop-zone')).toBeVisible();
+  for (const name of ['Girar PDF', 'Unir PDF']) {
+    await page.goBack();
+    await expect(heading(page)).toHaveText(name);
+    await expect(page.locator('.drop-zone')).toBeVisible();
+  }
+  await page.goForward();
+  await expect(heading(page)).toHaveText('Girar PDF');
+
+  // Y desde ahí todo sigue funcionando.
+  await openMerge(page);
+  await next(page).click();
+  await page.getByRole('button', { name: 'Volver a Unir PDF' }).click();
+  await expect(page.locator('.merge-list strong')).toHaveText(['a.pdf', 'b.pdf']);
+});
+
+test('al recargar mientras se elige, vuelve a la herramienta de la que se venía', async ({ page }) => {
   await openMerge(page);
   await next(page).click();
   await expect(heading(page)).toHaveText('¿Qué quieres hacer con tu PDF?');
   await page.reload();
   await expect(heading(page)).toHaveText('Unir PDF');
-  await openMerge(page);
-  await next(page).click();
-  await page.getByRole('button', { name: 'Volver a Unir PDF' }).click();
-  await expect(page.locator('.merge-list strong')).toHaveText(['a.pdf', 'b.pdf']);
+});
+
+test('un archivo abierto en la portada también cambia la dirección, y atrás vuelve a la portada', async ({ page }) => {
+  const home = '¿Qué necesitas hacer hoy?';
+  const note = { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('Hola Perú') };
+  await page.goto('/?tipo=pdf');
+  await page.setInputFiles('input[type=file]', note);
+  await expect(page).toHaveURL(/\/contar-palabras\/$/);
+  await expect(page.getByLabel('Tu texto')).toHaveValue('Hola Perú');
+  await page.goBack();
+  await expect(heading(page)).toHaveText(home);
+  await expect(page).toHaveURL(/\?tipo=pdf$/);
+  await expect(page.getByRole('button', { name: 'PDF 8' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.setInputFiles('input[type=file]', note);
+  await expect(heading(page)).toHaveText('Contar palabras');
+  await page.reload();
+  await expect(heading(page)).toHaveText('Contar palabras');
+  await expect(page.getByLabel('Tu texto')).toHaveValue('');
+  await page.goBack();
+  await expect(heading(page)).toHaveText(home);
 });
 
 test('también se sigue desde un archivo abierto en la portada', async ({ page }) => {

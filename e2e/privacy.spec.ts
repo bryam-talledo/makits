@@ -99,7 +99,9 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByRole('button', { name: /^Seguir con otra/ }).click();
   await page.getByRole('button', { name: 'Girar PDF' }).click();
   await expect(page.getByText(`${SECRET}-unido.pdf`)).toBeVisible();
-  expect(await page.evaluate(() => history.state)).toEqual({ step: 1 });
+  // Solo el número de paso y cuándo se abrió la página. Y en la dirección, la herramienta.
+  expect(await page.evaluate(() => history.state)).toEqual({ step: 1, page: await page.evaluate(() => performance.timeOrigin) });
+  expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/girar-pdf/');
 
   expect(requests.length).toBeGreaterThan(0);
   for (const request of requests.filter((request) => !request.url().startsWith('blob:'))) {

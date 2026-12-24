@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import type { Opened } from '../shared/continue';
 import { isImage, isPdf } from '../shared/files';
 import type { Locale } from '../shared/i18n';
 import { texts as imageTexts } from '../shared/image/texts';
@@ -44,16 +45,7 @@ const pdfTools = [mergePdf, splitPdf, organizePdf, rotatePdf, signPdf, compressP
 const markdownTools = [convertMarkdown, wordCounter];
 const imageTools = [compressImages, cleanPhotos, imagesToPdf];
 
-export interface Opened {
-  files: File[];
-  /** Sin herramienta todavía: falta elegir qué hacer con el archivo. */
-  tool?: Tool;
-}
-
-/**
- * Los archivos elegidos en la portada viven en la memoria de esa página y se
- * perderían al navegar a otra. Por eso la herramienta se abre ahí mismo.
- */
+/** Pregunta qué hacer con unos archivos, si hace falta, y abre ahí mismo la herramienta. */
 export default function OpenedFiles({
   opened: { files, tool },
   from,

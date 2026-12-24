@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { continueWith } from '../shared/continue';
 import FilePicker from '../shared/FilePicker';
 import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
@@ -9,7 +10,6 @@ import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
-import OpenedFiles, { type Opened } from './OpenedFiles';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
 import { searchTools } from './tools';
@@ -22,7 +22,6 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const slug = (text: string) => withoutAccents(text.toLowerCase());
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Category | null>(null);
-  const [opened, setOpened] = useState<Opened | null>(null);
   const [error, setError] = useState('');
   const picker = useRef<HTMLInputElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -68,7 +67,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     const row = filters.current;
     const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (row && active) row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
-  }, [filter, opened]);
+  }, [filter]);
 
   function choose(category: Category | null) {
     setFilter(category);
@@ -87,29 +86,20 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   function open(files: File[]) {
     if (!files.length) return;
     setError('');
-    if (files.every(isPdf)) setOpened({ files, tool: files.length > 1 ? mergePdf : undefined });
-    else if (files.length === 1 && isMarkdown(files[0]!)) setOpened({ files });
-    else if (files.length === 1 && isPlainText(files[0]!)) setOpened({ files, tool: wordCounter });
-    else if (files.every(isImage)) setOpened({ files });
+    if (files.every(isPdf)) continueWith(files, files.length > 1 ? mergePdf : undefined);
+    else if (files.length === 1 && isMarkdown(files[0]!)) continueWith(files);
+    else if (files.length === 1 && isPlainText(files[0]!)) continueWith(files, wordCounter);
+    else if (files.every(isImage)) continueWith(files);
     else {
       setError(t.cannotOpen);
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });
     }
   }
 
-  const dragging = usePageDrop(!opened, open);
-  usePaste(() => !opened, open);
-
-  if (opened) {
-    return (
-      <OpenedFiles
-        opened={opened}
-        locale={locale}
-        onChoose={(tool) => setOpened({ ...opened, tool })}
-        onBack={() => setOpened(null)}
-      />
-    );
-  }
+  // Con un archivo abierto, la portada espera fuera de la página.
+  const isShown = () => search.current!.isConnected;
+  const dragging = usePageDrop(isShown, open);
+  usePaste(isShown, open);
 
   return (
     <>
