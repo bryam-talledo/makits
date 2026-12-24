@@ -55,7 +55,7 @@ navegadores que ya la admiten. Las pruebas automáticas lo comprueban.
 Necesitas [Node.js](https://nodejs.org) 22.23.4 o posterior.
 
 ```sh
-git clone https://github.com/bryamjesus/makits.git
+git clone https://github.com/bryam-talledo/makits.git
 cd makits
 npm ci
 npm run dev

@@ -15,7 +15,7 @@ Unir un PR en `main` publica en <https://makits.netlify.app>. Cada publicación 
 
 ## 2. Abrir el PR
 
-- De `develop` a `main`. Si ya hay uno abierto, usa ese. Sin `gh`, dale a Bryam este enlace: <https://github.com/bryamjesus/makits/compare/main...develop>.
+- De `develop` a `main`. Si ya hay uno abierto, usa ese. Sin `gh`, dale a Bryam este enlace: <https://github.com/bryam-talledo/makits/compare/main...develop>.
 - Título: «Publicar: » y lo principal. En la descripción, lo que notará quien usa la web, no la lista de commits.
 - El repositorio es público: nada personal ni privado en el PR.
 - Espera a que «Listo para unir» salga en verde; `main` lo exige. Si falla, arréglalo en `develop`: el PR se actualiza solo.
