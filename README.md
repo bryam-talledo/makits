@@ -29,6 +29,7 @@
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
 | **Girar PDF** | Endereza las páginas de un PDF, una a una o todas a la vez. |
+| **Numerar PDF** | Pone números a las páginas de un PDF, del primero al último o al revés, en uno de seis lugares. Se puede saltar la portada y empezar en otro número. |
 | **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto, y también textos y la fecha. |
 | **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
 | **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
@@ -138,6 +139,7 @@ src/
 │   ├── compress-pdf/
 │   ├── convert-markdown/
 │   ├── images-to-pdf/
+│   ├── number-pdf/
 │   ├── organize-pdf/
 │   ├── passwords/
 │   ├── pdf-password/
@@ -318,6 +320,7 @@ Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit
 
 - Solo «Contraseña de PDF» abre PDF con contraseña, y hay que saberla. Las demás piden quitarla antes.
 - «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado. Los textos y la fecha también van como imagen: no se pueden seleccionar.
+- «Numerar PDF» escribe los números en negro, encima de lo que haya: no quita los que el PDF ya traía.
 - «Comprimir PDF» solo reduce imágenes: un PDF que solo tiene texto casi no baja.
 - Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.

@@ -68,6 +68,10 @@ const published: Record<string, string[]> = {
     '/girar-pdf/', '/en/rotate-pdf/', '/pt/girar-pdf/',
     '/fr/pivoter-pdf/', '/de/pdf-drehen/', '/it/ruotare-pdf/',
   ],
+  'number-pdf': [
+    '/numerar-pdf/', '/en/number-pdf/', '/pt/numerar-pdf/',
+    '/fr/numeroter-pdf/', '/de/pdf-nummerieren/', '/it/numerare-pdf/',
+  ],
   'sign-pdf': [
     '/firmar-pdf/', '/en/sign-pdf/', '/pt/assinar-pdf/',
     '/fr/signer-pdf/', '/de/pdf-unterschreiben/', '/it/firmare-pdf/',

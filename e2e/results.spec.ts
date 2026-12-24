@@ -24,7 +24,7 @@ test('se unen dos PDF, se giran y se separan sin descargar lo del medio', async 
   await expect(heading(page)).toHaveText('¿Qué quieres hacer con tu PDF?');
   await expect(heading(page)).toBeFocused();
   await expect(page.getByText('a-unido.pdf')).toBeVisible();
-  await expect(page.locator('.catalog strong')).toHaveText(['Separar PDF', 'Ordenar PDF', 'Girar PDF', 'Firmar PDF', 'Comprimir PDF', 'Contraseña de PDF']);
+  await expect(page.locator('.catalog strong')).toHaveText(['Separar PDF', 'Ordenar PDF', 'Girar PDF', 'Numerar PDF', 'Firmar PDF', 'Comprimir PDF', 'Contraseña de PDF']);
   // Con el mismo aspecto que en la portada.
   await expect(page.locator('.card').first()).toHaveCSS('border-style', 'solid');
   await page.getByRole('button', { name: 'Girar PDF' }).click();
@@ -138,7 +138,7 @@ test('un archivo abierto en la portada también cambia la dirección, y atrás v
   await page.goBack();
   await expect(heading(page)).toHaveText(home);
   await expect(page).toHaveURL(/\?tipo=pdf$/);
-  await expect(page.getByRole('button', { name: 'PDF 8' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'PDF 9' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.setInputFiles('input[type=file]', note);
   await expect(heading(page)).toHaveText('Contar palabras');
