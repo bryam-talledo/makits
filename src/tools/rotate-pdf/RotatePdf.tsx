@@ -6,6 +6,7 @@ import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
+import Button from '../../shared/ui/Button';
 import { texts } from './texts';
 import './rotate-pdf.css';
 
@@ -36,7 +37,7 @@ function Rotate({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       <p className="visually-hidden" role="status">{announcement}</p>
       <div className="rotate-all">
         <p>{t.help}</p>
-        <button type="button" className="button" disabled={busy} onClick={() => setTurns(turns.map((turn) => turn + 90))}>{t.all}</button>
+        <Button disabled={busy} onClick={() => setTurns(turns.map((turn) => turn + 90))}>{t.all}</Button>
       </div>
       <ul className="pdf-pages">
         {turns.map((turn, page) => (
@@ -61,7 +62,7 @@ function Rotate({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         disabled={!changed}
         onBusy={setBusy}
       >
-        <button type="button" className="button" disabled={busy || !changed} onClick={() => setTurns(turns.map(() => 0))}>{t.reset}</button>
+        <Button disabled={busy || !changed} onClick={() => setTurns(turns.map(() => 0))}>{t.reset}</Button>
       </JobBar>
       {!changed && <p className="help">{t.unchanged}</p>}
     </div>

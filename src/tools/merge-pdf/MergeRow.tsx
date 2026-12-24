@@ -4,7 +4,7 @@ import type { Locale } from '../../shared/i18n';
 import type { PdfInfo } from '../../shared/pdf/document';
 import type { PdfProblem } from '../../shared/pdf/problem';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import RowButtons from '../../shared/RowButtons';
+import RowButtons from '../../shared/ui/RowButtons';
 import { texts } from './texts';
 
 export interface Item {

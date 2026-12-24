@@ -1,13 +1,14 @@
 import { useRef, type ReactNode } from 'react';
-import DropMore from '../DropMore';
-import DropZone from '../DropZone';
-import FilePicker from '../FilePicker';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';
-import { ErrorNotice } from '../Notices';
 import NotSaved from '../NotSaved';
 import { useDragToReorder } from '../reorder';
-import RowButtons, { refocusMove } from '../RowButtons';
+import Button from '../ui/Button';
+import DropMore from '../ui/DropMore';
+import DropZone from '../ui/DropZone';
+import FilePicker from '../ui/FilePicker';
+import { ErrorNotice } from '../ui/Notices';
+import RowButtons, { refocusMove } from '../ui/RowButtons';
 import { useFileDrop } from '../useFileDrop';
 import { usePaste } from '../usePaste';
 import { texts } from './texts';
@@ -52,7 +53,7 @@ export default function ImageBoard({
       {items.length === 0 ? (
         <div>
           <DropZone locale={locale} mouse={t.drop} touch={t.choose}>
-            <button type="button" className="button button-primary" {...adder}>{t.chooseFiles}</button>
+            <Button primary {...adder}>{t.chooseFiles}</Button>
           </DropZone>
           <ErrorNotice>{error}</ErrorNotice>
         </div>

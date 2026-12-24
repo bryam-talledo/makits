@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Locale } from '../i18n';
-import { ErrorNotice } from '../Notices';
 import { toFiles } from '../result-files';
 import ResultActions from '../ResultActions';
+import Button from '../ui/Button';
+import { ErrorNotice } from '../ui/Notices';
 import Downloaded from './Downloaded';
 import { texts } from './texts';
 import { useJob, type Work } from './useJob';
@@ -80,9 +81,9 @@ export default function JobBar({
     <div className="action-bar">
       <div className="actions">
         {progress === null ? (
-          <button type="button" className="button button-primary" disabled={disabled} onClick={() => void createAndDownload()}>{label}</button>
+          <Button primary disabled={disabled} onClick={() => void createAndDownload()}>{label}</Button>
         ) : (
-          <button type="button" className="button" onClick={cancel}>{t.cancel}</button>
+          <Button onClick={cancel}>{t.cancel}</Button>
         )}
         {children}
       </div>

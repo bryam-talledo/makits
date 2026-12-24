@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type RefObject } from 'react';
-import MirrorField from '../../shared/MirrorField';
+import MirrorField from '../../shared/ui/MirrorField';
 import { wordsOf, type Segment, type SideName } from './processor';
 import Words from './Words';
 

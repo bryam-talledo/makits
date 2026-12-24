@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Locale } from './i18n';
+import type { Locale } from '../i18n';
 import PointerText from './PointerText';
-import { texts } from './texts';
+import { texts } from '../texts';
 
 /** El recuadro para elegir o soltar archivos cuando todavía no hay ninguno. Dentro va su botón. */
 export default function DropZone({

@@ -1,5 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import type { Locale } from '../../shared/i18n';
+import Button from '../../shared/ui/Button';
 import { foldEqual, wordsOf, type Block, type Comparison, type Row, type SideName } from './processor';
 import { texts } from './texts';
 import Words from './Words';
@@ -38,13 +39,12 @@ export default function Differences({
         ))}
       </div>
       {hidden > 0 && (
-        <button
-          type="button"
-          className="button compare-more"
+        <Button
+          className="compare-more"
           onClick={() => setLimit(blocks.slice(0, end).reduce((sum, block) => sum + rowsIn(block), 0) + STEP)}
         >
           {t.more(hidden)}
-        </button>
+        </Button>
       )}
     </>
   );

@@ -5,7 +5,7 @@
 .transform textarea { min-height: 6rem; max-height: 30svh; resize: vertical; field-sizing: content; }
 .transform-options .choices + .choices { margin-top: 0.5rem; }
 .transform-replace { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem; }
-.transform-replace div label { display: block; margin-bottom: 0.375rem; }
+.transform-replace .label { margin-bottom: 0.375rem; font-weight: 400; }
 .transform-replace .field { width: 100%; }
 .transform-replace :is(.check, .help) { grid-column: 1 / -1; margin: 0; }
 .transform fieldset:disabled .choices label { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }

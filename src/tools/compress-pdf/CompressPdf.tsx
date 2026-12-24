@@ -2,11 +2,13 @@ import { ArrowRight } from 'lucide-react';
 import { downloadBlob } from '../../shared/files';
 import { formatBytes, formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
-import { strengths, type Strength } from '../../shared/pdf/options';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
-import ResultActions from '../../shared/ResultActions';
+import { strengths, type Strength } from '../../shared/pdf/options';
 import { toFiles } from '../../shared/result-files';
+import ResultActions from '../../shared/ResultActions';
 import { useSaved } from '../../shared/storage';
+import Button from '../../shared/ui/Button';
+import { ErrorNotice } from '../../shared/ui/Notices';
 import { texts } from './texts';
 import { useLevels } from './useLevels';
 import './compress-pdf.css';
@@ -82,14 +84,14 @@ function Compress({ pdf: { file, name }, locale }: { pdf: OpenedPdf; locale: Loc
       <div className="action-bar">
         <div className="actions">
           {level === 'failed' ? (
-            <button type="button" className="button button-primary" onClick={retry}>{t.retry}</button>
+            <Button primary onClick={retry}>{t.retry}</Button>
           ) : (
-            <button type="button" className="button button-primary" disabled={!result} onClick={() => downloadBlob(result!, fileName)}>{t.download}</button>
+            <Button primary disabled={!result} onClick={() => downloadBlob(result!, fileName)}>{t.download}</Button>
           )}
         </div>
         <ResultActions locale={locale} getFiles={() => toFiles(result!, fileName)} disabled={!result} hidden={level === 'tight' || level === 'failed'} />
         {level === 'tight' && <p className="notice" role="status">{t.tight} {others ? t.tryOther : !current && t.keep}</p>}
-        {level === 'failed' && <p className="notice notice-error" role="alert">{t.failed}</p>}
+        <ErrorNotice>{level === 'failed' && t.failed}</ErrorNotice>
       </div>
     </div>
   );

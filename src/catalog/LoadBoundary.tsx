@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { ErrorNotice } from '../shared/Notices';
+import { ErrorNotice } from '../shared/ui/Notices';
 
 /** El código de una herramienta se descarga al elegirla: sin conexión, se avisa en vez de dejar la página en blanco. */
 export default class LoadBoundary extends Component<{ message: string; children: ReactNode }, { failed: boolean }> {

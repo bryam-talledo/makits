@@ -6,6 +6,10 @@ import { drop, formPdf, pdf, test, widthsOf } from '../../../e2e/helpers';
 
 const picker = 'input[type=file]';
 
+// Al escribir y pulsar enseguida, la página se desliza hasta el campo y la barra se mueve bajo el cursor
+// a mitad del clic. Sin animaciones salta de una vez, y la prueba no depende de lo rápido que vaya el equipo.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 test('separa las páginas tocadas o escritas en un solo PDF', async ({ page }) => {
   await page.goto('/separar-pdf/');
   await page.setInputFiles(picker, await pdf('tesis.pdf', [101, 102, 103, 104, 105]));

@@ -3,12 +3,15 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { CopyNotice } from '../../shared/Notices';
-import RadioChoices from '../../shared/RadioChoices';
-import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
-import TextBox, { ResultButtons } from '../../shared/TextBox';
+import Checkbox from '../../shared/ui/Checkbox';
+import CheckChoices from '../../shared/ui/CheckChoices';
+import { CopyNotice } from '../../shared/ui/Notices';
+import RadioChoices from '../../shared/ui/RadioChoices';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextBox, { ResultButtons } from '../../shared/ui/TextBox';
+import TextField from '../../shared/ui/TextField';
 import {
   arrangeLines,
   codeFormats,
@@ -159,48 +162,37 @@ export default function TransformText({ locale }: { locale: Locale }) {
             label={(item) => t.lineOrders[item]}
             onChange={(item) => change({ order: item })}
           />
-          <div className="choices">
-            {(['unique', 'noEmpty'] as const).map((key) => (
-              <label key={key}>
-                <input type="checkbox" autoComplete="off" checked={choices[key]} onChange={(event) => change({ [key]: event.target.checked })} />
-                {t[key]}
-              </label>
-            ))}
-          </div>
+          <CheckChoices
+            options={['unique', 'noEmpty'] as const}
+            checked={(key) => choices[key]}
+            label={(key) => t[key]}
+            onChange={(key, checked) => change({ [key]: checked })}
+          />
         </fieldset>
         <fieldset className="transform-replace">
           <legend>{t.replace}</legend>
           <div>
-            <label htmlFor="transform-find">{t.find}</label>
-            <input
+            <TextField
               id="transform-find"
-              className="field"
-              type="text"
-              autoComplete="off"
+              label={t.find}
               autoCapitalize="off"
               spellCheck={false}
               aria-describedby="transform-count"
               value={find}
-              onChange={(event) => setFind(event.target.value)}
+              onChange={setFind}
             />
           </div>
           <div>
-            <label htmlFor="transform-replacement">{t.replaceWith}</label>
-            <input
+            <TextField
               id="transform-replacement"
-              className="field"
-              type="text"
-              autoComplete="off"
+              label={t.replaceWith}
               autoCapitalize="off"
               spellCheck={false}
               value={replacement}
-              onChange={(event) => setReplacement(event.target.value)}
+              onChange={setReplacement}
             />
           </div>
-          <label className="check">
-            <input type="checkbox" autoComplete="off" checked={matchCase} onChange={(event) => setMatchCase(event.target.checked)} />
-            {t.matchCase}
-          </label>
+          <Checkbox checked={matchCase} onChange={setMatchCase}>{t.matchCase}</Checkbox>
           <p className="help" id="transform-count">{find && text ? t.replacements(replaced.count) : t.replaceHelp}</p>
         </fieldset>
       </div>

@@ -2,10 +2,10 @@ import { ArrowRight, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { continueWith } from './continue';
 import type { Locale } from './i18n';
-import { ErrorNotice } from './Notices';
-import PointerText from './PointerText';
-import SoftButton from './SoftButton';
 import { texts } from './texts';
+import { ErrorNotice } from './ui/Notices';
+import PointerText from './ui/PointerText';
+import SoftButton from './ui/SoftButton';
 
 /** Solo en pantallas táctiles: ahí se comparte a otra aplicación; en una computadora se descarga. */
 const canShare = () =>

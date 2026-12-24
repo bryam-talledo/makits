@@ -6,6 +6,7 @@ import ImageBoard from '../../shared/image/ImageBoard';
 import { asFiles, saveAll } from '../../shared/image/save';
 import { useImages, type ImageItem } from '../../shared/image/useImages';
 import ResultActions from '../../shared/ResultActions';
+import Button from '../../shared/ui/Button';
 import { hiddenData, type HiddenData } from './processor';
 import { texts } from './texts';
 import './clean-photos.css';
@@ -72,9 +73,9 @@ export default function CleanPhotos({ locale, initialFiles }: { locale: Locale; 
     <ImageBoard locale={locale} images={images} detail={detail}>
       <div className="action-bar">
         <div className="actions">
-          <button type="button" className="button button-primary" disabled={reading || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
+          <Button primary disabled={reading || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
             {t.download}
-          </button>
+          </Button>
         </div>
         <ResultActions locale={locale} getFiles={() => asFiles(named)} disabled={reading || !ready.length} />
         <p className="help">{t.help}</p>

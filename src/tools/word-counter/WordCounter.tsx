@@ -1,14 +1,15 @@
 import { Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import FilePicker from '../../shared/FilePicker';
 import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
-import MirrorField from '../../shared/MirrorField';
-import { ErrorNotice } from '../../shared/Notices';
-import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
-import TextBox from '../../shared/TextBox';
+import Button from '../../shared/ui/Button';
+import FilePicker from '../../shared/ui/FilePicker';
+import MirrorField from '../../shared/ui/MirrorField';
+import { ErrorNotice } from '../../shared/ui/Notices';
+import SoftButton from '../../shared/ui/SoftButton';
+import TextBox from '../../shared/ui/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
 import { analyzeText, cutAt, MAX_LIMIT, readingMinutes, readLimit } from './processor';
 import { texts } from './texts';
@@ -143,9 +144,9 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
           <p className="visually-hidden" role="status">{over && t.overStatus}</p>
         </div>
         <div className="actions">
-          <button type="button" className="button" onClick={() => picker.current?.click()}>
+          <Button onClick={() => picker.current?.click()}>
             {t.open}
-          </button>
+          </Button>
           <SoftButton icon={Trash2} onClick={clear} disabled={!text}>{t.clear}</SoftButton>
           <FilePicker ref={picker} accept=".txt,.md,text/plain" onFiles={openFirst} />
         </div>
