@@ -119,10 +119,10 @@ export function combinations(options: Options): number {
 }
 
 /** Bits: cuántas veces hay que duplicar un solo intento para llegar a todas las combinaciones. */
-export const entropy = (options: Options) => Math.log2(Math.max(1, combinations(options)));
+export const entropy = (total: number) => Math.log2(Math.max(1, total));
 
-export function strength(options: Options): Strength {
-  const bits = entropy(options);
+export function strength(total: number): Strength {
+  const bits = entropy(total);
   return bits < 70 ? 'weak' : bits < 80 ? 'fair' : 'strong';
 }
 
@@ -134,4 +134,4 @@ export function strength(options: Options): Strength {
 export const GUESSES_PER_SECOND = 1e12;
 
 /** Segundos, en promedio: quien prueba todas acierta a mitad de camino. */
-export const crackSeconds = (options: Options) => combinations(options) / 2 / GUESSES_PER_SECOND;
+export const crackSeconds = (total: number) => total / 2 / GUESSES_PER_SECOND;

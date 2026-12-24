@@ -54,10 +54,10 @@ it('randomInt descarta los valores que harían unos números más probables que 
 });
 
 it('la seguridad depende del largo y de los tipos', () => {
-  expect(strength({ ...all, length: 10 })).toBe('weak');
-  expect(strength({ ...all, length: 12 })).toBe('fair');
-  expect(strength(all)).toBe('strong');
-  expect(strength({ ...all, keys: ['numbers'] })).toBe('weak');
+  expect(strength(combinations({ ...all, length: 10 }))).toBe('weak');
+  expect(strength(combinations({ ...all, length: 12 }))).toBe('fair');
+  expect(strength(combinations(all))).toBe('strong');
+  expect(strength(combinations({ ...all, keys: ['numbers'] }))).toBe('weak');
 });
 
 it('cuenta las contraseñas posibles', () => {
@@ -70,8 +70,8 @@ it('cuenta las contraseñas posibles', () => {
 });
 
 it('el tiempo es el de probar la mitad, a un billón por segundo', () => {
-  expect(crackSeconds({ ...all, length: 16, keys: ['numbers'] })).toBe(5000);
-  expect(Number.isFinite(crackSeconds({ ...all, length: 64 }))).toBe(true);
+  expect(crackSeconds(combinations({ ...all, length: 16, keys: ['numbers'] }))).toBe(5000);
+  expect(Number.isFinite(crackSeconds(combinations({ ...all, length: 64 })))).toBe(true);
 });
 
 it('los mínimos se ajustan a lo que cabe', () => {

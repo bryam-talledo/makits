@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { countries, countryData, type Country } from './countries';
 import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Person } from './processor';
 
+const STATUSES = ['activo', 'inactivo'];
+const create = (count: number, seed: number, country: Country) => generatePeople(count, seed, country, STATUSES);
 const columns = (keys: FieldKey[]) => keys.map((key) => ({ key, name: key }));
 
 describe('generatePeople', () => {
-  const people = generatePeople(MAX_ROWS, 7, 'PE');
+  const people = create(MAX_ROWS, 7, 'PE');
 
   it('crea la cantidad pedida con ID consecutivos', () => {
     expect(people).toHaveLength(MAX_ROWS);
@@ -28,8 +30,8 @@ describe('generatePeople', () => {
   });
 
   it('repite los datos con la misma semilla y los cambia con otra', () => {
-    expect(generatePeople(5, 7, 'PE')).toEqual(people.slice(0, 5));
-    expect(generatePeople(5, 8, 'PE')).not.toEqual(people.slice(0, 5));
+    expect(create(5, 7, 'PE')).toEqual(people.slice(0, 5));
+    expect(create(5, 8, 'PE')).not.toEqual(people.slice(0, 5));
   });
 });
 
@@ -46,8 +48,8 @@ const shapes: Record<Country, [phone: RegExp, document: RegExp]> = {
 };
 
 describe.each(countries)('personas de %s', (country) => {
-  const people = generatePeople(MAX_ROWS, 7, country);
-  const { surnames, phoneLength, document, firstNames, lastNames, cities } = countryData[country];
+  const people = create(MAX_ROWS, 7, country);
+  const { surnames, phoneLength, document, firstNames, lastNames, cities, streets } = countryData[country];
 
   it('tienen el celular, el documento y los apellidos de su país', () => {
     const [phone, id] = shapes[country];
@@ -61,12 +63,26 @@ describe.each(countries)('personas de %s', (country) => {
     }
   });
 
+  it('tienen dirección, empresa, precio, estado y UUID que caben en su columna', () => {
+    for (const person of people) {
+      expect(person.direccion).toMatch(/^(?=.*\p{L}{3})(?=.*\d)/u);
+      expect(person.direccion.length).toBeLessThanOrEqual(100);
+      const owners = lastNames.filter((name) => person.empresa.split(' ').includes(name));
+      expect(owners, person.empresa).toHaveLength(2);
+      expect(person.precio).toBeGreaterThanOrEqual(1);
+      expect(person.precio).toBeLessThan(1000);
+      expect(STATUSES).toContain(person.estado);
+      expect(person.uuid).toMatch(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
+    }
+    expect(new Set(people.map(({ uuid }) => uuid)).size).toBe(MAX_ROWS);
+  });
+
   it('no repiten correo, celular ni documento', () => {
     for (const key of ['correo', 'celular', 'dni'] as const) expect(new Set(people.map((person) => person[key])).size).toBe(MAX_ROWS);
   });
 
   it('salen de listas sin repetidos', () => {
-    for (const items of [...firstNames, lastNames, cities]) expect(new Set(items).size).toBe(items.length);
+    for (const items of [...firstNames, lastNames, cities, streets]) expect(new Set(items).size).toBe(items.length);
   });
 });
 
@@ -75,7 +91,7 @@ describe('documentos con cifra de control', () => {
     // 12345678Z es el ejemplo clásico.
     const letter = (number: string) => 'TRWAGMYFPDXBNJZSQVHLCKE'[Number(number) % 23];
     expect(letter('12345678')).toBe('Z');
-    for (const { dni } of generatePeople(50, 3, 'ES')) expect(dni[8]).toBe(letter(dni.slice(0, 8)));
+    for (const { dni } of create(50, 3, 'ES')) expect(dni[8]).toBe(letter(dni.slice(0, 8)));
   });
 
   it('Brasil: las dos últimas cifras cuadran', () => {
@@ -85,18 +101,18 @@ describe('documentos con cifra de control', () => {
     };
     expect(valid('529.982.247-25')).toBe(true);
     expect(valid('529.982.247-26')).toBe(false);
-    for (const { dni } of generatePeople(MAX_ROWS, 3, 'BR')) expect(valid(dni), dni).toBe(true);
+    for (const { dni } of create(MAX_ROWS, 3, 'BR')) expect(valid(dni), dni).toBe(true);
   });
 
   it('Alemania: la última cifra cuadra', () => {
     const valid = (id: string) => [...id.slice(0, 9)].reduce((sum, item, index) => sum + Number.parseInt(item, 36) * [7, 3, 1][index % 3]!, 0) % 10 === Number(id[9]);
     // El de la muestra oficial.
     expect(valid('T220001293')).toBe(true);
-    for (const { dni } of generatePeople(50, 3, 'DE')) expect(valid(dni), dni).toBe(true);
+    for (const { dni } of create(50, 3, 'DE')) expect(valid(dni), dni).toBe(true);
   });
 
   it('México: la CURP sale de los datos de la persona', () => {
-    for (const { dni, nombres, apellidos, fecha_nacimiento } of generatePeople(MAX_ROWS, 3, 'MX')) {
+    for (const { dni, nombres, apellidos, fecha_nacimiento } of create(MAX_ROWS, 3, 'MX')) {
       const initial = (text: string) => text.normalize('NFD')[0];
       const [father, mother] = apellidos.split(' ');
       expect([dni[0], dni[2], dni[3]]).toEqual([initial(father!), initial(mother!), initial(nombres)]);
@@ -116,6 +132,11 @@ describe('formatPeople', () => {
     dni: '01234567',
     fecha_nacimiento: '1990-05-02',
     ciudad: 'Ica',
+    direccion: 'Jr. Lima 7',
+    empresa: 'Rojas y Díaz S.A.C.',
+    precio: 12.5,
+    estado: 'activo',
+    uuid: '00000000-0000-4000-8000-000000000000',
   };
 
   it('CSV: escapa comillas y comas', () => {
@@ -128,6 +149,13 @@ describe('formatPeople', () => {
     expect(JSON.parse(formatPeople([person], columns(fieldKeys), 'json', 'personas'))).toEqual([person]);
   });
 
+  it('un precio lleva dos decimales en CSV y es un número en lo demás', () => {
+    const price = columns(['precio']);
+    expect(formatPeople([person], price, 'csv', 'personas')).toBe('precio\r\n12.50');
+    expect(formatPeople([person], price, 'sql', 'personas')).toBe('INSERT INTO personas (precio) VALUES\n  (12.5);');
+    expect(JSON.parse(formatPeople([person], price, 'json', 'personas'))).toEqual([{ precio: 12.5 }]);
+  });
+
   it('usa los nombres de columna y de tabla que recibe', () => {
     expect(formatPeople([person], [{ key: 'ciudad', name: 'city' }], 'sql', 'people')).toBe(
       "INSERT INTO people (city) VALUES\n  ('Ica');",
@@ -137,7 +165,7 @@ describe('formatPeople', () => {
   it('SQL: el script crea la tabla y sus datos en una base de datos vacía', () => {
     const database = new DatabaseSync(':memory:');
     const all = columns(fieldKeys);
-    const people = generatePeople(MAX_ROWS, 7, 'PE');
+    const people = create(MAX_ROWS, 7, 'PE');
     database.exec(`${createTable(all, 'personas', 'PE')}\n\n${formatPeople([person, ...people.slice(1)], all, 'sql', 'personas')}`);
     const rows = database.prepare('SELECT * FROM personas ORDER BY id').all();
     expect(rows).toHaveLength(MAX_ROWS);
@@ -146,7 +174,7 @@ describe('formatPeople', () => {
 
   it.each(countries)('SQL: la tabla de %s tiene sitio para sus datos', (country) => {
     const table = createTable(columns(fieldKeys), 'personas', country);
-    const [person] = generatePeople(1, 7, country);
+    const [person] = create(1, 7, country);
     expect(table).toContain(`celular VARCHAR(${person!.celular.length})`);
     expect(table).toContain(`dni CHAR(${person!.dni.length})`);
   });

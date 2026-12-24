@@ -50,6 +50,15 @@ test('elegir datos cambia las columnas sin cambiar las personas', async ({ page 
   expect(rows[0].nombres).toBe(before);
 });
 
+test('dirección, empresa, precio, estado y UUID salen en el idioma de la página', async ({ page }) => {
+  await page.goto('/en/test-data/', { waitUntil: 'networkidle' });
+  for (const label of ['First name', 'Last name', 'Email', 'Phone', 'SSN']) await page.getByLabel(label).uncheck();
+  for (const label of ['Address', 'Company', 'Price', 'Status', 'UUID']) await page.getByLabel(label).check();
+  await expect(page.locator('.data-preview th')).toHaveText(['Address', 'Company', 'Price', 'Status', 'UUID']);
+  const cells = page.locator('.data-preview tbody tr').first().locator('td');
+  await expect(cells).toHaveText([/^\d+ \w/, / & .* LLC$/, /^\d+\.\d{2}$/, /^(active|inactive|pending)$/, /^[\da-f-]{36}$/]);
+});
+
 test('el país cambia las personas y el nombre de su documento, y se recuerda', async ({ page }) => {
   await open(page);
   await expect(page.getByRole('radio', { name: 'Perú' })).toBeChecked();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundsOf, inkBounds, keepInk, keepInside, resize } from './processor';
+import { boundsOf, inkBounds, keepInk, keepInside, placeText, resize } from './processor';
 
 describe('keepInside', () => {
   it('no deja que la firma se salga de la página', () => {
@@ -11,6 +11,15 @@ describe('keepInside', () => {
     const tall = keepInside({ left: 0, top: 0, width: 0.7 }, 4, 1);
     expect(tall).toEqual({ left: 0, top: 0, width: 0.25 });
   });
+});
+
+it('un texto conserva su letra al crecer, y no se sale de la página', () => {
+  const [short, long] = [0.5, 0.1].map((ratio) => placeText({ left: 0.2, top: 0.5 }, 0.03, ratio, 1.4));
+  expect(short).toEqual({ left: 0.2, top: 0.5, width: 0.06 });
+  expect(long!.width).toBeCloseTo(0.3);
+  expect(placeText({ left: 0.9, top: 0.5 }, 0.03, 0.1, 1.4).left).toBeCloseTo(0.7);
+  // Si no cabe a lo ancho, se encoge entero.
+  expect(placeText({ left: 0.2, top: 0.5 }, 0.03, 0.02, 1.4)).toEqual({ left: 0, top: 0.5, width: 1 });
 });
 
 it('al cambiar el tamaño, el centro no se mueve', () => {

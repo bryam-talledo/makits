@@ -25,3 +25,25 @@ test('un código sin terminar avisa y conserva el último color', async ({ page 
   await expect(page.getByText('No reconocemos ese código')).toBeVisible();
   await expect(page.locator('.color-codes dd span').first()).toHaveText('#c9b3f7');
 });
+
+test('dice si un texto se lee sobre su fondo, y recuerda el fondo', async ({ page }) => {
+  await page.goto('/convertir-colores/', { waitUntil: 'networkidle' });
+  const contrast = page.getByRole('region', { name: 'Contraste' });
+  const sample = contrast.locator('.contrast-sample');
+  await page.getByLabel('O escribe su código').fill('#777777');
+  await expect(contrast.locator('.contrast-ratio')).toHaveText('4.47 a 1');
+  await expect(contrast.locator('dd')).toHaveText(['AA no cumple', 'AAA no cumple', 'AA cumple', 'AAA no cumple', 'AA cumple']);
+  await expect(sample).toHaveCSS('color', 'rgb(119, 119, 119)');
+  await expect(sample).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+
+  await contrast.getByLabel('Color del fondo').fill('#000');
+  await expect(contrast.locator('.contrast-ratio')).toHaveText('4.68 a 1');
+  await contrast.getByRole('button', { name: 'Intercambiar' }).click();
+  await expect(contrast.getByLabel('Color del texto', { exact: true })).toHaveValue('#000');
+  await expect(sample).toHaveCSS('background-color', 'rgb(119, 119, 119)');
+  await contrast.getByLabel('Color del texto', { exact: true }).fill('#00');
+  await expect(contrast.getByText('No reconocemos ese código')).toBeVisible();
+
+  await page.reload();
+  await expect(contrast.getByLabel('Color del fondo')).toHaveValue('#000000');
+});

@@ -23,6 +23,11 @@ interface CountryData {
   /** Cuántos apellidos se usan. */
   surnames: 1 | 2;
   cities: string[];
+  /** Calles comunes, y cómo se escribe una con su número. */
+  streets: string[];
+  address: (street: string, number: number) => string;
+  /** Un nombre de empresa hecho con dos apellidos. */
+  company: (first: string, second: string) => string;
   /** Solo cifras, como se marca dentro del país. */
   phone: (random: Random) => string;
   phoneLength: number;
@@ -91,6 +96,9 @@ const data = {
     lastNames: list('Aguilar Alvarado Apaza Benavides Cáceres Calderón Campos Cárdenas Castillo Castro Chávez Choque Condori Córdova Cruz Díaz Espinoza Fernández Flores García Gonzales Guerrero Gutiérrez Herrera Huamán Lazo León López Mamani Medina Mendoza Morales Muñoz Núñez Ortiz Paredes Peña Pérez Quispe Ramírez Ramos Rivera Rojas Romero Ruiz Salazar Sánchez Silva Soto Torres Valdivia Vargas Vásquez Vega Yupanqui Zapata'),
     surnames: 2,
     cities: list('Arequipa Ayacucho Cajamarca Chiclayo Chimbote Cusco Huancayo Huánuco Huaraz Ica Iquitos Juliaca Lima Moquegua Piura Pucallpa Puno Tacna Tarapoto Trujillo Tumbes'),
+    streets: ['Av. Arequipa', 'Av. Bolognesi', 'Av. Grau', 'Av. La Marina', 'Av. Los Incas', 'Av. San Martín', 'Calle Las Flores', 'Calle Los Pinos', 'Jr. Ayacucho', 'Jr. Bolívar', 'Jr. Junín', 'Jr. Lima', 'Jr. Unión'],
+    address: (street, number) => `${street} ${number}`,
+    company: (first, second) => `${first} y ${second} S.A.C.`,
     phone: (random) => `9${digits(random, 8)}`,
     phoneLength: 9,
     document: { label: 'DNI', column: 'dni', length: 8 },
@@ -104,6 +112,9 @@ const data = {
     lastNames: list('Aguilar Álvarez Castillo Chávez Contreras Cruz Domínguez Estrada Flores García Gómez González Guerrero Guzmán Hernández Herrera Jiménez Juárez López Martínez Medina Mendoza Morales Moreno Muñoz Ortega Ortiz Pérez Ramírez Ramos Reyes Rivera Rodríguez Romero Ruiz Salazar Sánchez Torres Vargas Vázquez'),
     surnames: 2,
     cities: Object.keys(MEXICAN_CITIES),
+    streets: ['Av. Hidalgo', 'Av. Insurgentes', 'Av. Juárez', 'Av. Revolución', 'Av. Universidad', 'Calle 5 de Mayo', 'Calle Allende', 'Calle Independencia', 'Calle Madero', 'Calle Morelos', 'Calle Reforma', 'Calle Zaragoza'],
+    address: (street, number) => `${street} ${number}`,
+    company: (first, second) => `${first} y ${second} S.A. de C.V.`,
     phone: (random) => `${random.pick(['33', '55', '81'])}${random.integer(1, 9)}${digits(random, 7)}`,
     phoneLength: 10,
     document: { label: 'CURP', column: 'curp', length: 18 },
@@ -117,6 +128,9 @@ const data = {
     lastNames: list('Alonso Álvarez Blanco Castro Díaz Domínguez Fernández García Garrido Gil Gómez González Gutiérrez Hernández Iglesias Jiménez López Marín Martín Martínez Molina Moreno Muñoz Navarro Ortega Pérez Ramos Rodríguez Romero Rubio Ruiz Sánchez Sanz Serrano Suárez Torres Vázquez'),
     surnames: 2,
     cities: ['A Coruña', ...list('Alicante Barcelona Bilbao Cádiz Córdoba Gijón Granada Logroño Madrid Málaga Murcia Oviedo Palma Pamplona Salamanca Santander Sevilla Toledo Valencia Valladolid Vigo Zaragoza')],
+    streets: ['Avenida de la Constitución', 'Calle Ancha', 'Calle de la Iglesia', 'Calle del Sol', 'Calle Mayor', 'Calle Nueva', 'Calle Real', 'Calle San Juan', 'Paseo de la Estación', 'Plaza de España', 'Ronda del Norte'],
+    address: (street, number) => `${street}, ${number}`,
+    company: (first, second) => `${first} y ${second} S.L.`,
     phone: (random) => `6${digits(random, 8)}`,
     phoneLength: 9,
     document: { label: 'DNI', column: 'dni', length: 9 },
@@ -133,6 +147,9 @@ const data = {
     lastNames: list('Adams Allen Anderson Baker Brown Campbell Carter Clark Collins Davis Evans Garcia Green Hall Harris Hill Jackson Johnson Jones King Lee Lewis Martin Miller Mitchell Moore Nelson Nguyen Parker Phillips Roberts Robinson Scott Smith Taylor Thomas Thompson Turner Walker White Williams Wilson Wright Young'),
     surnames: 1,
     cities: ['Atlanta', 'Austin', 'Boston', 'Charlotte', 'Chicago', 'Columbus', 'Dallas', 'Denver', 'Houston', 'Kansas City', 'Los Angeles', 'Miami', 'Minneapolis', 'Nashville', 'New York', 'Philadelphia', 'Phoenix', 'Portland', 'San Diego', 'Seattle'],
+    streets: ['Cedar St', 'Elm St', 'Highland Ave', 'Lake Dr', 'Main St', 'Maple Ave', 'Oak St', 'Park Ave', 'Pine St', 'Ridge Rd', 'Sunset Blvd', 'Washington St'],
+    address: (street, number) => `${number} ${street}`,
+    company: (first, second) => `${first} & ${second} LLC`,
     // Del 555-0100 al 555-0199, en cualquier código de área.
     phone: (random) => `${random.pick(list('202 206 212 213 214 303 305 312 404 415 512 602 612 615 617 702 713 718 816 919'))}55501${digits(random, 2)}`,
     phoneLength: 10,
@@ -148,6 +165,9 @@ const data = {
     lastNames: list('Almeida Alves Araújo Barbosa Batista Cardoso Carvalho Castro Cavalcante Costa Dias Fernandes Ferreira Freitas Gomes Lima Lopes Machado Marques Martins Melo Mendes Monteiro Moreira Nascimento Nunes Oliveira Pereira Pinto Ramos Ribeiro Rocha Rodrigues Santos Silva Soares Souza Teixeira Vieira'),
     surnames: 2,
     cities: ['Belém', 'Belo Horizonte', 'Brasília', 'Campinas', 'Curitiba', 'Florianópolis', 'Fortaleza', 'Goiânia', 'João Pessoa', 'Maceió', 'Manaus', 'Natal', 'Porto Alegre', 'Recife', 'Rio de Janeiro', 'Salvador', 'Santos', 'São Luís', 'São Paulo', 'Vitória'],
+    streets: ['Avenida Brasil', 'Avenida Central', 'Avenida Getúlio Vargas', 'Rua da Paz', 'Rua das Flores', 'Rua do Comércio', 'Rua Quinze de Novembro', 'Rua Santos Dumont', 'Rua São João', 'Rua Sete de Setembro', 'Rua Tiradentes'],
+    address: (street, number) => `${street}, ${number}`,
+    company: (first, second) => `${first} e ${second} Ltda.`,
     phone: (random) => `${random.pick(list('11 21 31 41 48 51 61 71 81 85'))}9${digits(random, 8)}`,
     phoneLength: 11,
     document: { label: 'CPF', column: 'cpf', length: 14 },
@@ -161,6 +181,9 @@ const data = {
     lastNames: list('André Bernard Bertrand Blanc Bonnet Boyer Chevalier David Dubois Dupont Durand Faure Fontaine Fournier Garnier Gauthier Girard Guérin Henry Lambert Laurent Lefebvre Legrand Leroy Martin Mercier Michel Moreau Morel Petit Richard Robert Robin Rousseau Roux Simon Thomas Vincent'),
     surnames: 1,
     cities: ['Aix-en-Provence', 'Angers', 'Besançon', 'Bordeaux', 'Brest', 'Dijon', 'Grenoble', 'Le Havre', 'Lille', 'Limoges', 'Lyon', 'Marseille', 'Montpellier', 'Nancy', 'Nantes', 'Nice', 'Paris', 'Reims', 'Rennes', 'Strasbourg', 'Toulouse', 'Tours'],
+    streets: ['avenue de la République', 'avenue Jean Jaurès', 'boulevard Gambetta', 'place du Marché', 'rue de l’Église', 'rue de la Gare', 'rue des Écoles', 'rue des Lilas', 'rue du Moulin', 'rue Pasteur', 'rue Victor Hugo'],
+    address: (street, number) => `${number} ${street}`,
+    company: (first, second) => `${first} et ${second} SARL`,
     // 06 39 98 está reservado para obras audiovisuales.
     phone: (random) => `063998${digits(random, 4)}`,
     phoneLength: 10,
@@ -175,6 +198,9 @@ const data = {
     lastNames: list('Bauer Becker Braun Fischer Frank Günther Hartmann Hoffmann Huber Jung Kaiser Keller Klein Koch König Köhler Krause Krüger Lang Lehmann Maier Meyer Möller Müller Neumann Peters Richter Roth Schäfer Schmidt Schmitz Schneider Schröder Schulz Schwarz Vogel Wagner Walter Weber Werner Winkler Wolf Zimmermann'),
     surnames: 1,
     cities: list('Augsburg Berlin Bonn Bremen Dortmund Dresden Düsseldorf Erfurt Essen Frankfurt Freiburg Hamburg Hannover Heidelberg Kiel Köln Leipzig Mainz München Nürnberg Rostock Stuttgart'),
+    streets: ['Ahornweg', 'Bahnhofstraße', 'Bergstraße', 'Birkenweg', 'Dorfstraße', 'Gartenstraße', 'Goethestraße', 'Hauptstraße', 'Kirchplatz', 'Lindenstraße', 'Mühlenweg', 'Schillerstraße', 'Schulstraße'],
+    address: (street, number) => `${street} ${number}`,
+    company: (first, second) => `${first} & ${second} GmbH`,
     // Los que la Bundesnetzagentur reserva para películas en Berlín, Fráncfort, Hamburgo, Colonia y Múnich.
     phone: (random) => `${random.pick(list('03023125 06990009 04066969 02214710 08999998'))}${digits(random, 3)}`,
     phoneLength: 11,
@@ -189,6 +215,9 @@ const data = {
     lastNames: list('Barbieri Bianchi Bruno Caruso Colombo Conti Costa Esposito Fabbri Ferrara Ferrari Fontana Gallo Galli Gatti Giordano Greco Leone Lombardi Longo Mancini Marchetti Mariani Marini Martinelli Moretti Rinaldi Ricci Rizzo Romano Rossi Russo Santoro Serra Villa Vitale'),
     surnames: 1,
     cities: ['Ancona', 'Bari', 'Bergamo', 'Bologna', 'Cagliari', 'Catania', 'Firenze', 'Genova', 'L’Aquila', 'Lecce', 'Milano', 'Modena', 'Napoli', 'Padova', 'Palermo', 'Parma', 'Perugia', 'Pisa', 'Roma', 'Torino', 'Trieste', 'Venezia', 'Verona'],
+    streets: ['Corso Italia', 'Corso Vittorio Emanuele', 'Piazza Garibaldi', 'Via Dante', 'Via Garibaldi', 'Via Giuseppe Verdi', 'Via Mazzini', 'Via Milano', 'Via Roma', 'Viale della Repubblica', 'Viale Europa'],
+    address: (street, number) => `${street}, ${number}`,
+    company: (first, second) => `${first} e ${second} S.r.l.`,
     phone: (random) => `3${random.pick(['28', '33', '40', '47', '49'])}${digits(random, 7)}`,
     phoneLength: 10,
     document: { label: 'CIE', column: 'cie', length: 9 },

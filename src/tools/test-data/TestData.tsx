@@ -9,7 +9,7 @@ import SoftButton from '../../shared/SoftButton';
 import { useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import { countries, countryData, type Country } from './countries';
-import { createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
+import { cellText, createTable, fieldKeys, formatPeople, generatePeople, MAX_ROWS, type FieldKey, type Format } from './processor';
 import { texts } from './texts';
 import './test-data.css';
 
@@ -66,7 +66,7 @@ export default function TestData({ locale }: { locale: Locale }) {
   const validCount = Number.isInteger(count) && count >= 1 && count <= MAX_ROWS;
   const ready = validCount && selected.length > 0;
 
-  const people = useMemo(() => (validCount ? generatePeople(count, seed, country) : []), [count, seed, validCount, country]);
+  const people = useMemo(() => (validCount ? generatePeople(count, seed, country, t.statuses) : []), [count, seed, validCount, country, t]);
   // El documento se llama distinto en cada país, no en cada idioma.
   const field = (key: FieldKey) => (key === 'dni' ? countryData[country].document : t.fields[key]);
   const keys = fieldKeys.filter((key) => selected.includes(key));
@@ -198,7 +198,7 @@ export default function TestData({ locale }: { locale: Locale }) {
                   </thead>
                   <tbody>
                     {people.map((person) => (
-                      <tr key={person.id}>{keys.map((key) => <td key={key}>{person[key]}</td>)}</tr>
+                      <tr key={person.id}>{keys.map((key) => <td key={key}>{cellText(person, key)}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

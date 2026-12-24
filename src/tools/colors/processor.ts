@@ -30,3 +30,25 @@ export function parseColor(text: string): Rgb | null {
   if (hsl) return hsl[0] <= 360 && hsl[1] <= 100 && hsl[2] <= 100 ? fromHsl(...hsl) : null;
   return null;
 }
+
+/** Cuánta luz da un color, de 0 a 1, según las pautas de accesibilidad WCAG 2. */
+function luminance(rgb: Rgb): number {
+  const [red, green, blue] = rgb.map((value) => {
+    const part = value / 255;
+    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  }) as Rgb;
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/** De 1 (el mismo color) a 21 (negro sobre blanco). Da igual cuál sea el texto. */
+export function contrast(a: Rgb, b: Rgb): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** Contraste mínimo que pide WCAG 2.2 para cada uso, en su nivel normal (AA) y en el exigente (AAA). */
+export const uses = [
+  { key: 'text', AA: 4.5, AAA: 7 },
+  { key: 'large', AA: 3, AAA: 4.5 },
+  { key: 'icons', AA: 3, AAA: null },
+] as const;

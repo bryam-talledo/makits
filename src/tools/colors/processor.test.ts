@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatColor, formats, type Rgb } from '../../shared/color';
-import { parseColor } from './processor';
+import { contrast, parseColor } from './processor';
 
 const known: [string, string, string][] = [
   ['#c9b3f7', 'rgb(201, 179, 247)', 'hsl(259, 81%, 84%)'],
@@ -37,4 +37,19 @@ describe('parseColor', () => {
   });
   it.each(['', '#ff', '#ggg', 'rgb(256, 0, 0)', 'hsl(120, 101%, 0%)', 'lila', '1, 2'])('rechaza «%s»', (text) =>
     expect(parseColor(text)).toBeNull());
+});
+
+describe('contraste', () => {
+  const between = (a: string, b: string) => contrast(parseColor(a)!, parseColor(b)!);
+  it('va de 1 a 21, sin importar el orden', () => {
+    expect(between('#000', '#fff')).toBeCloseTo(21, 5);
+    expect(between('#fff', '#000')).toBeCloseTo(21, 5);
+    expect(between('#c9b3f7', '#c9b3f7')).toBe(1);
+  });
+  it('da los valores conocidos de WCAG', () => {
+    // El gris más claro que cumple AA sobre blanco es #767676; #777777 se queda justo debajo.
+    expect(between('#767676', '#fff')).toBeCloseTo(4.54, 2);
+    expect(between('#777777', '#fff')).toBeCloseTo(4.48, 2);
+    expect(between('#ff0000', '#fff')).toBeCloseTo(4, 2);
+  });
 });

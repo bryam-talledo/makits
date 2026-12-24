@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { formatBytes, formatNumber, formatPercent, formatSize, plural } from './format';
+import { formatBytes, formatDay, formatNumber, formatPercent, formatSize, plural } from './format';
 import { locales } from './i18n';
 
 /** Algunos idiomas separan con espacios especiales, que a la vista son iguales. */
@@ -34,4 +34,9 @@ it('cada idioma decide cuándo usa el singular', () => {
   expect(forms(1)).toEqual(locales);
   expect(forms(2)).toEqual([]);
   expect(plural('es', 1200, 'página', 'páginas')).toBe('1,200 páginas');
+});
+
+it('escribe la fecha en el orden de cada país', () => {
+  const day = new Date(2027, 2, 5).getTime();
+  expect(locales.map((locale) => formatDay(locale, day))).toEqual(['05/03/2027', '03/05/2027', '05/03/2027', '05/03/2027', '05.03.2027', '05/03/2027']);
 });

@@ -1,7 +1,10 @@
 import { shrink } from '../../shared/image/canvas';
 import { boundsOf, inkBounds, keepInk, type Stroke } from './processor';
 
-/** Una firma lista para usar: PNG transparente y sin márgenes. */
+export const inks = { blue: '#1b2f8f', black: '#111111' };
+export type Ink = keyof typeof inks;
+
+/** Una firma o un texto listos para usar: PNG transparente y sin márgenes. */
 export interface Signature {
   url: string;
   bytes: Uint8Array<ArrayBuffer>;
@@ -50,6 +53,26 @@ export function signatureFromStrokes(strokes: Stroke[], color: string): Signatur
   const context = canvas.getContext('2d')!;
   context.translate((THICKNESS - bounds.left) * DETAIL, (THICKNESS - bounds.top) * DETAIL);
   drawStrokes(context, strokes, DETAIL, color);
+  return finish(canvas);
+}
+
+/** Alto de la letra al dibujar un texto, en píxeles: impreso a tamaño normal pasa de 300 por pulgada. */
+const LETTER = 96;
+const LINE = LETTER * 1.25;
+
+/** Como imagen y no como texto del PDF: así vale para cualquier alfabeto, sin meter una fuente en el archivo. */
+export function textImage(text: string, ink: Ink): Signature {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d')!;
+  const font = `${LETTER}px Helvetica, Arial, sans-serif`;
+  context.font = font;
+  canvas.width = Math.max(1, Math.ceil(context.measureText(text).width + LETTER * 0.1));
+  canvas.height = LINE;
+  // Cambiar el tamaño del lienzo borra lo elegido antes.
+  context.font = font;
+  context.fillStyle = inks[ink];
+  context.textBaseline = 'middle';
+  context.fillText(text, LETTER * 0.05, LINE / 2);
   return finish(canvas);
 }
 

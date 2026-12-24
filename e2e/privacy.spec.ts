@@ -23,6 +23,8 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.goto('/transformar-texto/');
   await page.getByLabel('Tu texto').fill(`Hola ${SECRET}`);
   await expect(page.getByRole('textbox', { name: 'Resultado' })).toHaveValue(`Hola ${SECRET}`);
+  await page.getByLabel('Buscar', { exact: true }).fill(SECRET);
+  await page.getByLabel('Reemplazar por').fill(`otro ${SECRET}`);
 
   await page.goto('/convertir-markdown/');
   await page.getByLabel('Tu Markdown').fill(`# ${SECRET}\n\n![foto](https://example.com/${SECRET}.png)\n\n<img src="https://example.com/${SECRET}">`);
@@ -80,6 +82,8 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
   await page.locator('.sign-pad canvas').click();
   await page.getByRole('button', { name: 'Usar esta firma' }).click();
+  await page.getByRole('button', { name: 'Texto', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Texto' }).fill(SECRET);
   await saved('Firmar y descargar');
 
   await page.goto('/comprimir-pdf/');

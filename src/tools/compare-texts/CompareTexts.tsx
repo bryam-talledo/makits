@@ -276,7 +276,7 @@ const ChangeCount = ({ short, full }: { short: string; full: string }) => (
 );
 
 /** Los tramos de una caja: los mismos, y en el mismo orden, en las dos. */
-const partsOf = (box: HTMLElement) => box.querySelector('.compare-mirror')!.children as HTMLCollectionOf<HTMLElement>;
+const partsOf = (box: HTMLElement) => box.querySelector('.mirror-text')!.children as HTMLCollectionOf<HTMLElement>;
 
 const sideAt = (target: EventTarget) =>
   ((target as Element).closest<HTMLElement>('[data-side]')?.dataset.side as SideName | undefined) ?? null;

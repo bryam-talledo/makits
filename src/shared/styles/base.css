@@ -172,6 +172,26 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .text-box.is-result .text-box-head { border-color: var(--apagado-borde); }
 .text-box textarea { display: block; width: 100%; padding: 0.875rem 1.125rem 1rem; border: 0; border-radius: 0; background: none; outline: none; line-height: 1.6; }
 
+/* Campo que se resalta (MirrorField.tsx). La caja se desplaza; dentro, el campo y su calco miden siempre lo mismo */
+.mirror-box { display: grid; overflow: hidden auto; overscroll-behavior: contain; --lado: 1.125rem; }
+.mirror-sheet { position: relative; min-width: 0; }
+/* Todo lo que decide dónde se corta una línea tiene que coincidir en los dos */
+.mirror-text, .mirror-sheet textarea {
+  margin: 0; padding: 0.875rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
+  white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
+}
+/* El renglón de sobra evita saltos al escribir al final */
+.mirror-text { position: relative; padding-bottom: 3.5rem; color: transparent; user-select: none; }
+.mirror-text > div { position: relative; }
+.mirror-sheet textarea {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; max-height: none; overflow: hidden; resize: none;
+  border-radius: 0; background: none; outline: none;
+}
+/* En iPhone y iPad, los campos llevan 3 px a cada lado que no se pueden quitar */
+@supports (-webkit-touch-callout: none) {
+  .mirror-text { padding-inline: calc(var(--lado) + 3px); }
+}
+
 /*
  * La acción principal, siempre al alcance del pulgar: se queda abajo mientras
  * se recorre la herramienta. En pantallas muy bajas taparía demasiado.

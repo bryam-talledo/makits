@@ -14,13 +14,13 @@
 
 | Herramienta | Qué hace |
 | --- | --- |
-| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. También abre archivos `.txt` y `.md`. |
+| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. Con un límite de caracteres, dice cuántos quedan y resalta en rojo lo que se pasa. También abre archivos `.txt` y `.md`. |
 | **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
-| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. El resultado se copia o se descarga. |
+| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. También busca y reemplaza, ordena las líneas y quita las repetidas o vacías. El resultado se copia o se descarga. |
 | **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
-| **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento y el teléfono de cada uno, para probar tus programas, en CSV, JSON o un script SQL. |
-| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas. El historial está apagado hasta que lo actives. |
-| **Convertir colores** | Pasa un color entre HEX, RGB y HSL. |
+| **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento, el teléfono y la dirección de cada uno, además de empresa, precio, estado y UUID, para probar tus programas, en CSV, JSON o un script SQL. |
+| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas, frases de palabras sueltas y PIN. El historial está apagado hasta que lo actives. |
+| **Convertir colores** | Pasa un color entre HEX, RGB y HSL, y dice si un texto se lee sobre un fondo, según WCAG 2.2. |
 | **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como una ciudad en 3D cuyos techos son el código al verla desde arriba. |
 | **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
 | **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |
@@ -29,7 +29,7 @@
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
 | **Girar PDF** | Endereza las páginas de un PDF, una a una o todas a la vez. |
-| **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto. |
+| **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto, y también textos y la fecha. |
 | **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
 | **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
 | **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
@@ -275,6 +275,10 @@ eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo igno
 los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; para comprobarlas usa
 `npm run build` y luego `npm run serve`.
 
+Si cambia el dominio, cámbialo en `site`, dentro de `astro.config.mjs`: de ahí salen el mapa del sitio
+(`/sitemap.xml`), `/robots.txt` y la vista previa de los enlaces, que usa `public/compartir.png`. También
+en `SAMPLE`, dentro de `src/tools/qr-code/processor.ts`.
+
 ### Ramas
 
 Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit*. Al unirlo,
@@ -290,7 +294,7 @@ Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit
 ## Límites de las herramientas de PDF
 
 - Solo «Contraseña de PDF» abre PDF con contraseña, y hay que saberla. Las demás piden quitarla antes.
-- «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado.
+- «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado. Los textos y la fecha también van como imagen: no se pueden seleccionar.
 - «Comprimir PDF» solo reduce imágenes: un PDF que solo tiene texto casi no baja.
 - Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.

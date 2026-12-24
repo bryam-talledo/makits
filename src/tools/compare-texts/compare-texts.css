@@ -25,41 +25,22 @@
 }
 .compare-swap:disabled { border-color: var(--apagado-borde); background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
 
-/* La caja se desplaza; dentro, el campo y su calco miden siempre lo mismo */
-.compare-pane {
-  grid-area: pane; display: grid; min-height: 7rem; max-height: 30svh; overflow: hidden auto; overscroll-behavior: contain; --lado: 1.125rem;
-}
-.compare-sheet { position: relative; min-width: 0; }
-/* Todo lo que decide dónde se corta una línea tiene que coincidir en los dos */
-.compare-mirror, .compare-sheet textarea {
-  margin: 0; padding: 0.875rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
-  white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
-}
-/* El renglón de sobra evita saltos al escribir al final */
-.compare-mirror { position: relative; padding-bottom: 3.5rem; color: transparent; user-select: none; }
-.compare-sheet textarea {
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; resize: none; border-radius: 0; background: none; outline: none;
-}
-/* En iPhone y iPad, los campos llevan 3 px a cada lado que no se pueden quitar */
-@supports (-webkit-touch-callout: none) {
-  .compare-mirror { padding-inline: calc(var(--lado) + 3px); }
-}
-.compare-mirror > div { position: relative; }
+.compare-pane { grid-area: pane; min-height: 7rem; max-height: 30svh; }
 /* El color llega hasta los bordes de la caja, sin mover el texto */
-.compare-mirror > :is(.is-before, .is-after) { margin-inline: calc(var(--lado) * -1); padding-inline: var(--lado); }
+.compare .mirror-text > :is(.is-before, .is-after) { margin-inline: calc(var(--lado) * -1); padding-inline: var(--lado); }
 .compare .is-before { background: var(--quitado); }
 .compare .is-after { background: var(--agregado); }
 .compare :is(del, ins) { border-radius: 0.25rem; text-decoration: none; }
 .compare del { background: var(--quitado-fuerte); }
 .compare ins { background: var(--agregado-fuerte); }
 /* Al otro lado hay líneas que aquí no están: una raya señala el lugar */
-.compare-mirror > .is-gap::after {
+.compare .mirror-text > .is-gap::after {
   content: ''; position: absolute; inset: -1px calc(var(--lado) * -1) auto; border-top: 2px dashed var(--apagado);
 }
 /* La diferencia a la que se saltó lleva una marca en el borde */
 .compare .is-current { position: relative; }
 .compare .is-current::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 0.375rem; background: var(--tinta); }
-.compare-mirror > .is-gap.is-current::before { inset: -0.5rem auto auto calc(var(--lado) * -1); height: 1rem; }
+.compare .mirror-text > .is-gap.is-current::before { inset: -0.5rem auto auto calc(var(--lado) * -1); height: 1rem; }
 
 /* En el celular acompaña mientras se recorre la lista */
 .compare-bar {
