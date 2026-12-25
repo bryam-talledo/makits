@@ -1,5 +1,6 @@
-import { degrees, PDFDocument, type PDFImage } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, StandardFonts, type PDFImage, type PDFPage } from '@cantoo/pdf-lib';
 import { load } from './document';
+import { numberMargins, numberSizes, type NumberSize, type Spot } from './options';
 import { PdfError } from './problem';
 import { removeUnused } from './unused';
 
@@ -66,21 +67,57 @@ export async function stampPages(bytes: Uint8Array, images: StampedImage[]): Pro
 
 function drawStamp(document: PDFDocument, image: PDFImage, { page: index, left, top, width }: Stamp) {
   const page = document.getPage(index);
-  const box = page.getCropBox();
-  const turn = ((page.getRotation().angle % 360) + 360) % 360;
-  const lying = turn === 90 || turn === 270;
-  const [seenWidth, seenHeight] = lying ? [box.height, box.width] : [box.width, box.height];
-
-  const drawnWidth = width * seenWidth;
+  const seen = seenSize(page);
+  const drawnWidth = width * seen.width;
   const drawnHeight = (drawnWidth * image.height) / image.width;
   // La esquina de abajo a la izquierda de la imagen, como se ve. En otra página más baja no debe salirse.
-  const across = left * seenWidth;
-  const down = Math.min(top * seenHeight + drawnHeight, seenHeight);
-  // La misma esquina en las medidas del PDF, que empiezan abajo y no cuentan el giro.
+  const down = Math.min(top * seen.height + drawnHeight, seen.height);
+  page.drawImage(image, { ...toPage(page, left * seen.width, down), width: drawnWidth, height: drawnHeight });
+}
+
+const turnOf = (page: PDFPage) => ((page.getRotation().angle % 360) + 360) % 360;
+
+/** Lo que mide la página como se ve, ya girada. */
+function seenSize(page: PDFPage) {
+  const { width, height } = page.getCropBox();
+  return turnOf(page) % 180 ? { width: height, height: width } : { width, height };
+}
+
+/** Pasa un punto de la página como se ve, desde arriba a la izquierda, a las medidas del PDF, que empiezan abajo y no cuentan el giro. */
+function toPage(page: PDFPage, across: number, down: number) {
+  const box = page.getCropBox();
+  const turn = turnOf(page);
   const [x, y] =
     turn === 90 ? [down, across]
     : turn === 180 ? [box.width - across, down]
     : turn === 270 ? [box.width - down, box.height - across]
     : [across, box.height - down];
-  page.drawImage(image, { x: box.x + x, y: box.y + y, width: drawnWidth, height: drawnHeight, rotate: degrees(turn) });
+  return { x: box.x + x, y: box.y + y, rotate: degrees(turn) };
+}
+
+export interface PageNumbers {
+  /** Lo que se escribe en cada página. Vacío: nada. */
+  labels: string[];
+  spot: Spot;
+  size: NumberSize;
+}
+
+/** Escribe los números como texto, no como imagen: se pueden buscar y seleccionar. */
+export async function writeNumbers(bytes: Uint8Array, { labels, spot, size }: PageNumbers): Promise<Uint8Array> {
+  const document = await load(bytes);
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  for (const [index, page] of document.getPages().entries()) {
+    const label = labels[index];
+    if (!label) continue;
+    const { width, height } = seenSize(page);
+    const short = Math.min(width, height);
+    const letter = numberSizes[size] * short;
+    const free = width - font.widthOfTextAtSize(label, letter);
+    const side = numberMargins.side * short;
+    const across = spot.endsWith('left') ? side : spot.endsWith('right') ? free - side : free / 2;
+    const middle = spot.startsWith('top') ? numberMargins.edge * short : height - numberMargins.edge * short;
+    // Las cifras de Helvetica miden 0,7 de su letra: su base queda la mitad de eso por debajo del centro.
+    page.drawText(label, { ...toPage(page, across, middle + letter * 0.35), size: letter, font });
+  }
+  return save(document);
 }

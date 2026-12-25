@@ -22,6 +22,7 @@
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas, frases de palabras sueltas (con símbolos en vez de algunas letras, si quieres) y PIN. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL, y dice si un texto se lee sobre un fondo, según WCAG 2.2. |
 | **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como una ciudad en 3D cuyos techos son el código al verla desde arriba. |
+| **Ruleta para decidir** | Elige al azar entre las opciones que escribas, hasta 100. Puede ir quitando las que salen, para sacar turnos o nombres sin repetir. |
 | **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
 | **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |
 | **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
@@ -29,6 +30,7 @@
 | **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
 | **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
 | **Girar PDF** | Endereza las páginas de un PDF, una a una o todas a la vez. |
+| **Numerar PDF** | Pone números a las páginas de un PDF, del primero al último o al revés, en uno de seis lugares. Se puede saltar la portada y empezar en otro número. |
 | **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto, y también textos y la fecha. |
 | **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
 | **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
@@ -138,6 +140,7 @@ src/
 │   ├── compress-pdf/
 │   ├── convert-markdown/
 │   ├── images-to-pdf/
+│   ├── number-pdf/
 │   ├── organize-pdf/
 │   ├── passwords/
 │   ├── pdf-password/
@@ -151,6 +154,7 @@ src/
 │   │   ├── processor.test.ts    prueba de la lógica
 │   │   └── ...
 │   ├── transform-text/
+│   ├── wheel/
 │   └── word-counter/
 ├── catalog/                     portada, listado, filtros, buscador, favoritos y recientes
 ├── settings/                    página de configuración
@@ -216,6 +220,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Compartir un resultado o seguir con él en otra herramienta | `ResultActions.tsx`; `pdf/JobBar.tsx` ya lo trae |
 | Pegar archivos con Ctrl+V | `usePaste.ts` |
 | Mostrar un error | `ErrorNotice`, en `ui/Notices.tsx` |
+| Un número al azar, sin favorecer a ninguno | `random.ts` |
 | Ordenar una lista arrastrando | `reorder.ts` |
 | Subir, bajar o quitar una fila | `ui/RowButtons.tsx` |
 | Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
@@ -318,6 +323,7 @@ Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit
 
 - Solo «Contraseña de PDF» abre PDF con contraseña, y hay que saberla. Las demás piden quitarla antes.
 - «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado. Los textos y la fecha también van como imagen: no se pueden seleccionar.
+- «Numerar PDF» escribe los números en negro, encima de lo que haya: no quita los que el PDF ya traía.
 - «Comprimir PDF» solo reduce imágenes: un PDF que solo tiene texto casi no baja.
 - Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
   herramienta avisa en ambos casos.

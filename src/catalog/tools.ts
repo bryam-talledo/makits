@@ -9,6 +9,7 @@ import { compressPdf } from '../tools/compress-pdf/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
 import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
+import { numberPdf } from '../tools/number-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
 import { pdfPassword } from '../tools/pdf-password/tool';
@@ -19,6 +20,7 @@ import { signPdf } from '../tools/sign-pdf/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
 import { testData } from '../tools/test-data/tool';
 import { transformText } from '../tools/transform-text/tool';
+import { wheel } from '../tools/wheel/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { texts } from './texts';
 
@@ -32,6 +34,7 @@ export const tools: Tool[] = [
   passwords,
   colors,
   qrCode,
+  wheel,
   compressImages,
   cleanPhotos,
   photoColors,
@@ -39,6 +42,7 @@ export const tools: Tool[] = [
   splitPdf,
   organizePdf,
   rotatePdf,
+  numberPdf,
   signPdf,
   compressPdf,
   pdfPassword,

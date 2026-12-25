@@ -1,5 +1,6 @@
 import type { Locale } from '../../shared/i18n';
-import { randomInt, restoreOptions, shuffle, DEFAULTS as PASSWORD, type Options } from './processor';
+import { randomInt } from '../../shared/random';
+import { restoreOptions, shuffle, DEFAULTS as PASSWORD, type Options } from './processor';
 
 /** Lo que se puede generar. */
 export const modes = ['password', 'phrase', 'pin'] as const;

@@ -68,6 +68,10 @@ const published: Record<string, string[]> = {
     '/girar-pdf/', '/en/rotate-pdf/', '/pt/girar-pdf/',
     '/fr/pivoter-pdf/', '/de/pdf-drehen/', '/it/ruotare-pdf/',
   ],
+  'number-pdf': [
+    '/numerar-pdf/', '/en/number-pdf/', '/pt/numerar-pdf/',
+    '/fr/numeroter-pdf/', '/de/pdf-nummerieren/', '/it/numerare-pdf/',
+  ],
   'sign-pdf': [
     '/firmar-pdf/', '/en/sign-pdf/', '/pt/assinar-pdf/',
     '/fr/signer-pdf/', '/de/pdf-unterschreiben/', '/it/firmare-pdf/',
@@ -83,6 +87,10 @@ const published: Record<string, string[]> = {
   'qr-code': [
     '/codigo-qr/', '/en/qr-code/', '/pt/codigo-qr/',
     '/fr/code-qr/', '/de/qr-code/', '/it/codice-qr/',
+  ],
+  'wheel': [
+    '/ruleta-para-decidir/', '/en/decision-wheel/', '/pt/roleta-para-decidir/',
+    '/fr/roue-aleatoire/', '/de/gluecksrad/', '/it/ruota-per-decidere/',
   ],
 };
 
