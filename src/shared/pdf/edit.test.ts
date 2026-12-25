@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { decodePDFRawStream, degrees, PDFArray, PDFDocument, PDFName, type PDFRawStream } from '@cantoo/pdf-lib';
 import { compressPdf, undoFilters, type Picture } from './compress';
 import { inspectPdf } from './document';
-import { protectPdf, rotatePages, stampPages, unlockPdf } from './edit';
+import { protectPdf, rotatePages, stampPages, unlockPdf, writeNumbers } from './edit';
 
 async function makePdf(turns: number[], prepare: (document: PDFDocument) => unknown = () => {}) {
   const document = await PDFDocument.create();
@@ -58,6 +58,37 @@ describe('stampPages', () => {
       [[200, 100], [-1, 0]],
       [[0, 400], [0, -1]],
     ]);
+  });
+});
+
+describe('writeNumbers', () => {
+  /** Dónde empieza el texto de cada página y cuánto gira (coseno y seno). Null si no tiene. */
+  const written = async (bytes: Uint8Array) =>
+    (await open(bytes)).getPages().map(({ node }) => {
+      const contents = node.lookupMaybe(PDFName.of('Contents'), PDFArray);
+      const text = contents ? new TextDecoder().decode(decodePDFRawStream(contents.lookup(contents.size() - 1) as PDFRawStream).decode()) : '';
+      const values = /^(.+) Tm$/m.exec(text)?.[1]!.split(' ').map((value) => Math.round(Number(value)) + 0);
+      return values ? [values.slice(4), values.slice(0, 2)] : null;
+    });
+
+  it('escribe donde se ve, aunque la página esté girada, y se salta las vacías', async () => {
+    const bytes = await makePdf([0, 90, 180, 270, 0]);
+    // Lado corto de 200: a 14 del borde izquierdo y con la línea a 10 del de arriba.
+    expect(await written(await writeNumbers(bytes, { labels: ['1', '2', '3', '4', ''], spot: 'top-left', size: 'normal' }))).toEqual([
+      [[14, 389], [1, 0]],
+      [[11, 14], [0, 1]],
+      [[186, 11], [-1, 0]],
+      [[189, 386], [0, -1]],
+      null,
+    ]);
+  });
+
+  it('a la derecha, un número largo termina en el mismo margen', async () => {
+    const [short, long] = await Promise.all(['1', '1 / 100'].map(async (label) =>
+      (await written(await writeNumbers(await makePdf([0]), { labels: [label], spot: 'bottom-right', size: 'large' })))[0]![0]!));
+    expect(short![1]).toBe(8);
+    expect(long![1]).toBe(8);
+    expect(long![0]).toBeLessThan(short![0]! - 10);
   });
 });
 

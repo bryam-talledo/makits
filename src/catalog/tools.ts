@@ -9,6 +9,7 @@ import { compressPdf } from '../tools/compress-pdf/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
 import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
+import { numberPdf } from '../tools/number-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
 import { pdfPassword } from '../tools/pdf-password/tool';
@@ -41,6 +42,7 @@ export const tools: Tool[] = [
   splitPdf,
   organizePdf,
   rotatePdf,
+  numberPdf,
   signPdf,
   compressPdf,
   pdfPassword,

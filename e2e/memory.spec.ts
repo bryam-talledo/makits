@@ -64,6 +64,7 @@ const savedToday = {
   'makits-compress-images': '{"format":"jpeg","size":"other","side":"640","mode":"weight","quality":60,"weight":"300"}',
   'makits-images-to-pdf': '{"size":"letter","margin":false}',
   'makits-compress-pdf': '{"strength":"strong"}',
+  'makits-number-pdf': '{"spot":"top-right","style":"total","size":"large"}',
   'makits-qr-code': '{"look":"flat"}',
   'makits-word-counter': '{"limit":"280"}',
   'makits-contrast-color': '"#1b2f8f"',
@@ -113,6 +114,11 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await page.goto('/comprimir-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
   await expect(page.getByRole('radio', { name: 'Mucho' })).toBeChecked();
+  await page.goto('/numerar-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
+  await expect(page.getByRole('radio', { name: 'Arriba a la derecha' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: '1 / 1', exact: true })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Grande' })).toBeChecked();
   await page.goto('/codigo-qr/');
   await expect(page.getByRole('radio', { name: 'Normal' })).toBeChecked();
 });

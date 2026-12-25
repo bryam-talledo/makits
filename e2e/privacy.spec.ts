@@ -81,6 +81,10 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByRole('button', { name: 'Girar todas' }).click();
   await saved('Descargar PDF');
 
+  await page.goto('/numerar-pdf/');
+  await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
+  await saved('Descargar PDF');
+
   await page.goto('/contrasena-pdf/');
   await page.setInputFiles('input[type=file]', await pdf(`${SECRET}.pdf`, [100]));
   await page.getByLabel('Contraseña nueva').fill(SECRET);

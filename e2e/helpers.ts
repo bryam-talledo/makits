@@ -40,7 +40,7 @@ export async function openFiles(page: Page, path: string, files: Awaited<ReturnT
     await expect(page.locator('.photo-code, .images-thumb img').first()).toBeVisible();
   } else if (tool?.category === 'pdf') {
     await page.setInputFiles('input[type=file]', tool.id === 'merge-pdf' ? files : files[0]!);
-    await expect(page.locator('.pdf-pages li, .merge-list li, .sign-pad, .pdf-password, .compress-pdf').first()).toBeVisible();
+    await expect(page.locator('.pdf-pages li, .merge-list li, .sign-pad, .pdf-password, .compress-pdf, .number-sheet').first()).toBeVisible();
   }
 }
 

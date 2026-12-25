@@ -13,8 +13,8 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
 
   // Filtrar no debe mover la página bajo el cursor.
   const before = (await heading.boundingBox())!.y;
-  await page.getByRole('button', { name: 'PDF 8' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(8);
+  await page.getByRole('button', { name: 'PDF 9' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(9);
   expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
@@ -35,19 +35,19 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
 
 test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.catalog li')).toHaveCount(20);
-  await page.getByRole('button', { name: 'PDF 8' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(8);
+  await expect(page.locator('.catalog li')).toHaveCount(21);
+  await page.getByRole('button', { name: 'PDF 9' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(9);
   await expect(page).toHaveURL(/tipo=pdf/);
 
   await page.getByRole('link', { name: 'Unir PDF' }).click();
   await expect(page).toHaveURL(/unir-pdf/);
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'PDF 8' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.catalog li')).toHaveCount(8);
+  await expect(page.getByRole('button', { name: 'PDF 9' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.catalog li')).toHaveCount(9);
 
-  await page.getByRole('button', { name: 'Todas 20' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(20);
+  await page.getByRole('button', { name: 'Todas 21' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(21);
   await expect(page).not.toHaveURL(/tipo=/);
 });
 
@@ -57,7 +57,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(20);
+  await expect(page.locator('.catalog li')).toHaveCount(21);
   await expect(search).toBeFocused();
 
   await search.fill('contar caracteres');
@@ -77,7 +77,7 @@ test('el filtro elegido queda a la vista al abrir un enlace con tipo', async ({ 
   test.skip(!isMobile, 'solo aplica a pantallas táctiles');
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
-  const chip = page.getByRole('button', { name: 'PDF 8' });
+  const chip = page.getByRole('button', { name: 'PDF 9' });
   await chip.scrollIntoViewIfNeeded();
   const box = (await chip.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);

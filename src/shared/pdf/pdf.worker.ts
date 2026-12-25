@@ -2,7 +2,7 @@ import { zipSync } from 'fflate';
 import { compressPdf } from './compress';
 import { recompress } from './recompress';
 import type { Strength } from '../compression/levels';
-import { protectPdf, rotatePages, stampPages, unlockPdf, type StampedImage } from './edit';
+import { protectPdf, rotatePages, stampPages, unlockPdf, writeNumbers, type PageNumbers, type StampedImage } from './edit';
 import { createFromImages, extractPages, inspectPdf, mergePdfs, type PageOptions, type PdfImage, type PdfInfo } from './document';
 import { PdfError, type PdfProblem } from './problem';
 
@@ -21,6 +21,7 @@ export type WorkerRequest =
   | { type: 'protect'; file: File; password: string }
   | { type: 'unlock'; file: File; password: string }
   | { type: 'stamp'; file: File; images: StampedImage[] }
+  | { type: 'number'; file: File; numbers: PageNumbers }
   | { type: 'compress'; file: File; strength: Strength };
 
 export type WorkerResponse =
@@ -77,6 +78,7 @@ async function edit(data: Extract<WorkerRequest, { file: File }>): Promise<Uint8
     case 'protect': return protectPdf(bytes, data.password);
     case 'unlock': return unlockPdf(bytes, data.password);
     case 'stamp': return stampPages(bytes, data.images);
+    case 'number': return writeNumbers(bytes, data.numbers);
     case 'compress': return compressPdf(bytes, data.strength, recompress, (done) => send({ type: 'progress', done }));
     default: throw new Error('unknown');
   }

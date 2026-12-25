@@ -16,6 +16,7 @@ import { pdfPassword } from '../tools/pdf-password/tool';
 import { compressPdf } from '../tools/compress-pdf/tool';
 import { signPdf } from '../tools/sign-pdf/tool';
 import { rotatePdf } from '../tools/rotate-pdf/tool';
+import { numberPdf } from '../tools/number-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { photoColors } from '../tools/photo-colors/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
@@ -35,13 +36,14 @@ const SignPdf = lazy(() => import('../tools/sign-pdf/SignPdf'));
 const CompressPdf = lazy(() => import('../tools/compress-pdf/CompressPdf'));
 const PdfPassword = lazy(() => import('../tools/pdf-password/PdfPassword'));
 const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
+const NumberPdf = lazy(() => import('../tools/number-pdf/NumberPdf'));
 const OrganizePdf = lazy(() => import('../tools/organize-pdf/OrganizePdf'));
 const PhotoColors = lazy(() => import('../tools/photo-colors/PhotoColors'));
 const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
 /** Lo que se puede hacer con cada tipo de archivo: se pregunta cuál. */
-const pdfTools = [mergePdf, splitPdf, organizePdf, rotatePdf, signPdf, compressPdf, pdfPassword];
+const pdfTools = [mergePdf, splitPdf, organizePdf, rotatePdf, numberPdf, signPdf, compressPdf, pdfPassword];
 const markdownTools = [convertMarkdown, wordCounter];
 const imageTools = [compressImages, cleanPhotos, imagesToPdf];
 
@@ -106,6 +108,7 @@ export default function OpenedFiles({
           {tool === compressImages && <CompressImages locale={locale} initialFiles={files} />}
           {tool === imagesToPdf && <ImagesToPdf locale={locale} initialFiles={files} />}
           {tool === rotatePdf && <RotatePdf locale={locale} initialFile={file} />}
+          {tool === numberPdf && <NumberPdf locale={locale} initialFile={file} />}
           {tool === signPdf && <SignPdf locale={locale} initialFile={file} />}
           {tool === compressPdf && <CompressPdf locale={locale} initialFile={file} />}
           {tool === pdfPassword && <PdfPassword locale={locale} initialFile={file} />}
