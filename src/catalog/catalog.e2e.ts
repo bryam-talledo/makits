@@ -35,7 +35,7 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
 
 test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.catalog li')).toHaveCount(19);
+  await expect(page.locator('.catalog li')).toHaveCount(20);
   await page.getByRole('button', { name: 'PDF 8' }).click();
   await expect(page.locator('.catalog li')).toHaveCount(8);
   await expect(page).toHaveURL(/tipo=pdf/);
@@ -46,8 +46,8 @@ test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'PDF 8' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.catalog li')).toHaveCount(8);
 
-  await page.getByRole('button', { name: 'Todas 19' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(19);
+  await page.getByRole('button', { name: 'Todas 20' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(20);
   await expect(page).not.toHaveURL(/tipo=/);
 });
 
@@ -57,7 +57,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(19);
+  await expect(page.locator('.catalog li')).toHaveCount(20);
   await expect(search).toBeFocused();
 
   await search.fill('contar caracteres');

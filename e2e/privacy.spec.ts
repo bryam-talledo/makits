@@ -56,6 +56,12 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await expect(page.locator('.password-value')).not.toBeEmpty();
   await page.getByRole('button', { name: 'Generar otra' }).click();
 
+  await page.goto('/ruleta-para-decidir/');
+  await page.getByLabel('Opciones, una por línea').fill(`${SECRET}\n${SECRET}`);
+  await page.getByLabel('Quitar la que salga').check();
+  await page.getByRole('button', { name: 'Girar', exact: true }).click();
+  await expect(page.locator('.wheel-result strong')).toHaveText(SECRET);
+
   await page.goto('/convertir-colores/');
   await page.getByLabel('O escribe su código').fill('#ff0000');
 
