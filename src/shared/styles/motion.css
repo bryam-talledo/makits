@@ -2,7 +2,8 @@
  * Movimiento de toda la web. Cada efecto responde a algo que acaba de pasar
  * (se abre una página, se pulsa, aparece un aviso), dura menos de medio segundo
  * y no se repite. Nada retrasa el trabajo: listas, filtros y resultados cambian
- * al instante. Quien pide menos movimiento en su equipo no ve ninguno.
+ * al instante. La única excepción es la ruleta (tools/wheel), donde esperar es
+ * parte de la gracia. Quien pide menos movimiento en su equipo no ve ninguno.
  */
 @media (prefers-reduced-motion: no-preference) {
   /* Lo que se pulsa se hunde al momento y vuelve con suavidad. El color no se anima: al pasar a oscuro, iría por detrás de la página */

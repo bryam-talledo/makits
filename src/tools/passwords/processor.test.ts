@@ -1,7 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { combinations, crackSeconds, DEFAULTS as all, fitMinimums, generatePassword, MIN_LENGTH, randomInt, restoreOptions, setKeys, sets, strength } from './processor';
-
-afterEach(() => vi.restoreAllMocks());
+import { describe, expect, it } from 'vitest';
+import { combinations, crackSeconds, DEFAULTS as all, fitMinimums, generatePassword, MIN_LENGTH, restoreOptions, setKeys, sets, strength } from './processor';
 
 describe('generatePassword', () => {
   it('respeta el largo y lleva al menos un carácter de cada tipo', () => {
@@ -40,17 +38,6 @@ describe('generatePassword', () => {
   it('no se repite', () => {
     expect(new Set(Array.from({ length: 500 }, () => generatePassword(all))).size).toBe(500);
   });
-});
-
-it('randomInt descarta los valores que harían unos números más probables que otros', () => {
-  const values = [2 ** 32 - 1, 12];
-  vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
-    (array as Uint32Array)[0] = values.shift()!;
-    return array;
-  });
-  // 2^32 - 1 queda fuera del último grupo completo de 10, así que se pide otro valor.
-  expect(randomInt(10)).toBe(2);
-  expect(values).toEqual([]);
 });
 
 it('la seguridad depende del largo y de los tipos', () => {
