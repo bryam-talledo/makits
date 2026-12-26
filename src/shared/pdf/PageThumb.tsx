@@ -5,6 +5,7 @@ import type { Preview } from './preview';
 export default function PageThumb({ preview, index }: { preview: Preview | null; index: number }) {
   const box = useRef<HTMLSpanElement>(null);
   const [image, setImage] = useState('');
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     if (!preview || !box.current) return;
@@ -13,7 +14,8 @@ export default function PageThumb({ preview, index }: { preview: Preview | null;
       ([entry]) => {
         if (!entry!.isIntersecting) return;
         observer.disconnect();
-        preview.draw(index).then((url) => active && setImage(url), () => {});
+        setWaiting(true);
+        preview.draw(index).then((url) => active && setImage(url), () => {}).finally(() => active && setWaiting(false));
       },
       { rootMargin: '400px' },
     );
@@ -25,7 +27,7 @@ export default function PageThumb({ preview, index }: { preview: Preview | null;
   }, [preview, index]);
 
   return (
-    <span className="pdf-thumb" ref={box} aria-hidden="true">
+    <span className={`pdf-thumb ${waiting ? 'is-waiting' : ''}`} ref={box} aria-hidden="true">
       {image ? <img src={image} alt="" draggable={false} /> : index + 1}
     </span>
   );

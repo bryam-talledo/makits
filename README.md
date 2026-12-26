@@ -229,6 +229,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Decir cuánto pesa algo y cuánto pesaría | `compression/WeightChange.tsx` |
 | Elegir cuánto comprimir, con el peso de cada nivel | `compression/LevelChoices.tsx` |
 | Abrir un solo PDF | `pdf/OnePdf.tsx` |
+| Mostrar una página de un PDF en grande | `pdf/PageImage.tsx`; mientras se dibuja, la hoja ya tiene su forma |
 | Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` o, si la barra es distinta, `pdf/useJob.ts` |
 
 Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,

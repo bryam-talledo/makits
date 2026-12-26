@@ -59,7 +59,15 @@ describe('mergePdfs', () => {
 
 describe('inspectPdf', () => {
   it('cuenta las páginas', async () => {
-    expect(await inspectPdf(await makePdf([1, 2, 3]))).toEqual({ pages: 3, signed: false, form: false });
+    expect(await inspectPdf(await makePdf([1, 2, 3]))).toMatchObject({ pages: 3, signed: false, form: false });
+  });
+
+  it('dice la forma de cada página tal como se ve: girada y recortada', async () => {
+    const document = await PDFDocument.create();
+    document.addPage([200, 400]);
+    document.addPage([200, 400]).setRotation(degrees(90));
+    document.addPage([200, 400]).setCropBox(0, 0, 200, 100);
+    expect((await inspectPdf(await document.save())).shapes).toEqual([0.5, 2, 2]);
   });
 
   it('avisa si hay campos de formulario', async () => {

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, type Page } from '@playwright/test';
 import { tools } from '../src/catalog/tools';
-import { test } from './helpers';
+import { pdf, test } from './helpers';
 
 // Sin esto, la página tarda más en verse y casi el doble en responder.
 test('la página anuncia todo su código y no espera hojas de estilo', async ({ page }) => {
@@ -134,3 +134,30 @@ test('los favoritos tampoco mueven el listado si la página llega a trozos', asy
     server.close();
   }
 });
+
+for (const [path, sheet] of [['/numerar-pdf/', '.number-sheet'], ['/firmar-pdf/', '.sign-sheet']] as const) {
+  test(`${path} tiene la hoja con su forma antes de dibujarla`, async ({ page }) => {
+    // El visor de PDF llega tarde.
+    let release = () => {};
+    const late = new Promise<void>((done) => (release = done));
+    await page.route(/_astro\/pdf\.[\w-]{8}\.js/, async (route) => {
+      await late;
+      await route.continue();
+    });
+    await page.goto(path);
+    await page.setInputFiles('input[type=file]', await pdf('apaisado.pdf', [800, 800]));
+    // Firmar PDF pide antes la firma.
+    if (path === '/firmar-pdf/') await page.getByRole('button', { name: 'Solo poner texto o fecha' }).click();
+    const box = page.locator(sheet);
+    await expect(box.locator('.pdf-waiting')).toBeVisible();
+    const before = (await box.boundingBox())!;
+    expect(before.width / before.height).toBeCloseTo(2, 1);
+    release();
+    await expect(box.locator('img').first()).toBeVisible();
+    await expect(box.locator('.pdf-waiting')).toHaveCount(0);
+    const after = (await box.boundingBox())!;
+    expect(Math.abs(after.height - before.height)).toBeLessThan(2);
+    // Ya dibujada, nada sigue latiendo.
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+}
