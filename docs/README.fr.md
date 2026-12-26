@@ -4,7 +4,7 @@
 
 # Makits
 
-**Des outils pour le quotidien qui fonctionnent dans votre navigateur, sans envoyer vos fichiers à aucun serveur.**
+**Des outils gratuits pour PDF, images et texte. Ils fonctionnent dans votre navigateur, sans envoyer vos fichiers.**
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · **Français** · [Deutsch](README.de.md) · [Italiano](README.it.md)
 

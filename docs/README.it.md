@@ -4,7 +4,7 @@
 
 # Makits
 
-**Strumenti per tutti i giorni che funzionano nel tuo browser, senza caricare i tuoi file su nessun server.**
+**Strumenti gratis per PDF, immagini e testo. Funzionano nel tuo browser, senza caricare i tuoi file.**
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Italiano**
 
