@@ -40,6 +40,8 @@
 .tools { container-type: inline-size; min-height: calc(100svh - 11rem); padding-top: 1.5rem; }
 .related { container-type: inline-size; }
 .tools-favorites { container-type: inline-size; padding-top: 1.5rem; }
+/* early-wait.js: aún faltan los favoritos, que van encima */
+.favorites-coming .tools { visibility: hidden; }
 /* Una onda separa lo propio de todo lo demás. Va dentro de la sección: Home.tsx compensa su altura completa */
 .tools-favorites::after {
   content: ''; display: block; height: 0.75rem; margin-block: 2.75rem 1rem; background: var(--marca);

@@ -9,6 +9,7 @@ const inlineScripts = [
   './src/shared/language.js',
   './src/shared/theme/theme.js',
   './src/shared/prefetch.json',
+  './src/catalog/early-wait.js',
   './src/catalog/early-favorites.js',
   './src/catalog/early-recents.js',
 ];

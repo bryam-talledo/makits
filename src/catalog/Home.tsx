@@ -47,7 +47,9 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   }, [favorites.length]);
   // Ya están los de verdad: el hueco vuelve a medir lo que mida la sección.
   useLayoutEffect(() => {
-    if (loaded) favoritesSpot.current!.style.minHeight = '';
+    if (!loaded) return;
+    favoritesSpot.current!.style.minHeight = '';
+    favoritesSpot.current!.dataset.loaded = 'true';
   }, [loaded]);
 
   // La tarjeta quitada desaparece de la sección: el foco pasa a la siguiente, o al listado si era la última.

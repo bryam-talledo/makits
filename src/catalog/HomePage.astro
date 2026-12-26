@@ -6,6 +6,7 @@ import Base from '../shared/layouts/Base.astro';
 import { texts as sharedTexts } from '../shared/texts';
 import ContinueWith from './ContinueWith';
 import earlyFavorites from './early-favorites.js?raw';
+import earlyWait from './early-wait.js?raw';
 import Home from './Home';
 import { texts } from './texts';
 
@@ -22,6 +23,7 @@ const mascot = await getImage({ src: maki, width: 680 });
 
 <Base locale={locale} paths={paths} current="tools" title={pageTitle} description={pageDescription}>
   <script is:inline slot="head" type="application/ld+json" set:html={site} />
+  <script is:inline set:html={earlyWait} />
   <Home client:load locale={locale} mascot={mascot.src} />
   <script is:inline set:html={earlyFavorites} />
   <ContinueWith client:load locale={locale} />
