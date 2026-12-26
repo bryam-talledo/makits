@@ -4,9 +4,16 @@ import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import preload from './scripts/preload.mjs';
 
-// Van en línea en el <head>: su hash les da permiso en la CSP.
-const headScripts = ['./src/shared/language.js', './src/shared/theme/theme.js', './src/shared/prefetch.json'];
-const hashes = headScripts.map((path) => {
+// Van en línea en la página: su hash les da permiso en la CSP.
+const inlineScripts = [
+  './src/shared/language.js',
+  './src/shared/theme/theme.js',
+  './src/shared/prefetch.json',
+  './src/catalog/early-wait.js',
+  './src/catalog/early-favorites.js',
+  './src/catalog/early-recents.js',
+];
+const hashes = inlineScripts.map((path) => {
   const script = readFileSync(new URL(path, import.meta.url));
   return `sha256-${createHash('sha256').update(script).digest('base64')}`;
 });

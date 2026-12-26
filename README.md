@@ -169,6 +169,7 @@ src/
 └── pages/                       solo rutas: un archivo por página, que Astro crea en cada idioma
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 scripts/preload.mjs              anota en cada página el código que usará, para que se pida todo a la vez
+scripts/one-locale.mjs           al compilar, separa los textos por idioma: cada página trae solo los del suyo
 public/_headers                  cabeceras de seguridad para Netlify
 public/_redirects                página 404 de cada idioma, también para Netlify
 public/google….html              prueba ante Google Search Console de que la web es nuestra: no se borra ni se cambia
@@ -224,11 +225,14 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Ordenar una lista arrastrando | `reorder.ts` |
 | Subir, bajar o quitar una fila | `ui/RowButtons.tsx` |
 | Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
+| Hacer algo pesado sin congelar la página | `background.ts`: un worker, y la propia página si no se puede |
 | Reducir una imagen o cambiar su formato | `image/canvas.ts` |
 | Decir cuánto pesa algo y cuánto pesaría | `compression/WeightChange.tsx` |
 | Elegir cuánto comprimir, con el peso de cada nivel | `compression/LevelChoices.tsx` |
 | Abrir un solo PDF | `pdf/OnePdf.tsx` |
-| Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` o, si la barra es distinta, `pdf/useJob.ts` |
+| Mostrar una página de un PDF en grande | `pdf/PageImage.tsx`; mientras se dibuja, la hoja ya tiene su forma |
+| Pasar de una página a otra | `pdf/PageTurner.tsx` |
+| Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` |
 
 Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
 cada una se queda con lo suyo.

@@ -5,6 +5,15 @@
 .pdf-file strong { overflow-wrap: anywhere; }
 .pdf-file p span { color: var(--gris); font-size: var(--letra-nota); white-space: nowrap; }
 
+/* Pasar de una página a otra */
+.pdf-turner { display: flex; align-items: center; gap: 0.75rem; }
+
+/* Una hoja que aún se dibuja: unos renglones. El papel es blanco también en modo oscuro, así que su color es fijo */
+.pdf-waiting {
+  position: absolute; inset: 9% 11%; pointer-events: none;
+  background: linear-gradient(#efe8fd 0 0) 0 0 / 55% 5% no-repeat, repeating-linear-gradient(#0000 0 4%, #efe8fd 4% 6.5%) 0 100% / 100% 88% no-repeat;
+}
+
 /* Miniaturas de las páginas */
 .pdf-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: 0.75rem; margin-top: 1rem; }
 .pdf-thumb {

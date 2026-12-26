@@ -1,21 +1,17 @@
-import { useEffect, useState } from 'preact/compat';
+import { useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import { numberFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
+import PageImage, { usePageImage } from '../../shared/pdf/PageImage';
+import PageTurner from '../../shared/pdf/PageTurner';
 import { numberMargins, numberSizes, spots, type NumberSize, type Spot } from '../../shared/pdf/options';
-import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useSaved } from '../../shared/storage';
-import IconButton from '../../shared/ui/IconButton';
-import { Left, Right } from '../../shared/ui/icons';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import TextField from '../../shared/ui/TextField';
 import { lowestFirst, MAX_NUMBER, numberPages, orders, parseWhole, styles, usualFirst, type Order, type Style } from './processor';
 import { texts } from './texts';
 import './number-pdf.css';
-
-/** Lado mayor con el que se dibuja la página, en píxeles. */
-const DETAIL = 1400;
 
 /** Lo que se recuerda. El orden y desde dónde se numera dependen de cada PDF. */
 interface Choices {
@@ -43,7 +39,6 @@ export default function NumberPdf({ locale, initialFile }: { locale: Locale; ini
 
 function Numbers({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
-  const { page: pageLabel } = pdfTexts[locale];
   const [choices, setChoices] = useSaved('number-pdf', DEFAULTS, restore);
   const { spot, style, size } = choices;
   const [order, setOrder] = useState<Order>('up');
@@ -51,21 +46,8 @@ function Numbers({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   /** Null mientras no se escriba otro: entonces depende del orden y de dónde se empieza. */
   const [firstText, setFirstText] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const [image, setImage] = useState<{ page: number; url: string } | null>(null);
-  const [failed, setFailed] = useState(false);
-  /** Ancho entre alto de la página que se ve. */
-  const [shape, setShape] = useState(Math.SQRT1_2);
+  const image = usePageImage(pdf, page);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!pdf.preview) return;
-    let active = true;
-    setFailed(false);
-    pdf.preview.draw(page, DETAIL).then((url) => active && setImage({ page, url }), () => active && setFailed(true));
-    return () => {
-      active = false;
-    };
-  }, [pdf.preview, page]);
 
   const from = parseWhole(fromText, 1, pdf.pages);
   // Mientras un campo se corrige, la hoja sigue mostrando algo con sentido.
@@ -98,40 +80,19 @@ function Numbers({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   return (
     <div className="number">
       <div className="number-view">
-        <div className="number-pages">
-          <div className="icon-buttons">
-            {([-1, 1] as const).map((step) => (
-              <IconButton
-                key={step}
-                icon={step < 0 ? Left : Right}
-                label={step < 0 ? t.previous : t.next}
-                disabled={busy || page + step < 0 || page + step >= pdf.pages}
-                onClick={() => setPage(page + step)}
-              />
-            ))}
-          </div>
-          <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
-        </div>
+        <PageTurner locale={locale} page={page} pages={pdf.pages} disabled={busy} onChange={setPage} />
         <div
           className="number-sheet"
           role="radiogroup"
           aria-label={t.place}
           style={{
-            '--forma': shape,
+            '--forma': image.shape,
             '--letra-numero': `${numberSizes[size] * 100}cqmin`,
             '--lado': `${numberMargins.side * 100}cqmin`,
             '--orilla': `${numberMargins.edge * 100}cqmin`,
           }}
         >
-          {image?.page === page && (
-            <img
-              src={image.url}
-              alt=""
-              draggable={false}
-              onLoad={({ currentTarget }) => setShape(currentTarget.naturalWidth / currentTarget.naturalHeight)}
-            />
-          )}
-          {failed && <p>{t.noPreview}</p>}
+          <PageImage image={image} noPreview={t.noPreview} />
           {spots.map((item) => (
             <label key={item} className="number-spot" data-spot={item}>
               <input

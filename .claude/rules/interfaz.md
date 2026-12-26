@@ -13,7 +13,7 @@ paths:
 - Antes de crear una clase, mira las de `src/shared/styles/base.css` (`.button`, `.choices`, `.notice`).
 - Estilo: cómic suave y simple. Fondo liso, tinta, lila como único color de marca y títulos gruesos. Sin adornos de más, miniaturas en las tarjetas ni bloques de color por categoría.
 - Una acción secundaria usa `SoftButton`; el subrayado es solo para enlaces a otra página. Copiar y descargar van dentro de la caja del resultado (`TextBox`). Dos textos, en `SplitBox`.
-- Efectos: cortos, sin repetirse y solo como respuesta a algo que acaba de pasar. Listas, filtros y resultados cambian al instante. Lo común está en `src/shared/styles/motion.css`, dentro de `prefers-reduced-motion: no-preference`.
+- Efectos: cortos, sin repetirse y solo como respuesta a algo que acaba de pasar. Solo late lo que aún se está dibujando (`.pdf-waiting`). Listas, filtros y resultados cambian al instante. Lo común está en `src/shared/styles/motion.css`, dentro de `prefers-reduced-motion: no-preference`.
 - Todo control tiene nombre accesible; los errores van en `ErrorNotice`.
 - Con la letra al 200 % nada se sale de lado: `minmax(0, 1fr)` en las cuadrículas. En alto contraste no hay fondos: lo elegido se marca también con borde o subrayado.
 - La CSP no admite `blob:` en `<img>`: una imagen abierta se lee con `createImageBitmap` y se dibuja en un canvas.

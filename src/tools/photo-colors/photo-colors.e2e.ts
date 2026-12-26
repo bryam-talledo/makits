@@ -65,6 +65,22 @@ test('avisa si el archivo no sirve y conserva la foto abierta', async ({ page })
   await expect(page.locator('.photo-code')).toHaveCount(3);
 });
 
+test('una foto que aún se abre no se pierde si la siguiente no sirve', async ({ page }) => {
+  // Lo que abre las fotos llega tarde.
+  let release = () => {};
+  const late = new Promise<void>((done) => (release = done));
+  await page.route(/photo\.worker-/, async (route) => {
+    await late;
+    await route.continue();
+  });
+  await page.reload();
+  await page.setInputFiles(input, await stripes(page));
+  await page.setInputFiles(input, { name: 'rota.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no soy una foto') });
+  release();
+  await expect(page.getByText('Tu navegador no pudo abrir esa imagen')).toBeVisible();
+  await expect(page.locator('.photo-code')).toHaveCount(3);
+});
+
 test('con una foto abierta nada se desborda y todo se puede tocar', async ({ page }) => {
   await page.setInputFiles(input, await stripes(page, `${'nombre-larguisimo'.repeat(8)}.png`));
   await page.getByLabel('HSL').check();

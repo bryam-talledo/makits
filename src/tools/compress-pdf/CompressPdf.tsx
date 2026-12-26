@@ -22,7 +22,7 @@ const restore = ({ strength }: Partial<Options>): Options => ({ strength: streng
 
 export default function CompressPdf({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   return (
-    <OnePdf locale={locale} initialFile={initialFile} inPlace>
+    <OnePdf locale={locale} initialFile={initialFile} inPlace showsPages={false}>
       {(pdf) => <Compress pdf={pdf} locale={locale} />}
     </OnePdf>
   );

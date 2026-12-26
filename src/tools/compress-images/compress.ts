@@ -1,4 +1,4 @@
-import { encode, shrink, whiteBehind } from '../../shared/image/canvas';
+import { encode, shrinkAnywhere, whiteBehind, type AnyCanvas } from '../../shared/image/canvas';
 import { cleanImage } from '../../shared/image/clean';
 import { fitWeight, longestSide, targetType, weightLimit, type ImageType, type Options } from './processor';
 
@@ -17,7 +17,7 @@ export async function canWriteWebp() {
 }
 
 /** Null si no hay manera de que quepa en el peso pedido. */
-export async function compress(file: File, options: Options, canWebp: boolean): Promise<Compressed | null> {
+export async function compress({ file, options, canWebp }: { file: File; options: Options; canWebp: boolean }): Promise<Compressed | null> {
   const type = targetType(options.format, file.type, canWebp);
   const bitmap = await createImageBitmap(file);
   try {
@@ -27,10 +27,10 @@ export async function compress(file: File, options: Options, canWebp: boolean): 
     const clean = longest === Math.max(width, height) ? cleanImage(new Uint8Array(await file.arrayBuffer())) : null;
     const original: Compressed | null = clean?.type === type ? { blob: new Blob([clean.bytes], { type }), type, width, height } : null;
 
-    let last: { scale: number; canvas: HTMLCanvasElement } | undefined;
+    let last: { scale: number; canvas: AnyCanvas } | undefined;
     const write = async (scale: number, quality: number) => {
       if (last?.scale !== scale) {
-        const drawn = shrink(bitmap, longest * scale);
+        const drawn = shrinkAnywhere(bitmap, longest * scale);
         last = { scale, canvas: type === 'image/jpeg' ? whiteBehind(drawn) : drawn.canvas };
       }
       const { canvas } = last;

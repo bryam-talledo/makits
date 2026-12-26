@@ -15,10 +15,13 @@ import Button from '../../shared/ui/Button';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import Range from '../../shared/ui/Range';
 import TextField from '../../shared/ui/TextField';
+import { canDrawInWorker, workerTask } from '../../shared/background';
 import { canWriteWebp, compress, type Compressed } from './compress';
 import { DEFAULTS, EXTENSIONS, formats, isBetween, MIN_QUALITY, modes, QUALITIES, restoreOptions, resultKey, SIDE, sizes, targetType, WEIGHT, type Options } from './processor';
 import { texts } from './texts';
 import './compress-images.css';
+
+const compressor = workerTask(() => new Worker(new URL('./compress.worker.ts', import.meta.url), { type: 'module' }), compress, canDrawInWorker);
 
 /** Lo ya comprimido de una imagen, según `resultKey`. Es null si falló o no cupo en el peso pedido. */
 type Results = ReadonlyMap<string, Compressed | null>;
@@ -50,12 +53,15 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
   const wanted = [options, ...(withLevels ? strengths.map(atLevel) : [])];
   const key = JSON.stringify(wanted);
 
-  useEffect(() => void canWriteWebp().then(setWebp), []);
+  useEffect(() => {
+    compressor.prepare();
+    void canWriteWebp().then(setWebp);
+  }, []);
 
   // De una en una y con lo último elegido: cambiar algo deja a medias lo anterior.
   useEffect(() => {
     if (!valid || webp === null) return;
-    let stopped = false;
+    const stop = new AbortController();
     const timer = setTimeout(async () => {
       const keys = new Map(images.usable.map(({ id, file }) => [id, new Set(wanted.map((item) => resultKey(item, typeOf(file))))]));
       const done = new Map([...latest.current].map(([id, known]) => [id, new Set(known.keys())]));
@@ -63,8 +69,8 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
         for (const { id, file } of images.usable) {
           const name = resultKey(item, typeOf(file));
           if (done.get(id)?.has(name)) continue;
-          const made = await compress(file, item, webp).catch(() => null);
-          if (stopped) return;
+          const made = await compressor.run({ file, options: item, canWebp: webp }, stop.signal).catch(() => null);
+          if (stop.signal.aborted) return;
           done.set(id, (done.get(id) ?? new Set()).add(name));
           // Lo que ya no hace falta se suelta, para no llenar la memoria.
           setResults((current) => {
@@ -76,7 +82,7 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
       }
     }, 250);
     return () => {
-      stopped = true;
+      stop.abort();
       clearTimeout(timer);
     };
   }, [images.items, key, valid, webp]);

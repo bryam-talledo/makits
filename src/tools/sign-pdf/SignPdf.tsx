@@ -5,10 +5,9 @@ import type { Locale } from '../../shared/i18n';
 import { stampFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
-import { texts as pdfTexts } from '../../shared/pdf/texts';
+import PageImage, { usePageImage } from '../../shared/pdf/PageImage';
+import PageTurner from '../../shared/pdf/PageTurner';
 import Button from '../../shared/ui/Button';
-import IconButton from '../../shared/ui/IconButton';
-import { Left, Right } from '../../shared/ui/icons';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import Range from '../../shared/ui/Range';
 import SoftButton from '../../shared/ui/SoftButton';
@@ -28,8 +27,6 @@ export default function SignPdf({ locale, initialFile }: { locale: Locale; initi
   );
 }
 
-/** Lado mayor con el que se dibuja la página, en píxeles. */
-const DETAIL = 1400;
 const MAX_TEXT = 120;
 
 interface TextMark {
@@ -45,7 +42,6 @@ interface TextMark {
 
 function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
-  const { page: pageLabel } = pdfTexts[locale];
   const [signature, setSignature] = useState<Signature | null>(null);
   /** Empieza por la firma: es lo que casi todos vienen a poner. */
   const [drawing, setDrawing] = useState(true);
@@ -54,25 +50,14 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const [selected, setSelected] = useState<number | null>(null);
   // Se suele firmar al final.
   const [page, setPage] = useState(pdf.pages - 1);
-  const [places, setPlaces] = useState<ReadonlyMap<number, Place>>(new Map());
-  const [image, setImage] = useState<{ page: number; url: string } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const view = usePageImage(pdf, page);
   /** Alto entre ancho de la página que se ve. */
-  const [pageRatio, setPageRatio] = useState(Math.SQRT2);
+  const pageRatio = 1 / view.shape;
+  const [places, setPlaces] = useState<ReadonlyMap<number, Place>>(new Map());
   const [busy, setBusy] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
-
-  useEffect(() => {
-    if (!pdf.preview) return;
-    let active = true;
-    setFailed(false);
-    pdf.preview.draw(page, DETAIL).then((url) => active && setImage({ page, url }), () => active && setFailed(true));
-    return () => {
-      active = false;
-    };
-  }, [pdf.preview, page]);
 
   const place = places.get(page);
   const ratio = signature?.ratio ?? 1;
@@ -142,32 +127,12 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
 
   return (
     <div className="sign">
-      <div className="sign-pages">
-        <div className="icon-buttons">
-          {([-1, 1] as const).map((step) => (
-            <IconButton
-              key={step}
-              icon={step < 0 ? Left : Right}
-              label={step < 0 ? t.previous : t.next}
-              disabled={busy || page + step < 0 || page + step >= pdf.pages}
-              onClick={() => setPage(page + step)}
-            />
-          ))}
-        </div>
-        <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
+      <PageTurner locale={locale} page={page} pages={pdf.pages} disabled={busy} onChange={setPage}>
         <SoftButton icon={PenLine} disabled={busy} onClick={() => setDrawing(true)}>{signature ? t.change : t.add}</SoftButton>
-      </div>
+      </PageTurner>
 
       <div className="sign-sheet" ref={sheet} style={{ aspectRatio: 1 / pageRatio }}>
-        {image?.page === page && (
-          <img
-            src={image.url}
-            alt=""
-            draggable={false}
-            onLoad={({ currentTarget }) => setPageRatio(currentTarget.naturalHeight / currentTarget.naturalWidth)}
-          />
-        )}
-        {failed && <p>{t.noPreview}</p>}
+        <PageImage image={view} noPreview={t.noPreview} />
         {signature && place && (
           <Mark
             image={signature}

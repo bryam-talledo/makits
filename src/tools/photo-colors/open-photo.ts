@@ -1,6 +1,8 @@
 import type { Rgb } from '../../shared/color';
 import { shrink } from '../../shared/image/canvas';
-import { findColors, type FoundColor } from './processor';
+import { canDrawInWorker, workerTask } from '../../shared/background';
+import type { FoundColor } from './processor';
+import { readPhoto } from './read-photo';
 
 export interface Photo {
   name: string;
@@ -9,19 +11,15 @@ export interface Photo {
   colors: FoundColor[];
 }
 
-/** Lado mayor de la foto en pantalla: más grande gastaría memoria sin que se note. */
-const VIEW = 1600;
-/** Para buscar los colores basta una copia pequeña, que además suaviza el grano. */
-const SAMPLE = 220;
+const reader = workerTask(() => new Worker(new URL('./photo.worker.ts', import.meta.url), { type: 'module' }), readPhoto, canDrawInWorker);
+export const prepareReader = reader.prepare;
 
 /** Falla si el navegador no sabe leer la imagen. No usa <img>: la CSP no permite direcciones blob:. */
 export async function openPhoto(file: File): Promise<Photo> {
-  const bitmap = await createImageBitmap(file);
-  const { canvas } = shrink(bitmap, VIEW);
+  const { bitmap, colors } = await reader.run(file);
+  const { canvas } = shrink(bitmap);
   bitmap.close();
-  const sample = shrink(canvas, SAMPLE);
-  const { data } = sample.context.getImageData(0, 0, sample.canvas.width, sample.canvas.height);
-  return { name: file.name, canvas, colors: findColors(data) };
+  return { name: file.name, canvas, colors };
 }
 
 /** El color de un punto, con `x` e `y` de 0 a 1. Devuelve null si ahí la imagen es transparente. */

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'preact/compat';
 import { isImage } from '../files';
 import type { Locale } from '../i18n';
 import { move } from '../reorder';
+import { canDrawInWorker, workerTask } from '../background';
 import { shrink } from './canvas';
+import { openReduced } from './open';
 import { texts } from './texts';
 
 export interface ImageItem {
@@ -15,12 +17,13 @@ export interface ImageItem {
 /** Lado mayor de las miniaturas: el doble de lo que miden, para que se vean nítidas. */
 const THUMB = 144;
 
+const opener = workerTask(() => new Worker(new URL('./open.worker.ts', import.meta.url), { type: 'module' }), openReduced, canDrawInWorker);
+
 async function open(file: File) {
   try {
-    const bitmap = await createImageBitmap(file);
-    const { width, height } = bitmap;
+    const { width, height, bitmap } = await opener.run({ file, longest: THUMB });
     // La CSP no permite blob: en <img>, pero sí data:.
-    const thumb = shrink(bitmap, THUMB).canvas.toDataURL('image/webp', 0.8);
+    const thumb = shrink(bitmap).canvas.toDataURL('image/webp', 0.8);
     bitmap.close();
     return { width, height, thumb };
   } catch {
@@ -40,6 +43,7 @@ export function useImages(locale: Locale, initialFiles?: File[]) {
   const removed = useRef(new Set<number>());
 
   useEffect(() => {
+    opener.prepare();
     if (initialFiles?.length) add(initialFiles);
   }, []);
 
