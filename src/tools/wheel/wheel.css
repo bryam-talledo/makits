@@ -1,26 +1,35 @@
 /* En el celular, la ruleta y su botón van primero, y la lista debajo */
 .wheel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 
-.wheel-main { scroll-margin-top: 0.75rem; }
+.wheel-main { position: relative; scroll-margin-top: 0.75rem; }
 .wheel-drawing { width: min(100%, 27rem, 60svh); min-width: min(100%, 14rem); height: auto; margin-inline: auto; }
 .wheel-shadow { fill: var(--sombra); }
 /* Las porciones son claras también en el modo oscuro: su texto y sus líneas van siempre en negro */
 .wheel-slice { fill: var(--porcion); stroke: #000000; stroke-width: 2.6; stroke-linejoin: round; }
-.wheel-slice[data-color='0'] { --porcion: #c9b3f7; }
-.wheel-slice[data-color='1'] { --porcion: #ffdc8c; }
-.wheel-slice[data-color='2'] { --porcion: #9edcf2; }
-.wheel-slice[data-color='3'] { --porcion: #bfe07a; }
-.wheel-slice[data-color='4'] { --porcion: #ffbe5c; }
-.wheel-slice[data-color='5'] { --porcion: #ffffff; }
+.wheel [data-color='0'] { --porcion: #c9b3f7; }
+.wheel [data-color='1'] { --porcion: #ffdc8c; }
+.wheel [data-color='2'] { --porcion: #9edcf2; }
+.wheel [data-color='3'] { --porcion: #bfe07a; }
+.wheel [data-color='4'] { --porcion: #ffbe5c; }
+.wheel [data-color='5'] { --porcion: #ffffff; }
 .wheel-drawing text { fill: #000000; font-weight: 700; }
+/* Las que no salieron se apagan sobre un gris, pero su nombre se sigue leyendo */
+.wheel-back { fill: var(--apagado-borde); }
+[data-theme='dark'] .wheel-back { fill: var(--sombra); }
+.is-out .wheel-slice { fill-opacity: 0.3; }
 .wheel-rim, .wheel-center { fill: none; stroke: var(--tinta); stroke-width: 2.6; }
 .wheel-center { fill: var(--fondo); }
 .wheel-pointer { fill: var(--tinta); stroke: var(--fondo); stroke-width: 2; stroke-linejoin: round; }
 
-/* Reserva su sitio: el botón no debe saltar cuando sale el resultado */
-.wheel-result { display: grid; align-content: center; min-height: 4.75rem; margin-top: 0.75rem; text-align: center; }
+/* Llega a los bordes de la pantalla, y lo que se sale se corta: la página no se ensancha */
+.wheel-confetti { position: absolute; z-index: 2; inset: 0 calc(var(--borde) * -1); overflow: clip; pointer-events: none; }
+.wheel-confetti span { position: absolute; top: 0; left: 0; width: 0.75rem; height: 1rem; border: 2px solid #000000; border-radius: 0.1875rem; background: var(--porcion); }
+.wheel-confetti span:nth-child(3n) { height: 0.75rem; border-radius: 50%; }
+
+/* Reserva su sitio: el botón no debe saltar cuando sale el resultado. Un nombre largo, al crecer, tampoco ensancha la página */
+.wheel-result { overflow-x: clip; display: grid; align-content: center; min-height: 4.75rem; margin-top: 0.75rem; text-align: center; }
 .wheel-result p { color: var(--gris); font-weight: 700; }
-.wheel-result strong { min-width: 0; overflow-wrap: anywhere; font-family: var(--fuente-titulo); font-size: var(--letra-titulo); font-weight: 850; line-height: 1.15; }
+.wheel-result strong { justify-self: center; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-family: var(--fuente-titulo); font-size: var(--letra-titulo); font-weight: 850; line-height: 1.15; }
 .wheel-main > .notice { margin-top: 0; text-align: center; }
 .wheel .action-bar { margin-top: 0.5rem; }
 .wheel .actions { justify-content: center; }
@@ -33,7 +42,9 @@
 .wheel-options li { overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wheel-result strong { animation: pop 0.25s ease-out; }
+  .is-out .wheel-slice { transition: fill-opacity 0.3s ease-out; }
+  .wheel-result strong { animation: win 0.6s ease-out; }
+  @keyframes win { from { opacity: 0; scale: 0.4; } 45% { opacity: 1; scale: 1.18; rotate: -3deg; } 70% { scale: 0.95; rotate: 2deg; } }
 }
 @container (width >= 52rem) {
   .wheel { grid-template-columns: 21rem minmax(0, 1fr); gap: 3rem; }

@@ -9,6 +9,7 @@ import { noTranslate } from '../../shared/ui/no-translate';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
+import Confetti from './Confetti';
 import Drawing from './Drawing';
 import { landing, MAX_OPTIONS, readOptions, without } from './processor';
 import { texts } from './texts';
@@ -23,8 +24,10 @@ export default function Wheel({ locale }: { locale: Locale }) {
   const [remove, setRemove] = useState(false);
   /** Las que ya no están en la ruleta, en el orden en que salieron. La última sigue a la vista hasta el próximo giro. */
   const [drawn, setDrawn] = useState<string[]>([]);
-  const [winner, setWinner] = useState<string | null>(null);
+  /** El lugar en la ruleta de la que salió, o de la que va a salir mientras gira. */
+  const [place, setPlace] = useState<number | null>(null);
   const [spinning, setSpinning] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
   const [angle, setAngle] = useState({ from: 0, to: 0 });
   const textarea = useRef<HTMLTextAreaElement>(null);
   const disc = useRef<SVGGElement>(null);
@@ -33,6 +36,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
   const isExample = !text.trim();
   const options = useMemo(() => (isExample ? t.example : readOptions(text)), [text, isExample, t]);
   const items = useMemo(() => without(options, drawn), [options, drawn]);
+  const winner = place === null ? null : items[place]!;
   const out = remove && winner !== null && !spinning ? [...drawn, winner] : drawn;
   const finished = remove && winner !== null && items.length === 1 && !spinning;
   const tooMany = options.length > MAX_OPTIONS;
@@ -50,13 +54,17 @@ export default function Wheel({ locale }: { locale: Locale }) {
       [{ transform: `rotate(${angle.from}deg)` }, { transform: `rotate(${angle.to}deg)` }],
       { duration: DURATION, easing: 'cubic-bezier(0.15, 0.6, 0.15, 1)' },
     );
-    animation.onfinish = () => setSpinning(false);
+    animation.onfinish = () => {
+      setSpinning(false);
+      setCelebrating(true);
+    };
     return () => animation.cancel();
   }, [spinning]);
 
   function restart() {
     setDrawn([]);
-    setWinner(null);
+    setPlace(null);
+    setCelebrating(false);
     setAngle({ from: 0, to: 0 });
   }
 
@@ -65,7 +73,8 @@ export default function Wheel({ locale }: { locale: Locale }) {
     // Las que ya salieron siguen fuera, salvo que se hayan borrado de la lista.
     const written = readOptions(next);
     setDrawn(out.filter((option) => written.includes(option)));
-    setWinner(null);
+    setPlace(null);
+    setCelebrating(false);
     setAngle({ from: 0, to: 0 });
   }
 
@@ -84,7 +93,8 @@ export default function Wheel({ locale }: { locale: Locale }) {
     const index = randomInt(left.length);
     const from = angle.to % 360;
     setDrawn(out);
-    setWinner(left[index]!);
+    setPlace(index);
+    setCelebrating(false);
     setAngle({ from, to: landing(from, index, left.length, Math.random() * 0.7 - 0.35, TURNS) });
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     setSpinning(!still);
@@ -94,20 +104,21 @@ export default function Wheel({ locale }: { locale: Locale }) {
   return (
     <div className="wheel">
       <div className="wheel-main" ref={main}>
-        {!tooMany && <Drawing items={items} angle={angle.to} label={t.wheel(items.length)} disc={disc} />}
+        {!tooMany && <Drawing items={items} angle={angle.to} winner={spinning ? null : place} label={t.wheel(items.length)} disc={disc} />}
         <div className="wheel-result" role="status">
           {spinning ? (
             <p>{t.spinning}</p>
           ) : winner !== null ? (
             <>
               <p>{t.result}</p>
-              <strong key={winner} {...noTranslate}>{winner}</strong>
+              <strong {...noTranslate}>{winner}</strong>
             </>
           ) : (
             !tooMany && !tooFew && <p>{t.ready}</p>
           )}
         </div>
         <ErrorNotice>{tooMany ? t.tooMany : tooFew && t.tooFew}</ErrorNotice>
+        {celebrating && <Confetti onEnd={() => setCelebrating(false)} />}
         <div className="action-bar">
           <div className="actions">
             <Button primary disabled={tooMany || tooFew || !items.length} aria-disabled={spinning || undefined} onClick={spin}>

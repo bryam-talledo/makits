@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorOf, labelFor, landing, readOptions, slice, without } from './processor';
+import { colorOf, flight, labelFor, landing, readOptions, slice, without } from './processor';
 
 it('lee una opción por línea, sin espacios de más ni líneas vacías', () => {
   expect(readOptions(' Ana \r\n\n  \nLuis\nAna')).toEqual(['Ana', 'Luis', 'Ana']);
@@ -48,4 +48,14 @@ it('un nombre largo se recorta y, si hay demasiadas opciones, no se escribe ning
   expect(labelFor('Una opción larguísima que no cabe', 6)).toEqual({ text: 'Una opción larguí…', size: 6.7 });
   expect(labelFor('Pizza', 40)!.size).toBe(5.3);
   expect(labelFor('Pizza', 41)).toBeNull();
+});
+
+it('cada papelito sale del centro, sube y termina cayendo, sin alejarse más de lo que da el hueco', () => {
+  for (const value of [0, 0.5, 1]) {
+    const path = flight(() => value, 400);
+    expect(path[0]).toMatchObject({ x: expect.closeTo(0), y: expect.closeTo(0) });
+    expect(Math.min(...path.map(({ y }) => y))).toBeLessThan(-20);
+    expect(path.at(-1)!.y).toBeGreaterThan(400);
+    for (const { x } of path) expect(Math.abs(x)).toBeLessThan(221);
+  }
 });

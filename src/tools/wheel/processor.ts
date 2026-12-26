@@ -54,3 +54,20 @@ export function labelFor(option: string, count: number): { text: string; size: n
   // El límite es el ancho de la porción o el largo hasta el centro, lo que apriete más.
   return { text, size: Math.round(Math.min(10, 210 / count, 120 / [...text].length) * 10) / 10 };
 }
+
+/**
+ * El vuelo de un papelito, en píxeles desde donde estalla: sale disparado hacia arriba y a un lado, y cae.
+ * `random` da números de 0 a 1. `reach` es el ancho del hueco, para que llene igual un celular que una computadora.
+ */
+export function flight(random: () => number, reach: number): { x: number; y: number; turn: number }[] {
+  const steps = 12;
+  const side = (random() - 0.5) * reach * 1.1;
+  const rise = 90 + random() * 190;
+  const fall = 480 + random() * 220;
+  const spin = (random() - 0.5) * 1080;
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const time = step / steps;
+    // A los lados, el aire lo frena; hacia abajo, cada vez va más rápido.
+    return { x: side * (1 - (1 - time) ** 2), y: -rise * 4 * time * (1 - time) + fall * time ** 2, turn: spin * time };
+  });
+}

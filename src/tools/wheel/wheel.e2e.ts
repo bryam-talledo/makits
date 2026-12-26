@@ -23,7 +23,28 @@ test('gira y la flecha señala la opción que salió', async ({ page }) => {
   await expect(result(page)).toHaveText(/^(Ana|Luis|Rosa|José|Mar)$/);
   expect(await pointed(page)).toBe(await result(page).textContent());
   await expect(page.getByRole('button', { name: 'Girar otra vez' })).toBeEnabled();
+  // Las demás se apagan para que se note la que ganó.
+  await expect(page.locator('.wheel-drawing .is-out')).toHaveCount(4);
   await expect(labels(page)).toHaveCount(5);
+});
+
+test('al ganar caen papelitos que no estorban y se quitan solos', async ({ page }) => {
+  await page.goto('/es/ruleta-para-decidir/');
+  // Un nombre que ocupa todo el ancho: al crecer no debe ensanchar la página.
+  await options(page).fill(Array(3).fill('Una opción larguísima '.repeat(4)).join('\n'));
+  await page.getByRole('button', { name: 'Girar', exact: true }).click();
+  const confetti = page.locator('.wheel-confetti');
+  await expect(confetti).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expect(confetti).toHaveCount(0);
+  await expect(result(page)).toBeVisible();
+
+  // Se puede volver a girar sin esperar a que terminen.
+  await page.getByRole('button', { name: 'Girar otra vez' }).click();
+  await expect(confetti).toBeAttached();
+  await page.getByRole('button', { name: 'Girar otra vez' }).click();
+  await expect(page.getByText('Girando…')).toBeVisible();
+  await expect(confetti).toHaveCount(0);
 });
 
 test.describe('con movimiento reducido', () => {
@@ -35,6 +56,7 @@ test.describe('con movimiento reducido', () => {
     for (let turn = 0; turn < 5; turn++) {
       await page.getByRole('button', { name: /^Girar/ }).click();
       await expect(result(page)).toBeVisible();
+      await expect(page.locator('.wheel-confetti')).toHaveCount(0);
       expect(await page.locator('.wheel-drawing').evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
       expect(await pointed(page)).toBe(await result(page).textContent());
     }
