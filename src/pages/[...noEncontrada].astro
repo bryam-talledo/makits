@@ -3,9 +3,9 @@ import NotFoundPage from '../catalog/NotFoundPage.astro';
 import { localizedPaths, type Locale } from '../shared/i18n';
 import { texts } from '../shared/texts';
 
-// La de español es 404.astro.
+// La de inglés es 404.astro.
 export const getStaticPaths = () =>
-  localizedPaths('noEncontrada', (locale) => texts[locale].notFoundPath).filter(({ props }) => props.locale !== 'es');
+  localizedPaths('noEncontrada', (locale) => texts[locale].notFoundPath).filter(({ props }) => props.locale !== 'en');
 
 const { locale } = Astro.props as { locale: Locale };
 ---

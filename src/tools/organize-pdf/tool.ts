@@ -6,14 +6,14 @@ export const organizePdf: Tool = {
   category: 'pdf',
   icon: ArrowUpDown,
   es: {
-    path: '/ordenar-pdf/',
+    path: '/es/ordenar-pdf/',
     name: 'Ordenar PDF',
     title: 'Ordenar y eliminar páginas de un PDF',
     summary: 'Cambia de lugar las páginas de un PDF o quita las que sobran.',
     keywords: 'organizar reordenar mover eliminar borrar paginas posicion',
   },
   en: {
-    path: '/en/organize-pdf/',
+    path: '/organize-pdf/',
     name: 'Organize PDF',
     title: 'Reorder and delete PDF pages',
     summary: 'Move the pages of a PDF around, or remove the ones you do not need.',

@@ -5,7 +5,7 @@ const favorites = (page: Page) => page.getByRole('region', { name: 'Favoritos' }
 const list = (page: Page) => page.getByRole('region', { name: 'Herramientas' });
 
 test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   await expect(favorites(page)).toBeHidden();
 
   await list(page).getByRole('button', { name: 'Agregar Unir PDF a favoritos' }).click();
@@ -14,10 +14,10 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
   // Siguen en el listado completo
   await expect(list(page).locator('.card')).toHaveCount(21);
 
-  await page.goto('/en/');
+  await page.goto('/');
   await expect(page.getByRole('region', { name: 'Favorites' }).locator('strong')).toHaveText(['Merge PDF', 'Word counter']);
 
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   await favorites(page).getByRole('button', { name: 'Quitar Unir PDF de favoritos' }).click();
   await expect(favorites(page).getByRole('button', { name: 'Quitar Contar palabras de favoritos' })).toBeFocused();
   await list(page).getByRole('button', { name: 'Quitar Contar palabras de favoritos' }).click();
@@ -25,7 +25,7 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
 });
 
 test('marcar un favorito no mueve lo que se está mirando', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   const star = list(page).locator('.star').nth(5);
   await star.scrollIntoViewIfNeeded();
   const before = (await star.boundingBox())!.y;
@@ -39,14 +39,14 @@ test('marcar un favorito no mueve lo que se está mirando', async ({ page }) => 
 
 test('un dato guardado que ya no vale no rompe la portada', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('makits-favorites', '["ya-no-existe", 3, "colors", "colors"]'));
-  await page.goto('/');
+  await page.goto('/es/');
   await expect(favorites(page).locator('strong')).toHaveText(['Convertir colores']);
 });
 
 test('lo que se marca en una pestaña aparece en la otra', async ({ page, context }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   const other = await context.newPage();
-  await other.goto('/', { waitUntil: 'networkidle' });
+  await other.goto('/es/', { waitUntil: 'networkidle' });
   await list(other).getByRole('button', { name: 'Agregar Unir PDF a favoritos' }).click();
   await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF']);
 });

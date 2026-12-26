@@ -3,7 +3,7 @@ import { test } from './helpers';
 
 test('en el celular, el menú lateral reúne todo y se puede cerrar de tres formas', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/unir-pdf/', { waitUntil: 'networkidle' });
   const open = page.getByRole('button', { name: 'Abrir menú' });
   const menu = page.getByRole('dialog', { name: 'Menú' });
   await expect(page.getByRole('link', { name: 'Recientes' })).toBeHidden();
@@ -32,7 +32,7 @@ test('en el celular, el menú lateral reúne todo y se puede cerrar de tres form
 
 test('en iPhone, el idioma también cambia desde el menú lateral de una herramienta', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto('/en/merge-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/merge-pdf/', { waitUntil: 'networkidle' });
   await page.locator('#menu-open').click();
   const picker = page.locator('.menu .picker');
   // Safari no enfoca el enlace que se toca, sino el <dialog> que lo contiene: aquí se imita.
@@ -46,7 +46,7 @@ test('en iPhone, el idioma también cambia desde el menú lateral de una herrami
   // Con el ratón y no con link.click(), que esperaría a que la lista volviera a estar visible.
   const box = (await picker.getByRole('link', { name: 'Español' }).boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL('/unir-pdf/');
+  await expect(page).toHaveURL('/es/unir-pdf/');
 
   // Tocar otra parte del menú sigue cerrando la lista.
   await page.locator('#menu-open').click();
@@ -57,7 +57,7 @@ test('en iPhone, el idioma también cambia desde el menú lateral de una herrami
 
 test('desde la portada, Herramientas cierra el menú y baja al listado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Abrir menú' }).click();
   await page.getByRole('dialog').getByRole('link', { name: 'Herramientas' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -66,12 +66,12 @@ test('desde la portada, Herramientas cierra el menú y baja al listado', async (
 
 test('en pantallas grandes todo está en la barra, y en Configuración el idioma sale una sola vez', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
+  await page.goto('/es/');
   await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   await expect(page.locator('.site-header .picker:visible')).toHaveCount(1);
   await expect(page.locator('.site-footer .picker')).toHaveCount(0);
   // El listado ya tiene su botón en la portada: en la barra sobraba.
   await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Recientes']);
-  await page.goto('/configuracion/');
+  await page.goto('/es/configuracion/');
   await expect(page.locator('.picker')).toHaveCount(1);
 });

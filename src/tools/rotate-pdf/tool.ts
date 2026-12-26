@@ -6,14 +6,14 @@ export const rotatePdf: Tool = {
   category: 'pdf',
   icon: RotateCw,
   es: {
-    path: '/girar-pdf/',
+    path: '/es/girar-pdf/',
     name: 'Girar PDF',
     title: 'Girar PDF y guardarlo derecho',
     summary: 'Endereza las páginas de un PDF que salieron de lado o al revés.',
     keywords: 'rotar voltear enderezar orientacion horizontal vertical paginas escaneado',
   },
   en: {
-    path: '/en/rotate-pdf/',
+    path: '/rotate-pdf/',
     name: 'Rotate PDF',
     title: 'Rotate PDF pages and save them',
     summary: 'Straighten the pages of a PDF that came out sideways or upside down.',

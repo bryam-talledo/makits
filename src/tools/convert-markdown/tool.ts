@@ -6,14 +6,14 @@ export const convertMarkdown: Tool = {
   category: 'text',
   icon: FileOutput,
   es: {
-    path: '/convertir-markdown/',
+    path: '/es/convertir-markdown/',
     name: 'Convertir Markdown',
     title: 'Convertir Markdown a PDF y HTML online',
     summary: 'Mira cómo queda tu Markdown y pásalo a PDF, HTML o texto sin formato.',
     keywords: 'md convertidor vista previa visor readme exportar imprimir conversor',
   },
   en: {
-    path: '/en/convert-markdown/',
+    path: '/convert-markdown/',
     name: 'Convert Markdown',
     title: 'Convert Markdown to PDF and HTML online',
     summary: 'See how your Markdown looks and turn it into PDF, HTML or plain text.',

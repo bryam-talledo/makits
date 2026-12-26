@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../../../e2e/helpers';
 
-const open = (page: Page) => page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
+const open = (page: Page) => page.goto('/es/datos-de-prueba/', { waitUntil: 'networkidle' });
 
 async function download(page: Page, name: string) {
   const event = page.waitForEvent('download');
@@ -66,7 +66,7 @@ test('elegir datos cambia las columnas sin cambiar las personas', async ({ page 
 });
 
 test('dirección, empresa, precio, estado y UUID salen en el idioma de la página', async ({ page }) => {
-  await page.goto('/en/test-data/', { waitUntil: 'networkidle' });
+  await page.goto('/test-data/', { waitUntil: 'networkidle' });
   for (const label of ['First name', 'Last name', 'Email', 'Phone', 'SSN']) await page.getByLabel(label).uncheck();
   for (const label of ['Address', 'Company', 'Price', 'Status', 'UUID']) await page.getByLabel(label).check();
   await expect(page.locator('.data-preview th')).toHaveText(['Address', 'Company', 'Price', 'Status', 'UUID']);
@@ -112,7 +112,7 @@ test('la lista de países se usa con teclado y se cierra sola', async ({ page })
 });
 
 test('sin haber elegido país, cada idioma empieza con el suyo', async ({ page }) => {
-  for (const [path, country] of [['/en/test-data/', 'United States'], ['/pt/dados-de-teste/', 'Brasil'], ['/de/testdaten/', 'Deutschland']] as const) {
+  for (const [path, country] of [['/test-data/', 'United States'], ['/pt/dados-de-teste/', 'Brasil'], ['/de/testdaten/', 'Deutschland']] as const) {
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(page.locator('.data-options .picker summary')).toHaveText(country);
   }

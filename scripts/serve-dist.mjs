@@ -29,15 +29,19 @@ for (const line of (await readFile(join(root, '_headers'), 'utf8')).split('\n'))
   }
 }
 
-/** La página que se muestra si una dirección no existe: la de su idioma o, si no, 404.html. */
-const notFound = (await readFile(join(root, '_redirects'), 'utf8'))
+const redirects = (await readFile(join(root, '_redirects'), 'utf8'))
   .split('\n')
   .filter((line) => line.startsWith('/'))
   .map((line) => line.split(/\s+/))
-  .map(([from, to]) => ({ prefix: from.replace(/\*$/, ''), to }));
+  .map(([from, to, status]) => ({ from, to, status }));
+/** Las direcciones de antes y la suya de ahora. Netlify no mira si acaban en barra. */
+const moved = new Map(redirects.filter(({ status }) => status === '301').map(({ from, to }) => [from, to]));
+/** La página que se muestra si una dirección no existe: la de su idioma o, si no, 404.html. */
+const notFound = redirects.filter(({ status }) => status === '404').map(({ from, to }) => ({ prefix: from.replace(/\*$/, ''), to }));
 
 createServer(async (request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+  const { pathname, search } = new URL(request.url, 'http://localhost');
+  const path = normalize(decodeURIComponent(pathname));
   for (const rule of rules) {
     if (path.startsWith(rule.prefix)) for (const [name, value] of rule.headers) response.setHeader(name, value);
   }
@@ -47,6 +51,11 @@ createServer(async (request, response) => {
     response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
     response.end(body);
   } catch {
+    const now = moved.get(path.endsWith('/') ? path : `${path}/`);
+    if (now) {
+      response.writeHead(301, { Location: now + search }).end();
+      return;
+    }
     response.statusCode = 404;
     response.setHeader('Content-Type', types['.html']);
     response.end(await readFile(join(root, notFound.find(({ prefix }) => path.startsWith(prefix))?.to ?? '404.html')));

@@ -6,7 +6,7 @@ const before = (page: Page) => page.getByRole('textbox', { name: 'Texto original
 const after = (page: Page) => page.getByRole('textbox', { name: 'Texto cambiado' });
 const file = (name: string, content: string | Buffer) => ({ name, mimeType: '', buffer: Buffer.from(content) });
 
-test.beforeEach(({ page }) => page.goto('/comparar-textos/', { waitUntil: 'networkidle' }));
+test.beforeEach(({ page }) => page.goto('/es/comparar-textos/', { waitUntil: 'networkidle' }));
 
 test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ page, isMobile }) => {
   await expect(page.getByText('Escribe o pega los dos textos')).toBeVisible();

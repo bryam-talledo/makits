@@ -2,23 +2,23 @@ import { expect, type Page } from '@playwright/test';
 import { openMenu, pagesIn, pdf, test } from './helpers';
 
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
-  await page.goto('/datos-de-prueba/', { waitUntil: 'networkidle' });
+  await page.goto('/es/datos-de-prueba/', { waitUntil: 'networkidle' });
   await page.getByLabel('JSON').check();
   await page.getByLabel('Cantidad de personas').fill('25');
-  await page.goto('/convertir-colores/', { waitUntil: 'networkidle' });
+  await page.goto('/es/convertir-colores/', { waitUntil: 'networkidle' });
   await page.getByLabel('O escribe su código').fill('#ff0000');
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByRole('slider', { name: 'Largo' }).fill('30');
 
-  await page.goto('/datos-de-prueba/');
+  await page.goto('/es/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
-  await page.goto('/convertir-colores/');
+  await page.goto('/es/convertir-colores/');
   await expect(page.getByLabel('Elige un color')).toHaveValue('#ff0000');
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await expect(page.locator('.password-value')).toHaveText(/^\S{30}$/);
 
-  await page.goto('/configuracion/', { waitUntil: 'networkidle' });
+  await page.goto('/es/configuracion/', { waitUntil: 'networkidle' });
   const row = (name: string) => page.locator('.memory-list li', { hasText: name });
   await expect(row('Opciones de las herramientas')).toContainText(/\d+ bytes/);
   await expect(row('Modo e idioma')).toContainText('Nada');
@@ -38,7 +38,7 @@ test('funciona aunque el navegador bloquee el almacenamiento', async ({ page }) 
   await page.addInitScript(() =>
     Object.defineProperty(window, 'localStorage', { get: () => { throw new Error('bloqueado'); } }),
   );
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await page.getByLabel('Guardar historial en este navegador').check();
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(page.locator('.password-history li')).toHaveCount(1);
@@ -74,52 +74,52 @@ const keep = (page: Page, items: Record<string, string>) =>
 
 test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await keep(page, savedToday);
-  await page.goto('/');
+  await page.goto('/es/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('region', { name: 'Favoritos' }).locator('strong')).toHaveText(['Unir PDF', 'Contar palabras']);
-  await page.goto('/recientes/');
+  await page.goto('/es/recientes/');
   await expect(page.locator('.catalog strong')).toHaveText(['Convertir colores', 'Separar PDF']);
 
-  await page.goto('/convertir-colores/');
+  await page.goto('/es/convertir-colores/');
   await expect(page.getByLabel('O escribe su código')).toHaveValue('#ff0000');
   await expect(page.getByLabel('Color del fondo')).toHaveValue('#1b2f8f');
-  await page.goto('/contar-palabras/');
+  await page.goto('/es/contar-palabras/');
   await expect(page.getByLabel('Límite de caracteres')).toHaveValue('280');
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await expect(page.locator('.password-value')).toHaveText(/^\d{20}$/);
   await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
   await expect(page.locator('.password-history li')).toContainText('clave-guardada');
-  await page.goto('/datos-de-prueba/');
+  await page.goto('/es/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');
   await expect(page.getByLabel('País: Perú')).toBeVisible();
   await expect(page.getByLabel('Ciudad')).toBeChecked();
   await expect(page.getByLabel('Correo')).not.toBeChecked();
-  await page.goto('/transformar-texto/');
+  await page.goto('/es/transformar-texto/');
   await expect(page.getByLabel('kebab-case')).toBeChecked();
   await page.getByLabel('Para escribir').check();
   await expect(page.getByLabel('Quitar todos')).toBeChecked();
-  await page.goto('/colores-de-una-foto/');
+  await page.goto('/es/colores-de-una-foto/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
   await expect(page.getByRole('radio', { name: 'HSL' })).toBeChecked();
-  await page.goto('/comprimir-imagenes/');
+  await page.goto('/es/comprimir-imagenes/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
   await expect(page.getByRole('radio', { name: 'JPG' })).toBeChecked();
   await expect(page.getByLabel('Lado más largo, en px')).toHaveValue('640');
   await expect(page.getByLabel('Peso máximo de cada una, en KB')).toHaveValue('300');
-  await page.goto('/imagenes-a-pdf/');
+  await page.goto('/es/imagenes-a-pdf/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
   await expect(page.getByRole('radio', { name: 'Carta' })).toBeChecked();
   await expect(page.getByLabel('Dejar un margen')).not.toBeChecked();
-  await page.goto('/comprimir-pdf/');
+  await page.goto('/es/comprimir-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
   await expect(page.getByRole('radio', { name: 'Mucho' })).toBeChecked();
-  await page.goto('/numerar-pdf/');
+  await page.goto('/es/numerar-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
   await expect(page.getByRole('radio', { name: 'Arriba a la derecha' })).toBeChecked();
   await expect(page.getByRole('radio', { name: '1 / 1', exact: true })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'Grande' })).toBeChecked();
-  await page.goto('/codigo-qr/');
+  await page.goto('/es/codigo-qr/');
   await expect(page.getByRole('radio', { name: 'Normal' })).toBeChecked();
 });
 
@@ -140,7 +140,7 @@ for (const broken of ['{roto', 'null', '7', '"texto"', '[null]', '{"format":"otr
 test('preguntar antes de borrar no borra, y la pregunta se retira sola', async ({ page }) => {
   await page.clock.install();
   await keep(page, savedToday);
-  await page.goto('/configuracion/');
+  await page.goto('/es/configuracion/');
   await page.getByRole('button', { name: 'Borrar todo lo guardado' }).click();
   await expect(page.getByRole('button', { name: 'Toca otra vez para borrar' })).toBeVisible();
   // La cuenta empieza un instante después de verse la pregunta, y ese instante también depende del reloj.
@@ -156,16 +156,16 @@ test('las opciones agregadas después también se siguen leyendo', async ({ page
     'makits-transform-text': '{"format":"none","otherFormat":"dot","spaces":"keep","order":"za","unique":true,"noEmpty":true}',
     'makits-test-data': '{"format":"csv","selected":["direccion","uuid"],"amount":"3","withTable":true,"country":"MX"}',
   });
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await expect(page.locator('.password-value')).toHaveText(/^[a-z]+(\.[a-z]+){4}$/);
   await page.getByRole('radio', { name: 'PIN' }).check();
   await expect(page.locator('.password-value')).toHaveText(/^\d{8}$/);
-  await page.goto('/transformar-texto/');
+  await page.goto('/es/transformar-texto/');
   await expect(page.getByLabel('De la Z a la A')).toBeChecked();
   await expect(page.getByLabel('Quitar repetidas')).toBeChecked();
   await expect(page.getByLabel('Quitar vacías')).toBeChecked();
   await page.getByLabel('Para programar').check();
   await expect(page.getByLabel('dot.case')).toBeChecked();
-  await page.goto('/datos-de-prueba/');
+  await page.goto('/es/datos-de-prueba/');
   await expect(page.locator('.data-preview th')).toHaveText(['Dirección', 'UUID']);
 });

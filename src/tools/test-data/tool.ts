@@ -6,14 +6,14 @@ export const testData: Tool = {
   category: 'data',
   icon: UsersRound,
   es: {
-    path: '/datos-de-prueba/',
+    path: '/es/datos-de-prueba/',
     name: 'Datos de prueba',
     title: 'Generador de datos de prueba en CSV, JSON y SQL',
     summary: 'Personas ficticias para probar tus programas, en CSV, JSON o SQL.',
     keywords: 'generar falsos ficticios mock fake dummy nombres correos telefonos celular dni curp cpf ssn paises peru mexico españa base de datos json csv sql script direccion empresa precio estado uuid',
   },
   en: {
-    path: '/en/test-data/',
+    path: '/test-data/',
     name: 'Test data',
     title: 'Test data generator in CSV, JSON and SQL',
     summary: 'Made-up people to try out your programs, as CSV, JSON or SQL.',

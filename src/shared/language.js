@@ -11,12 +11,12 @@
     // Con el almacenamiento bloqueado, manda el idioma de la dirección.
     try {
       const chosen = JSON.parse(localStorage.getItem('makits-language'));
-      // Quien entró por un enlace en español y toca el logo sigue en español.
+      // Quien entró por un enlace en inglés y toca el logo sigue en inglés.
       const arriving = !sessionStorage.getItem('makits-visited');
       sessionStorage.setItem('makits-visited', '1');
       if (chosen) return chosen;
-      // Con ?tipo= es un enlace compartido a un filtro, no la portada a secas.
-      if (!arriving || location.pathname !== '/' || location.search.includes('tipo=')) return;
+      // Con ?type= es un enlace compartido a un filtro, no la portada a secas.
+      if (!arriving || location.pathname !== '/' || location.search.includes('type=')) return;
     } catch {
       return;
     }
@@ -26,6 +26,8 @@
   }
 
   function follow() {
+    // La portada en español estaba en «/»: sus filtros compartidos se siguen abriendo.
+    if (location.pathname === '/' && location.search.includes('tipo=')) return location.replace(`/es/${location.search}`);
     const language = wanted();
     if (!language || language === root.lang) return;
     const same = versions.find((link) => link.hreflang === language);

@@ -7,8 +7,8 @@ const plain = (text: string) => text.replace(/\s/g, ' ');
 
 it('escribe los números como en cada idioma', () => {
   expect(locales.map((locale) => plain(formatNumber(locale, 1234567.5, 1)))).toEqual([
-    '1,234,567.5', // español de Perú
     '1,234,567.5',
+    '1,234,567.5', // español de Perú
     '1.234.567,5',
     '1 234 567,5',
     '1.234.567,5',
@@ -38,5 +38,5 @@ it('cada idioma decide cuándo usa el singular', () => {
 
 it('escribe la fecha en el orden de cada país', () => {
   const day = new Date(2027, 2, 5).getTime();
-  expect(locales.map((locale) => formatDay(locale, day))).toEqual(['05/03/2027', '03/05/2027', '05/03/2027', '05/03/2027', '05.03.2027', '05/03/2027']);
+  expect(locales.map((locale) => formatDay(locale, day))).toEqual(['03/05/2027', '05/03/2027', '05/03/2027', '05/03/2027', '05.03.2027', '05/03/2027']);
 });

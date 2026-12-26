@@ -10,12 +10,12 @@ const sizes = [
 for (const { device, width, home, title, section, name, text } of sizes) {
   test(`tamaños de letra en ${device}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await page.goto('/es/');
     await expect(page.locator('h1')).toHaveCSS('font-size', `${home}px`);
     await expect(page.locator('h2')).toHaveCSS('font-size', `${section}px`);
     await expect(page.locator('.catalog strong').first()).toHaveCSS('font-size', `${name}px`);
     await expect(page.getByRole('searchbox')).toHaveCSS('font-size', `${text}px`);
-    await page.goto('/datos-de-prueba/');
+    await page.goto('/es/datos-de-prueba/');
     await expect(page.locator('h1')).toHaveCSS('font-size', `${title}px`);
     for (const heading of await page.locator('h2').all()) await expect(heading).toHaveCSS('font-size', `${section}px`);
   });

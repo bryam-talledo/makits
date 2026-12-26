@@ -4,7 +4,7 @@ import { withData } from '../../../e2e/exif';
 import { drop, image, seen, test } from '../../../e2e/helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/quitar-datos-de-fotos/', { waitUntil: 'networkidle' });
+  await page.goto('/es/quitar-datos-de-fotos/', { waitUntil: 'networkidle' });
 });
 
 test('muestra los datos ocultos y los quita sin tocar la imagen', async ({ page }) => {

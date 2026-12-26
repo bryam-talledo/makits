@@ -1,14 +1,14 @@
 /** Para sumar un idioma, añádelo aquí: TypeScript señalará cada texto que falte traducir. */
 export const localeNames = {
-  es: 'Español',
   en: 'English',
+  es: 'Español',
   pt: 'Português',
   fr: 'Français',
   de: 'Deutsch',
   it: 'Italiano',
 };
 
-/** El de quien llega sin ninguno de estos idiomas. language.js usa el mismo en la portada. */
+/** El principal: sus direcciones van sin prefijo, y es el de quien llega sin ninguno de estos idiomas. language.js usa el mismo. */
 export const fallbackLocale = 'en';
 
 export type Locale = keyof typeof localeNames;
