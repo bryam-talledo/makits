@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, type Page } from '@playwright/test';
 import { tools } from '../src/catalog/tools';
-import { pdf, test } from './helpers';
+import { image, pdf, test } from './helpers';
 
 // Sin esto, la página tarda más en verse y casi el doble en responder.
 test('la página anuncia todo su código y no espera hojas de estilo', async ({ page }) => {
@@ -159,5 +159,45 @@ for (const [path, sheet] of [['/numerar-pdf/', '.number-sheet'], ['/firmar-pdf/'
     expect(Math.abs(after.height - before.height)).toBeLessThan(2);
     // Ya dibujada, nada sigue latiendo.
     await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+}
+
+const long = { name: 'largo.txt', mimeType: 'text/plain', buffer: Buffer.from('palabra '.repeat(10_000)) };
+const heavy = [
+  ['/contar-palabras/', '.counter-main dd', '10,000'],
+  ['/comprimir-imagenes/', '.compress-result', '900 × 600 px, JPG'],
+  ['/colores-de-una-foto/', '.photo-code', '#'],
+] as const;
+
+for (const [path, result, expected] of heavy) {
+  test(`${path} hace lo pesado fuera de la página, y en ella si no hay más remedio`, async ({ page }) => {
+    // Lo que se cuenta o se abre en la propia página, que es lo que la congelaría.
+    await page.addInitScript(() => {
+      const here = { heavy: 0 };
+      Object.assign(window, { here });
+      const { segment } = Intl.Segmenter.prototype;
+      Intl.Segmenter.prototype.segment = function (text) {
+        if (text.length > 50_000) here.heavy++;
+        return segment.call(this, text);
+      };
+      const open = window.createImageBitmap;
+      window.createImageBitmap = ((source: ImageBitmapSource) => {
+        if (source instanceof Blob) here.heavy++;
+        return open(source);
+      }) as typeof open;
+    });
+    const used = () => page.evaluate(() => (window as unknown as { here: { heavy: number } }).here.heavy);
+    await page.goto(path);
+    const file = path === '/contar-palabras/' ? long : await image(page, 'foto.jpg', [900, 600]);
+    await page.setInputFiles('input[type=file]', file);
+    await expect(page.locator(result).first()).toContainText(expected);
+    expect(await used()).toBe(0);
+
+    // Sin worker, por ejemplo si se cortó la conexión, el resultado es el mismo.
+    await page.route(/\.worker-/, (route) => route.abort());
+    await page.goto(path);
+    await page.setInputFiles('input[type=file]', file);
+    await expect(page.locator(result).first()).toContainText(expected);
+    expect(await used()).toBeGreaterThan(0);
   });
 }

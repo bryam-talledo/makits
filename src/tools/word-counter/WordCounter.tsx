@@ -12,12 +12,14 @@ import { ErrorNotice } from '../../shared/ui/Notices';
 import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
+import { workerTask } from '../../shared/background';
 import { analyzeText, cutAt, MAX_LIMIT, readingMinutes, readLimit } from './processor';
 import { texts } from './texts';
 import './word-counter.css';
 
-/** A partir de aquí se espera una pausa al escribir antes de recontar. */
+/** A partir de aquí se espera una pausa al escribir, y se cuenta en un worker para no congelar la página. */
 const DEBOUNCE_FROM = 50_000;
+const counter = workerTask(() => new Worker(new URL('./count.worker.ts', import.meta.url), { type: 'module' }), analyzeText);
 const MAX_FILE_BYTES = 5 * 1024 ** 2;
 
 interface Choices {
@@ -53,8 +55,15 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
       setStats(analyzeText(text));
       return;
     }
-    const timer = setTimeout(() => setStats(analyzeText(text)), 250);
-    return () => clearTimeout(timer);
+    const stop = new AbortController();
+    const timer = setTimeout(
+      () => counter.run(text, stop.signal).then((counted) => stop.signal.aborted || setStats(counted), () => {}),
+      250,
+    );
+    return () => {
+      stop.abort();
+      clearTimeout(timer);
+    };
   }, [text]);
 
   async function openFile(file: File) {
