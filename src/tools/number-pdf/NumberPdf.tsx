@@ -4,11 +4,9 @@ import { numberFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageImage, { usePageImage } from '../../shared/pdf/PageImage';
+import PageTurner from '../../shared/pdf/PageTurner';
 import { numberMargins, numberSizes, spots, type NumberSize, type Spot } from '../../shared/pdf/options';
-import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useSaved } from '../../shared/storage';
-import IconButton from '../../shared/ui/IconButton';
-import { Left, Right } from '../../shared/ui/icons';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import TextField from '../../shared/ui/TextField';
 import { lowestFirst, MAX_NUMBER, numberPages, orders, parseWhole, styles, usualFirst, type Order, type Style } from './processor';
@@ -41,7 +39,6 @@ export default function NumberPdf({ locale, initialFile }: { locale: Locale; ini
 
 function Numbers({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
-  const { page: pageLabel } = pdfTexts[locale];
   const [choices, setChoices] = useSaved('number-pdf', DEFAULTS, restore);
   const { spot, style, size } = choices;
   const [order, setOrder] = useState<Order>('up');
@@ -83,20 +80,7 @@ function Numbers({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   return (
     <div className="number">
       <div className="number-view">
-        <div className="number-pages">
-          <div className="icon-buttons">
-            {([-1, 1] as const).map((step) => (
-              <IconButton
-                key={step}
-                icon={step < 0 ? Left : Right}
-                label={step < 0 ? t.previous : t.next}
-                disabled={busy || page + step < 0 || page + step >= pdf.pages}
-                onClick={() => setPage(page + step)}
-              />
-            ))}
-          </div>
-          <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
-        </div>
+        <PageTurner locale={locale} page={page} pages={pdf.pages} disabled={busy} onChange={setPage} />
         <div
           className="number-sheet"
           role="radiogroup"

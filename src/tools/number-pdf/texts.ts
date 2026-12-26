@@ -1,8 +1,6 @@
 import type { Localized } from '../../shared/i18n';
 
 const es = {
-  previous: 'Página anterior',
-  next: 'Página siguiente',
   noPreview: 'No se puede mostrar esta página, pero sí numerarla.',
   place: 'Dónde va el número',
   spots: {
@@ -33,8 +31,6 @@ const es = {
 };
 
 const en: typeof es = {
-  previous: 'Previous page',
-  next: 'Next page',
   noPreview: 'This page cannot be shown, but it can be numbered.',
   place: 'Where the number goes',
   spots: {
@@ -65,8 +61,6 @@ const en: typeof es = {
 };
 
 const pt: typeof es = {
-  previous: 'Página anterior',
-  next: 'Próxima página',
   noPreview: 'Não é possível mostrar esta página, mas dá para numerá-la.',
   place: 'Onde vai o número',
   spots: {
@@ -97,8 +91,6 @@ const pt: typeof es = {
 };
 
 const fr: typeof es = {
-  previous: 'Page précédente',
-  next: 'Page suivante',
   noPreview: 'Cette page ne peut pas être affichée, mais elle peut être numérotée.',
   place: 'Où placer le numéro',
   spots: {
@@ -129,8 +121,6 @@ const fr: typeof es = {
 };
 
 const de: typeof es = {
-  previous: 'Vorherige Seite',
-  next: 'Nächste Seite',
   noPreview: 'Diese Seite kann nicht angezeigt, aber nummeriert werden.',
   place: 'Wo die Zahl steht',
   spots: {
@@ -161,8 +151,6 @@ const de: typeof es = {
 };
 
 const it: typeof es = {
-  previous: 'Pagina precedente',
-  next: 'Pagina successiva',
   noPreview: 'Questa pagina non si può mostrare, ma si può numerare.',
   place: 'Dove va il numero',
   spots: {

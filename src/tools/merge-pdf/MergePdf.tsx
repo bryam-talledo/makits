@@ -3,12 +3,9 @@ import { isPdf, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import NotSaved from '../../shared/NotSaved';
 import { discardWorker, inspectFiles, mergeFiles, prepareWorker } from '../../shared/pdf/client';
-import Downloaded from '../../shared/pdf/Downloaded';
+import JobBar from '../../shared/pdf/JobBar';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import { useJob } from '../../shared/pdf/useJob';
 import { move, useDragToReorder } from '../../shared/reorder';
-import { toFiles } from '../../shared/result-files';
-import ResultActions from '../../shared/ResultActions';
 import Button from '../../shared/ui/Button';
 import DropMore from '../../shared/ui/DropMore';
 import DropZone from '../../shared/ui/DropZone';
@@ -27,7 +24,7 @@ let nextId = 0;
 export default function MergePdf({ locale, initialFiles }: { locale: Locale; initialFiles?: File[] }) {
   const t = { ...pdfTexts[locale], ...texts[locale] };
   const [items, setItems] = useState<Item[]>([]);
-  const { progress, result, downloaded, make, download, cancel, discard } = useJob();
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const picker = useRef<HTMLInputElement>(null);
@@ -43,7 +40,6 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     };
   }, []);
 
-  const busy = progress !== null;
   const { dropping, dropProps } = useFileDrop(addFiles);
   const rowProps = useDragToReorder(busy, place);
   const usable = items.filter((item) => item.info);
@@ -54,9 +50,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
   const fileName = items[0] ? `${withoutExtension(items[0].file.name)}-${t.suffix}.pdf` : '';
   const ready = items.length >= 2 && !reading && !blocked;
 
-  /** Cualquier cambio en la lista deja obsoleto el PDF ya generado. */
   function change(update: (current: Item[]) => Item[]) {
-    discard();
     setError('');
     setItems(update);
   }
@@ -102,28 +96,6 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
     change((current) => current.filter(({ id }) => id !== item.id));
     setAnnouncement(t.removed(item.file.name));
     requestAnimationFrame(() => document.getElementById('merge-add')?.focus());
-  }
-
-  /** Null si se canceló o falló. */
-  async function merge(): Promise<Blob | null> {
-    setError('');
-    const files = items.map((item) => item.file);
-    try {
-      return await make((signal, onProgress) => mergeFiles(files, signal, onProgress));
-    } catch {
-      setError(t.mergeFailed);
-      return null;
-    }
-  }
-
-  async function mergeAndDownload() {
-    const blob = await merge();
-    if (blob) download(blob, fileName);
-  }
-
-  async function getFiles() {
-    const blob = await merge();
-    return blob && toFiles(blob, fileName);
   }
 
   /** Lo llevan los dos recuadros: al quitar un archivo, el foco vuelve al que esté a la vista. */
@@ -175,34 +147,29 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             {reading ? t.reading : t.finalPages(pages)}
           </p>
 
-          <div className="action-bar">
-            <div className="actions">
-              {busy ? (
-                <Button onClick={cancel}>
-                  {t.cancel}
-                </Button>
-              ) : (
-                <Button primary disabled={!ready} onClick={() => void mergeAndDownload()}>
-                  {t.merge}
-                </Button>
-              )}
-            </div>
-            <ResultActions locale={locale} getFiles={getFiles} hidden={!ready || busy} />
-            {busy && (
-              <p className="notice" role="status">
-                {progress < items.length
-                  ? t.merging(progress + 1, items.length)
-                  : t.preparing}
-                <progress max={items.length + 1} value={progress} />
-              </p>
-            )}
-            {!busy && blocked && <p className="notice">{t.removeBroken}</p>}
-            {!busy && items.length === 1 && !blocked && <p className="notice">{t.addAnother}</p>}
-            {result && (
-              <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${t.pages(pages)}`} again={downloaded} />
-            )}
-            {failure}
-          </div>
+          <JobBar
+            locale={locale}
+            work={(signal, onProgress) => mergeFiles(items.map((item) => item.file), signal, onProgress)}
+            request={items.map((item) => item.id).join()}
+            steps={items.length + 1}
+            fileName={fileName}
+            label={t.merge}
+            done={`${t.done}: ${t.pages(pages)}`}
+            disabled={!ready}
+            explain={() => t.mergeFailed}
+            tell={(progress) => (progress < items.length ? t.merging(progress + 1, items.length) : t.preparing)}
+            hint={
+              <>
+                {blocked && <p className="notice">{t.removeBroken}</p>}
+                {items.length === 1 && !blocked && <p className="notice">{t.addAnother}</p>}
+                {failure}
+              </>
+            }
+            onBusy={(now) => {
+              setBusy(now);
+              setError('');
+            }}
+          />
         </>
       )}
     </div>

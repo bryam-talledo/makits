@@ -6,10 +6,8 @@ import { stampFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageImage, { usePageImage } from '../../shared/pdf/PageImage';
-import { texts as pdfTexts } from '../../shared/pdf/texts';
+import PageTurner from '../../shared/pdf/PageTurner';
 import Button from '../../shared/ui/Button';
-import IconButton from '../../shared/ui/IconButton';
-import { Left, Right } from '../../shared/ui/icons';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import Range from '../../shared/ui/Range';
 import SoftButton from '../../shared/ui/SoftButton';
@@ -44,7 +42,6 @@ interface TextMark {
 
 function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
-  const { page: pageLabel } = pdfTexts[locale];
   const [signature, setSignature] = useState<Signature | null>(null);
   /** Empieza por la firma: es lo que casi todos vienen a poner. */
   const [drawing, setDrawing] = useState(true);
@@ -130,21 +127,9 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
 
   return (
     <div className="sign">
-      <div className="sign-pages">
-        <div className="icon-buttons">
-          {([-1, 1] as const).map((step) => (
-            <IconButton
-              key={step}
-              icon={step < 0 ? Left : Right}
-              label={step < 0 ? t.previous : t.next}
-              disabled={busy || page + step < 0 || page + step >= pdf.pages}
-              onClick={() => setPage(page + step)}
-            />
-          ))}
-        </div>
-        <p role="status">{pageLabel(page + 1)} / {pdf.pages}</p>
+      <PageTurner locale={locale} page={page} pages={pdf.pages} disabled={busy} onChange={setPage}>
         <SoftButton icon={PenLine} disabled={busy} onClick={() => setDrawing(true)}>{signature ? t.change : t.add}</SoftButton>
-      </div>
+      </PageTurner>
 
       <div className="sign-sheet" ref={sheet} style={{ aspectRatio: 1 / pageRatio }}>
         <PageImage image={view} noPreview={t.noPreview} />

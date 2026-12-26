@@ -5,16 +5,11 @@ import ImageBoard from '../../shared/image/ImageBoard';
 import { texts as imageTexts } from '../../shared/image/texts';
 import { useImages } from '../../shared/image/useImages';
 import { discardWorker, imagesToPdf, prepareWorker } from '../../shared/pdf/client';
-import Downloaded from '../../shared/pdf/Downloaded';
+import JobBar from '../../shared/pdf/JobBar';
 import { pageSizes, type PageSize } from '../../shared/pdf/options';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import { useJob } from '../../shared/pdf/useJob';
-import { toFiles } from '../../shared/result-files';
-import ResultActions from '../../shared/ResultActions';
 import { useSaved } from '../../shared/storage';
-import Button from '../../shared/ui/Button';
 import Checkbox from '../../shared/ui/Checkbox';
-import { ErrorNotice } from '../../shared/ui/Notices';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import { prepareImage } from './prepare';
 import { texts } from './texts';
@@ -36,9 +31,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
   const images = useImages(locale, initialFiles);
   const [choices, setChoices] = useSaved('images-to-pdf', DEFAULTS, restore);
   const { size, margin } = choices;
-  const { progress, result, downloaded, make, download, cancel, discard } = useJob();
-  const [error, setError] = useState('');
-  const busy = progress !== null;
+  const [busy, setBusy] = useState(false);
   const { usable, items, opening } = images;
   const fileName = usable[0] ? `${withoutExtension(usable[0].file.name)}.pdf` : '';
 
@@ -47,39 +40,14 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
     return discardWorker;
   }, []);
 
-  // Cualquier cambio deja obsoleto el PDF ya creado.
-  useEffect(() => {
-    discard();
-    setError('');
-  }, [items, size, margin]);
-
-  /** Null si se canceló o falló. */
-  async function create(): Promise<Blob | null> {
-    setError('');
-    try {
-      return await make(async (signal, onProgress) => {
-        const prepared = [];
-        for (const [index, { file }] of usable.entries()) {
-          prepared.push(await prepareImage(file));
-          signal.throwIfAborted();
-          onProgress(index + 1);
-        }
-        return imagesToPdf(prepared, choices, signal);
-      });
-    } catch {
-      setError(t.failed);
-      return null;
+  async function create(signal: AbortSignal, onProgress: (done: number) => void) {
+    const prepared = [];
+    for (const [index, { file }] of usable.entries()) {
+      prepared.push(await prepareImage(file));
+      signal.throwIfAborted();
+      onProgress(index + 1);
     }
-  }
-
-  async function createAndDownload() {
-    const blob = await create();
-    if (blob) download(blob, fileName);
-  }
-
-  async function getFiles() {
-    const blob = await create();
-    return blob && toFiles(blob, fileName);
+    return imagesToPdf(prepared, choices, signal);
   }
 
   return (
@@ -95,26 +63,20 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
         </fieldset>
       </div>
 
-      <div className="action-bar">
-        <div className="actions">
-          {busy ? (
-            <Button onClick={cancel}>{t.cancel}</Button>
-          ) : (
-            <Button primary disabled={opening || !usable.length} onClick={() => void createAndDownload()}>{t.create}</Button>
-          )}
-        </div>
-        <ResultActions locale={locale} getFiles={getFiles} hidden={opening || !usable.length || busy} />
-        {busy ? (
-          <p className="notice" role="status">
-            {progress < usable.length ? t.adding(progress + 1, usable.length) : t.preparing}
-            <progress max={usable.length + 1} value={progress} />
-          </p>
-        ) : (
-          !result && usable.length > 0 && <p className="help">{t.finalPages(usable.length)}</p>
-        )}
-        {result && <Downloaded locale={locale} result={result} fileName={fileName} done={`${t.done}: ${imageTexts[locale].images(usable.length)}`} again={downloaded} />}
-        <ErrorNotice>{error}</ErrorNotice>
-      </div>
+      <JobBar
+        locale={locale}
+        work={create}
+        request={[size, margin, ...items.map((item) => item.id)].join()}
+        steps={usable.length + 1}
+        fileName={fileName}
+        label={t.create}
+        done={`${t.done}: ${imageTexts[locale].images(usable.length)}`}
+        disabled={opening || !usable.length}
+        explain={() => t.failed}
+        tell={(progress) => (progress < usable.length ? t.adding(progress + 1, usable.length) : t.preparing)}
+        hint={usable.length > 0 && <p className="help">{t.finalPages(usable.length)}</p>}
+        onBusy={setBusy}
+      />
     </ImageBoard>
   );
 }
