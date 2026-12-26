@@ -8,6 +8,8 @@ export interface PdfInfo {
   signed: boolean;
   /** Los campos rellenables pueden dejar de ser editables al copiarse. */
   form: boolean;
+  /** Ancho entre alto de cada página, tal como se ve. Vacío si no se pudo saber. */
+  shapes: number[];
 }
 
 export async function load(bytes: Uint8Array): Promise<PDFDocument> {
@@ -37,7 +39,18 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInfo> {
   } catch {
     // Un formulario mal construido no impide copiar las páginas.
   }
-  return { pages: document.getPageCount(), signed, form };
+  return { pages: document.getPageCount(), signed, form, shapes: shapesOf(document) };
+}
+
+function shapesOf(document: PDFDocument): number[] {
+  try {
+    return document.getPages().map((page) => {
+      const { width, height } = page.getCropBox();
+      return page.getRotation().angle % 180 ? height / width : width / height;
+    });
+  } catch {
+    return []; // Una página mal construida no impide usar el PDF.
+  }
 }
 
 export interface PdfImage {

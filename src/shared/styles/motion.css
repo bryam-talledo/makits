@@ -3,7 +3,7 @@
  * (se abre una página, se pulsa, aparece un aviso), dura menos de medio segundo
  * y no se repite. Nada retrasa el trabajo: listas, filtros y resultados cambian
  * al instante. La única excepción es la ruleta (tools/wheel), donde esperar es
- * parte de la gracia. Quien pide menos movimiento en su equipo no ve ninguno.
+ * parte de la gracia, y lo que aún se está dibujando, que late hasta que llega. Quien pide menos movimiento en su equipo no ve ninguno.
  */
 @media (prefers-reduced-motion: no-preference) {
   /* Lo que se pulsa se hunde al momento y vuelve con suavidad. El color no se anima: al pasar a oscuro, iría por detrás de la página */
@@ -20,6 +20,11 @@
   .notice-done { animation: rise 0.25s ease-out; }
   .not-saved p span { transform-origin: calc(100% - 1.6875rem) -0.5rem; animation: pop 0.2s ease-out; }
 
+  /* Las páginas de un PDF, mientras se dibujan. La hoja espera un instante: si llega enseguida, no parpadea */
+  .pdf-waiting { animation: appear 0.2s 0.15s ease-out backwards, wait 0.8s 0.35s ease-in-out infinite alternate; }
+  .pdf-thumb.is-waiting { animation: wait 0.8s ease-in-out infinite alternate; }
+
+  @keyframes wait { to { opacity: 0.45; } }
   @keyframes appear { from { opacity: 0; } }
   @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   @keyframes rise { from { opacity: 0; translate: 0 0.5rem; } }

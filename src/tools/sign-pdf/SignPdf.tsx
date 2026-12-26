@@ -5,6 +5,7 @@ import type { Locale } from '../../shared/i18n';
 import { stampFile } from '../../shared/pdf/client';
 import JobBar from '../../shared/pdf/JobBar';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
+import PageImage, { usePageImage } from '../../shared/pdf/PageImage';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import Button from '../../shared/ui/Button';
 import IconButton from '../../shared/ui/IconButton';
@@ -28,8 +29,6 @@ export default function SignPdf({ locale, initialFile }: { locale: Locale; initi
   );
 }
 
-/** Lado mayor con el que se dibuja la página, en píxeles. */
-const DETAIL = 1400;
 const MAX_TEXT = 120;
 
 interface TextMark {
@@ -54,25 +53,14 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const [selected, setSelected] = useState<number | null>(null);
   // Se suele firmar al final.
   const [page, setPage] = useState(pdf.pages - 1);
-  const [places, setPlaces] = useState<ReadonlyMap<number, Place>>(new Map());
-  const [image, setImage] = useState<{ page: number; url: string } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const view = usePageImage(pdf, page);
   /** Alto entre ancho de la página que se ve. */
-  const [pageRatio, setPageRatio] = useState(Math.SQRT2);
+  const pageRatio = 1 / view.shape;
+  const [places, setPlaces] = useState<ReadonlyMap<number, Place>>(new Map());
   const [busy, setBusy] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
-
-  useEffect(() => {
-    if (!pdf.preview) return;
-    let active = true;
-    setFailed(false);
-    pdf.preview.draw(page, DETAIL).then((url) => active && setImage({ page, url }), () => active && setFailed(true));
-    return () => {
-      active = false;
-    };
-  }, [pdf.preview, page]);
 
   const place = places.get(page);
   const ratio = signature?.ratio ?? 1;
@@ -159,15 +147,7 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       </div>
 
       <div className="sign-sheet" ref={sheet} style={{ aspectRatio: 1 / pageRatio }}>
-        {image?.page === page && (
-          <img
-            src={image.url}
-            alt=""
-            draggable={false}
-            onLoad={({ currentTarget }) => setPageRatio(currentTarget.naturalHeight / currentTarget.naturalWidth)}
-          />
-        )}
-        {failed && <p>{t.noPreview}</p>}
+        <PageImage image={view} noPreview={t.noPreview} />
         {signature && place && (
           <Mark
             image={signature}

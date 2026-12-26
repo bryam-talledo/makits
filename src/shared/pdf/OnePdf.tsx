@@ -21,6 +21,10 @@ export interface OpenedPdf {
   name: string;
   pages: number;
   preview: Preview | null;
+  /** El visor no pudo con este PDF: `preview` ya no llegará. */
+  noPreview: boolean;
+  /** Ancho entre alto de cada página. Vacío si no se sabe. */
+  shapes: number[];
   /** Pide contraseña: aún no se sabe nada más de él. Solo llega con `allowLocked`. */
   locked: boolean;
 }
@@ -46,6 +50,7 @@ export default function OnePdf({
   const t = texts[locale];
   const [opened, setOpened] = useState<{ id: number; file: File; info: PdfInfo; locked: boolean } | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [noPreview, setNoPreview] = useState(false);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState('');
   const picker = useRef<HTMLInputElement>(null);
@@ -82,16 +87,17 @@ export default function OnePdf({
         if (message.type === 'inspected') found = message.info;
         if (message.type !== 'rejected') return;
         locked = allowLocked && message.problem === 'encrypted';
-        if (locked) found = { pages: 0, signed: false, form: false };
+        if (locked) found = { pages: 0, signed: false, form: false, shapes: [] };
         else setError(t[message.problem]);
       });
       if (!found) return;
       setPreview(null);
+      setNoPreview(false);
       setOpened({ id: ++lastId.current, file, info: found, locked });
       if (locked || !showsPages) return;
       openPreview(file).then(
         (next) => (signal.aborted ? next.close() : setPreview(next)),
-        () => {},
+        () => signal.aborted || setNoPreview(true),
       );
     } catch {
       if (!signal.aborted) setError(t.readFailed);
@@ -126,7 +132,7 @@ export default function OnePdf({
       {/* La clave reinicia la herramienta al cambiar de archivo */}
       {opened && (
         <div key={opened.id}>
-          {children({ file: opened.file, name: withoutExtension(opened.file.name), pages: opened.info.pages, preview, locked: opened.locked })}
+          {children({ file: opened.file, name: withoutExtension(opened.file.name), pages: opened.info.pages, preview, noPreview, shapes: opened.info.shapes, locked: opened.locked })}
         </div>
       )}
     </div>
