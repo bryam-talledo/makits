@@ -16,7 +16,7 @@ import RadioChoices from '../../shared/ui/RadioChoices';
 import SoftButton from '../../shared/ui/SoftButton';
 import { useFileDrop } from '../../shared/useFileDrop';
 import { usePaste } from '../../shared/usePaste';
-import { colorAt, openPhoto, type Photo } from './open-photo';
+import { colorAt, openPhoto, prepareReader, type Photo } from './open-photo';
 import { texts } from './texts';
 import './photo-colors.css';
 
@@ -52,6 +52,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
   const latest = useRef(0);
 
   useEffect(() => {
+    prepareReader();
     if (initialFile) void open([initialFile]);
   }, []);
 
@@ -74,7 +75,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
     setOpening(true);
     try {
       const next = await openPhoto(file);
-      if (turn !== latest.current) return;
+      // Se abren en orden: si la siguiente falla, queda esta, y si no, la reemplaza.
       setPhoto(next);
       setPoint(null);
     } catch {

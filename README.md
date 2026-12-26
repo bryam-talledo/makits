@@ -225,6 +225,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Ordenar una lista arrastrando | `reorder.ts` |
 | Subir, bajar o quitar una fila | `ui/RowButtons.tsx` |
 | Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
+| Hacer algo pesado sin congelar la página | `background.ts`: un worker, y la propia página si no se puede |
 | Reducir una imagen o cambiar su formato | `image/canvas.ts` |
 | Decir cuánto pesa algo y cuánto pesaría | `compression/WeightChange.tsx` |
 | Elegir cuánto comprimir, con el peso de cada nivel | `compression/LevelChoices.tsx` |
