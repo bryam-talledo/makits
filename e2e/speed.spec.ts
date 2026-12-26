@@ -72,6 +72,9 @@ test('el visor de PDF solo se descarga donde se ven las páginas', async ({ page
 
 /** Deja favoritos y recientes guardados, y anota cuánto se mueve la página sola. */
 async function watchMoves(page: Page) {
+  // Sin la letra de Makits: al llegar, el título puede cambiar de líneas y mover la página, según la letra que
+  // tenga cada equipo. Aquí solo se mide lo que mueven los favoritos y los recientes.
+  await page.route('**/*.{woff,woff2}', (route) => route.abort());
   await page.addInitScript(() => {
     localStorage.setItem('makits-favorites', '["merge-pdf","word-counter","ya-no-existe"]');
     localStorage.setItem('makits-recents', '["merge-pdf","word-counter"]');
