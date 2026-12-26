@@ -1,19 +1,13 @@
 import { encode, shrinkAnywhere, whiteBehind, type AnyCanvas } from '../../shared/image/canvas';
 import { cleanImage } from '../../shared/image/clean';
 import { fitWeight, longestSide, targetType, weightLimit, type ImageType, type Options } from './processor';
+import { encodeWebp } from './webp';
 
 export interface Compressed {
   blob: Blob;
   type: ImageType;
   width: number;
   height: number;
-}
-
-/** Safari abre WebP, pero no sabe crearlo. */
-export async function canWriteWebp() {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 1;
-  return encode(canvas, 'image/webp').then(() => true, () => false);
 }
 
 /** Null si no hay manera de que quepa en el peso pedido. */
@@ -34,7 +28,7 @@ export async function compress({ file, options, canWebp }: { file: File; options
         last = { scale, canvas: type === 'image/jpeg' ? whiteBehind(drawn) : drawn.canvas };
       }
       const { canvas } = last;
-      const blob = await encode(canvas, type, quality);
+      const blob = type === 'image/webp' ? await encodeWebp(canvas, quality) : await encode(canvas, type, quality);
       return { blob, size: blob.size, type, width: canvas.width, height: canvas.height };
     };
 

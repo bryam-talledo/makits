@@ -2,6 +2,26 @@ import { Check, ChevronDown, type LucideIcon } from 'lucide-preact';
 import { useEffect, useRef, type AnchorHTMLAttributes } from 'preact/compat';
 import { setUpPicker } from './picker-behavior';
 
+/** Lo que hace funcionar una lista desplegable: el <details> al que se le pone y qué hacer al elegir. */
+export function usePicker<T extends string>(onChange?: (option: T) => void) {
+  const picker = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setUpPicker(picker.current!, controller.signal);
+    return () => controller.abort();
+  }, []);
+
+  function choose(option: T) {
+    onChange?.(option);
+    picker.current!.open = false;
+    // Ya está a la vista: sin esto, en la barra fija de abajo la página daría un salto.
+    picker.current!.querySelector('summary')!.focus({ preventScroll: true });
+  }
+
+  return { picker, choose };
+}
+
 /**
  * Lista desplegable para elegir una cosa entre muchas. Es la única de Makits:
  * el <select> del navegador no deja dibujar su lista. Con `link`, cada opción
@@ -18,19 +38,7 @@ export default function Picker<T extends string>({ label, options, value, text, 
   /** Para la barra: sin título y con este texto corto, como «ES». */
   short?: string;
 }) {
-  const picker = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setUpPicker(picker.current!, controller.signal);
-    return () => controller.abort();
-  }, []);
-
-  function choose(option: T) {
-    onChange?.(option);
-    picker.current!.open = false;
-    picker.current!.querySelector('summary')!.focus();
-  }
+  const { picker, choose } = usePicker(onChange);
 
   return (
     <>

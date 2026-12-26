@@ -204,6 +204,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Para | Usa |
 | --- | --- |
 | Un botón; con `primary`, el de la acción principal | `ui/Button.tsx` |
+| El botón principal, con una flecha para elegir cómo hacerlo | `ui/SplitButton.tsx` |
 | Un botón secundario, como borrar o cambiar de archivo | `ui/SoftButton.tsx` |
 | Un botón que solo lleva un icono | `ui/IconButton.tsx`, dentro de `.icon-buttons` |
 | Un botón que pregunta antes de hacer algo sin vuelta atrás | `ui/ConfirmButton.tsx` |
@@ -327,7 +328,7 @@ Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit
 ## Límites de las herramientas de imágenes
 
 - Solo se abre lo que el navegador entiende: las fotos HEIC de un iPhone, por ahora, solo en Safari.
-- Safari no sabe crear WebP, así que ahí esa opción no sale.
+- En iPhone y iPad ningún navegador sabe crear WebP por su cuenta, y en Mac tampoco Safari: ahí se hace con el codificador de vídeo VP8 del navegador. Si no lo tiene, esa opción no sale.
 - De una imagen animada se conserva solo el primer cuadro al comprimirla o convertirla.
 - «Quitar datos de fotos» limpia JPG, PNG y WebP. Para otros formatos, conviértelos primero: también se quitan.
 

@@ -41,7 +41,7 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await expect(page.locator('.photo-code').first()).toBeVisible();
 
   for (const [path, action] of [
-    ['/es/comprimir-imagenes/', 'Descargar'],
+    ['/es/comprimir-imagenes/', 'Descargar en PNG'],
     ['/es/quitar-datos-de-fotos/', 'Descargar sin datos'],
     ['/es/imagenes-a-pdf/', 'Crear y descargar'],
   ] as const) {
