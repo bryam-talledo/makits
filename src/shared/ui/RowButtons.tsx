@@ -1,3 +1,4 @@
+import type { ReactNode } from 'preact/compat';
 import IconButton from './IconButton';
 import { Cross, Down, Up } from './icons';
 
@@ -8,6 +9,7 @@ export default function RowButtons({
   id,
   labels,
   busy,
+  extra,
   canMove,
   onMove,
   onRemove,
@@ -15,6 +17,8 @@ export default function RowButtons({
   id: number;
   labels: { up: string; down: string; remove: string };
   busy?: boolean;
+  /** Otros botones, antes de los de mover. */
+  extra?: ReactNode;
   canMove?: (step: Step) => boolean;
   /** Sin él, la lista no tiene orden y solo se puede quitar. */
   onMove?: (step: Step) => void;
@@ -22,6 +26,7 @@ export default function RowButtons({
 }) {
   return (
     <div className="icon-buttons">
+      {extra}
       {onMove && ([-1, 1] as const).map((step) => (
         <IconButton
           key={step}

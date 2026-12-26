@@ -3,7 +3,7 @@
 (() => {
   const KEY = 'makits-theme';
   // Los mismos valores que --banda en tokens.css.
-  const BAR = { light: '#c9b3f7', dark: '#2c2245' };
+  const BAR = { light: '#c9b3f7', dark: '#2e2647' };
   const root = document.documentElement;
   const system = matchMedia('(prefers-color-scheme: dark)');
   let choice = 'system';

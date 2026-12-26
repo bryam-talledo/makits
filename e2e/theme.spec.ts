@@ -20,7 +20,7 @@ test('sin elegir nada sigue al sistema, también si cambia con la página abiert
   expect(await barMatches(page)).toBe(true);
   await openMenu(page);
   await expect(page.getByRole('switch', { name: 'Modo oscuro' })).toBeChecked();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 18, 31)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(29, 25, 40)');
 
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -66,10 +66,10 @@ test('el modo se aplica antes de pintar la página', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toBe('dark');
 });
 
-test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
+test('el pie enlaza al código en GitHub sin cerrar la herramienta', async ({ page }) => {
   await page.goto('/es/datos-de-prueba/');
-  const link = page.getByRole('link', { name: 'bryam-talledo en GitHub' });
-  await expect(link).toHaveAttribute('href', 'https://github.com/bryam-talledo');
+  const link = page.getByRole('link', { name: 'Código en GitHub' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/bryam-talledo/makits');
   await expect(link).toHaveAttribute('target', '_blank');
 });
 

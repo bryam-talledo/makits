@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 import { localeNames, locales, type Locale } from '../src/shared/i18n';
+import site from '../package.json' with { type: 'json' };
 import { chooseLanguage, openMenu, pagesIn, pdf, test } from './helpers';
 
 for (const [index, path] of pagesIn('es').entries()) {
@@ -14,6 +15,13 @@ for (const [index, path] of pagesIn('es').entries()) {
     }
   });
 }
+
+test('el pie dice la versión publicada, en el idioma de la página', async ({ page }) => {
+  await page.goto('/es/');
+  await expect(page.getByRole('contentinfo')).toContainText(`Versión ${site.version}`);
+  await page.goto('/merge-pdf/');
+  await expect(page.getByRole('contentinfo')).toContainText(`Version ${site.version}`);
+});
 
 test('el idioma elegido se mantiene al retroceder, avanzar y volver otro día', async ({ page, context }) => {
   await page.goto('/es/');

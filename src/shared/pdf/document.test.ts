@@ -148,4 +148,11 @@ describe('createFromImages', () => {
     const width = new DataView(png.buffer).getUint32(16);
     expect(await sizesOf('image', true)).toEqual([[Math.round(width * 0.75), Math.round(width * 0.75)]]);
   });
+
+  it('gira solo la página de la imagen girada', async () => {
+    for (const size of ['a4', 'image'] as const) {
+      const bytes = await createFromImages([{ type: 'png', bytes: png, turn: 90 }, { type: 'png', bytes: png }], { size, margin: true });
+      expect((await PDFDocument.load(bytes)).getPages().map((page) => page.getRotation().angle)).toEqual([90, 0]);
+    }
+  });
 });

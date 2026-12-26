@@ -10,6 +10,8 @@ import { texts } from './texts';
 export interface ImageItem {
   id: number;
   file: File;
+  /** Grados que la giró la persona. Sigue sumando después de 360: así la miniatura siempre gira hacia el mismo lado. */
+  turn: number;
   /** Se sabe cuando termina de abrirse. Con `width: 0`, el navegador no pudo. */
   opened?: { width: number; height: number; thumb: string };
 }
@@ -51,7 +53,7 @@ export function useImages(locale: Locale, initialFiles?: File[]) {
     const images = files.filter(isImage);
     const skipped = files.length - images.length;
     setError(skipped === 0 ? '' : images.length ? t.skipped(skipped) : t.onlyImages);
-    const added = images.map((file) => ({ id: nextId++, file }));
+    const added = images.map((file) => ({ id: nextId++, file, turn: 0 }));
     setItems((current) => [...current, ...added]);
     for (const { id, file } of added) {
       queue.current = queue.current.then(async () => {
@@ -74,6 +76,11 @@ export function useImages(locale: Locale, initialFiles?: File[]) {
     setAnnouncement(t.moved(items[from]!.file.name, to + 1, items.length));
   }
 
+  function rotate({ id, file, turn }: ImageItem) {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, turn: item.turn + 90 } : item)));
+    setAnnouncement(t.turned(file.name, (turn + 90) % 360));
+  }
+
   return {
     items,
     /** Las que se pueden usar, en su orden. */
@@ -84,6 +91,7 @@ export function useImages(locale: Locale, initialFiles?: File[]) {
     add,
     remove,
     place,
+    rotate,
   };
 }
 

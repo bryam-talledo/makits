@@ -1,15 +1,14 @@
-import { Trash2 } from 'lucide-preact';
+import { FolderOpen, Trash2 } from 'lucide-preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/compat';
 import { isPlainText } from '../../shared/files';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { useSaved } from '../../shared/storage';
-import Button from '../../shared/ui/Button';
 import FilePicker from '../../shared/ui/FilePicker';
+import IconButton from '../../shared/ui/IconButton';
 import MirrorField from '../../shared/ui/MirrorField';
 import { noTranslate } from '../../shared/ui/no-translate';
 import { ErrorNotice } from '../../shared/ui/Notices';
-import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
 import { useFileDrop } from '../../shared/useFileDrop';
 import { workerTask } from '../../shared/background';
@@ -100,7 +99,15 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
   return (
     <div className={`counter ${dropping ? 'is-dragging' : ''}`} {...dropProps}>
       <div className="counter-editor">
-        <TextBox label={<label htmlFor="counter-text">{t.label}</label>}>
+        <TextBox
+          label={<label htmlFor="counter-text">{t.label}</label>}
+          actions={
+            <div className="icon-buttons">
+              <IconButton icon={FolderOpen} label={t.open} title={t.open} onClick={() => picker.current?.click()} />
+              <IconButton icon={Trash2} label={t.clear} title={t.clear} disabled={!text} onClick={clear} />
+            </div>
+          }
+        >
           {limit ? (
             <MirrorField
               className="counter-field"
@@ -153,13 +160,7 @@ export default function WordCounter({ locale, initialFile }: { locale: Locale; i
           {/* Se anuncia una sola vez, no con cada letra */}
           <p className="visually-hidden" role="status">{over && t.overStatus}</p>
         </div>
-        <div className="actions">
-          <Button onClick={() => picker.current?.click()}>
-            {t.open}
-          </Button>
-          <SoftButton icon={Trash2} onClick={clear} disabled={!text}>{t.clear}</SoftButton>
-          <FilePicker ref={picker} accept=".txt,.md,text/plain" onFiles={openFirst} />
-        </div>
+        <FilePicker ref={picker} accept=".txt,.md,text/plain" onFiles={openFirst} />
         <ErrorNotice>{error}</ErrorNotice>
       </div>
 

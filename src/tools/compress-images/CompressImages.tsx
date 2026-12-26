@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/compat';
 import { difference } from '../../shared/compression/difference';
 import LevelChoices from '../../shared/compression/LevelChoices';
@@ -11,14 +12,15 @@ import { asFiles, saveAll } from '../../shared/image/save';
 import { useImages, type ImageItem } from '../../shared/image/useImages';
 import ResultActions from '../../shared/ResultActions';
 import { useSaved } from '../../shared/storage';
-import Button from '../../shared/ui/Button';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import Range from '../../shared/ui/Range';
+import SplitButton from '../../shared/ui/SplitButton';
 import TextField from '../../shared/ui/TextField';
 import { canDrawInWorker, workerTask } from '../../shared/background';
-import { canWriteWebp, compress, type Compressed } from './compress';
-import { DEFAULTS, EXTENSIONS, formats, isBetween, MIN_QUALITY, modes, QUALITIES, restoreOptions, resultKey, SIDE, sizes, targetType, WEIGHT, type Options } from './processor';
+import { compress, type Compressed } from './compress';
+import { DEFAULTS, EXTENSIONS, formats, isBetween, MIN_QUALITY, modes, QUALITIES, restoreOptions, resultKey, SIDE, sizes, targetType, WEIGHT, type Format, type Options } from './processor';
 import { texts } from './texts';
+import { canWriteWebp } from './webp';
 import './compress-images.css';
 
 const compressor = workerTask(() => new Worker(new URL('./compress.worker.ts', import.meta.url), { type: 'module' }), compress, canDrawInWorker);
@@ -33,6 +35,9 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
   /** Null mientras se comprueba. */
   const [webp, setWebp] = useState<boolean | null>(null);
   const [results, setResults] = useState<ReadonlyMap<number, Results>>(new Map());
+  /** La lista de formatos está abierta: hay que decir cuánto pesaría con cada uno. */
+  const [comparing, setComparing] = useState(false);
+  const [more, setMore] = useState(false);
   const latest = useRef(results);
   latest.current = results;
 
@@ -43,14 +48,16 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
   const validWeight = mode !== 'weight' || isBetween(weight, WEIGHT);
   const valid = validSide && validWeight;
 
-  const typeOf = (file: File) => targetType(format, file.type, webp === true);
+  const typeOf = (file: File, { format }: Options = options) => targetType(format, file.type, webp === true);
   // Con «el mismo formato», un PNG no tiene calidad que elegir.
   const onlyPng = images.usable.length > 0 && images.usable.every(({ file }) => typeOf(file) === 'image/png');
   const withLevels = mode === 'quality' && !onlyPng;
   const atLevel = (level: Strength): Options => ({ ...options, quality: QUALITIES[level] });
   const level = strengths.find((item) => QUALITIES[item] === quality);
-  /** Lo elegido y, después, los demás niveles, para decir cuánto pesaría con cada uno. */
-  const wanted = [options, ...(withLevels ? strengths.map(atLevel) : [])];
+  const available = webp === false ? formats.filter((item) => item !== 'webp') : formats;
+  const inFormat = (item: Format): Options => ({ ...options, format: item });
+  /** Lo elegido y, después, los otros formatos y niveles, para decir cuánto pesaría con cada uno. */
+  const wanted = [options, ...(comparing ? available.map(inFormat) : []), ...(withLevels ? strengths.map(atLevel) : [])];
   const key = JSON.stringify(wanted);
 
   useEffect(() => {
@@ -58,16 +65,21 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
     void canWriteWebp().then(setWebp);
   }, []);
 
+  // Lo guardado puede estar a medias: que se vea dónde.
+  useEffect(() => {
+    if (!valid) setMore(true);
+  }, [valid]);
+
   // De una en una y con lo último elegido: cambiar algo deja a medias lo anterior.
   useEffect(() => {
     if (!valid || webp === null) return;
     const stop = new AbortController();
     const timer = setTimeout(async () => {
-      const keys = new Map(images.usable.map(({ id, file }) => [id, new Set(wanted.map((item) => resultKey(item, typeOf(file))))]));
+      const keys = new Map(images.usable.map(({ id, file }) => [id, new Set(wanted.map((item) => resultKey(item, typeOf(file, item))))]));
       const done = new Map([...latest.current].map(([id, known]) => [id, new Set(known.keys())]));
       for (const item of wanted) {
         for (const { id, file } of images.usable) {
-          const name = resultKey(item, typeOf(file));
+          const name = resultKey(item, typeOf(file, item));
           if (done.get(id)?.has(name)) continue;
           const made = await compressor.run({ file, options: item, canWebp: webp }, stop.signal).catch(() => null);
           if (stop.signal.aborted) return;
@@ -88,7 +100,7 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
   }, [images.items, key, valid, webp]);
 
   /** Undefined mientras no se sabe. */
-  const resultOf = ({ id, file }: ImageItem, item: Options) => (valid ? results.get(id)?.get(resultKey(item, typeOf(file))) : undefined);
+  const resultOf = ({ id, file }: ImageItem, item: Options) => (valid ? results.get(id)?.get(resultKey(item, typeOf(file, item))) : undefined);
 
   /** Todas las imágenes juntas, con unas opciones. Las que fallan no cuentan: tampoco se descargan. */
   function totalWith(item: Options) {
@@ -131,6 +143,22 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
 
   const named = ready.map(({ file, made }) => ({ name: `${withoutExtension(file.name)}-${t.suffix}.${EXTENSIONS[made.type]}`, blob: made.blob }));
 
+  /** Con «el mismo formato» se dice cuál es, si todas salen en el mismo. */
+  const types = new Set(images.usable.map(({ file }) => EXTENSIONS[typeOf(file)].toUpperCase()));
+  const target = format !== 'same' ? t.formats[format] : types.size === 1 ? [...types][0]! : null;
+
+  function weightIn(item: Format) {
+    if (!comparing || !valid) return null;
+    const { finished, after } = totalWith(inFormat(item));
+    return finished ? after !== undefined && formatBytes(locale, after) : '…';
+  }
+
+  /** Lo elegido en «Más opciones», para saberlo sin abrirlas. */
+  const chosen = [
+    size === 'original' ? t.originalSize : t.upTo(size === 'other' ? side : size),
+    mode === 'weight' ? t.atMost(weight) : level || onlyPng ? t.noMaximum : `${t.quality}: ${quality}`,
+  ].join(', ');
+
   const number = (id: string, label: string, value: string, isValid: boolean, [min, max]: readonly [number, number], onChange: (value: string) => void) => (
     <div className="compress-number">
       <TextField
@@ -154,55 +182,62 @@ export default function CompressImages({ locale, initialFiles }: { locale: Local
       )}
 
       <div className="images-options">
-        <fieldset>
-          <legend>{t.mode}</legend>
-          <RadioChoices name="mode" options={modes} value={mode} label={(item) => t.modes[item]} onChange={(item) => choose({ mode: item })} />
-          {mode === 'weight' && number('compress-weight', t.weight, weight, validWeight, WEIGHT, (value) => choose({ weight: value }))}
-          {mode === 'quality' && onlyPng && <p className="help">{t.pngHelp}</p>}
-        </fieldset>
-
         {withLevels && (
-          <div>
-            <LevelChoices
-              locale={locale}
-              value={level}
-              help={t.help}
-              before={total.before}
-              weights={{ light: byLevel.light.after, medium: byLevel.medium.after, strong: byLevel.strong.after }}
-              calculating={working || !valid ? undefined : strengths.find((item) => !byLevel[item].finished)}
-              onChange={(item) => choose({ quality: QUALITIES[item] })}
-            />
-            <div className="compress-number">
-              <Range id="compress-quality" label={t.quality} showValue min={MIN_QUALITY} max={100} step={5} value={quality} onChange={(value) => choose({ quality: value })} />
-            </div>
-          </div>
-        )}
-
-        <fieldset>
-          <legend>{t.size}</legend>
-          <RadioChoices name="size" options={sizes} value={size} label={(item) => t.sizes[item]} onChange={(item) => choose({ size: item })} />
-          <p className="help">{t.sizeHelp}</p>
-          {size === 'other' && number('compress-side', t.side, side, validSide, SIDE, (value) => choose({ side: value }))}
-        </fieldset>
-
-        <fieldset>
-          <legend>{t.format}</legend>
-          <RadioChoices
-            name="format"
-            options={webp === false ? formats.filter((item) => item !== 'webp') : formats}
-            value={format}
-            label={(item) => t.formats[item]}
-            onChange={(item) => choose({ format: item })}
+          <LevelChoices
+            locale={locale}
+            value={level}
+            help={t.help}
+            before={total.before}
+            weights={{ light: byLevel.light.after, medium: byLevel.medium.after, strong: byLevel.strong.after }}
+            calculating={working || !valid ? undefined : strengths.find((item) => !byLevel[item].finished)}
+            onChange={(item) => choose({ quality: QUALITIES[item] })}
           />
-        </fieldset>
+        )}
+        {mode === 'quality' && onlyPng && <p>{t.pngHelp}</p>}
+
+        <details className="compress-more" open={more} onToggle={(event) => setMore(event.currentTarget.open)}>
+          <summary>
+            <span>{t.more}{valid && !more && <small>{chosen}</small>}</span>
+            <ChevronDown aria-hidden="true" strokeWidth={3} />
+          </summary>
+          <div>
+            <fieldset>
+              <legend>{t.mode}</legend>
+              <RadioChoices name="mode" options={modes} value={mode} label={(item) => t.modes[item]} onChange={(item) => choose({ mode: item })} />
+              {mode === 'weight' && number('compress-weight', t.weight, weight, validWeight, WEIGHT, (value) => choose({ weight: value }))}
+              {withLevels && (
+                <div className="compress-number">
+                  <Range id="compress-quality" label={t.quality} showValue min={MIN_QUALITY} max={100} step={5} value={quality} onChange={(value) => choose({ quality: value })} />
+                </div>
+              )}
+            </fieldset>
+            <fieldset>
+              <legend>{t.size}</legend>
+              <RadioChoices name="size" options={sizes} value={size} label={(item) => t.sizes[item]} onChange={(item) => choose({ size: item })} />
+              <p className="help">{t.sizeHelp}</p>
+              {size === 'other' && number('compress-side', t.side, side, validSide, SIDE, (value) => choose({ side: value }))}
+            </fieldset>
+          </div>
+        </details>
         <p className="help">{t.hidden}</p>
       </div>
 
       <div className="action-bar">
         <div className="actions">
-          <Button primary disabled={working || !ready.length} onClick={() => void saveAll(named, t.zipName)}>
-            {t.download}
-          </Button>
+          <SplitButton
+            disabled={working || !ready.length}
+            onClick={() => void saveAll(named, t.zipName)}
+            label={t.format}
+            options={available}
+            value={format}
+            text={(item) => t.formats[item]}
+            help={(item) => t.formatHelp[item]}
+            detail={weightIn}
+            onChange={(item) => choose({ format: item })}
+            onToggle={setComparing}
+          >
+            {target ? t.downloadAs(target) : t.download}
+          </SplitButton>
         </div>
         <ResultActions locale={locale} getFiles={() => asFiles(named)} disabled={working || !ready.length} />
       </div>

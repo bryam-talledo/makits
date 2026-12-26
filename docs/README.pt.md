@@ -4,7 +4,7 @@
 
 # Makits
 
-**Ferramentas para o dia a dia que funcionam no seu navegador, sem enviar seus arquivos a nenhum servidor.**
+**Ferramentas grátis para PDF, imagens e texto. Funcionam no seu navegador, sem enviar seus arquivos.**
 
 [English](../README.md) · [Español](README.es.md) · **Português** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
@@ -38,7 +38,7 @@
 | **Assinar PDF** | Coloca em um PDF a sua assinatura, desenhada ou tirada de uma foto, e também textos e a data. |
 | **Comprimir PDF** | Reduz as imagens de um PDF para que pese menos. O texto não muda. |
 | **Senha de PDF** | Coloca senha em um PDF, ou a remove se você a souber. |
-| **Imagens para PDF** | Junta várias imagens em um PDF, uma por página, em folhas A4, Carta ou do tamanho de cada imagem. |
+| **Imagens para PDF** | Junta várias imagens em um PDF, uma por página, em folhas A4, Carta ou do tamanho de cada imagem. Cada imagem pode ser girada. |
 
 O que você cria em uma ferramenta pode seguir para outra sem precisar baixar antes e, no celular, ser compartilhado com outro
 aplicativo. As imagens também podem ser coladas com Ctrl+V.
@@ -204,6 +204,7 @@ ela muda em todas as ferramentas. Antes de escrever algo comum, veja se já est�
 | Para | Use |
 | --- | --- |
 | Um botão; com `primary`, o da ação principal | `ui/Button.tsx` |
+| O botão principal, com uma seta para escolher como fazer | `ui/SplitButton.tsx` |
 | Um botão secundário, como apagar ou trocar de arquivo | `ui/SoftButton.tsx` |
 | Um botão que só tem um ícone | `ui/IconButton.tsx`, dentro de `.icon-buttons` |
 | Um botão que pergunta antes de fazer algo sem volta | `ui/ConfirmButton.tsx` |
@@ -327,7 +328,7 @@ Trabalha-se em `develop` e publica-se com um PR para `main`, unido com *merge co
 ## Limites das ferramentas de imagens
 
 - Só se abre o que o navegador entende: as fotos HEIC de um iPhone, por enquanto, só no Safari.
-- O Safari não sabe criar WebP, então ali essa opção não aparece.
+- No iPhone e no iPad, nenhum navegador sabe criar WebP sozinho, e no Mac o Safari também não: ali se usa o codificador de vídeo VP8 do navegador. Se não tiver um, essa opção não aparece.
 - De uma imagem animada só se conserva o primeiro quadro ao comprimi-la ou convertê-la.
 - “Remover dados de fotos” limpa JPG, PNG e WebP. Para outros formatos, converta-os primeiro: os dados também são removidos.
 

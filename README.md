@@ -4,7 +4,7 @@
 
 # Makits
 
-**Everyday tools that work in your browser, without uploading your files to any server.**
+**Free tools for PDFs, images and text. They work in your browser, and your files are never uploaded.**
 
 **English** · [Español](docs/README.es.md) · [Português](docs/README.pt.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md)
 
@@ -38,7 +38,7 @@
 | **Sign PDF** | Puts your signature on a PDF, drawn or taken from a photo, and also texts and the date. |
 | **Compress PDF** | Reduces the images in a PDF so that it weighs less. The text does not change. |
 | **PDF password** | Adds a password to a PDF, or removes it if you know it. |
-| **Images to PDF** | Joins several images into a PDF, one per page, on A4 or Letter sheets or at the size of each image. |
+| **Images to PDF** | Joins several images into a PDF, one per page, on A4 or Letter sheets or at the size of each image. Each image can be turned. |
 
 What you create in one tool can go on to another without downloading it first and, on a phone, can be shared to another
 app. Images can also be pasted with Ctrl+V.
@@ -204,6 +204,7 @@ it changes in every tool. Before writing something common, check whether it is a
 | For | Use |
 | --- | --- |
 | A button; with `primary`, the one for the main action | `ui/Button.tsx` |
+| The main button, with an arrow to choose how to do it | `ui/SplitButton.tsx` |
 | A secondary button, such as deleting or changing the file | `ui/SoftButton.tsx` |
 | A button with only an icon | `ui/IconButton.tsx`, inside `.icon-buttons` |
 | A button that asks before doing something that cannot be undone | `ui/ConfirmButton.tsx` |
@@ -327,7 +328,7 @@ Work happens in `develop` and is published with a PR to `main`, merged with a *m
 ## Limits of the image tools
 
 - Only what the browser understands can be opened: HEIC photos from an iPhone, for now, only in Safari.
-- Safari cannot create WebP, so that option does not appear there.
+- No browser on an iPhone or iPad can create WebP on its own, and neither can Safari on a Mac: there it is made with the browser’s VP8 video encoder. If it does not have one, that option does not appear.
 - Only the first frame of an animated image is kept when compressing or converting it.
 - “Remove photo data” cleans JPG, PNG and WebP. For other formats, convert them first: the data is removed too.
 

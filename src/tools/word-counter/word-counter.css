@@ -21,7 +21,6 @@
 .counter-limit label { font-weight: 700; }
 .counter-limit .help { grid-column: 1 / -1; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
 .counter.is-dragging .text-box { background: var(--marca-suave); }
-.counter .actions { margin-top: 1.5rem; }
 /* Va al final: aparece y crece al escribir, y así no empuja nada */
 .counter-repeated { order: 3; flex: 1 0 100%; margin-top: 2rem; }
 .counter-repeated ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); column-gap: 2rem; margin-top: 0.75rem; }

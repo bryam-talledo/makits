@@ -15,6 +15,8 @@ const es = {
   remove: (name: string) => `Quitar ${name}`,
   removed: (name: string) => `${name} se quitó de la lista`,
   moved: (name: string, position: number, total: number) => `${name}, posición ${position} de ${total}`,
+  turn: (name: string) => `Girar ${name}`,
+  turned: (name: string, degrees: number) => `${name}, girada ${degrees} grados`,
   images: (count: number) => plural('es', count, 'imagen', 'imágenes'),
 };
 
@@ -32,6 +34,8 @@ const en: typeof es = {
   remove: (name) => `Remove ${name}`,
   removed: (name) => `${name} was removed from the list`,
   moved: (name, position, total) => `${name}, position ${position} of ${total}`,
+  turn: (name) => `Turn ${name}`,
+  turned: (name, degrees) => `${name}, turned ${degrees} degrees`,
   images: (count) => plural('en', count, 'image', 'images'),
 };
 
@@ -49,6 +53,8 @@ const pt: typeof es = {
   remove: (name) => `Remover ${name}`,
   removed: (name) => `${name} foi removido da lista`,
   moved: (name, position, total) => `${name}, posição ${position} de ${total}`,
+  turn: (name) => `Girar ${name}`,
+  turned: (name, degrees) => `${name}, girada ${degrees} graus`,
   images: (count) => plural('pt', count, 'imagem', 'imagens'),
 };
 
@@ -66,6 +72,8 @@ const fr: typeof es = {
   remove: (name) => `Retirer ${name}`,
   removed: (name) => `${name} a été retiré de la liste`,
   moved: (name, position, total) => `${name}, position ${position} sur ${total}`,
+  turn: (name) => `Pivoter ${name}`,
+  turned: (name, degrees) => `${name}, pivotée de ${degrees} degrés`,
   images: (count) => plural('fr', count, 'image', 'images'),
 };
 
@@ -83,6 +91,8 @@ const de: typeof es = {
   remove: (name) => `${name} entfernen`,
   removed: (name) => `${name} wurde aus der Liste entfernt`,
   moved: (name, position, total) => `${name}, Position ${position} von ${total}`,
+  turn: (name) => `${name} drehen`,
+  turned: (name, degrees) => `${name}, um ${degrees} Grad gedreht`,
   images: (count) => plural('de', count, 'Bild', 'Bilder'),
 };
 
@@ -100,6 +110,8 @@ const it: typeof es = {
   remove: (name) => `Togli ${name}`,
   removed: (name) => `${name} è stato tolto dalla lista`,
   moved: (name, position, total) => `${name}, posizione ${position} di ${total}`,
+  turn: (name) => `Ruota ${name}`,
+  turned: (name, degrees) => `${name}, ruotata di ${degrees} gradi`,
   images: (count) => plural('it', count, 'immagine', 'immagini'),
 };
 

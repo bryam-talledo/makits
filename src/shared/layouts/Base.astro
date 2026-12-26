@@ -3,6 +3,7 @@ import '@fontsource-variable/grandstander/wght.css';
 import '@fontsource/m-plus-rounded-1c/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
+import { version } from '../../../package.json';
 import { fallbackLocale, locales } from '../i18n';
 import languageScript from '../language.js?raw';
 import prefetchRules from '../prefetch.json?raw';
@@ -67,7 +68,7 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
         <p>{t.slogan}</p>
         <p>{t.about}</p>
         {/* En otra pestaña, para no perder lo que haya abierto en la herramienta */}
-        <a class="button github" href="https://github.com/bryam-talledo" target="_blank" rel="noopener">
+        <a class="button github" href="https://github.com/bryam-talledo/makits" target="_blank" rel="noopener">
           {/* La silueta de GitHub, con el trazo y la cara de Maki */}
           <span class="github-cat">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -78,6 +79,7 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
           </span>
           {t.github}
         </a>
+        <p class="site-version">{t.version} {version}</p>
       </div>
     </footer>
     <script>
