@@ -11,9 +11,10 @@
     // Con el almacenamiento bloqueado, manda el idioma de la dirección.
     try {
       const chosen = JSON.parse(localStorage.getItem('makits-language'));
-      // Quien entró por un enlace en inglés y toca el logo sigue en inglés.
-      const arriving = !sessionStorage.getItem('makits-visited');
-      sessionStorage.setItem('makits-visited', '1');
+      // Quien entró por un enlace en inglés y toca el logo sigue en inglés. Si lo último que vio en esta
+      // pestaña estaba en otro idioma, a la portada llegó escribiendo la dirección: cuenta como recién llegado.
+      const arriving = sessionStorage.getItem('makits-visited') !== root.lang;
+      sessionStorage.setItem('makits-visited', root.lang);
       if (chosen) return chosen;
       // Con ?type= es un enlace compartido a un filtro, no la portada a secas.
       if (!arriving || location.pathname !== '/' || location.search.includes('type=')) return;

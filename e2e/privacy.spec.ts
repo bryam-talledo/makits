@@ -139,7 +139,7 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   const kept = await page.evaluate(() => ({ ...localStorage }));
   expect(Object.keys(kept).sort()).toEqual(['makits-color', 'makits-recents']);
   expect(JSON.stringify(kept)).not.toContain(SECRET);
-  expect(stored).toEqual({ session: { 'makits-visited': '1' }, cookies: '', databases: 0, caches: 0 });
+  expect(stored).toEqual({ session: { 'makits-visited': 'es' }, cookies: '', databases: 0, caches: 0 });
 });
 
 test('el navegador bloquea cualquier envío, en la página y en el worker', async ({ page }) => {

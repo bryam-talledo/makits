@@ -14,6 +14,8 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
   // Siguen en el listado completo
   await expect(list(page).locator('.card')).toHaveCount(21);
 
+  // Viniendo de una página en inglés, la portada sigue en inglés.
+  await page.goto('/recent/');
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Favorites' }).locator('strong')).toHaveText(['Merge PDF', 'Word counter']);
 
