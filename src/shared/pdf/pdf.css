@@ -5,6 +5,9 @@
 .pdf-file strong { overflow-wrap: anywhere; }
 .pdf-file p span { color: var(--gris); font-size: var(--letra-nota); white-space: nowrap; }
 
+/* Pasar de una página a otra */
+.pdf-turner { display: flex; align-items: center; gap: 0.75rem; }
+
 /* Una hoja que aún se dibuja: unos renglones. El papel es blanco también en modo oscuro, así que su color es fijo */
 .pdf-waiting {
   position: absolute; inset: 9% 11%; pointer-events: none;

@@ -20,6 +20,8 @@ export default function JobBar({
   disabled = false,
   explain,
   continues = true,
+  tell,
+  hint,
   onBusy,
   children,
 }: {
@@ -37,6 +39,10 @@ export default function JobBar({
   explain?: (error: unknown) => string | undefined;
   /** Si otra herramienta puede abrir lo creado. */
   continues?: boolean;
+  /** Qué se está haciendo, según el avance. Sin él, que se prepara la descarga. */
+  tell?: (progress: number) => string;
+  /** Se ve mientras no haya nada en marcha ni creado: qué falta o qué saldrá. */
+  hint?: ReactNode;
   onBusy?: (busy: boolean) => void;
   /** Otros botones. */
   children?: ReactNode;
@@ -90,10 +96,11 @@ export default function JobBar({
       <ResultActions locale={locale} getFiles={getFiles} hidden={disabled || progress !== null} continues={continues} />
       {progress !== null && (
         <p className="notice" role="status">
-          {t.preparing}
+          {tell?.(progress) ?? t.preparing}
           <progress max={steps} value={progress} />
         </p>
       )}
+      {progress === null && !result && hint}
       {result && <Downloaded locale={locale} result={result} fileName={fileName} done={done} again={downloaded} />}
       <ErrorNotice>{error}</ErrorNotice>
     </div>
