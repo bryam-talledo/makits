@@ -10,7 +10,7 @@ test('la página anuncia todo su código y no espera hojas de estilo', async ({ 
   page.on('request', (request) => {
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
   });
-  for (const path of ['/', '/contar-palabras/', '/unir-pdf/']) {
+  for (const path of ['/es/', '/es/contar-palabras/', '/es/unir-pdf/']) {
     scripts.length = 0;
     await page.goto(path);
     await expect(page.locator('link[rel=stylesheet]')).toHaveCount(0);
@@ -28,8 +28,8 @@ test('al apuntar a una herramienta, su página ya viene en camino', async ({ pag
   test.skip(isMobile, 'en el celular se adelanta al tocar, sin tiempo que comprobar');
   const problems: string[] = [];
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
-  await page.goto('/');
-  const link = page.locator('.catalog a[href="/unir-pdf/"]').first();
+  await page.goto('/es/');
+  const link = page.locator('.catalog a[href="/es/unir-pdf/"]').first();
   await link.scrollIntoViewIfNeeded();
   await link.hover();
   await page.waitForTimeout(500);
@@ -50,7 +50,7 @@ test('cada página trae solo los textos de su idioma', async ({ page }) => {
     await page.goto(path, { waitUntil: 'networkidle' });
     return (await Promise.all(scripts)).join('\n');
   };
-  const [spanish, german] = [await codeOf('/unir-pdf/'), await codeOf('/de/pdf-zusammenfuegen/')];
+  const [spanish, german] = [await codeOf('/es/unir-pdf/'), await codeOf('/de/pdf-zusammenfuegen/')];
   const [inSpanish, inGerman] = [tools.map((tool) => tool.es.summary), tools.map((tool) => tool.de.summary)];
   expect(inSpanish.filter((text) => !spanish.includes(text))).toEqual([]);
   expect(inGerman.filter((text) => spanish.includes(text))).toEqual([]);
@@ -62,11 +62,11 @@ test('el visor de PDF solo se descarga donde se ven las páginas', async ({ page
   const files: string[] = [];
   page.on('request', (request) => files.push(new URL(request.url()).pathname));
   const viewer = () => files.filter((file) => /\/pdf\.(worker\.min|\w+\.js)/.test(file)).length;
-  for (const path of ['/comprimir-pdf/', '/contrasena-pdf/']) {
+  for (const path of ['/es/comprimir-pdf/', '/es/contrasena-pdf/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(viewer(), path).toBe(0);
   }
-  await page.goto('/girar-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/girar-pdf/', { waitUntil: 'networkidle' });
   expect(viewer()).toBe(2);
 });
 
@@ -94,7 +94,7 @@ test('los favoritos y los recientes no mueven la página al aparecer', async ({ 
     await new Promise<void>((done) => (release = ((before) => () => (before(), done()))(release)));
     await route.continue();
   });
-  for (const [path, early] of [['/', '.favorites-spot a.card'], ['/recientes/', '.recents-waiting .card']] as const) {
+  for (const [path, early] of [['/es/', '.favorites-spot a.card'], ['/es/recientes/', '.recents-waiting .card']] as const) {
     const opened = page.goto(path);
     await expect(page.locator(early)).toHaveCount(2);
     await expect(page.locator(early).first()).toBeVisible();
@@ -115,7 +115,7 @@ test('los favoritos tampoco mueven el listado si la página llega a trozos', asy
     const answer = await fetch(baseURL + request.url!);
     response.setHeader('Content-Type', answer.headers.get('Content-Type')!);
     const body = Buffer.from(await answer.arrayBuffer());
-    const cut = request.url === '/' ? body.indexOf('</astro-island>') : -1;
+    const cut = request.url === '/es/' ? body.indexOf('</astro-island>') : -1;
     if (cut > 0) {
       response.write(body.subarray(0, cut));
       await new Promise((done) => setTimeout(done, 500));
@@ -135,7 +135,7 @@ test('los favoritos tampoco mueven el listado si la página llega a trozos', asy
   }
 });
 
-for (const [path, sheet] of [['/numerar-pdf/', '.number-sheet'], ['/firmar-pdf/', '.sign-sheet']] as const) {
+for (const [path, sheet] of [['/es/numerar-pdf/', '.number-sheet'], ['/es/firmar-pdf/', '.sign-sheet']] as const) {
   test(`${path} tiene la hoja con su forma antes de dibujarla`, async ({ page }) => {
     // El visor de PDF llega tarde.
     let release = () => {};
@@ -147,7 +147,7 @@ for (const [path, sheet] of [['/numerar-pdf/', '.number-sheet'], ['/firmar-pdf/'
     await page.goto(path);
     await page.setInputFiles('input[type=file]', await pdf('apaisado.pdf', [800, 800]));
     // Firmar PDF pide antes la firma.
-    if (path === '/firmar-pdf/') await page.getByRole('button', { name: 'Solo poner texto o fecha' }).click();
+    if (path === '/es/firmar-pdf/') await page.getByRole('button', { name: 'Solo poner texto o fecha' }).click();
     const box = page.locator(sheet);
     await expect(box.locator('.pdf-waiting')).toBeVisible();
     const before = (await box.boundingBox())!;
@@ -164,9 +164,9 @@ for (const [path, sheet] of [['/numerar-pdf/', '.number-sheet'], ['/firmar-pdf/'
 
 const long = { name: 'largo.txt', mimeType: 'text/plain', buffer: Buffer.from('palabra '.repeat(10_000)) };
 const heavy = [
-  ['/contar-palabras/', '.counter-main dd', '10,000'],
-  ['/comprimir-imagenes/', '.compress-result', '900 × 600 px, JPG'],
-  ['/colores-de-una-foto/', '.photo-code', '#'],
+  ['/es/contar-palabras/', '.counter-main dd', '10,000'],
+  ['/es/comprimir-imagenes/', '.compress-result', '900 × 600 px, JPG'],
+  ['/es/colores-de-una-foto/', '.photo-code', '#'],
 ] as const;
 
 for (const [path, result, expected] of heavy) {
@@ -188,7 +188,7 @@ for (const [path, result, expected] of heavy) {
     });
     const used = () => page.evaluate(() => (window as unknown as { here: { heavy: number } }).here.heavy);
     await page.goto(path);
-    const file = path === '/contar-palabras/' ? long : await image(page, 'foto.jpg', [900, 600]);
+    const file = path === '/es/contar-palabras/' ? long : await image(page, 'foto.jpg', [900, 600]);
     await page.setInputFiles('input[type=file]', file);
     await expect(page.locator(result).first()).toContainText(expected);
     expect(await used()).toBe(0);

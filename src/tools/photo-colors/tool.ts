@@ -6,14 +6,14 @@ export const photoColors: Tool = {
   category: 'images',
   icon: Pipette,
   es: {
-    path: '/colores-de-una-foto/',
+    path: '/es/colores-de-una-foto/',
     name: 'Colores de una foto',
     title: 'Extraer los colores de una imagen en HEX y RGB',
     summary: 'Abre una foto o imagen y copia los colores que tiene.',
     keywords: 'extraer obtener sacar cuentagotas imagen logo hex rgb hsl paleta',
   },
   en: {
-    path: '/en/photo-colors/',
+    path: '/photo-colors/',
     name: 'Photo colors',
     title: 'Extract colors from an image in HEX and RGB',
     summary: 'Open a photo or image and copy the colors in it.',

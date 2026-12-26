@@ -6,7 +6,7 @@ Web de herramientas (PDF, texto, datos, utilidades) que funcionan enteras en el 
 
 - Nada sale del equipo de quien la usa: sin servidor, analítica, fuentes ni scripts externos. No aflojes la CSP (`connect-src 'none'`) de `astro.config.mjs` y `public/_headers`, aunque algo falle por ella.
 - En `localStorage` solo van opciones y preferencias, siempre con `src/shared/storage.ts`. Nunca textos, archivos ni sus nombres.
-- El `id`, las direcciones y el formato de lo guardado de una herramienta publicada no cambian: hay enlaces, favoritos y opciones que dependen de ellos.
+- El `id`, las direcciones y el formato de lo guardado de una herramienta publicada no cambian: hay enlaces, favoritos y opciones que dependen de ellos. Las direcciones antiguas de `public/_redirects` no se quitan.
 - Librerías en versión exacta, sin `^`. No agregues ni actualices ninguna sin analizarla antes con Bryam. No uses `npm audit fix --force`: baja Astro a la 5.
 
 ## Dónde va cada cosa
@@ -19,7 +19,9 @@ Web de herramientas (PDF, texto, datos, utilidades) que funcionan enteras en el 
 - No crees capas `domain`, `application` o `infrastructure`.
 - Dos archivos de una carpeta no pueden distinguirse solo por mayúsculas o extensión (`History.tsx` y `history.ts`): en Mac chocan.
 
-Código en inglés; comentarios, pruebas y variables CSS en español.
+El idioma principal de la web es el inglés, sin prefijo en la dirección (`/merge-pdf/`); los demás llevan el suyo (`/es/unir-pdf/`).
+
+Código en inglés; comentarios, pruebas y variables CSS en español. El README está en los seis idiomas (`README.md` en inglés y `docs/README.<idioma>.md`): si cambias uno, cambia todos.
 
 ## Comprobar
 

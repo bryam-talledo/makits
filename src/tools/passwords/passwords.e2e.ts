@@ -6,7 +6,7 @@ const value = '.password-value';
 
 test('genera, cambia con las opciones y copia lo que muestra', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await expect(page.locator(value)).toHaveText(/^\S{16}$/);
   await expect(page.locator(value), 'el traductor no la cambia').toHaveAttribute('translate', 'no');
 
@@ -28,13 +28,13 @@ test('genera, cambia con las opciones y copia lo que muestra', async ({ page, co
 });
 
 test('la página publicada no trae ninguna contraseña escrita', async () => {
-  const html = await readFile('dist/generar-contrasenas/index.html', 'utf8');
+  const html = await readFile('dist/es/generar-contrasenas/index.html', 'utf8');
   expect(html).toMatch(/class="password-value"[^>]*><\/p>/);
 });
 
 test('la contraseña más larga no mueve los controles', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await expect(page.locator(value)).not.toBeEmpty();
   const before = await page.locator(value).evaluate((element) => element.clientHeight);
   await page.getByRole('slider', { name: 'Largo' }).fill('64');
@@ -44,7 +44,7 @@ test('la contraseña más larga no mueve los controles', async ({ page }) => {
 
 test('el medidor cambia con las opciones, sin mover los controles', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   const meter = page.locator('.password-meter');
   const width = () => meter.locator('rect').evaluate((bar) => Number.parseInt(bar.getAttribute('width')!));
   await expect(meter).toContainText('Fuerte');
@@ -65,7 +65,7 @@ test('el medidor cambia con las opciones, sin mover los controles', async ({ pag
 });
 
 test('los botones cambian el largo de uno en uno, sin pasar los límites', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   const length = page.getByRole('slider', { name: 'Largo' });
   const less = page.getByRole('button', { name: 'Largo: uno menos' });
   const more = page.getByRole('button', { name: 'Largo: uno más' });
@@ -82,7 +82,7 @@ test('los botones cambian el largo de uno en uno, sin pasar los límites', async
 });
 
 test('respeta los mínimos y no deja pedir más de lo que cabe', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByRole('slider', { name: 'Largo' }).fill('8');
   const more = page.getByRole('button', { name: 'Mínimo de números: uno más' });
   for (let i = 0; i < 4; i++) await more.click();
@@ -96,7 +96,7 @@ test('respeta los mínimos y no deja pedir más de lo que cabe', async ({ page }
 const historyBox = 'Guardar historial en este navegador';
 
 test('el historial empieza apagado y no guarda nada hasta activarlo', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await expect(page.getByLabel(historyBox)).not.toBeChecked();
   await page.getByRole('button', { name: 'Generar otra' }).click();
   await expect(page.locator('.password-history li')).toHaveCount(0);
@@ -104,7 +104,7 @@ test('el historial empieza apagado y no guarda nada hasta activarlo', async ({ p
 });
 
 test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByLabel(historyBox).check();
   const rows = page.locator('.password-history li');
   await page.getByRole('slider', { name: 'Largo' }).fill('20');
@@ -134,7 +134,7 @@ test('el historial guarda las usadas, ocultas, y se puede borrar o desactivar', 
 
 test('del historial se copia o se borra una sola, y copiar dos veces no la repite', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByLabel(historyBox).check();
   const rows = page.locator('.password-history li');
   const first = (await page.locator(value).textContent())!;
@@ -155,7 +155,7 @@ test('del historial se copia o se borra una sola, y copiar dos veces no la repit
 });
 
 test('genera frases con palabras del idioma y recuerda cómo se pidieron', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByRole('radio', { name: 'Frase' }).check();
   await expect(page.getByRole('heading', { name: 'Tu frase' })).toBeVisible();
   await expect(page.locator(value)).toHaveText(/^([A-Z][a-z]+\d?-){6}[A-Z][a-z]+\d?$/);
@@ -176,7 +176,7 @@ test('genera frases con palabras del idioma y recuerda cómo se pidieron', async
 });
 
 test('en una frase, algunas letras pasan a símbolos y se recuerda', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByRole('radio', { name: 'Frase' }).check();
   await expect(page.getByLabel('Símbolos por letras')).not.toBeChecked();
   await page.getByLabel('Símbolos por letras').check();
@@ -187,7 +187,7 @@ test('en una frase, algunas letras pasan a símbolos y se recuerda', async ({ pa
 });
 
 test('dos toques seguidos dan otra frase cada vez, aunque hubiera texto seleccionado', async ({ page }) => {
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByRole('radio', { name: 'Frase' }).check();
   const button = page.getByRole('button', { name: 'Generar otra' });
   const seen = new Set<string | null>();
@@ -219,7 +219,7 @@ test('la frase más larga no mueve los controles', async ({ page }) => {
 
 test('genera un PIN, lo copia y explica dónde usarlo', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
   await page.getByRole('radio', { name: 'PIN' }).check();
   await expect(page.locator(value)).toHaveText(/^\d{6}$/);
   await expect(page.getByText('Hay 999,980 PIN posibles')).toBeVisible();

@@ -17,7 +17,7 @@ async function scan(page: Page) {
 const level = (page: Page, name: string) => page.locator('.compress-levels label').filter({ has: page.getByRole('radio', { name }) });
 
 test('dice cuánto pesa y cuánto pesaría con cada nivel, y descarga justo eso', async ({ page }) => {
-  await page.goto('/comprimir-pdf/');
+  await page.goto('/es/comprimir-pdf/');
   const original = await scan(page);
   await page.setInputFiles(input, original);
   const shown = (bytes: number) => `${(bytes / 1024 ** 2).toFixed(1)} MB`;
@@ -52,7 +52,7 @@ test('dice cuánto pesa y cuánto pesaría con cada nivel, y descarga justo eso'
 });
 
 test('dice cuándo no merece la pena', async ({ page }) => {
-  await page.goto('/comprimir-pdf/');
+  await page.goto('/es/comprimir-pdf/');
   await page.setInputFiles(input, await pdf('texto.pdf', [100]));
   await expect(page.getByText('ya está muy ajustado')).toContainText('Quédate con el original.');
   await expect(level(page, 'Mucho')).toContainText('No baja');
@@ -60,7 +60,7 @@ test('dice cuándo no merece la pena', async ({ page }) => {
 });
 
 test('al cambiar de PDF, vuelve a calcular', async ({ page }) => {
-  await page.goto('/comprimir-pdf/');
+  await page.goto('/es/comprimir-pdf/');
   await page.setInputFiles(input, await pdf('texto.pdf', [100]));
   await expect(page.getByText('ya está muy ajustado')).toBeVisible();
   await page.setInputFiles(input, await scan(page));

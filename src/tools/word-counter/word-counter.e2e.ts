@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { drop, test } from '../../../e2e/helpers';
 
 test('cuenta mientras se escribe y se puede borrar', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   const text = page.getByLabel('Tu texto');
   await text.fill('Hola Perú. ¿Qué tal?');
   await expect(page.locator('.counter-stats dd')).toHaveText(['4', '20', '17', '2', '1', '< 1 min']);
@@ -12,7 +12,7 @@ test('cuenta mientras se escribe y se puede borrar', async ({ page }) => {
 });
 
 test('muestra las palabras más repetidas y el tiempo de lectura', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   const list = page.getByRole('region', { name: 'Palabras más repetidas' });
   await expect(list).toHaveCount(0);
   await page.getByLabel('Tu texto').fill('El maki de atún y el maki de palta. '.repeat(60));
@@ -25,7 +25,7 @@ test('muestra las palabras más repetidas y el tiempo de lectura', async ({ page
 
 test('el total de palabras sigue a la vista al bajar por un texto largo', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'solo aplica a pantallas táctiles');
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('palabra\n'.repeat(80));
   await page.getByRole('button', { name: 'Borrar texto' }).scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 250);
@@ -34,7 +34,7 @@ test('el total de palabras sigue a la vista al bajar por un texto largo', async 
 });
 
 test('abre archivos de texto y explica por qué rechaza los demás', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   const text = page.getByLabel('Tu texto');
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Abrir un .txt' }).click();
@@ -55,13 +55,13 @@ test('abre archivos de texto y explica por qué rechaza los demás', async ({ pa
 });
 
 test('también cuenta un texto muy largo', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('palabra '.repeat(10_000));
   await expect(page.locator('.counter-main dd')).toHaveText('10,000');
 });
 
 test('con un límite, dice cuánto queda y resalta solo lo que se pasa', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   const text = page.getByLabel('Tu texto');
   const limit = page.getByLabel('Límite de caracteres');
   const mark = page.locator('.counter-field mark');
@@ -91,7 +91,7 @@ test('con un límite, dice cuánto queda y resalta solo lo que se pasa', async (
 });
 
 test('recuerda el límite, pero no el texto', async ({ page }) => {
-  await page.goto('/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   await page.getByLabel('Límite de caracteres').fill('280');
   await page.getByLabel('Tu texto').fill('secreto');
   await page.reload();

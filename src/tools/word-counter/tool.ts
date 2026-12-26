@@ -6,14 +6,14 @@ export const wordCounter: Tool = {
   category: 'text',
   icon: WholeWord,
   es: {
-    path: '/contar-palabras/',
+    path: '/es/contar-palabras/',
     name: 'Contar palabras',
     title: 'Contador de palabras, caracteres y oraciones',
     summary: 'Palabras, caracteres, oraciones y párrafos de un texto.',
     keywords: 'contador caracteres letras espacios oraciones frases texto word count limite maximo',
   },
   en: {
-    path: '/en/word-counter/',
+    path: '/word-counter/',
     name: 'Word counter',
     title: 'Word, character and sentence counter',
     summary: 'Words, characters, sentences and paragraphs in a text.',

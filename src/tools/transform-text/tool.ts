@@ -6,14 +6,14 @@ export const transformText: Tool = {
   category: 'text',
   icon: CaseSensitive,
   es: {
-    path: '/transformar-texto/',
+    path: '/es/transformar-texto/',
     name: 'Transformar texto',
     title: 'Convertir texto a mayúsculas, camelCase y snake_case',
     summary: 'Cambia entre mayúsculas, minúsculas, snake_case, camelCase y más, y quita espacios.',
     keywords: 'convertir formato pascal kebab constant case titulo variables eliminar espacios limpiar ordenar lineas alfabeticamente quitar repetidas duplicados buscar reemplazar',
   },
   en: {
-    path: '/en/transform-text/',
+    path: '/transform-text/',
     name: 'Transform text',
     title: 'Case converter: uppercase, camelCase and snake_case',
     summary: 'Switch between uppercase, lowercase, snake_case, camelCase and more, and remove spaces.',

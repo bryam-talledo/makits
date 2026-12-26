@@ -7,10 +7,10 @@ test.beforeEach(({ isMobile }) => test.skip(!isMobile, 'solo aplica a pantallas 
 for (const width of [320, 390]) {
   test(`a ${width} px la acción principal está a mano sin bajar la página`, async ({ page }) => {
     await page.setViewportSize({ width, height: 640 });
-    await page.goto('/datos-de-prueba/');
+    await page.goto('/es/datos-de-prueba/');
     await expect(page.getByRole('button', { name: 'Descargar CSV' })).toBeInViewport({ ratio: 1 });
 
-    await page.goto('/unir-pdf/');
+    await page.goto('/es/unir-pdf/');
     const files = await Promise.all(Array.from({ length: 12 }, (_, i) => pdf(`${i}.pdf`, [100])));
     await page.setInputFiles('input[type=file]', files);
     const merge = page.getByRole('button', { name: 'Unir y descargar' });

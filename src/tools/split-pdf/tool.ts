@@ -6,14 +6,14 @@ export const splitPdf: Tool = {
   category: 'pdf',
   icon: Scissors,
   es: {
-    path: '/separar-pdf/',
+    path: '/es/separar-pdf/',
     name: 'Separar PDF',
     title: 'Separar PDF y extraer páginas sin subirlo',
     summary: 'Saca las páginas que necesitas, en uno o varios PDF.',
     keywords: 'dividir extraer cortar partir paginas split',
   },
   en: {
-    path: '/en/split-pdf/',
+    path: '/split-pdf/',
     name: 'Split PDF',
     title: 'Split PDF and extract pages without uploading it',
     summary: 'Take out the pages you need, as one or several PDFs.',

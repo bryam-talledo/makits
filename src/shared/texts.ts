@@ -1,7 +1,7 @@
 import type { Localized } from './i18n';
 
 const es = {
-  home: '/',
+  home: '/es/',
   toolsAnchor: 'herramientas',
   skip: 'Saltar al contenido',
   logo: 'Makits, inicio',
@@ -11,7 +11,7 @@ const es = {
   closeMenu: 'Cerrar menú',
   tools: 'Herramientas',
   recents: 'Recientes',
-  recentsPath: '/recientes/',
+  recentsPath: '/es/recientes/',
   privacy: 'Tus archivos no salen de tu dispositivo',
   /** Se parte en dos líneas solo si no cabe en una. */
   notSaved: 'Tus archivos\nno se guardan',
@@ -27,8 +27,8 @@ const es = {
   language: 'Idioma',
   darkMode: 'Modo oscuro',
   settings: 'Configuración',
-  settingsPath: '/configuracion/',
-  notFoundPath: '/404/',
+  settingsPath: '/es/configuracion/',
+  notFoundPath: '/es/404/',
   appearance: 'Apariencia',
   system: 'Sistema',
   light: 'Claro',
@@ -45,7 +45,7 @@ const es = {
 };
 
 const en: typeof es = {
-  home: '/en/',
+  home: '/',
   toolsAnchor: 'tools',
   skip: 'Skip to content',
   logo: 'Makits, home',
@@ -55,7 +55,7 @@ const en: typeof es = {
   closeMenu: 'Close menu',
   tools: 'Tools',
   recents: 'Recent',
-  recentsPath: '/en/recent/',
+  recentsPath: '/recent/',
   privacy: 'Your files never leave your device',
   notSaved: 'Your files\nare not saved',
   notSavedHelp: 'They are only open on this page. If you reload or close it, they are cleared and you will have to choose them again.',
@@ -70,8 +70,8 @@ const en: typeof es = {
   language: 'Language',
   darkMode: 'Dark mode',
   settings: 'Settings',
-  settingsPath: '/en/settings/',
-  notFoundPath: '/en/404/',
+  settingsPath: '/settings/',
+  notFoundPath: '/404/',
   appearance: 'Appearance',
   system: 'System',
   light: 'Light',

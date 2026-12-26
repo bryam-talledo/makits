@@ -6,14 +6,14 @@ export const signPdf: Tool = {
   category: 'pdf',
   icon: Signature,
   es: {
-    path: '/firmar-pdf/',
+    path: '/es/firmar-pdf/',
     name: 'Firmar PDF',
     title: 'Firmar PDF online sin subir el documento',
     summary: 'Pon en un PDF tu firma, dibujada o de una foto, y también textos y la fecha.',
     keywords: 'firma rubrica contrato documento dibujar escribir texto fecha rellenar completar formulario',
   },
   en: {
-    path: '/en/sign-pdf/',
+    path: '/sign-pdf/',
     name: 'Sign PDF',
     title: 'Sign PDF online without uploading the document',
     summary: 'Put your signature on a PDF, drawn or from a photo, plus text and the date.',

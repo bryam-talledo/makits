@@ -4,7 +4,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { formPdf, pdf, test } from '../../../e2e/helpers';
 
 test('gira una página o todas y descarga el PDF', async ({ page }) => {
-  await page.goto('/girar-pdf/');
+  await page.goto('/es/girar-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('escaneo.pdf', [100, 200]));
   const save = page.getByRole('button', { name: 'Descargar PDF' });
   await expect(save).toBeDisabled();
@@ -24,7 +24,7 @@ test('gira una página o todas y descarga el PDF', async ({ page }) => {
 });
 
 test('no avisa de los campos rellenables, porque los conserva', async ({ page }) => {
-  await page.goto('/girar-pdf/');
+  await page.goto('/es/girar-pdf/');
   await page.setInputFiles('input[type=file]', await formPdf('ficha.pdf'));
   await expect(page.getByRole('button', { name: 'Girar la página 1' })).toBeVisible();
   await expect(page.getByText('campos rellenables')).toHaveCount(0);

@@ -20,7 +20,7 @@ async function stripes(page: Page, name = 'franjas.png') {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/colores-de-una-foto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/colores-de-una-foto/', { waitUntil: 'networkidle' });
 });
 
 test('muestra los colores de la foto y los copia', async ({ page, context }) => {

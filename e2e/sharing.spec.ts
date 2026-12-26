@@ -9,7 +9,7 @@ import { pagesIn, test } from './helpers';
 const SITE = 'https://makits.netlify.app';
 
 test('cada página trae su vista previa para compartirla', async ({ page, request }) => {
-  for (const path of [...pagesIn('es'), '/en/', tools[0]!.de.path]) {
+  for (const path of [...pagesIn('es'), '/', tools[0]!.de.path]) {
     const html = await (await request.get(path)).text();
     await page.setContent(html.replace(/<script[\s\S]*?<\/script>|<link rel="stylesheet"[^>]*>/g, ''), { waitUntil: 'commit' });
     const meta = (name: string) => page.locator(`meta[property="${name}"]`).getAttribute('content');
@@ -42,14 +42,14 @@ test('el mapa del sitio tiene todas las herramientas en todos los idiomas, y exi
 });
 
 test('cada página dice a los buscadores su dirección completa en cada idioma', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   const versions = await page.locator('link[rel=alternate]').evaluateAll((links) => links.map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')]));
   const merge = tools.find(({ id }) => id === 'merge-pdf')!;
   expect(versions).toEqual([...locales.map((locale) => [locale, SITE + merge[locale].path]), ['x-default', SITE + merge.en.path]]);
 });
 
 test('la portada dice el nombre del sitio y los títulos caben en los resultados', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(data).toMatchObject({ '@type': 'WebSite', name: 'Makits', url: `${SITE}/` });
   const long = tools.flatMap((tool) => locales.map((locale) => tool[locale].title)).filter((title) => title.length > 56);
@@ -57,7 +57,7 @@ test('la portada dice el nombre del sitio y los títulos caben en los resultados
 });
 
 test('la guía y las herramientas parecidas llegan en la página, sin esperar al código', async ({ request }) => {
-  const html = await (await request.get('/generar-contrasenas/')).text();
+  const html = await (await request.get('/es/generar-contrasenas/')).text();
   expect(html).toContain('¿Qué largo debe tener una contraseña segura?');
   expect(html).toContain('También te puede servir');
   // Sin guía en un idioma, no sale la de otro.

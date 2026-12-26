@@ -16,7 +16,7 @@ async function create(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/imagenes-a-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/imagenes-a-pdf/', { waitUntil: 'networkidle' });
 });
 
 test('junta las imágenes en el orden elegido, con cada hoja girada como su imagen', async ({ page }) => {

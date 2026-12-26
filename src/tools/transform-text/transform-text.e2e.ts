@@ -4,7 +4,7 @@ import { test } from '../../../e2e/helpers';
 
 test('transforma mientras se escribe, copia el resultado y se puede borrar', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   const text = page.getByLabel('Tu texto');
   const result = page.getByRole('textbox', { name: 'Resultado' });
   await text.fill('  Fecha   de pago \nNúmero de teléfono');
@@ -37,7 +37,7 @@ test('transforma mientras se escribe, copia el resultado y se puede borrar', asy
 });
 
 test('copiar y descargar están encima del resultado y siguen a la vista al elegir un formato', async ({ page }) => {
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('una línea\n'.repeat(40));
   const result = page.getByRole('textbox', { name: 'Resultado' });
   const buttons = [page.getByRole('button', { name: 'Copiar resultado' }), page.getByRole('button', { name: 'Descargar resultado' })];
@@ -52,7 +52,7 @@ test('copiar y descargar están encima del resultado y siguen a la vista al eleg
 });
 
 test('texto y resultado forman un solo cuadro, y al bajar no se pierde de vista el resultado', async ({ page, isMobile }) => {
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   const text = page.getByLabel('Tu texto');
   const result = page.getByRole('textbox', { name: 'Resultado' });
   await text.fill('una línea\n'.repeat(40));
@@ -73,19 +73,19 @@ test('texto y resultado forman un solo cuadro, y al bajar no se pierde de vista 
 });
 
 test('recuerda el formato, pero no el texto', async ({ page }) => {
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu texto').fill('hola');
   await page.getByLabel('Para programar').check();
   await page.getByLabel('PascalCase').check();
-  await page.goto('/contar-palabras/');
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/contar-palabras/');
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   await expect(page.getByLabel('PascalCase')).toBeChecked();
   await expect(page.getByLabel('Tu texto')).toHaveValue('');
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('hola');
 });
 
 test('para escribir y para programar muestran solo sus opciones, y lo que no se ve no cambia el resultado', async ({ page }) => {
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   const result = page.getByRole('textbox', { name: 'Resultado' });
   const [prose, code] = [page.getByLabel('Para escribir'), page.getByLabel('Para programar')];
   const groups = page.locator('.transform-options legend');
@@ -112,7 +112,7 @@ test('para escribir y para programar muestran solo sus opciones, y lo que no se 
 });
 
 test('busca y reemplaza, y ordena y limpia las líneas', async ({ page }) => {
-  await page.goto('/transformar-texto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/transformar-texto/', { waitUntil: 'networkidle' });
   const result = page.getByRole('textbox', { name: 'Resultado' });
   await page.getByLabel('Tu texto').fill('Pera\nmanzana\n\npera\nmanzana');
   await page.getByLabel('Buscar', { exact: true }).fill('pera');

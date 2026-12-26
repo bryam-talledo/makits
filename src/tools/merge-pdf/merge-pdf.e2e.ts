@@ -4,7 +4,7 @@ import { drop, formPdf, pdf, test, widthsOf } from '../../../e2e/helpers';
 const picker = 'input[type=file]';
 
 test('une en el orden elegido y descarga el resultado', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   await page.setInputFiles(picker, [await pdf('a.pdf', [101, 102]), await pdf('b.pdf', [201]), await pdf('c.pdf', [301])]);
   await expect(page.getByText('El PDF final tendrá 4 páginas')).toBeVisible();
 
@@ -22,7 +22,7 @@ test('une en el orden elegido y descarga el resultado', async ({ page }) => {
 
 test('se puede reordenar arrastrando y soltar archivos', async ({ page, isMobile }) => {
   test.skip(isMobile, 'arrastrar es para ratón; en móvil están los botones');
-  await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/unir-pdf/', { waitUntil: 'networkidle' });
   await drop(page.locator('.merge'), [await pdf('a.pdf', [100]), await pdf('b.pdf', [200]), await pdf('c.pdf', [300])]);
   await expect(page.getByText('El PDF final tendrá 3 páginas')).toBeVisible();
 
@@ -32,7 +32,7 @@ test('se puede reordenar arrastrando y soltar archivos', async ({ page, isMobile
 });
 
 test('explica los archivos con problemas y deja unir el resto', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   await page.setInputFiles(picker, [
     await pdf('a.pdf', [100]),
     await pdf('privado.pdf', [100], 'clave'),
@@ -49,7 +49,7 @@ test('explica los archivos con problemas y deja unir el resto', async ({ page })
 });
 
 test('se puede cancelar y volver a unir', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   const big = await pdf('grande.pdf', Array.from({ length: 4000 }, () => 300));
   await page.setInputFiles(picker, [big, { ...big, name: 'otro.pdf' }]);
   const merge = page.getByRole('button', { name: 'Unir y descargar' });
@@ -64,7 +64,7 @@ test('se puede cancelar y volver a unir', async ({ page }) => {
 });
 
 test('añade más PDF, deja fuera lo que no lo es y pide al menos dos', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   const photo = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('x') };
   await page.setInputFiles(picker, photo);
   await expect(page.getByRole('alert')).toHaveText('Aquí solo se pueden unir archivos PDF.');
@@ -83,7 +83,7 @@ test('añade más PDF, deja fuera lo que no lo es y pide al menos dos', async ({
 });
 
 test('el recuadro sigue a la vista con archivos: igual de ancho, más bajo y con la barra de páginas tras la lista', async ({ page, isMobile }) => {
-  await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/unir-pdf/', { waitUntil: 'networkidle' });
   const zone = page.locator('.drop-zone');
   const empty = (await zone.boundingBox())!;
   await page.setInputFiles(picker, [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
@@ -105,7 +105,7 @@ test('el recuadro sigue a la vista con archivos: igual de ancho, más bajo y con
 });
 
 test('se puede descargar otra vez, hasta que la lista cambia', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   await page.setInputFiles(picker, [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
   let download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();

@@ -6,14 +6,14 @@ export const compressImages: Tool = {
   category: 'images',
   icon: ImageDown,
   es: {
-    path: '/comprimir-imagenes/',
+    path: '/es/comprimir-imagenes/',
     name: 'Comprimir y convertir imágenes',
     title: 'Comprimir imágenes y convertir a JPG, PNG o WebP',
     summary: 'Baja el peso o el tamaño de tus fotos y pásalas a JPG, PNG o WebP.',
     keywords: 'reducir redimensionar achicar optimizar peso kb foto formato heic compress resize',
   },
   en: {
-    path: '/en/compress-images/',
+    path: '/compress-images/',
     name: 'Compress and convert images',
     title: 'Compress images and convert to JPG, PNG or WebP',
     summary: 'Make your photos lighter or smaller and turn them into JPG, PNG or WebP.',

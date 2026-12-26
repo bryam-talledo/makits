@@ -4,7 +4,7 @@ import { dragged, drop, image, pdf, test } from '../../e2e/helpers';
 const picker = 'input[type=file]';
 
 test('el botón de la portada lleva al listado', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('link', { name: 'Ver herramientas' }).click();
   await expect(page).toHaveURL(/#herramientas$/);
@@ -19,14 +19,14 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
 });
 
 test('cada herramienta tiene un icono distinto', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const icons = await page.locator('.catalog a').evaluateAll((links) => links.map((link) => link.querySelector('svg')?.innerHTML));
   expect(icons.every(Boolean)).toBe(true);
   expect(new Set(icons).size).toBe(icons.length);
 });
 
 test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   for (const [width, visible] of [[390, false], [735, false], [736, true], [1280, true]] as const) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.locator('.hero img')).toBeVisible({ visible });
@@ -34,7 +34,7 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
 });
 
 test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   await expect(page.locator('.catalog li')).toHaveCount(21);
   await page.getByRole('button', { name: 'PDF 9' }).click();
   await expect(page.locator('.catalog li')).toHaveCount(9);
@@ -52,7 +52,7 @@ test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
 });
 
 test('el buscador se combina con el filtro y ofrece salida si no hay resultados', async ({ page }) => {
-  await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
+  await page.goto('/es/?tipo=pdf', { waitUntil: 'networkidle' });
   const search = page.getByRole('searchbox');
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
@@ -68,7 +68,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
     input.dispatchEvent(enter);
     return new Promise((done) => setTimeout(() => done(location.pathname), 300));
   });
-  expect(opened).toBe('/');
+  expect(opened).toBe('/es/');
   await search.press('Enter');
   await expect(page).toHaveURL(/contar-palabras/);
 });
@@ -76,7 +76,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
 test('el filtro elegido queda a la vista al abrir un enlace con tipo', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'solo aplica a pantallas táctiles');
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/?tipo=pdf', { waitUntil: 'networkidle' });
+  await page.goto('/es/?tipo=pdf', { waitUntil: 'networkidle' });
   const chip = page.getByRole('button', { name: 'PDF 9' });
   await chip.scrollIntoViewIfNeeded();
   const box = (await chip.boundingBox())!;
@@ -85,14 +85,14 @@ test('el filtro elegido queda a la vista al abrir un enlace con tipo', async ({ 
 });
 
 test('desde la portada, abrir PDF lleva a unirlos', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.setInputFiles(picker, [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
   await expect(page.getByRole('heading', { name: 'Unir PDF' })).toBeVisible();
   await expect(page.getByText('El PDF final tendrá 2 páginas')).toBeVisible();
 });
 
 test('desde la portada, con un solo PDF se elige qué hacer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.setInputFiles(picker, await pdf('tesis.pdf', [100, 200, 300]));
   await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tu PDF?' })).toBeFocused();
   await page.getByRole('button', { name: 'Separar PDF' }).click();
@@ -101,7 +101,7 @@ test('desde la portada, con un solo PDF se elige qué hacer', async ({ page }) =
 });
 
 test('desde la portada, abrir un .txt lleva al contador', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.setInputFiles(picker, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('Hola Perú') });
   await expect(page.getByLabel('Tu texto')).toHaveValue('Hola Perú');
   await expect(page.locator('.counter-main dd')).toHaveText('2');
@@ -109,7 +109,7 @@ test('desde la portada, abrir un .txt lleva al contador', async ({ page }) => {
 
 test('desde la portada, con un .md se elige entre convertirlo y contar sus palabras', async ({ page }) => {
   const file = { name: 'apuntes.md', mimeType: '', buffer: Buffer.from('# Hola Perú') };
-  await page.goto('/');
+  await page.goto('/es/');
   await page.setInputFiles(picker, file);
   await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tu texto?' })).toBeFocused();
   await expect(page.locator('.catalog strong')).toHaveText(['Convertir Markdown', 'Contar palabras']);
@@ -125,13 +125,13 @@ test('desde la portada, con un .md se elige entre convertirlo y contar sus palab
 
 test('los enlaces a un filtro sirven con tilde y sin ella', async ({ page }) => {
   for (const type of ['imagenes', 'imágenes']) {
-    await page.goto(`/?tipo=${type}`);
+    await page.goto(`/es/?tipo=${type}`);
     await expect(page.locator('.catalog strong')).toHaveText(['Comprimir y convertir imágenes', 'Quitar datos de fotos', 'Colores de una foto']);
   }
 });
 
 test('desde la portada, con varias imágenes se elige qué hacer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const [a, b] = [await image(page, 'a.jpg', [80, 60]), await image(page, 'b.png', [60, 80], 'image/png')];
   await page.setInputFiles(picker, [a, b]);
   await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tus imágenes?' })).toBeFocused();
@@ -146,7 +146,7 @@ test('desde la portada, con varias imágenes se elige qué hacer', async ({ page
 });
 
 test('desde la portada, con una foto se elige qué hacer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.setInputFiles(picker, 'public/favicon.png');
   await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tu imagen?' })).toBeFocused();
   await expect(page.locator('.catalog li')).toHaveCount(4);
@@ -156,13 +156,13 @@ test('desde la portada, con una foto se elige qué hacer', async ({ page }) => {
 });
 
 test('desde una herramienta se vuelve al listado', async ({ page }) => {
-  await page.goto('/contar-palabras/');
+  await page.goto('/es/contar-palabras/');
   await page.getByRole('link', { name: 'Volver a las herramientas' }).click();
   await expect(page.getByRole('heading', { name: 'Herramientas' })).toBeInViewport();
 });
 
 test('el buscador ocupa todo el ancho cuando no cabe junto a los filtros', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const sizes = () =>
     page.evaluate(() => {
       const [bar, filters, input] = ['.tools-bar', '.filters', '.tools-bar input'].map((item) => document.querySelector(item)!.getBoundingClientRect());
@@ -177,7 +177,7 @@ test('el buscador ocupa todo el ancho cuando no cabe junto a los filtros', async
 });
 
 test('la portada explica qué archivos no puede abrir', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const text = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from('hola') });
   const photo = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('x') };
   const zip = { name: 'fotos.zip', mimeType: 'application/zip', buffer: Buffer.from('x') };
@@ -189,7 +189,7 @@ test('la portada explica qué archivos no puede abrir', async ({ page }) => {
 });
 
 test('se puede soltar un archivo en cualquier parte de la portada, y volver', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   const files = [await pdf('tesis.pdf', [100, 200])];
   await page.locator('footer').dispatchEvent('dragover', { dataTransfer: await dragged(page, files) });
   await expect(page.getByText('Suelta el archivo para abrirlo')).toBeVisible();
@@ -201,7 +201,7 @@ test('se puede soltar un archivo en cualquier parte de la portada, y volver', as
 });
 
 test('el globo de la portada aparece creciendo, sin ensanchar la página ni mover lo demás', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   const frames = await page.getByRole('heading', { level: 1 }).evaluate((bubble) => {
     const animations = bubble.getAnimations();
     for (const animation of animations) animation.pause();
@@ -223,7 +223,7 @@ test('el globo de la portada aparece creciendo, sin ensanchar la página ni move
 
 test('con movimiento reducido, el globo está desde el principio', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/es/');
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toBeVisible();
   expect(await heading.evaluate((bubble) => bubble.getAnimations().length)).toBe(0);

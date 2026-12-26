@@ -4,57 +4,61 @@
 
 # Makits
 
-**Herramientas para el día a día que funcionan en tu navegador, sin subir tus archivos a ningún servidor.**
+**Everyday tools that work in your browser, without uploading your files to any server.**
+
+**English** · [Español](docs/README.es.md) · [Português](docs/README.pt.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md)
+
+[makits.netlify.app](https://makits.netlify.app/)
 
 </div>
 
-![Portada de Makits](docs/portada.png)
+![Makits home page](docs/home.png)
 
-## Herramientas
+## Tools
 
-| Herramienta | Qué hace |
+| Tool | What it does |
 | --- | --- |
-| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. Con un límite de caracteres, dice cuántos quedan y resalta en rojo lo que se pasa. También abre archivos `.txt` y `.md`. |
-| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
-| **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. También busca y reemplaza, ordena las líneas y quita las repetidas o vacías. El resultado se copia o se descarga. |
-| **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
-| **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento, el teléfono y la dirección de cada uno, además de empresa, precio, estado y UUID, para probar tus programas, en CSV, JSON o un script SQL. |
-| **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas, frases de palabras sueltas (con símbolos en vez de algunas letras, si quieres) y PIN. El historial está apagado hasta que lo actives. |
-| **Convertir colores** | Pasa un color entre HEX, RGB y HSL, y dice si un texto se lee sobre un fondo, según WCAG 2.2. |
-| **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como una ciudad en 3D cuyos techos son el código al verla desde arriba. |
-| **Ruleta para decidir** | Elige al azar entre las opciones que escribas, hasta 100. Puede ir quitando las que salen, para sacar turnos o nombres sin repetir. |
-| **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
-| **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |
-| **Colores de una foto** | Muestra los colores principales de una imagen, o el de un punto que toques, en HEX, RGB o HSL. |
-| **Unir PDF** | Junta varios PDF en uno, en el orden que elijas. |
-| **Separar PDF** | Saca las páginas que necesitas, en un solo PDF o en varios dentro de un ZIP. |
-| **Ordenar PDF** | Cambia de lugar las páginas de un PDF o quita las que sobran. |
-| **Girar PDF** | Endereza las páginas de un PDF, una a una o todas a la vez. |
-| **Numerar PDF** | Pone números a las páginas de un PDF, del primero al último o al revés, en uno de seis lugares. Se puede saltar la portada y empezar en otro número. |
-| **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto, y también textos y la fecha. |
-| **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
-| **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
-| **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
+| **Word counter** | Counts the words, characters, sentences and paragraphs in a text, works out how long it takes to read and shows the most repeated words. With a character limit, it says how many are left and highlights in red whatever goes over. It also opens `.txt` and `.md` files. |
+| **Compare texts** | Puts two texts side by side and highlights what changes as you type. You can swap them. Downloads the differences as a `.diff`, like Git's. It also opens text files of up to 2 MB. |
+| **Transform text** | Turns a text into UPPERCASE, lowercase, `snake_case`, `camelCase` and other formats, and removes extra spaces or all of them. It also finds and replaces, sorts lines and removes repeated or empty ones. The result can be copied or downloaded. |
+| **Convert Markdown** | Shows how a Markdown text looks and turns it into PDF (through the print window), HTML or plain text. It also opens `.md` and `.txt` files. |
+| **Test data** | Generates up to 1000 fictional people from eight countries, each with an ID document, phone and address, plus company, price, status and UUID, to test your programs, as CSV, JSON or an SQL script. |
+| **Password generator** | Creates random passwords with the length and characters you choose, phrases made of unrelated words (with symbols instead of some letters, if you like) and PINs. The history is off until you turn it on. |
+| **Color converter** | Converts a color between HEX, RGB and HSL, and says whether a text is readable on a background, following WCAG 2.2. |
+| **QR code** | Turns a link, a text or a wifi network into a QR code, either plain or as a 3D city whose rooftops form the code when seen from above. |
+| **Decision wheel** | Picks at random from the options you write, up to 100. It can remove the ones already picked, to draw turns or names without repeating. |
+| **Compress and convert images** | Reduces the weight or size of several images at once and turns them into JPG, PNG or WebP. You choose the quality or a maximum weight. |
+| **Remove photo data** | Shows the hidden data in a photo, such as the place or the camera, and removes it without touching the image. |
+| **Photo colors** | Shows the main colors of an image, or the color of a point you tap, in HEX, RGB or HSL. |
+| **Merge PDF** | Joins several PDFs into one, in the order you choose. |
+| **Split PDF** | Takes out the pages you need, as a single PDF or as several inside a ZIP. |
+| **Organize PDF** | Moves the pages of a PDF around or removes the ones you don't need. |
+| **Rotate PDF** | Straightens the pages of a PDF, one by one or all at once. |
+| **Number PDF pages** | Adds numbers to the pages of a PDF, from first to last or in reverse, in one of six positions. It can skip the cover and start at another number. |
+| **Sign PDF** | Puts your signature on a PDF, drawn or taken from a photo, and also texts and the date. |
+| **Compress PDF** | Reduces the images in a PDF so that it weighs less. The text does not change. |
+| **PDF password** | Adds a password to a PDF, or removes it if you know it. |
+| **Images to PDF** | Joins several images into a PDF, one per page, on A4 or Letter sheets or at the size of each image. |
 
-Lo que creas en una herramienta puede seguir en otra sin descargarlo antes y, en el celular, compartirse a otra
-aplicación. Las imágenes también se pueden pegar con Ctrl+V.
+What you create in one tool can go on to another without downloading it first and, on a phone, can be shared to another
+app. Images can also be pasted with Ctrl+V.
 
-Con la estrella de cada tarjeta puedes guardar tus favoritos, y en Recientes están las últimas que usaste.
-Está en seis idiomas y tiene modo claro y oscuro. El proyecto está en desarrollo y se irán sumando más
-herramientas.
+With the star on each card you can save your favorites, and Recent shows the last tools you used.
+Makits is available in six languages and has light and dark modes. The project is under development and more
+tools will be added.
 
-![Página de Datos de prueba, con las columnas, la cantidad y el formato a elegir](docs/datos-de-prueba.png)
+![Test data page, with the columns, amount and format to choose](docs/test-data.png)
 
-## Tus archivos no salen de tu equipo
+## Your files never leave your device
 
-Todo se procesa en el navegador: no hay servidor que reciba tus archivos, ni cuentas. Además, la web
-lleva una política de seguridad (CSP) con `connect-src 'none'`, que hace que el navegador bloquee
-`fetch`, XHR, WebSocket y `sendBeacon`. La cabecera `Connection-Allowlist` cierra además WebRTC en los
-navegadores que ya la admiten. Las pruebas automáticas lo comprueban.
+Everything is processed in the browser: there is no server that receives your files, and there are no accounts. The site
+also has a security policy (CSP) with `connect-src 'none'`, which makes the browser block
+`fetch`, XHR, WebSocket and `sendBeacon`. The `Connection-Allowlist` header also closes off WebRTC in
+browsers that already support it. The automated tests check this.
 
-## Empezar
+## Getting started
 
-Necesitas [Node.js](https://nodejs.org) 22.23.4 o posterior.
+You need [Node.js](https://nodejs.org) 22.23.4 or later.
 
 ```sh
 git clone https://github.com/bryam-talledo/makits.git
@@ -63,29 +67,29 @@ npm ci
 npm run dev
 ```
 
-Abre <http://localhost:4321>.
+Open <http://localhost:4321>.
 
-| Comando | Para qué sirve |
+| Command | What it is for |
 | --- | --- |
-| `npm run dev` | Desarrollar, con recarga automática. |
-| `npm run build` | Generar la web estática en `dist/`. |
-| `npm run serve` | Servir `dist/` con las cabeceras de seguridad, en <http://127.0.0.1:4322>. |
-| `npm test` | Probar la lógica con Vitest. |
-| `npm run check` | Revisar los tipos. |
-| `npm run test:e2e` | Probar en el navegador las funciones, la privacidad y el uso sin conexión. |
+| `npm run dev` | Developing, with automatic reload. |
+| `npm run build` | Generating the static site in `dist/`. |
+| `npm run serve` | Serving `dist/` with the security headers, at <http://127.0.0.1:4322>. |
+| `npm test` | Testing the logic with Vitest. |
+| `npm run check` | Checking the types. |
+| `npm run test:e2e` | Testing features, privacy and offline use in the browser. |
 
-Antes de la primera prueba en el navegador, ejecuta `npx playwright install chromium`.
+Before the first browser test, run `npx playwright install chromium`.
 
-### Pruebas
+### Tests
 
-Describen cómo funciona Makits hoy, para que un cambio no rompa algo sin que nadie lo note.
+They describe how Makits works today, so that a change does not break something without anyone noticing.
 
-| Prueba | Dónde está | Qué cuida |
+| Test | Where it is | What it looks after |
 | --- | --- | --- |
-| De lógica, con Vitest | `*.test.ts`, junto al código | Cálculos y reglas: contar, comparar, leer rangos de páginas, unir PDF. Tardan segundos. |
-| De navegador, con Playwright | `*.e2e.ts` en cada herramienta y `e2e/` para toda la web | Lo que hace una persona: abrir, tocar, copiar y descargar, en escritorio y en móvil. |
+| Logic, with Vitest | `*.test.ts`, next to the code | Calculations and rules: counting, comparing, reading page ranges, merging PDFs. They take seconds. |
+| Browser, with Playwright | `*.e2e.ts` in each tool and `e2e/` for the whole site | What a person does: opening, tapping, copying and downloading, on desktop and mobile. |
 
-Mientras trabajas, ejecuta solo lo que estás cambiando:
+While you work, run only what you are changing:
 
 ```sh
 npx vitest src/tools/split-pdf
@@ -93,46 +97,46 @@ npm run test:e2e -- src/tools/split-pdf
 npm run test:e2e -- --ui
 ```
 
-El último abre una ventana donde se ve cada paso. Antes de un PR, ejecuta `npm run check` y `npm test`.
+The last one opens a window that shows each step. Before a PR, run `npm run check` and `npm test`.
 
-En cada PR, GitHub vuelve a correr todo, también la suite completa de navegador (`.github/workflows/tests.yml`).
-Si «Listo para unir» sale en rojo, abre la prueba que falló y no unas el PR hasta corregirla.
+On every PR, GitHub runs everything again, including the full browser suite (`.github/workflows/tests.yml`).
+If the check called «Listo para unir» (ready to merge) is red, open the test that failed and do not merge the PR until it is fixed.
 
-Si una prueba falla, lee su nombre: dice qué dejó de cumplirse. Si no querías cambiar eso, corrige el código.
-Si lo cambiaste a propósito, actualiza lo que espera la prueba en el mismo commit. Dos piden más cuidado,
-porque afectan a quien ya usa Makits: `src/catalog/addresses.test.ts` (enlaces compartidos, favoritos y
-recientes) y «lo que la gente ya tiene guardado se sigue leyendo», en `e2e/memory.spec.ts`.
+If a test fails, read its name (they are in Spanish): it says what stopped being true. If you did not mean to change that, fix the code.
+If you changed it on purpose, update what the test expects in the same commit. Two need extra care,
+because they affect people who already use Makits: `src/catalog/addresses.test.ts` (shared links, favorites and
+recent tools) and «lo que la gente ya tiene guardado se sigue leyendo» (what people have already saved can still be read), in `e2e/memory.spec.ts`.
 
-### Librerías
+### Libraries
 
-Las versiones son exactas, sin `^`, y `package-lock.json` fija también las que traen las demás. `npm ci` instala
-justo esas. Ninguna se actualiza sola, tampoco para corregir una falla: revisa de vez en cuando con `npm audit` y
-`npm outdated`, y sube una por una con `npm install nombre@versión`, leyendo sus cambios y corriendo las pruebas.
+Versions are exact, without `^`, and `package-lock.json` also pins the ones they bring in. `npm ci` installs
+exactly those. None updates by itself, not even to fix a flaw: check from time to time with `npm audit` and
+`npm outdated`, and upgrade one at a time with `npm install name@version`, reading its changes and running the tests.
 
-## Cómo está hecho
+## How it is built
 
-[Astro](https://astro.build) genera las páginas estáticas, [Preact](https://preactjs.com) da vida a cada
-herramienta y todo está escrito en TypeScript. Preact se escribe como React y pesa mucho menos: por eso se importa
-de `preact/compat`. Los PDF se crean con
-[`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`, y
-sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
-Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
+[Astro](https://astro.build) generates the static pages, [Preact](https://preactjs.com) brings each tool to
+life and everything is written in TypeScript. Preact is written like React and weighs much less: that is why imports come
+from `preact/compat`. PDFs are created with
+[`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), a maintained continuation of `pdf-lib`, and
+their thumbnails are drawn with [PDF.js](https://mozilla.github.io/pdf.js/).
+Texts are compared with [`diff`](https://github.com/kpdecker/jsdiff) and the icons come from
 [Lucide](https://lucide.dev/icons).
-El Markdown se lee con código propio, sin librería: cubre lo más usado, y lo que no, se queda como texto. La lista
-está al inicio de `src/tools/convert-markdown/parser.ts`.
+Markdown is read with our own code, without a library: it covers the most common syntax, and anything else stays as text. The list
+is at the top of `src/tools/convert-markdown/parser.ts`.
 
-El código se organiza por lo que hace Makits, no por tipo de archivo: todo lo de una herramienta vive en
-su carpeta.
+The code is organized by what Makits does, not by file type: everything about a tool lives in
+its folder.
 
 ```text
 src/
-├── tools/                       una carpeta por herramienta
+├── tools/                       one folder per tool
 │   ├── merge-pdf/
-│   │   ├── tool.ts              ficha: categoría, icono, y nombre, ruta y búsqueda en cada idioma
-│   │   ├── texts.ts             textos en cada idioma
-│   │   ├── MergePdf.tsx         interfaz
-│   │   ├── merge-pdf.css        estilos
-│   │   └── merge-pdf.e2e.ts     prueba en el navegador
+│   │   ├── tool.ts              card: category, icon, and name, path and search words in each language
+│   │   ├── texts.ts             texts in each language
+│   │   ├── MergePdf.tsx         interface
+│   │   ├── merge-pdf.css        styles
+│   │   └── merge-pdf.e2e.ts     browser test
 │   ├── clean-photos/
 │   ├── colors/
 │   ├── compare-texts/
@@ -150,188 +154,192 @@ src/
 │   ├── sign-pdf/
 │   ├── split-pdf/
 │   ├── test-data/
-│   │   ├── processor.ts         lógica, sin nada de interfaz
-│   │   ├── processor.test.ts    prueba de la lógica
+│   │   ├── processor.ts         logic, with no interface at all
+│   │   ├── processor.test.ts    test of the logic
 │   │   └── ...
 │   ├── transform-text/
 │   ├── wheel/
 │   └── word-counter/
-├── catalog/                     portada, listado, filtros, buscador, favoritos y recientes
-├── settings/                    página de configuración
-├── shared/                      estructura de las páginas, estilos base, modo oscuro, idiomas,
-│   │                            memoria y funciones comunes
-│   ├── ui/                      piezas de la interfaz: botones, campos, casillas, listas y avisos
-│   ├── image/                   lo que comparten las herramientas de imágenes: abrirlas, limpiarlas
-│   │                            y volver a guardarlas
-│   └── pdf/                     lo que comparten las herramientas de PDF; trabajan en un worker
-│                                para no congelar la página
-├── assets/                      logo y mascota
-└── pages/                       solo rutas: un archivo por página, que Astro crea en cada idioma
-e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
-scripts/preload.mjs              anota en cada página el código que usará, para que se pida todo a la vez
-scripts/one-locale.mjs           al compilar, separa los textos por idioma: cada página trae solo los del suyo
-public/_headers                  cabeceras de seguridad para Netlify
-public/_redirects                página 404 de cada idioma, también para Netlify
-public/google….html              prueba ante Google Search Console de que la web es nuestra: no se borra ni se cambia
+├── catalog/                     home page, list, filters, search, favorites and recent tools
+├── settings/                    settings page
+├── shared/                      page structure, base styles, dark mode, languages,
+│   │                            memory and common functions
+│   ├── ui/                      interface pieces: buttons, fields, checkboxes, lists and notices
+│   ├── image/                   what the image tools share: opening images, cleaning them
+│   │                            and saving them again
+│   └── pdf/                     what the PDF tools share; they work in a worker
+│                                so the page does not freeze
+├── assets/                      logo and mascot
+└── pages/                       routes only: one file per page, which Astro creates in each language
+docs/                            this README in the other languages, and its screenshots
+e2e/                             tests for the whole site: privacy, mobile, type, dark mode and languages
+scripts/preload.mjs              notes in each page the code it will use, so it is all requested at once
+scripts/one-locale.mjs           splits the texts by language when building: each page only brings its own
+public/_headers                  security headers for Netlify
+public/_redirects                old addresses and the 404 page of each language, also for Netlify
+public/google….html              proof for Google Search Console that the site is ours: never deleted or changed
 ```
 
-Una herramienta no importa código de otra, y `shared/` no importa herramientas. Así puedes cambiar o
-borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
+A tool does not import code from another, and `shared/` does not import tools. That way you can change or
+delete one without breaking the rest. `src/architecture.test.ts` checks it.
 
-### Agregar una herramienta
+### Adding a tool
 
-1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
-   partida. En su ficha, pon como `id` el nombre de la carpeta y no lo cambies después: con él se guardan
-   los favoritos y las recientes. También elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
-   El `title` es para Google: escribe lo que alguien buscaría, en 56 caracteres como máximo.
-2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
-   En `src/catalog/related.ts`, elige tres herramientas parecidas para el final de su página.
-3. Crea su página copiando una de `src/pages/`. El nombre del archivo debe coincidir con el primer dato de
-   `localizedPaths`. Las direcciones salen del `path` de cada idioma en la ficha. Si crea archivos que otra herramienta
-   puede abrir, copia una que use `FileTool`, y súmala a las opciones de `src/catalog/OpenedFiles.tsx` si también los abre.
+1. Create its folder in `src/tools/` with the same shape as the others. `test-data/` is a good starting
+   point. In its card, use the folder name as the `id` and do not change it later: favorites and recent tools
+   are saved with it. Also choose a [Lucide](https://lucide.dev/icons) icon that tells what it does.
+   The `title` is for Google: write what someone would search for, in 56 characters at most.
+2. Add its card to the list in `src/catalog/tools.ts`. It will appear in the list, the filters and the search.
+   In `src/catalog/related.ts`, choose three similar tools for the end of its page.
+3. Create its page by copying one from `src/pages/`. The file name must match the first argument of
+   `localizedPaths`. The addresses come from the `path` of each language in the card. If it creates files that another tool
+   can open, copy one that uses `FileTool`, and add it to the options in `src/catalog/OpenedFiles.tsx` if it opens them too.
 
-Debajo de la herramienta puede ir una guía: pasos, lo propio de ella y preguntas. Se escribe en `guide.ts`, en su
-carpeta, y se le pasa a la página con `guides`. Si un idioma no la tiene, no se muestra. Copia la de `test-data/`.
+A guide can go below the tool: steps, what is special about it, and questions. It is written in `guide.ts`, in its
+folder, and passed to the page with `guides`. If a language does not have it, it is not shown. Copy the one in `test-data/`.
 
-Los botones, campos y demás piezas que se ven y se tocan están en `src/shared/ui/`, una por archivo. Si cambias una,
-cambia en todas las herramientas. Antes de escribir algo común, mira si ya está en `src/shared/`:
+Buttons, fields and the other pieces you see and touch are in `src/shared/ui/`, one per file. If you change one,
+it changes in every tool. Before writing something common, check whether it is already in `src/shared/`:
 
-| Para | Usa |
+| For | Use |
 | --- | --- |
-| Un botón; con `primary`, el de la acción principal | `ui/Button.tsx` |
-| Un botón secundario, como borrar o cambiar de archivo | `ui/SoftButton.tsx` |
-| Un botón que solo lleva un icono | `ui/IconButton.tsx`, dentro de `.icon-buttons` |
-| Un botón que pregunta antes de hacer algo sin vuelta atrás | `ui/ConfirmButton.tsx` |
-| Un campo de una línea, con su nombre, su ayuda y su error | `ui/TextField.tsx` |
-| Un número que se elige deslizando | `ui/Range.tsx` |
-| Sumar o restar uno | `ui/StepButton.tsx` |
-| Una casilla suelta, para activar algo | `ui/Checkbox.tsx` |
-| Elegir varias opciones | `ui/CheckChoices.tsx` |
-| Elegir archivos con un botón | `ui/FilePicker.tsx` |
-| Soltar archivos sobre la herramienta | `useFileDrop.ts` |
-| El recuadro cuando aún no hay archivos | `ui/DropZone.tsx` |
-| El recuadro bajo para añadir más, con la lista ya empezada | `ui/DropMore.tsx` |
-| Avisar de que los archivos abiertos no se guardan | `NotSaved.tsx` |
-| Leer un archivo de texto, sea cual sea su codificación | `read-text.ts` |
-| Elegir una opción entre pocas | `ui/RadioChoices.tsx`; con `icon`, grande, si decide qué otras opciones se ven |
-| Elegir una opción entre muchas, en una lista desplegable | `ui/Picker.tsx`, la misma del idioma |
-| Copiar y avisar si funcionó | `copy.ts` y `CopyNotice`, en `ui/Notices.tsx` |
-| Una caja de texto con su nombre y, si es un resultado, copiar y descargar dentro | `ui/TextBox.tsx` |
-| Dos textos en un cuadro partido, como un original y su resultado | `ui/SplitBox.tsx` |
-| Compartir un resultado o seguir con él en otra herramienta | `ResultActions.tsx`; `pdf/JobBar.tsx` ya lo trae |
-| Pegar archivos con Ctrl+V | `usePaste.ts` |
-| Mostrar un error | `ErrorNotice`, en `ui/Notices.tsx` |
-| Un número al azar, sin favorecer a ninguno | `random.ts` |
-| Ordenar una lista arrastrando | `reorder.ts` |
-| Subir, bajar o quitar una fila | `ui/RowButtons.tsx` |
-| Abrir imágenes y mostrarlas en una lista | `image/useImages.ts` y `image/ImageBoard.tsx` |
-| Hacer algo pesado sin congelar la página | `background.ts`: un worker, y la propia página si no se puede |
-| Reducir una imagen o cambiar su formato | `image/canvas.ts` |
-| Decir cuánto pesa algo y cuánto pesaría | `compression/WeightChange.tsx` |
-| Elegir cuánto comprimir, con el peso de cada nivel | `compression/LevelChoices.tsx` |
-| Abrir un solo PDF | `pdf/OnePdf.tsx` |
-| Mostrar una página de un PDF en grande | `pdf/PageImage.tsx`; mientras se dibuja, la hoja ya tiene su forma |
-| Pasar de una página a otra | `pdf/PageTurner.tsx` |
-| Crear un PDF, con avance y cancelar | `pdf/JobBar.tsx` |
+| A button; with `primary`, the one for the main action | `ui/Button.tsx` |
+| A secondary button, such as deleting or changing the file | `ui/SoftButton.tsx` |
+| A button with only an icon | `ui/IconButton.tsx`, inside `.icon-buttons` |
+| A button that asks before doing something that cannot be undone | `ui/ConfirmButton.tsx` |
+| A single-line field, with its name, help and error | `ui/TextField.tsx` |
+| A number chosen by sliding | `ui/Range.tsx` |
+| Adding or subtracting one | `ui/StepButton.tsx` |
+| A single checkbox, to turn something on | `ui/Checkbox.tsx` |
+| Choosing several options | `ui/CheckChoices.tsx` |
+| Choosing files with a button | `ui/FilePicker.tsx` |
+| Dropping files on the tool | `useFileDrop.ts` |
+| The box shown when there are no files yet | `ui/DropZone.tsx` |
+| The short box for adding more, once the list has started | `ui/DropMore.tsx` |
+| Warning that open files are not saved | `NotSaved.tsx` |
+| Reading a text file, whatever its encoding | `read-text.ts` |
+| Choosing one of a few options | `ui/RadioChoices.tsx`; with `icon`, large, if it decides which other options are shown |
+| Choosing one of many options, in a dropdown list | `ui/Picker.tsx`, the same one used for the language |
+| Copying and saying whether it worked | `copy.ts` and `CopyNotice`, in `ui/Notices.tsx` |
+| A text box with its name and, if it is a result, copy and download inside | `ui/TextBox.tsx` |
+| Two texts in a split box, such as an original and its result | `ui/SplitBox.tsx` |
+| Sharing a result or continuing with it in another tool | `ResultActions.tsx`; `pdf/JobBar.tsx` already includes it |
+| Pasting files with Ctrl+V | `usePaste.ts` |
+| Showing an error | `ErrorNotice`, in `ui/Notices.tsx` |
+| A random number, without favoring any | `random.ts` |
+| Sorting a list by dragging | `reorder.ts` |
+| Moving a row up or down, or removing it | `ui/RowButtons.tsx` |
+| Opening images and showing them in a list | `image/useImages.ts` and `image/ImageBoard.tsx` |
+| Doing something heavy without freezing the page | `background.ts`: a worker, or the page itself if that is not possible |
+| Reducing an image or changing its format | `image/canvas.ts` |
+| Saying how much something weighs and how much it would weigh | `compression/WeightChange.tsx` |
+| Choosing how much to compress, with the weight at each level | `compression/LevelChoices.tsx` |
+| Opening a single PDF | `pdf/OnePdf.tsx` |
+| Showing a PDF page at a large size | `pdf/PageImage.tsx`; while it is being drawn, the sheet already has its shape |
+| Going from one page to another | `pdf/PageTurner.tsx` |
+| Creating a PDF, with progress and cancel | `pdf/JobBar.tsx` |
 
-Algo pasa a `shared/` cuando dos herramientas necesitan lo mismo por la misma razón. Si solo se parecen,
-cada una se queda con lo suyo.
+Something moves to `shared/` when two tools need the same thing for the same reason. If they only look alike,
+each keeps its own.
 
-Si estrena categoría, agrégala antes a `categories`, en `src/shared/tool.ts`, y ponle nombre en
+If it starts a new category, first add it to `categories`, in `src/shared/tool.ts`, and name it in
 `src/catalog/texts.ts`.
 
-### Idiomas
+### Languages
 
-Hay seis: español, inglés, portugués, francés, alemán e italiano. Cada uno tiene sus propias direcciones,
-como `/unir-pdf/` y `/fr/fusionner-pdf/`. Los textos están en archivos `texts.ts`, junto a lo que
-describen. Si falta una traducción, `npm run check` lo señala.
+There are six: English, Spanish, Portuguese, French, German and Italian. The main one is English, which has no prefix
+(`/merge-pdf/`); the others have their own, such as `/es/unir-pdf/` and `/fr/fusionner-pdf/`. The old addresses,
+`/unir-pdf/` and `/en/merge-pdf/`, lead to the new ones from `public/_redirects`: do not remove them. The texts are in
+`texts.ts` files, next to what they describe. If a translation is missing, `npm run check` points it out.
 
-El idioma elegido se recuerda: `src/shared/language.js` lleva a la misma página en ese idioma, también al
-retroceder. Quien nunca eligió y llega a la portada la ve en el primer idioma de su navegador que haya, o en
-inglés; los demás enlaces abren en el idioma de su dirección.
+The chosen language is remembered: `src/shared/language.js` leads to the same page in that language, also when
+going back. Someone who has never chosen and arrives at the home page sees it in the first of their browser's languages
+that we have, or in English; all other links open in the language of their address.
 
-Para sumar un idioma, agrégalo en `src/shared/i18n.ts` y completa lo que señale `npm run check`. Sus
-páginas y su opción en el selector salen solas. Falta a mano su línea en `public/_redirects`, para la página 404.
+To add a language, add it in `src/shared/i18n.ts` and complete whatever `npm run check` points out. Its
+pages and its option in the picker appear by themselves. Its line in `public/_redirects`, for the 404 page, has to be added by hand.
 
-### Cambiar los colores
+This README is also in all six: the English one is the main one, and the rest are in `docs/`. If you change one, change them all.
 
-La paleta es un fondo, una tinta y un color de marca, con una versión clara y otra oscura. Se cambia en
-`src/shared/styles/tokens.css`. Si cambias `--banda`, cambia también `BAR` en `src/shared/theme/theme.js`,
-que colorea la barra del navegador.
+### Changing the colors
 
-El modo sigue al sistema hasta que alguien usa el interruptor de la cabecera. En Configuración se puede
-volver a «Sistema».
+The palette is a background, an ink and a brand color, with a light and a dark version. Change it in
+`src/shared/styles/tokens.css`. If you change `--banda`, also change `BAR` in `src/shared/theme/theme.js`,
+which colors the browser bar.
 
-### Memoria
+The mode follows the system until someone uses the switch in the header. In Settings you can go back
+to “System”.
 
-Makits recuerda en `localStorage` el modo y el idioma elegidos, los favoritos, las herramientas usadas hace poco (sin
-hora ni contenido), las opciones de algunas herramientas y, si está
-activado, el historial de contraseñas, que queda sin cifrar. Los textos y los archivos no se guardan. En
-Configuración se ve cuánto ocupa y se puede borrar todo.
+### Memory
 
-Para que una herramienta recuerde sus opciones, usa `useSaved`, de `src/shared/storage.ts`, en lugar de
-`useState`. Pide una función que revise lo guardado, porque puede ser de una versión anterior.
+Makits remembers in `localStorage` the chosen mode and language, the favorites, the recently used tools (without
+time or content), the options of some tools and, if turned
+on, the password history, which is not encrypted. Texts and files are not saved. Settings
+shows how much space it takes and lets you delete everything.
 
-### Tamaños de letra
+For a tool to remember its options, use `useSaved`, from `src/shared/storage.ts`, instead of
+`useState`. It asks for a function that checks what was saved, because it may come from an earlier version.
 
-Cada texto usa uno de estos ocho tamaños, definidos en `src/shared/styles/tokens.css`. No se
-escriben tamaños sueltos en otros estilos: una prueba lo comprueba.
+### Font sizes
 
-| Variable | Para qué | Móvil | Tablet (736 px o más) | Escritorio (1024 px o más) |
+Each text uses one of these eight sizes, defined in `src/shared/styles/tokens.css`. Do not
+write loose sizes in other styles: a test checks it.
+
+| Variable | For | Mobile | Tablet (736 px or more) | Desktop (1024 px or more) |
 | --- | --- | --- | --- | --- |
-| `--letra-portada` | Título de la portada | 36 px | 48 px | 64 px |
-| `--letra-titulo` | Título de cada herramienta | 28 px | 36 px | 44 px |
-| `--letra-seccion` | Secciones, como «Herramientas» | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Nombres en el listado | 18 px | 20 px | 22 px |
-| `--letra-intro` | Frase de la portada | 16 px | 18 px | 20 px |
-| `--letra-texto` | Textos, botones y campos | 16 px | 16 px | 17 px |
-| `--letra-nota` | Ayudas, etiquetas y tablas | 14 px | 14 px | 14 px |
-| `--letra-cifra` | Total de palabras | 36 px | 56 px | 72 px |
+| `--letra-portada` | Home page title | 36 px | 48 px | 64 px |
+| `--letra-titulo` | Title of each tool | 28 px | 36 px | 44 px |
+| `--letra-seccion` | Sections, such as “Tools” | 20 px | 24 px | 28 px |
+| `--letra-nombre` | Names in the list | 18 px | 20 px | 22 px |
+| `--letra-intro` | Home page sentence | 16 px | 18 px | 20 px |
+| `--letra-texto` | Texts, buttons and fields | 16 px | 16 px | 17 px |
+| `--letra-nota` | Help, labels and tables | 14 px | 14 px | 14 px |
+| `--letra-cifra` | Total number of words | 36 px | 56 px | 72 px |
 
-### Estilo de dibujo
+### Drawing style
 
-La web parece un cómic suave: contorno de tinta, sombra plana y esquinas algo desiguales. Todo sale de
+The site looks like a gentle comic: ink outline, flat shadow and slightly uneven corners. It all comes from
 `src/shared/styles/tokens.css`:
 
-- `--trazo`: el contorno.
-- `--mano` y `--mano-2`: las esquinas.
-- `--sombra`: la sombra de tarjetas y botones, que cambia en el modo oscuro.
-- `--fuente-titulo`: Grandstander, solo para títulos. El resto usa M PLUS Rounded 1c.
+- `--trazo`: the outline.
+- `--mano` and `--mano-2`: the corners.
+- `--sombra`: the shadow of cards and buttons, which changes in dark mode.
+- `--fuente-titulo`: Grandstander, only for titles. Everything else uses M PLUS Rounded 1c.
 
-En el listado, el color del icono depende del tipo de herramienta (`src/catalog/catalog.css`).
+In the list, the icon color depends on the type of tool (`src/catalog/catalog.css`).
 
-### Al publicar
+### Publishing
 
-Un worker no hereda la CSP del `<meta>` de la página: obedece las cabeceras de su propio archivo. Por
-eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo ignora, el worker de
-los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; para comprobarlas usa
-`npm run build` y luego `npm run serve`.
+A worker does not inherit the CSP from the page's `<meta>`: it obeys the headers of its own file. That is
+why the hosting must apply `public/_headers`, as Netlify does. If it ignores it, the PDF worker
+loses that protection. `npm run dev` does not apply those headers either; to check them, use
+`npm run build` and then `npm run serve`.
 
-Si cambia el dominio, cámbialo en `site`, dentro de `astro.config.mjs`: de ahí salen el mapa del sitio
-(`/sitemap.xml`), `/robots.txt` y la vista previa de los enlaces, que usa `public/compartir.png`. También
-en `SAMPLE`, dentro de `src/tools/qr-code/processor.ts`.
+If the domain changes, change it in `site`, inside `astro.config.mjs`: the sitemap
+(`/sitemap.xml`), `/robots.txt` and the link preview, which uses `public/compartir.png`, come from there. Also
+in `SAMPLE`, inside `src/tools/qr-code/processor.ts`.
 
-### Ramas
+### Branches
 
-Se trabaja en `develop` y se publica con un PR a `main`, unido con *merge commit*. Al unirlo,
-`.github/workflows/sync-develop.yml` pone `develop` al día. Antes de seguir trabajando, ejecuta `git pull` en `develop`.
+Work happens in `develop` and is published with a PR to `main`, merged with a *merge commit*. When it is merged,
+`.github/workflows/sync-develop.yml` brings `develop` up to date. Before you continue working, run `git pull` on `develop`.
 
-## Límites de las herramientas de imágenes
+## Limits of the image tools
 
-- Solo se abre lo que el navegador entiende: las fotos HEIC de un iPhone, por ahora, solo en Safari.
-- Safari no sabe crear WebP, así que ahí esa opción no sale.
-- De una imagen animada se conserva solo el primer cuadro al comprimirla o convertirla.
-- «Quitar datos de fotos» limpia JPG, PNG y WebP. Para otros formatos, conviértelos primero: también se quitan.
+- Only what the browser understands can be opened: HEIC photos from an iPhone, for now, only in Safari.
+- Safari cannot create WebP, so that option does not appear there.
+- Only the first frame of an animated image is kept when compressing or converting it.
+- “Remove photo data” cleans JPG, PNG and WebP. For other formats, convert them first: the data is removed too.
 
-## Límites de las herramientas de PDF
+## Limits of the PDF tools
 
-- Solo «Contraseña de PDF» abre PDF con contraseña, y hay que saberla. Las demás piden quitarla antes.
-- «Firmar PDF» pone la imagen de una firma. No es una firma digital con certificado. Los textos y la fecha también van como imagen: no se pueden seleccionar.
-- «Numerar PDF» escribe los números en negro, encima de lo que haya: no quita los que el PDF ya traía.
-- «Comprimir PDF» solo reduce imágenes: un PDF que solo tiene texto casi no baja.
-- Una firma digital deja de ser válida y los campos rellenables pueden dejar de ser editables. La
-  herramienta avisa en ambos casos.
-- No se conservan los marcadores (el índice lateral). Al separar u ordenar, tampoco los enlaces internos.
-- Separar no sirve para ocultar información: si el original comparte imágenes o fuentes entre páginas,
-  el archivo nuevo puede llevar algunas que no se ven.
-- En algunos PDF escaneados la miniatura puede salir en blanco. El archivo descargado no cambia.
+- Only “PDF password” opens PDFs with a password, and you have to know it. The others ask you to remove it first.
+- “Sign PDF” adds the image of a signature. It is not a digital signature with a certificate. Texts and the date are also added as images: they cannot be selected.
+- “Number PDF pages” writes the numbers in black, on top of whatever is there: it does not remove the ones the PDF already had.
+- “Compress PDF” only reduces images: a PDF with only text barely gets smaller.
+- A digital signature stops being valid and fillable fields may stop being editable. The
+  tool warns you in both cases.
+- Bookmarks (the side index) are not kept. When splitting or organizing, neither are internal links.
+- Splitting is not a way to hide information: if the original shares images or fonts between pages,
+  the new file may carry some that are not visible.
+- In some scanned PDFs the thumbnail may be blank. The downloaded file does not change.

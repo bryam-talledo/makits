@@ -15,7 +15,7 @@ const pointed = (page: Page) =>
   });
 
 test('gira y la flecha señala la opción que salió', async ({ page }) => {
-  await page.goto('/ruleta-para-decidir/');
+  await page.goto('/es/ruleta-para-decidir/');
   await options(page).fill('Ana\n\n Luis \nRosa\nJosé\nMar');
   await expect(labels(page)).toHaveText(['Ana', 'Luis', 'Rosa', 'José', 'Mar']);
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
@@ -30,7 +30,7 @@ test.describe('con movimiento reducido', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   test('el resultado sale al instante', async ({ page }) => {
-    await page.goto('/ruleta-para-decidir/');
+    await page.goto('/es/ruleta-para-decidir/');
     await options(page).fill('Ana\nLuis\nRosa');
     for (let turn = 0; turn < 5; turn++) {
       await page.getByRole('button', { name: /^Girar/ }).click();
@@ -41,7 +41,7 @@ test.describe('con movimiento reducido', () => {
   });
 
   test('al quitar la que sale no se repite ninguna, y se puede empezar de nuevo', async ({ page }) => {
-    await page.goto('/ruleta-para-decidir/');
+    await page.goto('/es/ruleta-para-decidir/');
     await options(page).fill('Ana\nLuis\nRosa');
     await page.getByLabel('Quitar la que salga').check();
     const seen: string[] = [];
@@ -62,7 +62,7 @@ test.describe('con movimiento reducido', () => {
   });
 
   test('se puede sumar una opción a medio sorteo sin que vuelvan las que salieron', async ({ page }) => {
-    await page.goto('/ruleta-para-decidir/');
+    await page.goto('/es/ruleta-para-decidir/');
     await options(page).fill('Ana\nLuis');
     await page.getByLabel('Quitar la que salga').check();
     await page.getByRole('button', { name: 'Girar', exact: true }).click();
@@ -75,7 +75,7 @@ test.describe('con movimiento reducido', () => {
 });
 
 test('empieza con un ejemplo que desaparece al escribir', async ({ page }) => {
-  await page.goto('/ruleta-para-decidir/');
+  await page.goto('/es/ruleta-para-decidir/');
   await expect(labels(page)).toHaveCount(6);
   await page.getByRole('button', { name: 'Escribir mis opciones' }).click();
   await expect(options(page)).toBeFocused();
@@ -85,7 +85,7 @@ test('empieza con un ejemplo que desaparece al escribir', async ({ page }) => {
 });
 
 test('avisa si faltan o sobran opciones', async ({ page }) => {
-  await page.goto('/ruleta-para-decidir/');
+  await page.goto('/es/ruleta-para-decidir/');
   const spin = page.getByRole('button', { name: 'Girar', exact: true });
   await options(page).fill('Ana');
   await expect(page.getByRole('alert')).toHaveText('Escribe al menos dos opciones.');
@@ -101,7 +101,7 @@ test('avisa si faltan o sobran opciones', async ({ page }) => {
 test('en un celular bajo, al girar se ven la flecha y el resultado', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'solo aplica a pantallas táctiles');
   await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto('/ruleta-para-decidir/');
+  await page.goto('/es/ruleta-para-decidir/');
   await page.getByRole('button', { name: 'Girar', exact: true }).tap();
   await expect(result(page)).toBeVisible();
   await expect(page.locator('.wheel-pointer')).toBeInViewport({ ratio: 0.99 });

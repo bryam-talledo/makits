@@ -6,14 +6,14 @@ export const compressPdf: Tool = {
   category: 'pdf',
   icon: Shrink,
   es: {
-    path: '/comprimir-pdf/',
+    path: '/es/comprimir-pdf/',
     name: 'Comprimir PDF',
     title: 'Comprimir PDF escaneado sin subirlo',
     summary: 'Haz que un PDF con fotos o escaneado pese menos, sin tocar el texto.',
     keywords: 'reducir peso tamano achicar optimizar mb kb correo liviano',
   },
   en: {
-    path: '/en/compress-pdf/',
+    path: '/compress-pdf/',
     name: 'Compress PDF',
     title: 'Compress a scanned PDF without uploading it',
     summary: 'Make a scanned PDF or one with photos lighter, without touching the text.',

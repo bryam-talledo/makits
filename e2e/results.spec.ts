@@ -9,7 +9,7 @@ import { chooseLanguage, image, paste, pdf, test, widthsOf } from './helpers';
 const next = (page: Page) => page.getByRole('button', { name: /^Seguir con otra/ });
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
-async function openMerge(page: Page, path = '/unir-pdf/') {
+async function openMerge(page: Page, path = '/es/unir-pdf/') {
   await page.goto(path);
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
   await expect(page.getByText('El PDF final tendrá 2 páginas')).toBeVisible();
@@ -76,12 +76,12 @@ test('la dirección, el título y el idioma son los de la herramienta que se ve'
   await page.getByRole('button', { name: 'Comprimir PDF' }).click();
   await expect(page).toHaveURL(/\/comprimir-pdf\/$/);
   await expect(page).toHaveTitle('Comprimir PDF escaneado sin subirlo | Makits');
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', 'https://makits.netlify.app/en/compress-pdf/');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', 'https://makits.netlify.app/compress-pdf/');
 
   await page.getByRole('button', { name: 'Volver a Unir PDF' }).click();
   await expect(page).toHaveURL(/\/unir-pdf\/$/);
   await expect(page).toHaveTitle('Unir PDF sin subir tus archivos | Makits');
-  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', 'https://makits.netlify.app/en/merge-pdf/');
+  await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', 'https://makits.netlify.app/merge-pdf/');
   // Avanzar no enseña un paso ya cerrado ni pierde lo que hay.
   await page.goForward();
   await expect(page).toHaveURL(/\/unir-pdf\/$/);
@@ -131,7 +131,7 @@ test('al recargar mientras se elige, vuelve a la herramienta de la que se venía
 test('un archivo abierto en la portada también cambia la dirección, y atrás vuelve a la portada', async ({ page }) => {
   const home = '¿Qué necesitas hacer hoy?';
   const note = { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('Hola Perú') };
-  await page.goto('/?tipo=pdf');
+  await page.goto('/es/?tipo=pdf');
   await page.setInputFiles('input[type=file]', note);
   await expect(page).toHaveURL(/\/contar-palabras\/$/);
   await expect(page.getByLabel('Tu texto')).toHaveValue('Hola Perú');
@@ -150,7 +150,7 @@ test('un archivo abierto en la portada también cambia la dirección, y atrás v
 });
 
 test('también se sigue desde un archivo abierto en la portada', async ({ page }) => {
-  await openMerge(page, '/');
+  await openMerge(page, '/es/');
   await next(page).click();
   await page.getByRole('button', { name: 'Ordenar PDF' }).click();
   await expect(page.locator('.organize-row span')).toHaveText(['Página 1', 'Página 2']);
@@ -159,7 +159,7 @@ test('también se sigue desde un archivo abierto en la portada', async ({ page }
 });
 
 test('varias imágenes comprimidas pasan juntas a un PDF', async ({ page }) => {
-  await page.goto('/comprimir-imagenes/');
+  await page.goto('/es/comprimir-imagenes/');
   await page.setInputFiles('input[type=file]', [await image(page, 'uno.jpg', [80, 60]), await image(page, 'dos.jpg', [60, 80])]);
   await next(page).click();
   await expect(heading(page)).toHaveText('¿Qué quieres hacer con tus imágenes?');
@@ -170,20 +170,20 @@ test('varias imágenes comprimidas pasan juntas a un PDF', async ({ page }) => {
 });
 
 test('no se ofrece seguir cuando otra herramienta no podría abrir el resultado', async ({ page }) => {
-  await page.goto('/separar-pdf/');
+  await page.goto('/es/separar-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100, 200]));
   await page.getByRole('button', { name: 'Elegir todas' }).click();
   await expect(next(page)).toBeVisible();
   await page.getByText('Un PDF por página').click();
   await expect(next(page)).toBeHidden();
 
-  await page.goto('/contrasena-pdf/');
+  await page.goto('/es/contrasena-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
   await page.getByLabel('Contraseña nueva').fill('clave');
   await expect(page.getByRole('button', { name: 'Proteger y descargar' })).toBeEnabled();
   await expect(next(page)).toBeHidden();
 
-  await page.goto('/contrasena-pdf/');
+  await page.goto('/es/contrasena-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100], 'clave'));
   await page.getByLabel('Contraseña del PDF').fill('clave');
   await next(page).click();
@@ -191,7 +191,7 @@ test('no se ofrece seguir cuando otra herramienta no podría abrir el resultado'
 });
 
 test('sin conexión, avisa si no puede abrir la otra herramienta y deja volver', async ({ page, context }) => {
-  await page.goto('/unir-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/unir-pdf/', { waitUntil: 'networkidle' });
   await context.setOffline(true);
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
   await next(page).click();
@@ -243,19 +243,19 @@ test('en el celular, el resultado se comparte sin descargarlo', async ({ page, i
   await expect(page.getByRole('button', { name: 'Descargar otra vez' })).toBeHidden();
 
   // Varios archivos van sueltos, no en un ZIP.
-  await page.goto('/separar-pdf/');
+  await page.goto('/es/separar-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100, 200]));
   await page.getByText('Un PDF por página').click();
   await page.getByRole('button', { name: 'Elegir todas' }).click();
   await share.click();
   await expect.poll(shared).toEqual([['a-separado-1.pdf application/pdf true', 'a-separado-2.pdf application/pdf true']]);
 
-  await page.goto('/quitar-datos-de-fotos/');
+  await page.goto('/es/quitar-datos-de-fotos/');
   await page.setInputFiles('input[type=file]', [await image(page, 'uno.jpg', [80, 60]), await image(page, 'dos.png', [60, 80], 'image/png')]);
   await share.click();
   await expect.poll(shared).toEqual([['uno-sin-datos.jpg image/jpeg true', 'dos-sin-datos.png image/png true']]);
 
-  await page.goto('/codigo-qr/');
+  await page.goto('/es/codigo-qr/');
   await expect(share).toBeHidden();
   await page.getByLabel('Tu enlace o texto').fill('hola');
   await share.click();
@@ -308,7 +308,7 @@ test('en la computadora no sale el botón de compartir', async ({ page, isMobile
 });
 
 test('una captura copiada se pega en las herramientas de imágenes', async ({ page }) => {
-  for (const path of ['/comprimir-imagenes/', '/quitar-datos-de-fotos/', '/imagenes-a-pdf/']) {
+  for (const path of ['/es/comprimir-imagenes/', '/es/quitar-datos-de-fotos/', '/es/imagenes-a-pdf/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
     const capture = await image(page, 'image.png', [80, 60], 'image/png');
     await paste(page.locator('body'), [capture]);
@@ -316,13 +316,13 @@ test('una captura copiada se pega en las herramientas de imágenes', async ({ pa
     await paste(page.locator('body'), [capture]);
     await expect(page.locator('.images-name > strong')).toHaveText(['image.png', 'image.png']);
   }
-  await page.goto('/colores-de-una-foto/', { waitUntil: 'networkidle' });
+  await page.goto('/es/colores-de-una-foto/', { waitUntil: 'networkidle' });
   await paste(page.locator('body'), [await image(page, 'image.png', [80, 60], 'image/png')]);
   await expect(page.locator('.photo-code').first()).toBeVisible();
 });
 
 test('en la portada, pegar una imagen pregunta qué hacer con ella', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es/', { waitUntil: 'networkidle' });
   const capture = await image(page, 'image.png', [80, 60], 'image/png');
   // Lo copiado de Excel trae texto e imagen: en el buscador se quiere el texto.
   await paste(page.getByRole('searchbox'), [capture], 'unir');
@@ -332,7 +332,7 @@ test('en la portada, pegar una imagen pregunta qué hacer con ella', async ({ pa
 });
 
 test('lo pegado llega solo a la herramienta que se está viendo', async ({ page }) => {
-  await page.goto('/comprimir-imagenes/');
+  await page.goto('/es/comprimir-imagenes/');
   await page.setInputFiles('input[type=file]', await image(page, 'uno.jpg', [80, 60]));
   await next(page).click();
   await page.getByRole('button', { name: 'Quitar datos de fotos' }).click();

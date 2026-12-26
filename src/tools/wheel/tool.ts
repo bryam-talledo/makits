@@ -6,14 +6,14 @@ export const wheel: Tool = {
   category: 'utilities',
   icon: LoaderPinwheel,
   es: {
-    path: '/ruleta-para-decidir/',
+    path: '/es/ruleta-para-decidir/',
     name: 'Ruleta para decidir',
     title: 'Ruleta aleatoria para decidir y sortear nombres',
     summary: 'Escribe las opciones, gira y deja que elija el azar.',
     keywords: 'azar aleatoria sorteo sortear rifa nombres turnos girar elegir opciones suerte random',
   },
   en: {
-    path: '/en/decision-wheel/',
+    path: '/decision-wheel/',
     name: 'Decision wheel',
     title: 'Decision wheel: spin to pick a random name or option',
     summary: 'Write your options, spin and let chance decide.',
