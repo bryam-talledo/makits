@@ -3,6 +3,7 @@ import { localize, type Locale } from '../shared/i18n';
 import BackLink from '../shared/layouts/BackLink.astro';
 import Base from '../shared/layouts/Base.astro';
 import { texts as sharedTexts } from '../shared/texts';
+import earlyRecents from './early-recents.js?raw';
 import Recents from './Recents';
 import { texts } from './texts';
 
@@ -21,10 +22,11 @@ const { recentsHelp } = texts[locale];
   title={`${title} | Makits`}
   description={recentsHelp}
 >
-  <div class="wrap tool">
+  <div class="wrap tool recents">
     <BackLink locale={locale} />
     <h1>{title}</h1>
     <p class="tool-summary">{recentsHelp}</p>
     <Recents client:load locale={locale} />
+    <script is:inline set:html={earlyRecents} />
   </div>
 </Base>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/compat';
 import type { Locale } from '../shared/i18n';
-import { RECENTS } from '../shared/recents';
+import { MAX_RECENTS, RECENTS } from '../shared/recents';
 import { texts as sharedTexts } from '../shared/texts';
 import Button from '../shared/ui/Button';
 import { useFavorites } from './favorites';
@@ -25,7 +25,12 @@ export default function Recents({ locale }: { locale: Locale }) {
   return (
     <>
       <p className="visually-hidden" role="status">{cleared ? t.recentsCleared : ''}</p>
-      {/* Mientras se lee la lista no se muestra nada, para no decir que está vacía */}
+      {/* Mientras llega este código, early-recents.js deja a la vista tantas tarjetas vacías como herramientas haya */}
+      {!recents && (
+        <ul className="catalog recents-waiting" aria-hidden="true" hidden>
+          {Array.from({ length: MAX_RECENTS }, (_, index) => <li key={index}><span className="card"><i /><i /><i /></span></li>)}
+        </ul>
+      )}
       {recents && recents.length > 0 && (
         <>
           <ul className="catalog">

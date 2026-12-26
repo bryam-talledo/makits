@@ -31,6 +31,7 @@ export default function OnePdf({
   initialFile,
   allowLocked = false,
   inPlace = false,
+  showsPages = true,
   children,
 }: {
   locale: Locale;
@@ -38,6 +39,8 @@ export default function OnePdf({
   allowLocked?: boolean;
   /** Cambia el mismo PDF en vez de copiar sus páginas a otro: los campos siguen funcionando. */
   inPlace?: boolean;
+  /** Dibuja las páginas. Si no, el visor (medio mega) ni se descarga y `preview` es siempre null. */
+  showsPages?: boolean;
   children: (pdf: OpenedPdf) => ReactNode;
 }) {
   const t = texts[locale];
@@ -52,7 +55,7 @@ export default function OnePdf({
 
   useEffect(() => {
     prepareWorker();
-    preparePreview();
+    if (showsPages) preparePreview();
     if (initialFile) void open([initialFile]);
     return () => {
       current.current?.abort();
@@ -85,7 +88,7 @@ export default function OnePdf({
       if (!found) return;
       setPreview(null);
       setOpened({ id: ++lastId.current, file, info: found, locked });
-      if (locked) return;
+      if (locked || !showsPages) return;
       openPreview(file).then(
         (next) => (signal.aborted ? next.close() : setPreview(next)),
         () => {},

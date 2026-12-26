@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/compat';
+import { useLayoutEffect, useState } from 'preact/compat';
 import { load, save } from '../shared/storage';
 import type { Tool } from '../shared/tool';
 import { tools } from './tools';
@@ -7,7 +7,8 @@ import { tools } from './tools';
 export function useToolList(key: string) {
   const [list, setList] = useState<Tool[] | null>(null);
 
-  useEffect(() => {
+  // Antes de pintar: así lo guardado ocupa el sitio que ya tenía reservado, sin un instante vacío.
+  useLayoutEffect(() => {
     // Lo guardado puede nombrar una herramienta que ya no existe.
     const read = () => {
       const saved = load(key);

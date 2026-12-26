@@ -12,7 +12,7 @@ import './pdf-password.css';
 
 export default function PdfPassword({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   return (
-    <OnePdf locale={locale} initialFile={initialFile} allowLocked inPlace>
+    <OnePdf locale={locale} initialFile={initialFile} allowLocked inPlace showsPages={false}>
       {(pdf) => <Password pdf={pdf} locale={locale} />}
     </OnePdf>
   );
