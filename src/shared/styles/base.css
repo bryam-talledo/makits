@@ -123,6 +123,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .site-footer { margin-top: 3.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); background: var(--banda); }
 .site-footer p { max-width: 58ch; }
 .site-footer p:first-child { font-weight: 700; }
+.site-footer .site-version { margin-top: 1rem; font-size: var(--letra-nota); }
 /* El logo de GitHub, dibujado como los iconos de las tarjetas */
 a.github { color: inherit; gap: 0.75rem; margin-top: 1.25rem; padding-inline: 0.5rem 1.25rem; }
 .github-cat { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2.5px solid var(--contorno); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%; background: #ffdc8c; }

@@ -3,6 +3,7 @@ import '@fontsource-variable/grandstander/wght.css';
 import '@fontsource/m-plus-rounded-1c/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
+import { version } from '../../../package.json';
 import { fallbackLocale, locales } from '../i18n';
 import languageScript from '../language.js?raw';
 import prefetchRules from '../prefetch.json?raw';
@@ -78,6 +79,7 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
           </span>
           {t.github}
         </a>
+        <p class="site-version">{t.version} {version}</p>
       </div>
     </footer>
     <script>

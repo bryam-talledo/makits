@@ -24,6 +24,7 @@ const es = {
   about:
     'Makits trabaja dentro de tu navegador. No sube tus textos ni tus archivos, y tampoco los guarda: solo recuerda tus opciones y las herramientas que usas.',
   github: 'Código en GitHub',
+  version: 'Versión',
   language: 'Idioma',
   darkMode: 'Modo oscuro',
   settings: 'Configuración',
@@ -67,6 +68,7 @@ const en: typeof es = {
   about:
     'Makits works inside your browser. It does not upload your texts or files, or keep them: it only remembers your options and the tools you use.',
   github: 'Code on GitHub',
+  version: 'Version',
   language: 'Language',
   darkMode: 'Dark mode',
   settings: 'Settings',
@@ -109,6 +111,7 @@ const pt: typeof es = {
   about:
     'O Makits funciona dentro do seu navegador. Não envia seus textos nem seus arquivos, e também não os guarda: só lembra suas opções e as ferramentas que você usa.',
   github: 'Código no GitHub',
+  version: 'Versão',
   language: 'Idioma',
   darkMode: 'Modo escuro',
   settings: 'Configurações',
@@ -151,6 +154,7 @@ const fr: typeof es = {
   about:
     'Makits fonctionne dans votre navigateur. Il n’envoie ni vos textes ni vos fichiers, et ne les conserve pas : il se souvient seulement de vos options et des outils que vous utilisez.',
   github: 'Code sur GitHub',
+  version: 'Version',
   language: 'Langue',
   darkMode: 'Mode sombre',
   settings: 'Paramètres',
@@ -193,6 +197,7 @@ const de: typeof es = {
   about:
     'Makits arbeitet in deinem Browser. Deine Texte und Dateien werden weder hochgeladen noch gespeichert: Makits merkt sich nur deine Einstellungen und die Werkzeuge, die du verwendest.',
   github: 'Code auf GitHub',
+  version: 'Version',
   language: 'Sprache',
   darkMode: 'Dunkler Modus',
   settings: 'Einstellungen',
@@ -235,6 +240,7 @@ const it: typeof es = {
   about:
     'Makits funziona nel tuo browser. Non carica i tuoi testi né i tuoi file, e non li conserva: ricorda solo le tue opzioni e gli strumenti che usi.',
   github: 'Codice su GitHub',
+  version: 'Versione',
   language: 'Lingua',
   darkMode: 'Modalità scura',
   settings: 'Impostazioni',
