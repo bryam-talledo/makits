@@ -61,8 +61,8 @@ test('una página que el navegador guardó viva también cambia de idioma al vol
 test('sin haber elegido, manda el idioma de la dirección', async ({ page }) => {
   await page.goto('/fr/');
   await expect(page).toHaveURL('/fr/');
-  await page.goto('/');
-  await expect(page).toHaveURL('/');
+  await page.goto('/merge-pdf/');
+  await expect(page).toHaveURL('/merge-pdf/');
 });
 
 test('la lista de idiomas se usa con teclado y se cierra sola', async ({ page }) => {
@@ -150,6 +150,9 @@ for (const { browser: languages, home } of [
       await page.goto('/');
       await expect(page).toHaveURL(home);
       expect(await page.evaluate(() => localStorage.getItem('makits-language'))).toBeNull();
+      // Escribir la dirección otra vez en la misma pestaña da lo mismo.
+      await page.goto('/');
+      await expect(page).toHaveURL(home);
     });
   });
 }
