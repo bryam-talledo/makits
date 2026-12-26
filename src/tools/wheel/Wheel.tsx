@@ -9,7 +9,7 @@ import { noTranslate } from '../../shared/ui/no-translate';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
-import Confetti from './Confetti';
+import Celebration from './Celebration';
 import Drawing from './Drawing';
 import { landing, MAX_OPTIONS, readOptions, without } from './processor';
 import { texts } from './texts';
@@ -103,6 +103,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
 
   return (
     <div className="wheel">
+      {celebrating && winner !== null && <Celebration title={t.result} name={winner} close={t.close} onEnd={() => setCelebrating(false)} />}
       <div className="wheel-main" ref={main}>
         {!tooMany && <Drawing items={items} angle={angle.to} winner={spinning ? null : place} label={t.wheel(items.length)} disc={disc} />}
         <div className="wheel-result" role="status">
@@ -118,7 +119,6 @@ export default function Wheel({ locale }: { locale: Locale }) {
           )}
         </div>
         <ErrorNotice>{tooMany ? t.tooMany : tooFew && t.tooFew}</ErrorNotice>
-        {celebrating && <Confetti onEnd={() => setCelebrating(false)} />}
         <div className="action-bar">
           <div className="actions">
             <Button primary disabled={tooMany || tooFew || !items.length} aria-disabled={spinning || undefined} onClick={spin}>

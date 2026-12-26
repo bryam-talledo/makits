@@ -5,6 +5,9 @@ const options = (page: Page) => page.getByLabel('Opciones, una por línea');
 const labels = (page: Page) => page.locator('.wheel-drawing text');
 const result = (page: Page) => page.locator('.wheel-result strong');
 
+/** La pantalla que celebra. */
+const winner = (page: Page) => page.getByRole('dialog', { name: /^Salió/ });
+
 /** La opción dibujada justo debajo de la flecha. */
 const pointed = (page: Page) =>
   page.locator('.wheel-drawing').evaluate((svg) => {
@@ -21,6 +24,7 @@ test('gira y la flecha señala la opción que salió', async ({ page }) => {
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
   await expect(page.getByText('Girando…')).toBeVisible();
   await expect(result(page)).toHaveText(/^(Ana|Luis|Rosa|José|Mar)$/);
+  await expect(winner(page)).toHaveCount(0);
   expect(await pointed(page)).toBe(await result(page).textContent());
   await expect(page.getByRole('button', { name: 'Girar otra vez' })).toBeEnabled();
   // Las demás se apagan para que se note la que ganó.
@@ -28,23 +32,49 @@ test('gira y la flecha señala la opción que salió', async ({ page }) => {
   await expect(labels(page)).toHaveCount(5);
 });
 
-test('al ganar caen papelitos que no estorban y se quitan solos', async ({ page }) => {
+test('el ganador sale a pantalla completa y después vuelve la ruleta', async ({ page }) => {
   await page.goto('/es/ruleta-para-decidir/');
-  // Un nombre que ocupa todo el ancho: al crecer no debe ensanchar la página.
-  await options(page).fill(Array(3).fill('Una opción larguísima '.repeat(4)).join('\n'));
+  // Un nombre que ocupa todo el ancho no debe salirse de la pantalla.
+  const name = 'Una opción larguísima '.repeat(4).trim();
+  await options(page).fill(`${name}\n${name}`);
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
-  const confetti = page.locator('.wheel-confetti');
-  await expect(confetti).toBeAttached();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await expect(confetti).toHaveCount(0);
-  await expect(result(page)).toBeVisible();
+  const win = winner(page);
+  await expect(win).toBeVisible();
+  await expect(win.getByRole('heading')).toHaveText(`Salió ${name}`);
+  const size = await win.evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return { width: width - document.documentElement.clientWidth, height: height - innerHeight, wide: document.documentElement.scrollWidth - innerWidth };
+  });
+  expect(size).toEqual({ width: 0, height: 0, wide: 0 });
 
-  // Se puede volver a girar sin esperar a que terminen.
+  // Nadie toca nada: se cierra sola, con el resultado en la página y el foco en el botón.
+  await expect(win).toHaveCount(0);
+  await expect(result(page)).toHaveText(name);
+  await expect(page.getByRole('button', { name: 'Girar otra vez' })).toBeFocused();
+});
+
+test('la pantalla del ganador se puede cerrar antes', async ({ page }) => {
+  await page.goto('/es/ruleta-para-decidir/');
+  await page.getByRole('button', { name: 'Girar', exact: true }).click();
+  // Con el reloj de las animaciones en pausa, solo la cierra lo que se toca.
+  const open = async () => {
+    await expect(winner(page)).toBeVisible();
+    await page.evaluate(() => document.getAnimations().forEach((animation) => animation.pause()));
+  };
+  await open();
+  await page.keyboard.press('Escape');
+  await expect(winner(page)).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Girar otra vez' }).click();
-  await expect(confetti).toBeAttached();
+  await open();
+  await winner(page).click({ position: { x: 20, y: 200 } });
+  await expect(winner(page)).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Girar otra vez' }).click();
-  await expect(page.getByText('Girando…')).toBeVisible();
-  await expect(confetti).toHaveCount(0);
+  await open();
+  await page.getByRole('button', { name: 'Volver a la ruleta' }).click();
+  await expect(winner(page)).toHaveCount(0);
+  await expect(result(page)).toBeVisible();
 });
 
 test.describe('con movimiento reducido', () => {
@@ -56,7 +86,7 @@ test.describe('con movimiento reducido', () => {
     for (let turn = 0; turn < 5; turn++) {
       await page.getByRole('button', { name: /^Girar/ }).click();
       await expect(result(page)).toBeVisible();
-      await expect(page.locator('.wheel-confetti')).toHaveCount(0);
+      await expect(page.locator('.wheel-win')).toHaveCount(0);
       expect(await page.locator('.wheel-drawing').evaluate((svg) => svg.getAnimations({ subtree: true }).length)).toBe(0);
       expect(await pointed(page)).toBe(await result(page).textContent());
     }
