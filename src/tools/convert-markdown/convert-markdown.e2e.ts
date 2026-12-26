@@ -5,7 +5,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 
 const SAMPLE = '# Plan\n\nHola **mundo**.\n\n- [x] uno\n- [ ] dos\n\n| a | b |\n| - | -: |\n| 1 | 2 |\n';
 const open = async (page: Page, text = SAMPLE) => {
-  await page.goto('/convertir-markdown/', { waitUntil: 'networkidle' });
+  await page.goto('/es/convertir-markdown/', { waitUntil: 'networkidle' });
   await page.getByLabel('Tu Markdown').fill(text);
 };
 const preview = (page: Page) => page.getByRole('region', { name: 'Vista previa' });
@@ -48,7 +48,7 @@ test('el PDF lleva solo el documento, en claro, y el nombre del archivo', async 
       dispatchEvent(new Event('afterprint'));
     };
   });
-  await page.goto('/convertir-markdown/', { waitUntil: 'networkidle' });
+  await page.goto('/es/convertir-markdown/', { waitUntil: 'networkidle' });
   const text = `# Informe\n\n${'Un párrafo del informe.\n\n'.repeat(120)}`;
   await page.setInputFiles('input[type=file]', { name: 'informe.md', mimeType: 'text/markdown', buffer: Buffer.from(text) });
   await expect(page.getByLabel('Tu Markdown')).toHaveValue(text);

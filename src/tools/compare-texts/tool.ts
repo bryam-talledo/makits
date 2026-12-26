@@ -6,14 +6,14 @@ export const compareTexts: Tool = {
   category: 'text',
   icon: FileDiff,
   es: {
-    path: '/comparar-textos/',
+    path: '/es/comparar-textos/',
     name: 'Comparar textos',
     title: 'Comparar textos online y ver las diferencias',
     summary: 'Pon dos textos o archivos lado a lado y mira qué cambió.',
     keywords: 'diferencia diferencias diff git cambios versiones codigo',
   },
   en: {
-    path: '/en/compare-texts/',
+    path: '/compare-texts/',
     name: 'Compare texts',
     title: 'Compare texts online and see the differences',
     summary: 'Put two texts or files side by side and see what changed.',

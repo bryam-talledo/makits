@@ -6,14 +6,14 @@ export const colors: Tool = {
   category: 'utilities',
   icon: Palette,
   es: {
-    path: '/convertir-colores/',
+    path: '/es/convertir-colores/',
     name: 'Convertir colores',
     title: 'Convertir HEX a RGB y HSL, y medir el contraste',
     summary: 'Obtén el código de un color en HEX, RGB y HSL, y comprueba su contraste.',
     keywords: 'color selector codigo hexadecimal css conversor picker contraste accesibilidad wcag legible',
   },
   en: {
-    path: '/en/color-converter/',
+    path: '/color-converter/',
     name: 'Color converter',
     title: 'Convert HEX to RGB and HSL, and check contrast',
     summary: 'Get a color’s code in HEX, RGB and HSL, and check its contrast.',

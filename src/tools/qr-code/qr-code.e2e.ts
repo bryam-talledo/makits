@@ -23,7 +23,7 @@ async function modulesIn(page: Page, bytes: Buffer, count: number, margin: numbe
 const contentOf = async (download: Download) => readFile(await download.path());
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/codigo-qr/', { waitUntil: 'networkidle' });
+  await page.goto('/es/codigo-qr/', { waitUntil: 'networkidle' });
 });
 
 test('sin escribir se ve un ejemplo, que no se confunde con el propio', async ({ page }) => {

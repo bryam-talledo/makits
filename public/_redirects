@@ -1,6 +1,57 @@
-# Netlify lee este archivo. Si una dirección no existe, muestra la página 404 de su idioma;
-# las demás usan 404.html, en español. Lo que sí existe no se toca.
-/en/*  /en/404/index.html  404
+# Netlify lee este archivo. Lo que sí existe no se toca.
+
+# Hasta diciembre de 2026 el español iba sin prefijo y el inglés en /en/. Estas direcciones están en Google,
+# en favoritos y en enlaces compartidos: no se quitan. Una herramienta nueva no necesita ninguna aquí.
+/en/                     /  301
+/recientes/              /es/recientes/  301
+/en/recent/              /recent/  301
+/configuracion/          /es/configuracion/  301
+/en/settings/            /settings/  301
+/quitar-datos-de-fotos/  /es/quitar-datos-de-fotos/  301
+/en/remove-photo-data/   /remove-photo-data/  301
+/convertir-colores/      /es/convertir-colores/  301
+/en/color-converter/     /color-converter/  301
+/comparar-textos/        /es/comparar-textos/  301
+/en/compare-texts/       /compare-texts/  301
+/comprimir-imagenes/     /es/comprimir-imagenes/  301
+/en/compress-images/     /compress-images/  301
+/comprimir-pdf/          /es/comprimir-pdf/  301
+/en/compress-pdf/        /compress-pdf/  301
+/convertir-markdown/     /es/convertir-markdown/  301
+/en/convert-markdown/    /convert-markdown/  301
+/imagenes-a-pdf/         /es/imagenes-a-pdf/  301
+/en/images-to-pdf/       /images-to-pdf/  301
+/unir-pdf/               /es/unir-pdf/  301
+/en/merge-pdf/           /merge-pdf/  301
+/numerar-pdf/            /es/numerar-pdf/  301
+/en/number-pdf/          /number-pdf/  301
+/ordenar-pdf/            /es/ordenar-pdf/  301
+/en/organize-pdf/        /organize-pdf/  301
+/generar-contrasenas/    /es/generar-contrasenas/  301
+/en/password-generator/  /password-generator/  301
+/contrasena-pdf/         /es/contrasena-pdf/  301
+/en/pdf-password/        /pdf-password/  301
+/colores-de-una-foto/    /es/colores-de-una-foto/  301
+/en/photo-colors/        /photo-colors/  301
+/codigo-qr/              /es/codigo-qr/  301
+/en/qr-code/             /qr-code/  301
+/girar-pdf/              /es/girar-pdf/  301
+/en/rotate-pdf/          /rotate-pdf/  301
+/firmar-pdf/             /es/firmar-pdf/  301
+/en/sign-pdf/            /sign-pdf/  301
+/separar-pdf/            /es/separar-pdf/  301
+/en/split-pdf/           /split-pdf/  301
+/datos-de-prueba/        /es/datos-de-prueba/  301
+/en/test-data/           /test-data/  301
+/transformar-texto/      /es/transformar-texto/  301
+/en/transform-text/      /transform-text/  301
+/ruleta-para-decidir/    /es/ruleta-para-decidir/  301
+/en/decision-wheel/      /decision-wheel/  301
+/contar-palabras/        /es/contar-palabras/  301
+/en/word-counter/        /word-counter/  301
+
+# Si una dirección no existe, se muestra la página 404 de su idioma; las demás usan 404.html, en inglés.
+/es/*  /es/404/index.html  404
 /pt/*  /pt/404/index.html  404
 /fr/*  /fr/404/index.html  404
 /de/*  /de/404/index.html  404

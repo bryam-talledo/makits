@@ -15,7 +15,7 @@ const barMatches = (page: Page) =>
 
 test('sin elegir nada sigue al sistema, también si cambia con la página abierta', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
+  await page.goto('/es/');
   expect(await theme(page)).toBe('dark');
   expect(await barMatches(page)).toBe(true);
   await openMenu(page);
@@ -30,7 +30,7 @@ test('sin elegir nada sigue al sistema, también si cambia con la página abiert
 
 test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await page.goto('/es/');
   const toggle = page.getByRole('switch', { name: 'Modo oscuro' });
   await openMenu(page);
   await expect(toggle).not.toBeChecked();
@@ -38,11 +38,11 @@ test('el interruptor manda sobre el sistema, y en Configuración se vuelve a él
   await expect(toggle).toBeChecked();
   expect(await theme(page)).toBe('dark');
 
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   expect(await theme(page)).toBe('dark');
   await openMenu(page);
   await page.getByRole('link', { name: 'Configuración' }).click();
-  await expect(page).toHaveURL('/configuracion/');
+  await expect(page).toHaveURL('/es/configuracion/');
   await expect(page.getByLabel('Oscuro', { exact: true })).toBeChecked();
 
   await page.getByLabel('Sistema').check();
@@ -62,12 +62,12 @@ test('el modo se aplica antes de pintar la página', async ({ page }) => {
       observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.goto('/');
+  await page.goto('/es/');
   expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toBe('dark');
 });
 
 test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
-  await page.goto('/datos-de-prueba/');
+  await page.goto('/es/datos-de-prueba/');
   const link = page.getByRole('link', { name: 'bryam-talledo en GitHub' });
   await expect(link).toHaveAttribute('href', 'https://github.com/bryam-talledo');
   await expect(link).toHaveAttribute('target', '_blank');
@@ -75,9 +75,9 @@ test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
 
 test('cambiar el modo en una pestaña lo cambia en las demás', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await page.goto('/es/');
   const other = await context.newPage();
-  await other.goto('/configuracion/');
+  await other.goto('/es/configuracion/');
   await other.getByLabel('Oscuro', { exact: true }).check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });

@@ -26,7 +26,7 @@ async function signedPages(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/firmar-pdf/');
+  await page.goto('/es/firmar-pdf/');
   await page.setInputFiles(input, await pdf('contrato.pdf', [300, 300, 300]));
 });
 

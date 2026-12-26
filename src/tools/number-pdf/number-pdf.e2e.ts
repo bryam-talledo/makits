@@ -22,7 +22,7 @@ async function numbered(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/numerar-pdf/');
+  await page.goto('/es/numerar-pdf/');
   await page.setInputFiles(input, await pdf('informe.pdf', [300, 300, 300, 300]));
 });
 

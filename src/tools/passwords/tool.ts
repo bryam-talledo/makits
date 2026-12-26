@@ -6,14 +6,14 @@ export const passwords: Tool = {
   category: 'utilities',
   icon: KeyRound,
   es: {
-    path: '/generar-contrasenas/',
+    path: '/es/generar-contrasenas/',
     name: 'Generar contraseñas',
     title: 'Generador de contraseñas, frases y PIN seguros',
     summary: 'Contraseñas, frases y PIN al azar, con el largo que elijas.',
     keywords: 'clave claves password segura aleatoria generador seguridad frase pin diceware palabras',
   },
   en: {
-    path: '/en/password-generator/',
+    path: '/password-generator/',
     name: 'Password generator',
     title: 'Secure password, passphrase and PIN generator',
     summary: 'Random passwords, passphrases and PINs, as long as you choose.',

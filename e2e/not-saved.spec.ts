@@ -9,7 +9,7 @@ import { pdf, test } from './helpers';
 const { notSaved, notSavedHelp } = texts.es;
 
 test('sale al abrir un archivo y, al tocarlo, explica qué pasa al recargar', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   const notice = page.getByRole('button', { name: notSaved });
   await expect(notice).toHaveCount(0);
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
@@ -29,7 +29,7 @@ test('sale al abrir un archivo y, al tocarlo, explica qué pasa al recargar', as
 });
 
 test('también al seguir con otra herramienta', async ({ page }) => {
-  await page.goto('/unir-pdf/');
+  await page.goto('/es/unir-pdf/');
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
   await page.locator('[data-continue]').click();
   await expect(page.getByRole('button', { name: notSaved })).toHaveCount(0);

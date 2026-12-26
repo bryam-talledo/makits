@@ -4,7 +4,7 @@ import { texts } from '../src/shared/texts';
 import { openFiles, pagesIn, pdf, test } from './helpers';
 
 test('con el teclado se salta al contenido sin pasar por la barra', async ({ page }) => {
-  await page.goto('/contar-palabras/');
+  await page.goto('/es/contar-palabras/');
   const skip = page.getByRole('link', { name: 'Saltar al contenido' });
   await page.keyboard.press('Tab');
   await expect(skip).toBeFocused();
@@ -18,14 +18,14 @@ test('con el teclado se salta al contenido sin pasar por la barra', async ({ pag
 });
 
 test('saltar al contenido no cierra lo que se abrió en otra herramienta', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/es/');
   await page.setInputFiles('input[type=file]', await pdf('a.pdf', [100]));
   await page.getByRole('button', { name: 'Girar PDF' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Girar PDF' })).toBeVisible();
   await page.getByRole('link', { name: 'Saltar al contenido' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
-  await expect(page).toHaveURL('/girar-pdf/');
+  await expect(page).toHaveURL('/es/girar-pdf/');
   await expect(page.getByRole('heading', { level: 1, name: 'Girar PDF' })).toBeVisible();
 });
 
@@ -34,14 +34,14 @@ test('con alto contraste se distingue lo elegido', async ({ page }) => {
   const background = (element: Locator) => element.evaluate((node) => getComputedStyle(node).backgroundColor);
   const differ = async (chosen: Locator, other: Locator) => expect(await background(chosen)).not.toBe(await background(other));
 
-  await page.goto('/generar-contrasenas/');
+  await page.goto('/es/generar-contrasenas/');
   await differ(page.locator('label', { hasText: /^Contraseña$/ }), page.locator('label', { hasText: /^PIN$/ }));
-  await page.goto('/configuracion/');
+  await page.goto('/es/configuracion/');
   await differ(page.locator('.look', { hasText: 'Sistema' }), page.locator('.look', { hasText: 'Claro' }));
-  await page.goto('/');
+  await page.goto('/es/');
   await differ(page.getByRole('button', { name: /^Todas/ }), page.getByRole('button', { name: /^PDF/ }));
 
-  await page.goto('/comparar-textos/');
+  await page.goto('/es/comparar-textos/');
   await page.getByRole('textbox', { name: 'Texto original' }).fill('hola mundo');
   await page.getByRole('textbox', { name: 'Texto cambiado' }).fill('hola gente');
   await expect(page.locator('.compare-pane ins').first()).toHaveCSS('text-decoration-line', 'underline');

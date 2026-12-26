@@ -6,14 +6,14 @@ export const pdfPassword: Tool = {
   category: 'pdf',
   icon: LockKeyhole,
   es: {
-    path: '/contrasena-pdf/',
+    path: '/es/contrasena-pdf/',
     name: 'Contraseña de PDF',
     title: 'Poner o quitar la contraseña de un PDF',
     summary: 'Ponle contraseña a un PDF, o quítasela si la conoces.',
     keywords: 'proteger bloquear desbloquear cifrar desproteger clave seguridad',
   },
   en: {
-    path: '/en/pdf-password/',
+    path: '/pdf-password/',
     name: 'PDF password',
     title: 'Add or remove a PDF password',
     summary: 'Add a password to a PDF, or remove it if you know it.',

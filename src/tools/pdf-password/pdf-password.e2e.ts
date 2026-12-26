@@ -6,7 +6,7 @@ import { pdf, test, widthsOf } from '../../../e2e/helpers';
 const input = 'input[type=file]';
 
 test('pone una contraseña, y con ella se puede quitar', async ({ page }) => {
-  await page.goto('/contrasena-pdf/');
+  await page.goto('/es/contrasena-pdf/');
   await page.setInputFiles(input, await pdf('contrato.pdf', [100, 200]));
   const protect = page.getByRole('button', { name: 'Proteger y descargar' });
   await expect(protect).toBeDisabled();
@@ -31,7 +31,7 @@ test('pone una contraseña, y con ella se puede quitar', async ({ page }) => {
 });
 
 test('la contraseña solo se ve si se pide', async ({ page }) => {
-  await page.goto('/contrasena-pdf/');
+  await page.goto('/es/contrasena-pdf/');
   await page.setInputFiles(input, await pdf('a.pdf', [100]));
   const field = page.getByLabel('Contraseña nueva');
   await expect(field).toHaveAttribute('type', 'password');
@@ -40,7 +40,7 @@ test('la contraseña solo se ve si se pide', async ({ page }) => {
 });
 
 test('las demás herramientas dicen cómo quitarla', async ({ page }) => {
-  await page.goto('/girar-pdf/');
+  await page.goto('/es/girar-pdf/');
   await page.setInputFiles(input, await pdf('privado.pdf', [100], 'clave'));
   await expect(page.getByRole('alert')).toContainText('Quítasela antes con la herramienta «Contraseña de PDF»');
 });

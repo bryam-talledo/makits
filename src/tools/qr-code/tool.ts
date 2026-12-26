@@ -6,14 +6,14 @@ export const qrCode: Tool = {
   category: 'utilities',
   icon: QrCode,
   es: {
-    path: '/codigo-qr/',
+    path: '/es/codigo-qr/',
     name: 'Código QR',
     title: 'Generador de código QR para enlaces y wifi, también 3D',
     summary: 'Pasa un enlace, un texto o tu wifi a un código QR, normal o en 3D.',
     keywords: 'qr generar crear wifi enlace escanear ciudad 3d',
   },
   en: {
-    path: '/en/qr-code/',
+    path: '/qr-code/',
     name: 'QR code',
     title: 'QR code generator for links and Wi-Fi, also in 3D',
     summary: 'Turn a link, a text or your Wi-Fi into a QR code, plain or in 3D.',

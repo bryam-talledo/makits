@@ -15,7 +15,7 @@ async function download(page: Page) {
 const sizeOf = async (page: Page) => (await readFile(await (await download(page)).path())).length;
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/comprimir-imagenes/', { waitUntil: 'networkidle' });
+  await page.goto('/es/comprimir-imagenes/', { waitUntil: 'networkidle' });
 });
 
 test('comprime una foto y le quita los datos ocultos', async ({ page }) => {

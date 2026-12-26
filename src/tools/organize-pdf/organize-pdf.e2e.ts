@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { pdf, test, widthsOf } from '../../../e2e/helpers';
 
 async function open(page: Page) {
-  await page.goto('/ordenar-pdf/');
+  await page.goto('/es/ordenar-pdf/');
   await page.setInputFiles('input[type=file]', await pdf('tesis.pdf', [101, 102, 103, 104]));
   await expect(page.locator('.pdf-pages li')).toHaveCount(4);
 }
@@ -43,7 +43,7 @@ test('se puede arrastrar una página a otra posición', async ({ page, isMobile 
 });
 
 test('funciona sin conexión después de abrir la página, con miniaturas', async ({ page, context }) => {
-  await page.goto('/ordenar-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/ordenar-pdf/', { waitUntil: 'networkidle' });
   await context.setOffline(true);
   await page.setInputFiles('input[type=file]', await pdf('tesis.pdf', [101, 102]));
   await expect(page.locator('.pdf-thumb img')).toHaveCount(2);

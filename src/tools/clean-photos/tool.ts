@@ -6,14 +6,14 @@ export const cleanPhotos: Tool = {
   category: 'images',
   icon: MapPinOff,
   es: {
-    path: '/quitar-datos-de-fotos/',
+    path: '/es/quitar-datos-de-fotos/',
     name: 'Quitar datos de fotos',
     title: 'Quitar metadatos y ubicación de fotos sin subirlas',
     summary: 'Mira qué datos ocultos llevan tus fotos, como el lugar o la cámara, y quítalos.',
     keywords: 'metadatos exif ubicacion gps privacidad borrar limpiar imagen',
   },
   en: {
-    path: '/en/remove-photo-data/',
+    path: '/remove-photo-data/',
     name: 'Remove photo data',
     title: 'Remove metadata and location from photos, no upload',
     summary: 'See the hidden data in your photos, such as the place or the camera, and remove it.',

@@ -3,7 +3,7 @@ import { test } from '../../../e2e/helpers';
 
 test('convierte lo que se elige y lo que se escribe', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/convertir-colores/', { waitUntil: 'networkidle' });
+  await page.goto('/es/convertir-colores/', { waitUntil: 'networkidle' });
   const codes = page.locator('.color-codes dd span');
   const code = page.getByLabel('O escribe su código');
   await page.getByLabel('Elige un color').fill('#ff0000');
@@ -20,14 +20,14 @@ test('convierte lo que se elige y lo que se escribe', async ({ page, context }) 
 });
 
 test('un código sin terminar avisa y conserva el último color', async ({ page }) => {
-  await page.goto('/convertir-colores/', { waitUntil: 'networkidle' });
+  await page.goto('/es/convertir-colores/', { waitUntil: 'networkidle' });
   await page.getByLabel('O escribe su código').fill('#c9b3');
   await expect(page.getByText('No reconocemos ese código')).toBeVisible();
   await expect(page.locator('.color-codes dd span').first()).toHaveText('#c9b3f7');
 });
 
 test('dice si un texto se lee sobre su fondo, y recuerda el fondo', async ({ page }) => {
-  await page.goto('/convertir-colores/', { waitUntil: 'networkidle' });
+  await page.goto('/es/convertir-colores/', { waitUntil: 'networkidle' });
   const contrast = page.getByRole('region', { name: 'Contraste' });
   const sample = contrast.locator('.contrast-sample');
   await page.getByLabel('O escribe su código').fill('#777777');

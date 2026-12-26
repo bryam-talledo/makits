@@ -11,7 +11,7 @@ const picker = 'input[type=file]';
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test('separa las páginas tocadas o escritas en un solo PDF', async ({ page }) => {
-  await page.goto('/separar-pdf/');
+  await page.goto('/es/separar-pdf/');
   await page.setInputFiles(picker, await pdf('tesis.pdf', [101, 102, 103, 104, 105]));
   await expect(page.locator('.pdf-thumb img')).toHaveCount(5);
   for (const number of [1, 2, 5]) await page.getByRole('button', { name: `Página ${number}` }).click();
@@ -33,7 +33,7 @@ test('separa las páginas tocadas o escritas en un solo PDF', async ({ page }) =
 });
 
 test('separa en varios PDF dentro de un ZIP', async ({ page }) => {
-  await page.goto('/separar-pdf/');
+  await page.goto('/es/separar-pdf/');
   await page.setInputFiles(picker, await pdf('tesis.pdf', [101, 102, 103, 104, 105]));
   await page.getByLabel('Páginas', { exact: true }).fill('1-2, 3-5');
   await page.getByLabel('Un PDF por grupo').check();
@@ -49,7 +49,7 @@ test('separa en varios PDF dentro de un ZIP', async ({ page }) => {
 });
 
 test('avisa si una página no existe o el PDF no se puede abrir', async ({ page }) => {
-  await page.goto('/separar-pdf/');
+  await page.goto('/es/separar-pdf/');
   await page.setInputFiles(picker, await pdf('privado.pdf', [100], 'clave'));
   await expect(page.getByText('Está protegido con contraseña')).toBeVisible();
   await page.setInputFiles(picker, await pdf('tesis.pdf', [101, 102]));
@@ -59,7 +59,7 @@ test('avisa si una página no existe o el PDF no se puede abrir', async ({ page 
 });
 
 test('elige o quita todas las páginas de una vez', async ({ page }) => {
-  await page.goto('/separar-pdf/');
+  await page.goto('/es/separar-pdf/');
   await page.setInputFiles(picker, await pdf('tesis.pdf', [101, 102, 103]));
   const pages = page.getByLabel('Páginas', { exact: true });
   await page.getByRole('button', { name: 'Elegir todas' }).click();
@@ -74,7 +74,7 @@ test('elige o quita todas las páginas de una vez', async ({ page }) => {
 });
 
 test('cambiar de PDF empieza de cero, y uno que no sirve no cierra el abierto', async ({ page }) => {
-  await page.goto('/separar-pdf/', { waitUntil: 'networkidle' });
+  await page.goto('/es/separar-pdf/', { waitUntil: 'networkidle' });
   const zone = page.locator('.drop-zone');
   await drop(zone, [await pdf('a.pdf', [100]), await pdf('b.pdf', [100])]);
   await expect(page.getByRole('alert')).toHaveText('Abre un solo archivo PDF.');

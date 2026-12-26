@@ -6,14 +6,14 @@ export const mergePdf: Tool = {
   category: 'pdf',
   icon: Files,
   es: {
-    path: '/unir-pdf/',
+    path: '/es/unir-pdf/',
     name: 'Unir PDF',
     title: 'Unir PDF sin subir tus archivos',
     summary: 'Junta varios PDF en uno, en el orden que elijas.',
     keywords: 'juntar combinar fusionar documentos archivos merge',
   },
   en: {
-    path: '/en/merge-pdf/',
+    path: '/merge-pdf/',
     name: 'Merge PDF',
     title: 'Merge PDF without uploading your files',
     summary: 'Join several PDFs into one, in the order you choose.',

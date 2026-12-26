@@ -6,14 +6,14 @@ export const imagesToPdf: Tool = {
   category: 'pdf',
   icon: Images,
   es: {
-    path: '/imagenes-a-pdf/',
+    path: '/es/imagenes-a-pdf/',
     name: 'Imágenes a PDF',
     title: 'Convertir imágenes JPG y PNG a PDF',
     summary: 'Junta fotos o imágenes en un solo PDF, una por página.',
     keywords: 'convertir foto jpg png documento tarea escanear unir',
   },
   en: {
-    path: '/en/images-to-pdf/',
+    path: '/images-to-pdf/',
     name: 'Images to PDF',
     title: 'Convert JPG and PNG images to PDF',
     summary: 'Put photos or images together in a single PDF, one per page.',

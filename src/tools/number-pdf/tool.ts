@@ -6,14 +6,14 @@ export const numberPdf: Tool = {
   category: 'pdf',
   icon: Hash,
   es: {
-    path: '/numerar-pdf/',
+    path: '/es/numerar-pdf/',
     name: 'Numerar PDF',
     title: 'Numerar PDF: poner números de página',
     summary: 'Pon números a las páginas de un PDF, también al revés o sin contar la portada.',
     keywords: 'numero numeracion enumerar foliar folio pie de pagina portada descendente inverso orden',
   },
   en: {
-    path: '/en/number-pdf/',
+    path: '/number-pdf/',
     name: 'Number PDF pages',
     title: 'Add page numbers to a PDF',
     summary: 'Add page numbers to a PDF, also in reverse or without counting the cover.',
