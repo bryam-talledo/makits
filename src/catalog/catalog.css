@@ -97,6 +97,13 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 }
 .card:active + .star { translate: 4px 4px; }
 .recents-clear { margin-top: 1.75rem; }
+/* El pie queda fuera de la vista: lo que aparezca aquí no lo mueve */
+.recents { min-height: 100svh; }
+/* Tarjetas vacías, con la forma de las de verdad */
+.recents-waiting i { border-radius: 99rem; background: var(--marca-suave); }
+.recents-waiting i:first-child { grid-row: span 2; width: 2.9375rem; height: 2.9375rem; }
+.recents-waiting i:nth-child(2) { align-self: center; width: 60%; height: 1rem; }
+.recents-waiting i:last-child { width: 90%; height: 1rem; margin-block: 0.25rem 2.125rem; }
 .card:active { --caida: 0; translate: 4px 4px; background: var(--marca-suave); }
 /* Un color de Maki por tipo de herramienta */
 .card svg {

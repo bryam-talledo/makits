@@ -29,6 +29,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const filters = useRef<HTMLDivElement>(null);
   const { favorites, loaded, toggle } = useFavorites();
   const favoritesBox = useRef<HTMLElement>(null);
+  /** Aquí los pone early-favorites.js mientras llega este código. */
+  const favoritesSpot = useRef<HTMLDivElement>(null);
   /** La estrella recién pulsada en el listado y su altura en pantalla. */
   const pressed = useRef<{ star: HTMLElement; top: number } | null>(null);
   /** El lugar de la estrella recién quitada en la sección de favoritos. */
@@ -43,10 +45,9 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     pressed.current = null;
     window.scrollBy({ top: star.getBoundingClientRect().top - top, behavior: 'instant' });
   }, [favorites.length]);
+  // Ya están los de verdad: el hueco vuelve a medir lo que mida la sección.
   useLayoutEffect(() => {
-    const box = favoritesBox.current?.getBoundingClientRect();
-    // Al volver atrás, la página puede abrirse ya más abajo de donde aparece la sección.
-    if (box && box.top < -1) window.scrollBy({ top: box.height, behavior: 'instant' });
+    if (loaded) favoritesSpot.current!.style.minHeight = '';
   }, [loaded]);
 
   // La tarjeta quitada desaparece de la sección: el foco pasa a la siguiente, o al listado si era la última.
@@ -119,25 +120,27 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
       </section>
 
       <div className="wrap" id={sharedTexts[locale].toolsAnchor}>
-        {favorites.length > 0 && (
-          <section className="tools-favorites" ref={favoritesBox} aria-labelledby="favorites-title">
-            <h2 id="favorites-title">{t.favorites}</h2>
-            <ul className="catalog">
-              {favorites.map((tool, index) => (
-                <ToolCard
-                  key={tool.id}
-                  tool={tool}
-                  locale={locale}
-                  favorite
-                  onToggle={() => {
-                    removed.current = index;
-                    toggle(tool);
-                  }}
-                />
-              ))}
-            </ul>
-          </section>
-        )}
+        <div className="favorites-spot" data-title={t.favorites} ref={favoritesSpot}>
+          {favorites.length > 0 && (
+            <section className="tools-favorites" ref={favoritesBox} aria-labelledby="favorites-title">
+              <h2 id="favorites-title">{t.favorites}</h2>
+              <ul className="catalog">
+                {favorites.map((tool, index) => (
+                  <ToolCard
+                    key={tool.id}
+                    tool={tool}
+                    locale={locale}
+                    favorite
+                    onToggle={() => {
+                      removed.current = index;
+                      toggle(tool);
+                    }}
+                  />
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
 
         <section className="tools" aria-labelledby="tools-title">
           <h2 id="tools-title">{sharedTexts[locale].tools}</h2>

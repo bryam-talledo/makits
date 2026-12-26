@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { tools } from '../src/catalog/tools';
 import { test } from './helpers';
 
 // Sin esto, la página tarda más en verse y casi el doble en responder.
@@ -35,4 +36,63 @@ test('al apuntar a una herramienta, su página ya viene en camino', async ({ pag
   const how = await page.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming & { deliveryType: string }).deliveryType);
   expect(how).toBe('navigational-prefetch');
   expect(problems, 'la CSP deja pasar las reglas').toEqual([]);
+});
+
+test('cada página trae solo los textos de su idioma', async ({ page }) => {
+  const scripts: Promise<string>[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() === 'script') scripts.push(response.text());
+  });
+  const codeOf = async (path: string) => {
+    scripts.length = 0;
+    await page.goto(path, { waitUntil: 'networkidle' });
+    return (await Promise.all(scripts)).join('\n');
+  };
+  const [spanish, german] = [await codeOf('/unir-pdf/'), await codeOf('/de/pdf-zusammenfuegen/')];
+  const [inSpanish, inGerman] = [tools.map((tool) => tool.es.summary), tools.map((tool) => tool.de.summary)];
+  expect(inSpanish.filter((text) => !spanish.includes(text))).toEqual([]);
+  expect(inGerman.filter((text) => spanish.includes(text))).toEqual([]);
+  expect(inGerman.filter((text) => !german.includes(text))).toEqual([]);
+  expect(inSpanish.filter((text) => german.includes(text))).toEqual([]);
+});
+
+test('el visor de PDF solo se descarga donde se ven las páginas', async ({ page }) => {
+  const files: string[] = [];
+  page.on('request', (request) => files.push(new URL(request.url()).pathname));
+  const viewer = () => files.filter((file) => /\/pdf\.(worker\.min|\w+\.js)/.test(file)).length;
+  for (const path of ['/comprimir-pdf/', '/contrasena-pdf/']) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    expect(viewer(), path).toBe(0);
+  }
+  await page.goto('/girar-pdf/', { waitUntil: 'networkidle' });
+  expect(viewer()).toBe(2);
+});
+
+test('los favoritos y los recientes no mueven la página al aparecer', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('makits-favorites', '["merge-pdf","word-counter","ya-no-existe"]');
+    localStorage.setItem('makits-recents', '["merge-pdf","word-counter"]');
+    Object.assign(window, { moved: 0 });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) (window as unknown as { moved: number }).moved += (entry as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  // El código llega tarde, como con una red lenta: antes, ya se ve lo que hay.
+  let release = () => {};
+  await page.route('**/_astro/*.js', async (route) => {
+    await new Promise<void>((done) => (release = ((before) => () => (before(), done()))(release)));
+    await route.continue();
+  });
+  for (const [path, early] of [['/', '.favorites-spot a.card'], ['/recientes/', '.recents-waiting .card']] as const) {
+    const opened = page.goto(path);
+    await expect(page.locator(early)).toHaveCount(2);
+    await expect(page.locator(early).first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const waiting = setInterval(() => release(), 50);
+    await opened;
+    clearInterval(waiting);
+    await expect(page.locator('.catalog').first().locator('strong')).toHaveText(['Unir PDF', 'Contar palabras']);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), path).toBeLessThan(0.02);
+  }
 });
