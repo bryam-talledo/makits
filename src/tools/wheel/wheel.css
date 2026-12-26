@@ -15,9 +15,9 @@
 .wheel-drawing text { fill: #000000; font-weight: 700; }
 /* Las que no salieron se apagan sobre un gris, pero su nombre se sigue leyendo */
 .wheel-back { fill: var(--apagado-borde); }
-[data-theme='dark'] .wheel-back { fill: var(--sombra); }
+[data-theme='dark'] .wheel-back { fill: var(--contorno); }
 .is-out .wheel-slice { fill-opacity: 0.3; }
-.wheel-rim, .wheel-center { fill: none; stroke: var(--tinta); stroke-width: 2.6; }
+.wheel-rim, .wheel-center { fill: none; stroke: var(--contorno); stroke-width: 2.6; }
 .wheel-center { fill: var(--fondo); }
 .wheel-pointer { fill: var(--tinta); stroke: var(--fondo); stroke-width: 2; stroke-linejoin: round; }
 

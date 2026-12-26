@@ -3,6 +3,6 @@
 .organize-pages li[draggable='true'] { cursor: grab; }
 .organize-pages li.is-moving { border-color: var(--tinta); background: var(--marca-suave); }
 .organize-row { display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.125rem; }
-.organize-row input { width: 3.25rem; min-height: var(--toque); padding: 0; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); font-weight: 700; text-align: center; }
+.organize-row input { width: 3.25rem; min-height: var(--toque); padding: 0; border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo); font-weight: 700; text-align: center; }
 .organize-row span { color: var(--gris); font-size: var(--letra-nota); }
 .organize-pages .icon-buttons { justify-content: space-between; }

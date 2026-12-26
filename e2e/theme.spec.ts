@@ -20,7 +20,7 @@ test('sin elegir nada sigue al sistema, también si cambia con la página abiert
   expect(await barMatches(page)).toBe(true);
   await openMenu(page);
   await expect(page.getByRole('switch', { name: 'Modo oscuro' })).toBeChecked();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 18, 31)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(29, 25, 40)');
 
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

@@ -10,7 +10,7 @@
   font-weight: 700; text-align: center; cursor: pointer; touch-action: manipulation;
 }
 .look:nth-child(even) { border-radius: var(--mano-2); }
-.look svg { width: 100%; border: 2.5px solid var(--tinta); border-radius: 1rem 0.75rem 1.125rem 0.875rem; }
+.look svg { width: 100%; border: 2.5px solid var(--contorno); border-radius: 1rem 0.75rem 1.125rem 0.875rem; }
 .look input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .look:has(:checked) { background: var(--marca); color: var(--sobre-marca); box-shadow: 4px 4px 0 var(--sombra); }
 .look:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
@@ -27,11 +27,11 @@
 [data-group='theme'] { --tono: #9ad7f0; }
 .memory-total { margin-top: 0.75rem; }
 .memory-total strong { display: block; font-family: var(--fuente-titulo); font-size: var(--letra-titulo); font-weight: 800; line-height: 1.2; }
-.memory-bar { display: flex; gap: 3px; height: 2rem; margin-top: 0.75rem; overflow: hidden; border: var(--trazo); border-radius: 99rem; background: var(--tinta); }
+.memory-bar { display: flex; gap: 3px; height: 2rem; margin-top: 0.75rem; overflow: hidden; border: var(--trazo); border-radius: 99rem; background: var(--contorno); }
 .memory-bar span { flex: 1 1 0; min-width: 0.375rem; }
 .memory-list { margin-block: 0.75rem 1rem; }
 .memory-list li { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.625rem; border-bottom: 1px solid var(--linea); }
-.memory-list i { flex: none; width: 1.125rem; height: 1.125rem; border: 2.5px solid var(--tinta); border-radius: 50%; }
+.memory-list i { flex: none; width: 1.125rem; height: 1.125rem; border: 2.5px solid var(--contorno); border-radius: 50%; }
 .memory-list span:last-child { margin-left: auto; color: var(--gris); text-align: right; white-space: nowrap; }
 
 /* Con la letra del equipo muy grande, todo va uno debajo de otro */

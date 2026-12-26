@@ -3,7 +3,7 @@
 .number .action-bar { margin-top: 0; }
 .number .pdf-turner { width: var(--hoja); margin-inline: auto; }
 /* El papel es blanco también en modo oscuro: así se ve en el PDF. Es un contenedor para que el número mida lo mismo que saldrá */
-.number-sheet { position: relative; container-type: size; box-sizing: content-box; width: calc(var(--hoja) - 5px); aspect-ratio: var(--forma); margin: 0.5rem auto 0; border: 2.5px solid var(--tinta); background: #ffffff; color: #000000; }
+.number-sheet { position: relative; container-type: size; box-sizing: content-box; width: calc(var(--hoja) - 5px); aspect-ratio: var(--forma); margin: 0.5rem auto 0; border: 2.5px solid var(--contorno); background: #ffffff; color: #000000; }
 .number-sheet > img { display: block; width: 100%; height: 100%; }
 .number-sheet > p { padding: 4rem 1rem; }
 /* Se toca con facilidad, aunque el número sea pequeño. Su centro es el del texto */
