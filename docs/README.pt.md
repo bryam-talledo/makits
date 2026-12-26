@@ -4,7 +4,7 @@
 
 # Makits
 
-**Ferramentas para o dia a dia que funcionam no seu navegador, sem enviar seus arquivos a nenhum servidor.**
+**Ferramentas grátis para PDF, imagens e texto. Funcionam no seu navegador, sem enviar seus arquivos.**
 
 [English](../README.md) · [Español](README.es.md) · **Português** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 

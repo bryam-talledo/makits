@@ -4,7 +4,7 @@
 
 # Makits
 
-**Everyday tools that work in your browser, without uploading your files to any server.**
+**Free tools for PDFs, images and text. They work in your browser, and your files are never uploaded.**
 
 **English** · [Español](docs/README.es.md) · [Português](docs/README.pt.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md)
 

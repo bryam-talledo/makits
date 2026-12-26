@@ -4,7 +4,7 @@
 
 # Makits
 
-**Werkzeuge für den Alltag, die in deinem Browser laufen, ohne deine Dateien auf einen Server hochzuladen.**
+**Kostenlose Werkzeuge für PDF, Bilder und Text. Sie laufen in deinem Browser, ohne deine Dateien hochzuladen.**
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md)
 
