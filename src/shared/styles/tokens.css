@@ -13,6 +13,8 @@
   --banda: #c9b3f7;
   --fondo: #ffffff;
   --tinta: #000000;
+  /* Bordes de cajas y botones. En oscuro es más apagado que el texto: tan claro como él, cansa la vista */
+  --contorno: var(--tinta);
   --gris: #55584f;
   --linea: #d9dcd2;
   --error: #b3190c;
@@ -31,31 +33,33 @@
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --marca-suave: #2f2647;
-  --banda: #2c2245;
-  --fondo: #16121f;
-  --tinta: #f5f1ff;
-  --gris: #b5aec4;
-  --linea: #3a324b;
-  --error: #ff9d90;
-  --quitado: #3d1a20;
-  --quitado-fuerte: #7d2b33;
-  --agregado: #15301f;
-  --agregado-fuerte: #22633a;
+  --marca: #b19bdf;
+  --marca-suave: #322a49;
+  --banda: #2e2647;
+  --fondo: #1d1928;
+  --tinta: #ddd6ea;
+  --contorno: #8375a8;
+  --gris: #a9a1ba;
+  --linea: #3d3650;
+  --error: #f0a094;
+  --quitado: #40232b;
+  --quitado-fuerte: #74363e;
+  --agregado: #1f3529;
+  --agregado-fuerte: #2c5f3f;
   --apagado: #9a93aa;
-  --apagado-fondo: #262033;
+  --apagado-fondo: #2b2539;
   --apagado-borde: #5b526f;
-  --sombra: #6a5a96;
-  --sombra-marca: #6a5a96;
-  --puntos: #382c57;
+  --sombra: #453b63;
+  --sombra-marca: #453b63;
+  --puntos: #393055;
 }
 
 :root {
   /*
-   * Estilo de dibujo: contorno de tinta, sombra plana y esquinas un poco
+   * Estilo de dibujo: contorno, sombra plana y esquinas un poco
    * desiguales, como hechas a mano. --mano-2 evita que las vecinas sean iguales.
    */
-  --trazo: 3px solid var(--tinta);
+  --trazo: 3px solid var(--contorno);
   --mano: 1.75rem 1.25rem 1.875rem 1.375rem / 1.375rem 1.75rem 1.25rem 1.875rem;
   --mano-2: 1.25rem 1.875rem 1.375rem 1.75rem / 1.75rem 1.25rem 1.875rem 1.375rem;
   --fuente-titulo: 'Grandstander Variable', 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;

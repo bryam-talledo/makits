@@ -13,7 +13,7 @@
 .wheel-slice[data-color='4'] { --porcion: #ffbe5c; }
 .wheel-slice[data-color='5'] { --porcion: #ffffff; }
 .wheel-drawing text { fill: #000000; font-weight: 700; }
-.wheel-rim, .wheel-center { fill: none; stroke: var(--tinta); stroke-width: 2.6; }
+.wheel-rim, .wheel-center { fill: none; stroke: var(--contorno); stroke-width: 2.6; }
 .wheel-center { fill: var(--fondo); }
 .wheel-pointer { fill: var(--tinta); stroke: var(--fondo); stroke-width: 2; stroke-linejoin: round; }
 

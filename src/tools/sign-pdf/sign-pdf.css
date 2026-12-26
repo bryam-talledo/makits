@@ -6,7 +6,7 @@
 
 .sign .pdf-turner { margin-top: 1rem; }
 .sign .pdf-turner .button-soft { margin-left: auto; }
-.sign-sheet { position: relative; max-width: 34rem; margin-top: 0.5rem; overflow: hidden; border: 2.5px solid var(--tinta); background: #ffffff; color: #000000; }
+.sign-sheet { position: relative; max-width: 34rem; margin-top: 0.5rem; overflow: hidden; border: 2.5px solid var(--contorno); background: #ffffff; color: #000000; }
 .sign-sheet > img { width: 100%; height: 100%; }
 .sign-sheet > p { padding: 1rem; }
 .sign-mark { position: absolute; padding: 0; border: 0; outline: 1px dashed #8f6fd6; outline-offset: 0.25rem; background: none; touch-action: none; cursor: grab; }

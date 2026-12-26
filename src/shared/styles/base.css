@@ -74,7 +74,7 @@ strong { font-weight: 700; }
 /* En móvil, la barra es el logo y el botón del menú */
 .site-nav, .site-header .wrap > p, .site-controls { display: none; }
 .menu-open, .menu-close {
-  display: grid; place-items: center; width: var(--toque); height: var(--toque); padding: 0; border: 2.5px solid var(--tinta); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%;
+  display: grid; place-items: center; width: var(--toque); height: var(--toque); padding: 0; border: 2.5px solid var(--contorno); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%;
   background: var(--fondo); touch-action: manipulation;
 }
 :is(.menu-open, .menu-close) svg { width: 1.375rem; height: 1.375rem; }
@@ -112,7 +112,7 @@ html:has(.menu[open]) { overflow: hidden; }
 
 /* Interruptor de claro y oscuro: el dedo tiene 44 px aunque el dibujo sea menor */
 .theme-switch { display: grid; place-items: center; min-height: var(--toque); padding: 0 0.25rem; border: 0; border-radius: 99rem; background: none; touch-action: manipulation; }
-.theme-track { display: block; width: 3.5rem; padding: 0.125rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
+.theme-track { display: block; width: 3.5rem; padding: 0.125rem; border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo); }
 .theme-thumb { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tinta); color: var(--fondo); }
 .theme-thumb svg { width: 1rem; height: 1rem; }
 [data-theme='dark'] .theme-thumb { translate: calc(3.5rem - 5px - 0.25rem - 1.5rem); }
@@ -125,7 +125,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .site-footer p:first-child { font-weight: 700; }
 /* El logo de GitHub, dibujado como los iconos de las tarjetas */
 a.github { color: inherit; gap: 0.75rem; margin-top: 1.25rem; padding-inline: 0.5rem 1.25rem; }
-.github-cat { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2.5px solid var(--tinta); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%; background: #ffdc8c; }
+.github-cat { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2.5px solid var(--contorno); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%; background: #ffdc8c; }
 .github-cat svg { width: 1.625rem; height: 1.625rem; fill: none; stroke: #000000; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .github-cat path:first-child { fill: #ffffff; }
 
@@ -263,7 +263,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choices label {
   position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
-  border: 2.5px solid var(--tinta); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none; overflow-wrap: anywhere;
+  border: 2.5px solid var(--contorno); border-radius: 99rem; color: inherit; font-weight: 700; text-decoration: none; overflow-wrap: anywhere;
 }
 @media (hover: hover) {
   .choices label:hover { background: var(--marca-suave); }
@@ -328,12 +328,12 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 /* Casilla normal, para un sí o no */
 .check { display: flex; align-items: center; gap: 0.625rem; min-height: var(--toque); cursor: pointer; }
 .check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--marca); cursor: inherit; }
-.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--tinta); border-radius: 99rem; background: var(--fondo); }
+.field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
 /* Un número que se desliza (Range.tsx) y los botones de uno en uno (StepButton.tsx) */
 .range { display: block; width: 100%; height: var(--toque); margin: 0; accent-color: var(--marca); cursor: pointer; }
 .range-steps { display: grid; grid-template-columns: var(--toque) minmax(0, 1fr) var(--toque); align-items: center; gap: 0.75rem; }
-.step-button { display: grid; place-items: center; height: var(--toque); padding: 0; border: 2.5px solid var(--tinta); border-radius: 50%; background: var(--fondo); touch-action: manipulation; }
+.step-button { display: grid; place-items: center; height: var(--toque); padding: 0; border: 2.5px solid var(--contorno); border-radius: 50%; background: var(--fondo); touch-action: manipulation; }
 .step-button:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
 .step-button:disabled { border-color: var(--apagado-borde); color: var(--apagado-borde); cursor: not-allowed; }
 .step-button svg { width: 1.125rem; height: 1.125rem; }
@@ -342,7 +342,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .drop-zone {
   display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; align-content: center; gap: 1.25rem;
   min-height: 16rem; padding: 2rem 1rem; text-align: center;
-  background: var(--marca-suave); border: 3px dashed var(--tinta); border-radius: var(--mano);
+  background: var(--marca-suave); border: 3px dashed var(--contorno); border-radius: var(--mano);
 }
 .drop-zone-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
 /* Con archivos ya elegidos: igual de ancho, pero bajo, para que la lista quede cerca */
@@ -456,7 +456,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
   .site-nav { display: flex; gap: 0.25rem; margin: 0 auto 0 0.5rem; }
   /* Botón con contorno, como el del idioma */
   .site-nav a {
-    display: flex; align-items: center; gap: 0.5rem; min-height: var(--toque); padding: 0 1rem 0 0.75rem; border: 2.5px solid var(--tinta); border-radius: 99rem;
+    display: flex; align-items: center; gap: 0.5rem; min-height: var(--toque); padding: 0 1rem 0 0.75rem; border: 2.5px solid var(--contorno); border-radius: 99rem;
     background: var(--fondo); color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; touch-action: manipulation;
   }
   .site-nav a svg { width: 1.25rem; height: 1.25rem; }
