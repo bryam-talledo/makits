@@ -104,7 +104,7 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'HSL' })).toBeChecked();
   await page.goto('/es/comprimir-imagenes/');
   await page.setInputFiles('input[type=file]', 'public/favicon.png');
-  await expect(page.getByRole('radio', { name: 'JPG' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Descargar en JPG' })).toBeVisible();
   await expect(page.getByLabel('Lado más largo, en px')).toHaveValue('640');
   await expect(page.getByLabel('Peso máximo de cada una, en KB')).toHaveValue('300');
   await page.goto('/es/imagenes-a-pdf/');

@@ -21,7 +21,7 @@ export function setUpPicker(picker: HTMLDetailsElement, signal?: AbortSignal) {
     if (event.key === 'Escape' && picker.open) {
       event.preventDefault(); // si está en el menú lateral, que no se cierre también
       picker.open = false;
-      summary.focus();
+      summary.focus({ preventScroll: true });
       return;
     }
     const items = options();

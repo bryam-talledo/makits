@@ -204,6 +204,7 @@ it changes in every tool. Before writing something common, check whether it is a
 | For | Use |
 | --- | --- |
 | A button; with `primary`, the one for the main action | `ui/Button.tsx` |
+| The main button, with an arrow to choose how to do it | `ui/SplitButton.tsx` |
 | A secondary button, such as deleting or changing the file | `ui/SoftButton.tsx` |
 | A button with only an icon | `ui/IconButton.tsx`, inside `.icon-buttons` |
 | A button that asks before doing something that cannot be undone | `ui/ConfirmButton.tsx` |
@@ -327,7 +328,7 @@ Work happens in `develop` and is published with a PR to `main`, merged with a *m
 ## Limits of the image tools
 
 - Only what the browser understands can be opened: HEIC photos from an iPhone, for now, only in Safari.
-- Safari cannot create WebP, so that option does not appear there.
+- No browser on an iPhone or iPad can create WebP on its own, and neither can Safari on a Mac: there it is made with the browser’s VP8 video encoder. If it does not have one, that option does not appear.
 - Only the first frame of an animated image is kept when compressing or converting it.
 - “Remove photo data” cleans JPG, PNG and WebP. For other formats, convert them first: the data is removed too.
 

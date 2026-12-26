@@ -204,6 +204,7 @@ cambia in tutti gli strumenti. Prima di scrivere qualcosa di comune, guarda se �
 | Per | Usa |
 | --- | --- |
 | Un pulsante; con `primary`, quello dell’azione principale | `ui/Button.tsx` |
+| Il pulsante principale, con una freccia per scegliere come farlo | `ui/SplitButton.tsx` |
 | Un pulsante secondario, come cancellare o cambiare file | `ui/SoftButton.tsx` |
 | Un pulsante che ha solo un’icona | `ui/IconButton.tsx`, dentro `.icon-buttons` |
 | Un pulsante che chiede prima di fare qualcosa di irreversibile | `ui/ConfirmButton.tsx` |
@@ -327,7 +328,7 @@ Si lavora su `develop` e si pubblica con una PR verso `main`, unita con *merge c
 ## Limiti degli strumenti per immagini
 
 - Si apre solo ciò che il browser capisce: le foto HEIC di un iPhone, per ora, solo in Safari.
-- Safari non sa creare WebP, quindi lì quell’opzione non appare.
+- Su iPhone e iPad nessun browser sa creare WebP da solo, e su Mac nemmeno Safari: lì si usa il codificatore video VP8 del browser. Se non ce l’ha, quell’opzione non appare.
 - Di un’immagine animata si conserva solo il primo fotogramma quando la si comprime o converte.
 - «Rimuovere dati dalle foto» pulisce JPG, PNG e WebP. Per altri formati, convertili prima: anche così i dati vengono tolti.
 

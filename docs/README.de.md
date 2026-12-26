@@ -204,6 +204,7 @@ Knöpfe, Felder und die übrigen Teile, die man sieht und berührt, liegen in `s
 | Für | Nimm |
 | --- | --- |
 | Einen Knopf; mit `primary` den der Hauptaktion | `ui/Button.tsx` |
+| Der Hauptknopf, mit einem Pfeil für die Auswahl, wie es geschieht | `ui/SplitButton.tsx` |
 | Einen Nebenknopf, etwa zum Löschen oder Wechseln der Datei | `ui/SoftButton.tsx` |
 | Einen Knopf nur mit Symbol | `ui/IconButton.tsx`, innerhalb von `.icon-buttons` |
 | Einen Knopf, der vor etwas Unumkehrbarem nachfragt | `ui/ConfirmButton.tsx` |
@@ -327,7 +328,7 @@ bringt `.github/workflows/sync-develop.yml` `develop` auf den neuesten Stand. F�
 ## Grenzen der Bildwerkzeuge
 
 - Es öffnet sich nur, was der Browser versteht: HEIC-Fotos eines iPhones vorerst nur in Safari.
-- Safari kann kein WebP erzeugen, deshalb fehlt dort diese Option.
+- Auf iPhone und iPad kann kein Browser WebP selbst erzeugen, auf dem Mac auch Safari nicht: Dort übernimmt das der VP8-Videoencoder des Browsers. Fehlt er, erscheint diese Option nicht.
 - Von einem animierten Bild bleibt beim Komprimieren oder Umwandeln nur das erste Einzelbild.
 - „Fotodaten entfernen“ bereinigt JPG, PNG und WebP. Andere Formate wandle zuerst um: Auch dabei werden die Daten entfernt.
 

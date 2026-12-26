@@ -19,10 +19,13 @@
 .images-list .icon-buttons { flex: none; margin-left: auto; }
 
 @container (width >= 52rem) {
+  .images-options ~ .action-bar .split-button { flex: 0 1 23rem; }
   .images:has(.images-options) { display: grid; grid-template: auto auto 1fr / 17rem minmax(0, 1fr); column-gap: 2rem; }
   .images-options { grid-area: 1 / 1 / span 3; margin: 0; }
   .images .compress-weight { grid-area: 1 / 2; margin: 0 0 1.5rem; }
   .images-options ~ .action-bar { grid-area: 2 / 2; margin: 0 0 1.5rem; }
+  /* Ahí arriba la barra no deja sitio encima: la lista se abre hacia abajo */
+  .images-options ~ .action-bar .split-button ul { inset-block: calc(100% + 0.75rem) auto; }
   .images:has(.images-options) .images-files { grid-area: 3 / 2; }
 }
 
