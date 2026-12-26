@@ -1,0 +1,3 @@
+.margin-choice { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.5rem; }
+.margin-choice svg { stroke-width: 2.5; }
+.images-options #margin-help { margin-top: 0; }

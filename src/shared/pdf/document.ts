@@ -1,4 +1,4 @@
-import { EncryptedPDFError, ParseSpeeds, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from '@cantoo/pdf-lib';
+import { degrees, EncryptedPDFError, ParseSpeeds, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from '@cantoo/pdf-lib';
 import type { PageSize } from './options';
 import { PdfError } from './problem';
 
@@ -56,6 +56,8 @@ function shapesOf(document: PDFDocument): number[] {
 export interface PdfImage {
   type: 'jpeg' | 'png';
   bytes: Uint8Array<ArrayBuffer>;
+  /** Grados que gira su página, en el sentido del reloj: 0, 90, 180 o 270. */
+  turn?: number;
 }
 
 export interface PageOptions {
@@ -70,15 +72,20 @@ const MARGIN = 28; // un centímetro
 /** Ningún lado de una página puede medir más. */
 const LONGEST_PAGE = 14_400;
 
-/** Una página por imagen, en su orden. La hoja se pone vertical u horizontal según la imagen. */
+/**
+ * Una página por imagen, en su orden. La hoja se pone vertical u horizontal según la imagen.
+ * Al girar una, gira la página entera: la imagen no se vuelve a comprimir ni pierde calidad.
+ */
 export async function createFromImages(images: PdfImage[], { size, margin }: PageOptions): Promise<Uint8Array> {
   const document = await createDocument();
-  for (const { type, bytes } of images) {
+  for (const { type, bytes, turn = 0 } of images) {
     const image = await (type === 'jpeg' ? document.embedJpg(bytes) : document.embedPng(bytes));
     if (size === 'image') {
       // En pantalla, 96 píxeles son una pulgada.
       const { width, height } = image.scale(Math.min(0.75, LONGEST_PAGE / Math.max(image.width, image.height)));
-      document.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+      const page = document.addPage([width, height]);
+      page.drawImage(image, { x: 0, y: 0, width, height });
+      page.setRotation(degrees(turn));
       continue;
     }
     const [short, long] = PAPER[size];
@@ -86,6 +93,7 @@ export async function createFromImages(images: PdfImage[], { size, margin }: Pag
     const space = margin ? MARGIN * 2 : 0;
     const { width, height } = image.scaleToFit(page.getWidth() - space, page.getHeight() - space);
     page.drawImage(image, { x: (page.getWidth() - width) / 2, y: (page.getHeight() - height) / 2, width, height });
+    page.setRotation(degrees(turn));
   }
   return document.save({ objectsPerTick: Infinity });
 }

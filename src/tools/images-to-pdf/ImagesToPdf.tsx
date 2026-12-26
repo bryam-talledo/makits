@@ -1,3 +1,4 @@
+import { Info } from 'lucide-preact';
 import { useEffect, useState } from 'preact/compat';
 import { withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
@@ -10,9 +11,11 @@ import { pageSizes, type PageSize } from '../../shared/pdf/options';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { useSaved } from '../../shared/storage';
 import Checkbox from '../../shared/ui/Checkbox';
+import IconButton from '../../shared/ui/IconButton';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import { prepareImage } from './prepare';
 import { texts } from './texts';
+import './images-to-pdf.css';
 
 interface Choices {
   size: PageSize;
@@ -31,6 +34,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
   const images = useImages(locale, initialFiles);
   const [choices, setChoices] = useSaved('images-to-pdf', DEFAULTS, restore);
   const { size, margin } = choices;
+  const [explained, setExplained] = useState(false);
   const [busy, setBusy] = useState(false);
   const { usable, items, opening } = images;
   const fileName = usable[0] ? `${withoutExtension(usable[0].file.name)}.pdf` : '';
@@ -42,8 +46,8 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
 
   async function create(signal: AbortSignal, onProgress: (done: number) => void) {
     const prepared = [];
-    for (const [index, { file }] of usable.entries()) {
-      prepared.push(await prepareImage(file));
+    for (const [index, { file, turn }] of usable.entries()) {
+      prepared.push({ ...(await prepareImage(file)), turn: turn % 360 });
       signal.throwIfAborted();
       onProgress(index + 1);
     }
@@ -51,14 +55,22 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
   }
 
   return (
-    <ImageBoard locale={locale} images={images} busy={busy} sortable>
+    <ImageBoard locale={locale} images={images} busy={busy} sortable rotatable>
       <div className="images-options">
         <fieldset disabled={busy}>
           <legend>{t.page}</legend>
           <RadioChoices name="page" options={pageSizes} value={size} label={(item) => t.sizes[item]} onChange={(item) => setChoices({ ...choices, size: item })} />
           <p className="help">{t.sizeHelp[size]}</p>
           {size !== 'image' && (
-            <Checkbox checked={margin} onChange={(checked) => setChoices({ ...choices, margin: checked })}>{t.margin}</Checkbox>
+            <>
+              <div className="margin-choice">
+                <Checkbox checked={margin} onChange={(checked) => setChoices({ ...choices, margin: checked })}>{t.margin}</Checkbox>
+                <div className="icon-buttons">
+                  <IconButton icon={Info} label={t.marginInfo} aria-expanded={explained} aria-controls="margin-help" onClick={() => setExplained(!explained)} />
+                </div>
+              </div>
+              <p className="help" id="margin-help" hidden={!explained}>{t.marginHelp}</p>
+            </>
           )}
         </fieldset>
       </div>
@@ -66,7 +78,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
       <JobBar
         locale={locale}
         work={create}
-        request={[size, margin, ...items.map((item) => item.id)].join()}
+        request={[size, margin, ...items.map((item) => `${item.id}:${item.turn % 360}`)].join()}
         steps={usable.length + 1}
         fileName={fileName}
         label={t.create}

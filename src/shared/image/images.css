@@ -25,3 +25,7 @@
   .images-options ~ .action-bar { grid-area: 2 / 2; margin: 0 0 1.5rem; }
   .images:has(.images-options) .images-files { grid-area: 3 / 2; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .images-thumb img { transition: rotate 0.2s ease-out; }
+}

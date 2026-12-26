@@ -38,7 +38,7 @@
 | **Firmar PDF** | Pone en un PDF tu firma, dibujada o sacada de una foto, y también textos y la fecha. |
 | **Comprimir PDF** | Reduce las imágenes de un PDF para que pese menos. El texto no cambia. |
 | **Contraseña de PDF** | Pone contraseña a un PDF, o la quita si la conoces. |
-| **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. |
+| **Imágenes a PDF** | Junta varias imágenes en un PDF, una por página, en hojas A4, Carta o del tamaño de cada imagen. Cada imagen se puede girar. |
 
 Lo que creas en una herramienta puede seguir en otra sin descargarlo antes y, en el celular, compartirse a otra
 aplicación. Las imágenes también se pueden pegar con Ctrl+V.

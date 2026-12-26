@@ -38,7 +38,7 @@
 | **Sign PDF** | Puts your signature on a PDF, drawn or taken from a photo, and also texts and the date. |
 | **Compress PDF** | Reduces the images in a PDF so that it weighs less. The text does not change. |
 | **PDF password** | Adds a password to a PDF, or removes it if you know it. |
-| **Images to PDF** | Joins several images into a PDF, one per page, on A4 or Letter sheets or at the size of each image. |
+| **Images to PDF** | Joins several images into a PDF, one per page, on A4 or Letter sheets or at the size of each image. Each image can be turned. |
 
 What you create in one tool can go on to another without downloading it first and, on a phone, can be shared to another
 app. Images can also be pasted with Ctrl+V.

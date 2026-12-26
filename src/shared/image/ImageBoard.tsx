@@ -1,3 +1,4 @@
+import { RotateCw } from 'lucide-preact';
 import { useRef, type ReactNode } from 'preact/compat';
 import { formatBytes } from '../format';
 import type { Locale } from '../i18n';
@@ -7,6 +8,7 @@ import Button from '../ui/Button';
 import DropMore from '../ui/DropMore';
 import DropZone from '../ui/DropZone';
 import FilePicker from '../ui/FilePicker';
+import IconButton from '../ui/IconButton';
 import { ErrorNotice } from '../ui/Notices';
 import RowButtons, { refocusMove } from '../ui/RowButtons';
 import { useFileDrop } from '../useFileDrop';
@@ -21,6 +23,7 @@ export default function ImageBoard({
   images,
   busy = false,
   sortable = false,
+  rotatable = false,
   detail,
   children,
 }: {
@@ -29,6 +32,8 @@ export default function ImageBoard({
   busy?: boolean;
   /** Su orden importa: se pueden mover. */
   sortable?: boolean;
+  /** Cada una se puede girar. */
+  rotatable?: boolean;
   /** Lo que esta herramienta dice de cada imagen, bajo su nombre. */
   detail?: (item: ImageItem) => ReactNode;
   /** Opciones y botones. Solo salen cuando ya hay imágenes. */
@@ -65,17 +70,18 @@ export default function ImageBoard({
             <ErrorNotice>{error}</ErrorNotice>
             <ol className="images-list">
               {items.map((item, index) => {
-                const { file, id, opened } = item;
+                const { file, id, turn, opened } = item;
+                const lying = turn % 180 !== 0;
                 return (
                   <li key={id} {...(sortable && rowProps(index))}>
-                    <span className="images-thumb">{opened?.thumb && <img src={opened.thumb} alt="" draggable={false} />}</span>
+                    <span className="images-thumb">{opened?.thumb && <img src={opened.thumb} alt="" draggable={false} style={{ rotate: `${turn}deg` }} />}</span>
                     <div className="images-name">
                       <strong>{file.name}</strong>
                       {opened?.width === 0 ? (
                         <span className="images-problem">{t.unreadable}</span>
                       ) : (
                         <>
-                          <span>{opened ? `${opened.width} × ${opened.height} px, ${formatBytes(locale, file.size)}` : t.opening}</span>
+                          <span>{opened ? `${lying ? opened.height : opened.width} × ${lying ? opened.width : opened.height} px, ${formatBytes(locale, file.size)}` : t.opening}</span>
                           {opened && detail?.(item)}
                         </>
                       )}
@@ -84,6 +90,7 @@ export default function ImageBoard({
                       id={id}
                       labels={{ up: t.up(file.name), down: t.down(file.name), remove: t.remove(file.name) }}
                       busy={busy}
+                      extra={rotatable && Boolean(opened?.width) && <IconButton icon={RotateCw} label={t.turn(file.name)} disabled={busy} onClick={() => images.rotate(item)} />}
                       canMove={(step) => Boolean(items[index + step])}
                       onMove={sortable ? (step) => { images.place(index, index + step); refocusMove(id, step); } : undefined}
                       onRemove={() => {

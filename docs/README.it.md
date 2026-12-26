@@ -38,7 +38,7 @@
 | **Firmare PDF** | Mette in un PDF la tua firma, disegnata o presa da una foto, e anche testi e la data. |
 | **Comprimere PDF** | Riduce le immagini di un PDF perché pesi meno. Il testo non cambia. |
 | **Password di PDF** | Mette una password a un PDF, o la toglie se la conosci. |
-| **Immagini in PDF** | Unisce più immagini in un PDF, una per pagina, su fogli A4, Lettera o delle dimensioni di ogni immagine. |
+| **Immagini in PDF** | Unisce più immagini in un PDF, una per pagina, su fogli A4, Lettera o delle dimensioni di ogni immagine. Ogni immagine si può ruotare. |
 
 Ciò che crei in uno strumento può continuare in un altro senza scaricarlo prima e, sul telefono, essere condiviso con un’altra
 app. Le immagini si possono anche incollare con Ctrl+V.

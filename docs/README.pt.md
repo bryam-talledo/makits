@@ -38,7 +38,7 @@
 | **Assinar PDF** | Coloca em um PDF a sua assinatura, desenhada ou tirada de uma foto, e também textos e a data. |
 | **Comprimir PDF** | Reduz as imagens de um PDF para que pese menos. O texto não muda. |
 | **Senha de PDF** | Coloca senha em um PDF, ou a remove se você a souber. |
-| **Imagens para PDF** | Junta várias imagens em um PDF, uma por página, em folhas A4, Carta ou do tamanho de cada imagem. |
+| **Imagens para PDF** | Junta várias imagens em um PDF, uma por página, em folhas A4, Carta ou do tamanho de cada imagem. Cada imagem pode ser girada. |
 
 O que você cria em uma ferramenta pode seguir para outra sem precisar baixar antes e, no celular, ser compartilhado com outro
 aplicativo. As imagens também podem ser coladas com Ctrl+V.

@@ -38,7 +38,7 @@
 | **Signer un PDF** | Place dans un PDF votre signature, dessinée ou tirée d’une photo, ainsi que des textes et la date. |
 | **Compresser un PDF** | Réduit les images d’un PDF pour qu’il pèse moins. Le texte ne change pas. |
 | **Mot de passe de PDF** | Met un mot de passe à un PDF, ou l’enlève si vous le connaissez. |
-| **Images en PDF** | Réunit plusieurs images dans un PDF, une par page, sur des feuilles A4, Letter ou à la taille de chaque image. |
+| **Images en PDF** | Réunit plusieurs images dans un PDF, une par page, sur des feuilles A4, Letter ou à la taille de chaque image. Chaque image peut être pivotée. |
 
 Ce que vous créez dans un outil peut continuer dans un autre sans être téléchargé d’abord et, sur téléphone, être partagé avec une autre
 application. Les images peuvent aussi se coller avec Ctrl+V.

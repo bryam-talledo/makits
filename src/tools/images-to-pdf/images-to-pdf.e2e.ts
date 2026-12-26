@@ -12,7 +12,7 @@ async function create(page: Page) {
   const download = await event;
   const bytes = await readFile(await download.path());
   const document = await PDFDocument.load(bytes);
-  return { name: download.suggestedFilename(), bytes, sizes: document.getPages().map((item) => [item.getWidth(), item.getHeight()].map(Math.round)) };
+  return { name: download.suggestedFilename(), bytes, turns: document.getPages().map((item) => item.getRotation().angle), sizes: document.getPages().map((item) => [item.getWidth(), item.getHeight()].map(Math.round)) };
 }
 
 test.beforeEach(async ({ page }) => {
@@ -48,4 +48,27 @@ test('una imagen que no se abre queda fuera', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Crear y descargar' })).toBeDisabled();
   await page.setInputFiles(input, await image(page, 'bien.jpg', [90, 60]));
   expect((await create(page)).sizes).toHaveLength(1);
+});
+
+test('gira solo la foto que se elige, y su página con ella', async ({ page }) => {
+  await page.setInputFiles(input, [await image(page, 'ancha.jpg', [300, 200]), await image(page, 'otra.jpg', [300, 200])]);
+  await page.getByRole('button', { name: 'Girar ancha.jpg' }).click();
+  await expect(page.getByText('200 × 300 px')).toBeVisible();
+  await expect(page.getByText('ancha.jpg, girada 90 grados')).toBeAttached();
+  expect((await create(page)).turns).toEqual([90, 0]);
+
+  // Lo ya creado deja de valer, y el giro acompaña a la foto si cambia de sitio.
+  await page.getByRole('button', { name: 'Girar ancha.jpg' }).click();
+  await expect(page.getByText('PDF creado')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Bajar ancha.jpg' }).click();
+  expect((await create(page)).turns).toEqual([0, 180]);
+});
+
+test('explica qué es el margen solo si se pide', async ({ page }) => {
+  await page.setInputFiles(input, await image(page, 'foto.jpg', [90, 60]));
+  const help = page.getByText('Es un borde blanco de 1 cm');
+  await expect(help).toBeHidden();
+  await page.getByRole('button', { name: 'Qué es el margen' }).click();
+  await expect(help).toBeVisible();
+  await expect(page.getByLabel('Dejar un margen')).toBeChecked();
 });

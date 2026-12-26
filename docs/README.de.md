@@ -38,7 +38,7 @@
 | **PDF unterschreiben** | Setzt deine Unterschrift in ein PDF, gezeichnet oder aus einem Foto, und dazu Texte und das Datum. |
 | **PDF komprimieren** | Verkleinert die Bilder eines PDFs, damit es weniger Platz braucht. Der Text ändert sich nicht. |
 | **PDF-Passwort** | Schützt ein PDF mit einem Passwort oder entfernt es, wenn du es kennst. |
-| **Bilder zu PDF** | Fügt mehrere Bilder in ein PDF ein, eines pro Seite, auf A4, Letter oder in der Größe jedes Bildes. |
+| **Bilder zu PDF** | Fügt mehrere Bilder in ein PDF ein, eines pro Seite, auf A4, Letter oder in der Größe jedes Bildes. Jedes Bild lässt sich drehen. |
 
 Was du in einem Werkzeug erstellst, kann ohne vorheriges Herunterladen in einem anderen weiterverwendet und auf dem Handy mit einer anderen
 App geteilt werden. Bilder lassen sich auch mit Strg+V einfügen.
