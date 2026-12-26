@@ -1,0 +1,32 @@
+# Al publicar en main, marca ese código con su versión (v1.2.3) y crea su página en Releases, con los PR que trae.
+# La versión sale de package.json: la sube cada PR a develop, con los pasos de la skill `subir-version`.
+name: Marcar la versión
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    name: Etiqueta y notas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Una versión ya marcada no se mueve: si nadie subió el número, avisa y deja todo como estaba.
+      - name: Crear la versión
+        run: |
+          version="v$(node -p 'require("./package.json").version')"
+          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "::warning::$version ya existe: esta publicación salió sin subir la versión en package.json."
+            exit 0
+          fi
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
