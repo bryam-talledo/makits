@@ -213,6 +213,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .mirror-text, .mirror-sheet textarea {
   margin: 0; padding: 0.875rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
   white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
+  line-break: auto; -webkit-nbsp-mode: normal; /* Safari en iPhone los cambia solo en el campo */
 }
 /* El renglón de sobra evita saltos al escribir al final */
 .mirror-text { position: relative; padding-bottom: 3.5rem; color: transparent; user-select: none; }
@@ -220,10 +221,6 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .mirror-sheet textarea {
   position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; max-height: none; overflow: hidden; resize: none;
   border-radius: 0; background: none; outline: none;
-}
-/* En iPhone y iPad, los campos llevan 3 px a cada lado que no se pueden quitar */
-@supports (-webkit-touch-callout: none) {
-  .mirror-text { padding-inline: calc(var(--lado) + 3px); }
 }
 
 /*
@@ -236,7 +233,8 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
   touch-action: manipulation; /* Tocar entre dos botones no amplía la página */
 }
 @media (height >= 30rem) {
-  .action-bar { position: sticky; bottom: 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  /* La raya de inicio del iPhone solo ocupa la parte baja de su margen: con todo el margen sobraría espacio */
+  .action-bar { position: sticky; bottom: 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom) - 1rem); }
   /* Lo que recibe el foco no debe quedar detrás de la barra */
   html:has(.action-bar) { scroll-padding-bottom: 7rem; }
 }

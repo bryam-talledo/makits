@@ -66,10 +66,10 @@ test('el modo se aplica antes de pintar la página', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toBe('dark');
 });
 
-test('el pie enlaza a GitHub sin cerrar la herramienta', async ({ page }) => {
+test('el pie enlaza al código en GitHub sin cerrar la herramienta', async ({ page }) => {
   await page.goto('/es/datos-de-prueba/');
-  const link = page.getByRole('link', { name: 'bryam-talledo en GitHub' });
-  await expect(link).toHaveAttribute('href', 'https://github.com/bryam-talledo');
+  const link = page.getByRole('link', { name: 'Código en GitHub' });
+  await expect(link).toHaveAttribute('href', 'https://github.com/bryam-talledo/makits');
   await expect(link).toHaveAttribute('target', '_blank');
 });
 
