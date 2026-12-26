@@ -75,7 +75,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
     setOpening(true);
     try {
       const next = await openPhoto(file);
-      if (turn !== latest.current) return;
+      // Se abren en orden: si la siguiente falla, queda esta, y si no, la reemplaza.
       setPhoto(next);
       setPoint(null);
     } catch {
