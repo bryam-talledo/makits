@@ -15,6 +15,7 @@ import { passwords } from '../tools/passwords/tool';
 import { pdfPassword } from '../tools/pdf-password/tool';
 import { photoColors } from '../tools/photo-colors/tool';
 import { qrCode } from '../tools/qr-code/tool';
+import { redactPhoto } from '../tools/redact-photo/tool';
 import { rotatePdf } from '../tools/rotate-pdf/tool';
 import { signPdf } from '../tools/sign-pdf/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
@@ -36,6 +37,7 @@ export const tools: Tool[] = [
   qrCode,
   wheel,
   compressImages,
+  redactPhoto,
   cleanPhotos,
   photoColors,
   mergePdf,

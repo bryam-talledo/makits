@@ -1,0 +1,12 @@
+---
+import FileTool from '../catalog/FileTool.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import RedactPhoto from '../tools/redact-photo/RedactPhoto';
+import { redactPhoto } from '../tools/redact-photo/tool';
+
+export const getStaticPaths = () => localizedPaths('taparDatos', (locale) => redactPhoto[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<FileTool tool={redactPhoto} locale={locale}><RedactPhoto client:load locale={locale} /></FileTool>

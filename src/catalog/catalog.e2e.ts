@@ -35,7 +35,7 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
 
 test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await page.goto('/es/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.catalog li')).toHaveCount(21);
+  await expect(page.locator('.catalog li')).toHaveCount(22);
   await page.getByRole('button', { name: 'PDF 9' }).click();
   await expect(page.locator('.catalog li')).toHaveCount(9);
   await expect(page).toHaveURL(/tipo=pdf/);
@@ -46,8 +46,8 @@ test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'PDF 9' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.catalog li')).toHaveCount(9);
 
-  await page.getByRole('button', { name: 'Todas 21' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(21);
+  await page.getByRole('button', { name: 'Todas 22' }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(22);
   await expect(page).not.toHaveURL(/tipo=/);
 });
 
@@ -57,7 +57,7 @@ test('el buscador se combina con el filtro y ofrece salida si no hay resultados'
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(21);
+  await expect(page.locator('.catalog li')).toHaveCount(22);
   await expect(search).toBeFocused();
 
   await search.fill('contar caracteres');
@@ -126,7 +126,7 @@ test('desde la portada, con un .md se elige entre convertirlo y contar sus palab
 test('los enlaces a un filtro sirven con tilde y sin ella', async ({ page }) => {
   for (const type of ['imagenes', 'imágenes']) {
     await page.goto(`/es/?tipo=${type}`);
-    await expect(page.locator('.catalog strong')).toHaveText(['Comprimir y convertir imágenes', 'Quitar datos de fotos', 'Colores de una foto']);
+    await expect(page.locator('.catalog strong')).toHaveText(['Comprimir y convertir imágenes', 'Tapar datos en una foto', 'Quitar datos de fotos', 'Colores de una foto']);
   }
 });
 
@@ -149,7 +149,7 @@ test('desde la portada, con una foto se elige qué hacer', async ({ page }) => {
   await page.goto('/es/');
   await page.setInputFiles(picker, 'public/favicon.png');
   await expect(page.getByRole('heading', { name: '¿Qué quieres hacer con tu imagen?' })).toBeFocused();
-  await expect(page.locator('.catalog li')).toHaveCount(4);
+  await expect(page.locator('.catalog li')).toHaveCount(5);
   await page.getByRole('button', { name: 'Colores de una foto' }).click();
   await expect(page.getByRole('heading', { name: 'Colores de una foto' })).toBeFocused();
   await expect(page.locator('.photo-code').first()).toBeVisible();

@@ -28,6 +28,7 @@
 | **QR code** | Turns a link, a text or a wifi network into a QR code, either plain or as a 3D city whose rooftops form the code when seen from above. |
 | **Decision wheel** | Picks at random from the options you write, up to 100. It can remove the ones already picked, to draw turns or names without repeating. |
 | **Compress and convert images** | Reduces the weight or size of several images at once and turns them into JPG, PNG or WebP. You choose the quality or a maximum weight. |
+| **Redact a photo** | Covers an ID number, an address or a face with solid boxes. What is covered cannot be recovered from the downloaded copy, which also carries no hidden data. |
 | **Remove photo data** | Shows the hidden data in a photo, such as the place or the camera, and removes it without touching the image. |
 | **Photo colors** | Shows the main colors of an image, or the color of a point you tap, in HEX, RGB or HSL. |
 | **Merge PDF** | Joins several PDFs into one, in the order you choose. |
@@ -150,6 +151,7 @@ src/
 │   ├── pdf-password/
 │   ├── photo-colors/
 │   ├── qr-code/
+│   ├── redact-photo/
 │   ├── rotate-pdf/
 │   ├── sign-pdf/
 │   ├── split-pdf/
