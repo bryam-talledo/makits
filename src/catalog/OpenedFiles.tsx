@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-preact';
-import { lazy, Suspense, useEffect, useRef } from 'preact/compat';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'preact/compat';
 import type { Opened } from '../shared/continue';
 import { isImage, isPdf } from '../shared/files';
 import type { Locale } from '../shared/i18n';
@@ -44,10 +44,39 @@ const RedactPhoto = lazy(() => import('../tools/redact-photo/RedactPhoto'));
 const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
-/** Lo que se puede hacer con cada tipo de archivo: se pregunta cuál. */
-const pdfTools = [mergePdf, splitPdf, organizePdf, rotatePdf, numberPdf, signPdf, compressPdf, pdfPassword];
-const markdownTools = [convertMarkdown, wordCounter];
-const imageTools = [compressImages, cleanPhotos, imagesToPdf];
+interface Opener {
+  tool: Tool;
+  render: (locale: Locale, files: File[]) => ReactNode;
+  /** Solo con un archivo: no se ofrece si llegan varios. */
+  single?: boolean;
+}
+
+/**
+ * Lo que se puede hacer con cada tipo de archivo, en el orden en que se ofrece.
+ * Una herramienta que abre archivos se apunta solo aquí.
+ */
+const pdfOpeners: Opener[] = [
+  { tool: mergePdf, render: (locale, files) => <MergePdf locale={locale} initialFiles={files} /> },
+  { tool: splitPdf, render: (locale, [file]) => <SplitPdf locale={locale} initialFile={file} /> },
+  { tool: organizePdf, render: (locale, [file]) => <OrganizePdf locale={locale} initialFile={file} /> },
+  { tool: rotatePdf, render: (locale, [file]) => <RotatePdf locale={locale} initialFile={file} /> },
+  { tool: numberPdf, render: (locale, [file]) => <NumberPdf locale={locale} initialFile={file} /> },
+  { tool: signPdf, render: (locale, [file]) => <SignPdf locale={locale} initialFile={file} /> },
+  { tool: compressPdf, render: (locale, [file]) => <CompressPdf locale={locale} initialFile={file} /> },
+  { tool: pdfPassword, render: (locale, [file]) => <PdfPassword locale={locale} initialFile={file} /> },
+];
+const imageOpeners: Opener[] = [
+  { tool: redactPhoto, render: (locale, [file]) => <RedactPhoto locale={locale} initialFile={file} />, single: true },
+  { tool: compressImages, render: (locale, files) => <CompressImages locale={locale} initialFiles={files} /> },
+  { tool: cleanPhotos, render: (locale, files) => <CleanPhotos locale={locale} initialFiles={files} /> },
+  { tool: imagesToPdf, render: (locale, files) => <ImagesToPdf locale={locale} initialFiles={files} /> },
+  { tool: photoColors, render: (locale, [file]) => <PhotoColors locale={locale} initialFile={file} />, single: true },
+];
+const textOpeners: Opener[] = [
+  { tool: convertMarkdown, render: (locale, [file]) => <ConvertMarkdown locale={locale} initialFile={file} /> },
+  { tool: wordCounter, render: (locale, [file]) => <WordCounter locale={locale} initialFile={file} /> },
+];
+const openers = [...pdfOpeners, ...imageOpeners, ...textOpeners];
 
 /** Pregunta qué hacer con unos archivos, si hace falta, y abre ahí mismo la herramienta. */
 export default function OpenedFiles({
@@ -69,11 +98,12 @@ export default function OpenedFiles({
   const file = files[0]!;
   const several = files.length > 1;
   const origin = tools.find(({ id }) => id === from);
-  const [question, options] = isPdf(file)
-    ? [t.whatToDo, pdfTools]
+  const [question, offered] = isPdf(file)
+    ? [t.whatToDo, pdfOpeners]
     : isImage(file)
-      ? [several ? t.whatToDoImages : t.whatToDoImage, several ? imageTools : [redactPhoto, ...imageTools, photoColors]]
-      : [t.whatToDoText, markdownTools];
+      ? [several ? t.whatToDoImages : t.whatToDoImage, imageOpeners]
+      : [t.whatToDoText, textOpeners];
+  const options = offered.filter((opener) => !(several && opener.single) && opener.tool !== origin).map((opener) => opener.tool);
 
   useEffect(() => {
     heading.current?.focus();
@@ -90,7 +120,7 @@ export default function OpenedFiles({
       <p className="tool-summary">{tool ? tool[locale].summary : several ? imageTexts[locale].images(files.length) : file.name}</p>
       {!tool && (
         <ul className="catalog">
-          {options.filter((option) => option !== origin).map((option) => (
+          {options.map((option) => (
             <li key={option.id}>
               <button type="button" className="card" data-category={option.category} onClick={() => onChoose(option)}>
                 <option.icon aria-hidden="true" strokeWidth={2.5} />
@@ -103,21 +133,7 @@ export default function OpenedFiles({
       )}
       <LoadBoundary message={t.loadFailed}>
         <Suspense fallback={<p className="notice">{t.opening}</p>}>
-          {tool === mergePdf && <MergePdf locale={locale} initialFiles={files} />}
-          {tool === splitPdf && <SplitPdf locale={locale} initialFile={file} />}
-          {tool === organizePdf && <OrganizePdf locale={locale} initialFile={file} />}
-          {tool === cleanPhotos && <CleanPhotos locale={locale} initialFiles={files} />}
-          {tool === compressImages && <CompressImages locale={locale} initialFiles={files} />}
-          {tool === imagesToPdf && <ImagesToPdf locale={locale} initialFiles={files} />}
-          {tool === rotatePdf && <RotatePdf locale={locale} initialFile={file} />}
-          {tool === numberPdf && <NumberPdf locale={locale} initialFile={file} />}
-          {tool === signPdf && <SignPdf locale={locale} initialFile={file} />}
-          {tool === compressPdf && <CompressPdf locale={locale} initialFile={file} />}
-          {tool === pdfPassword && <PdfPassword locale={locale} initialFile={file} />}
-          {tool === convertMarkdown && <ConvertMarkdown locale={locale} initialFile={file} />}
-          {tool === redactPhoto && <RedactPhoto locale={locale} initialFile={file} />}
-          {tool === photoColors && <PhotoColors locale={locale} initialFile={file} />}
-          {tool === wordCounter && <WordCounter locale={locale} initialFile={file} />}
+          {openers.find((opener) => opener.tool === tool)?.render(locale, files)}
         </Suspense>
       </LoadBoundary>
     </div>

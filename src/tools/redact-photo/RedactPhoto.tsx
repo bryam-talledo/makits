@@ -1,5 +1,5 @@
 import { ImageUp, SquarePlus, Trash2, X } from 'lucide-preact';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'preact/compat';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'preact/compat';
 import { downloadBlob, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import NotSaved from '../../shared/NotSaved';
@@ -11,10 +11,9 @@ import { ErrorNotice } from '../../shared/ui/Notices';
 import PointerText from '../../shared/ui/PointerText';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import SoftButton from '../../shared/ui/SoftButton';
-import { useFileDrop } from '../../shared/useFileDrop';
-import { usePaste } from '../../shared/usePaste';
+import { useSinglePhoto } from '../../shared/image/useSinglePhoto';
 import { between, longestSide, moveTo, outputOf, resizeTo, START, type Box } from './processor';
-import { openPhoto, prepareOpener, redact, type Photo } from './redact';
+import { openPhoto, prepareOpener, redact } from './redact';
 import { texts } from './texts';
 import './redact-photo.css';
 
@@ -37,56 +36,23 @@ type Gesture =
 
 export default function RedactPhoto({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   const t = texts[locale];
-  const [photo, setPhoto] = useState<Photo | null>(null);
   const [marks, setMarks] = useState<Mark[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [draft, setDraft] = useState<Box | null>(null);
   const [ink, setInk] = useState<Ink>('black');
-  const [opening, setOpening] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
   const gesture = useRef<Gesture | null>(null);
   const nextId = useRef(1);
-  /** Si se elige otra foto mientras una se abre, gana la última. */
-  const latest = useRef(0);
-  const board = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
-  const { dropping, dropProps } = useFileDrop((files) => void open(files));
-  usePaste(() => board.current!.isConnected, (files) => void open(files));
-
-  useEffect(() => {
-    prepareOpener();
-    if (initialFile) void open([initialFile]);
-  }, []);
-
-  // El lienzo ya está dibujado: se pone en la página tal cual, sin copiarlo.
-  useEffect(() => {
-    if (photo) frame.current?.prepend(photo.canvas);
-    return () => photo?.canvas.remove();
-  }, [photo]);
-
-  async function open(files: File[]) {
-    const file = files[0];
-    if (!file) return;
-    if (files.length > 1) return setError(t.onlyOne);
-    // Algunos sistemas no dicen de qué tipo es un archivo: se intenta abrir igual.
-    if (file.type && !file.type.startsWith('image/')) return setError(t.onlyImages);
-    const turn = ++latest.current;
-    setError('');
-    setOpening(true);
-    try {
-      const next = await openPhoto(file);
-      if (turn !== latest.current) return;
-      setPhoto(next);
+  const { photo, opening, error, setError, dropping, dropProps, openFiles, choose, board, frame, picker } = useSinglePhoto({
+    read: openPhoto,
+    prepare: prepareOpener,
+    initialFile,
+    messages: t,
+    onOpen: () => {
       setMarks([]);
       setSelected(null);
-    } catch {
-      if (turn === latest.current) setError(t.unreadable);
-    } finally {
-      if (turn === latest.current) setOpening(false);
-    }
-  }
+    },
+  });
 
   function add(box: Box) {
     const id = nextId.current++;
@@ -190,12 +156,11 @@ export default function RedactPhoto({ locale, initialFile }: { locale: Locale; i
     height: `${height * 100}%`,
     background: INKS[ink],
   });
-  const choose = () => picker.current?.click();
   const disabled = saving || opening || !marks.length;
 
   return (
     <div className={`redact ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
-      <FilePicker ref={picker} accept="image/*,.heic,.heif" onFiles={(files) => void open(files)} />
+      <FilePicker ref={picker} accept="image/*,.heic,.heif" onFiles={openFiles} />
       {!photo && (
         <DropZone locale={locale} mouse={t.drop} touch={t.choose} opening={opening && t.opening}>
           <Button primary disabled={opening} onClick={choose}>{t.chooseFile}</Button>

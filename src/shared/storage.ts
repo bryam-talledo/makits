@@ -55,6 +55,9 @@ export function useSaved<T>(key: string, initial: T, restore: (saved: Partial<T>
   ] as const;
 }
 
+/** Para `restore`: lo guardado, solo si sigue siendo una de las opciones. */
+export const oneOf = <T>(options: readonly T[], saved: unknown, fallback: T): T => options.find((item) => item === saved) ?? fallback;
+
 /** Cuántos bytes ocupa cada cosa guardada, contando su nombre. */
 export function usage(): Record<string, number> {
   try {

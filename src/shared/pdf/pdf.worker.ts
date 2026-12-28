@@ -71,26 +71,32 @@ async function extract(file: File, parts: Part[]) {
 }
 
 /** Lo que cambia un solo PDF y devuelve otro. */
-async function edit(data: Extract<WorkerRequest, { file: File }>): Promise<Uint8Array> {
-  const bytes = await read(data.file);
-  switch (data.type) {
-    case 'rotate': return rotatePages(bytes, data.turns);
-    case 'protect': return protectPdf(bytes, data.password);
-    case 'unlock': return unlockPdf(bytes, data.password);
-    case 'stamp': return stampPages(bytes, data.images);
-    case 'number': return writeNumbers(bytes, data.numbers);
-    case 'compress': return compressPdf(bytes, data.strength, recompress, (done) => send({ type: 'progress', done }));
-    default: throw new Error('unknown');
-  }
+async function edit(file: File, change: (bytes: Uint8Array<ArrayBuffer>) => Promise<Uint8Array>) {
+  finish(await change(await read(file)));
 }
+
+type Job = WorkerRequest['type'];
+type Request<Type extends Job> = Extract<WorkerRequest, { type: Type }>;
+
+/** Qué hace cada pedido. Si se añade uno y falta aquí, no compila. */
+const jobs: { [Type in Job]: (request: Request<Type>) => Promise<void> } = {
+  inspect: ({ files }) => inspect(files),
+  merge: ({ files }) => merge(files),
+  extract: ({ file, parts }) => extract(file, parts),
+  images: async ({ images, options }) => finish(await createFromImages(images, options)),
+  rotate: ({ file, turns }) => edit(file, (bytes) => rotatePages(bytes, turns)),
+  protect: ({ file, password }) => edit(file, (bytes) => protectPdf(bytes, password)),
+  unlock: ({ file, password }) => edit(file, (bytes) => unlockPdf(bytes, password)),
+  stamp: ({ file, images }) => edit(file, (bytes) => stampPages(bytes, images)),
+  number: ({ file, numbers }) => edit(file, (bytes) => writeNumbers(bytes, numbers)),
+  compress: ({ file, strength }) =>
+    edit(file, (bytes) => compressPdf(bytes, strength, recompress, (done) => send({ type: 'progress', done }))),
+};
 
 addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
   try {
-    if (data.type === 'inspect') await inspect(data.files);
-    else if (data.type === 'merge') await merge(data.files);
-    else if (data.type === 'images') finish(await createFromImages(data.images, data.options));
-    else if (data.type === 'extract') await extract(data.file, data.parts);
-    else finish(await edit(data));
+    // TypeScript no relaciona el tipo del pedido con su entrada: la tabla ya lo garantiza.
+    await (jobs[data.type] as (request: WorkerRequest) => Promise<void>)(data);
   } catch (error) {
     send({ type: 'failed', problem: error instanceof PdfError ? error.problem : undefined });
   }
