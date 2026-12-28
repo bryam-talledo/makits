@@ -19,6 +19,7 @@ import { rotatePdf } from '../tools/rotate-pdf/tool';
 import { numberPdf } from '../tools/number-pdf/tool';
 import { organizePdf } from '../tools/organize-pdf/tool';
 import { photoColors } from '../tools/photo-colors/tool';
+import { redactPhoto } from '../tools/redact-photo/tool';
 import { splitPdf } from '../tools/split-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import LoadBoundary from './LoadBoundary';
@@ -39,6 +40,7 @@ const MergePdf = lazy(() => import('../tools/merge-pdf/MergePdf'));
 const NumberPdf = lazy(() => import('../tools/number-pdf/NumberPdf'));
 const OrganizePdf = lazy(() => import('../tools/organize-pdf/OrganizePdf'));
 const PhotoColors = lazy(() => import('../tools/photo-colors/PhotoColors'));
+const RedactPhoto = lazy(() => import('../tools/redact-photo/RedactPhoto'));
 const SplitPdf = lazy(() => import('../tools/split-pdf/SplitPdf'));
 const WordCounter = lazy(() => import('../tools/word-counter/WordCounter'));
 
@@ -70,7 +72,7 @@ export default function OpenedFiles({
   const [question, options] = isPdf(file)
     ? [t.whatToDo, pdfTools]
     : isImage(file)
-      ? [several ? t.whatToDoImages : t.whatToDoImage, several ? imageTools : [...imageTools, photoColors]]
+      ? [several ? t.whatToDoImages : t.whatToDoImage, several ? imageTools : [redactPhoto, ...imageTools, photoColors]]
       : [t.whatToDoText, markdownTools];
 
   useEffect(() => {
@@ -113,6 +115,7 @@ export default function OpenedFiles({
           {tool === compressPdf && <CompressPdf locale={locale} initialFile={file} />}
           {tool === pdfPassword && <PdfPassword locale={locale} initialFile={file} />}
           {tool === convertMarkdown && <ConvertMarkdown locale={locale} initialFile={file} />}
+          {tool === redactPhoto && <RedactPhoto locale={locale} initialFile={file} />}
           {tool === photoColors && <PhotoColors locale={locale} initialFile={file} />}
           {tool === wordCounter && <WordCounter locale={locale} initialFile={file} />}
         </Suspense>

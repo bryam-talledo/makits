@@ -28,6 +28,7 @@
 | **Code QR** | Transforme un lien, un texte ou un réseau wifi en code QR, normal ou sous forme de ville en 3D dont les toits forment le code vu d’en haut. |
 | **Roue aléatoire** | Choisit au hasard parmi les options que vous écrivez, jusqu’à 100. Elle peut retirer celles qui sortent, pour tirer des tours ou des noms sans répétition. |
 | **Compresser et convertir des images** | Réduit le poids ou la taille de plusieurs images à la fois et les convertit en JPG, PNG ou WebP. On choisit la qualité ou un poids maximal. |
+| **Masquer des données sur une photo** | Couvre avec des cadres pleins un numéro de document, une adresse ou un visage. Ce qui est couvert ne peut pas être récupéré sur la copie, qui ne contient pas non plus de données cachées. |
 | **Supprimer les données des photos** | Montre les données cachées d’une photo, comme le lieu ou l’appareil, et les supprime sans toucher à l’image. |
 | **Couleurs d’une photo** | Montre les couleurs principales d’une image, ou celle d’un point que vous touchez, en HEX, RGB ou HSL. |
 | **Fusionner des PDF** | Réunit plusieurs PDF en un seul, dans l’ordre de votre choix. |
@@ -150,6 +151,7 @@ src/
 │   ├── pdf-password/
 │   ├── photo-colors/
 │   ├── qr-code/
+│   ├── redact-photo/
 │   ├── rotate-pdf/
 │   ├── sign-pdf/
 │   ├── split-pdf/

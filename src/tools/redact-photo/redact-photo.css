@@ -1,0 +1,29 @@
+.redact > .notice-error { margin-bottom: 1.25rem; }
+.redact > .help { margin: 0 0 0.75rem; text-align: center; }
+/*
+ * El marco se ajusta a la foto, para que los recuadros se midan sobre ella. Un
+ * dedo dibuja; con dos se amplía. El alto deja sitio para desplazar la página.
+ */
+.redact-frame {
+  position: relative; width: fit-content; max-width: 100%; margin-inline: auto; cursor: crosshair; touch-action: pinch-zoom;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  outline: var(--trazo); background: repeating-conic-gradient(var(--apagado-fondo) 0 25%, var(--fondo) 0 50%) 0 0 / 1.25rem 1.25rem;
+}
+.redact.is-dragging .redact-frame { outline: 3px dashed var(--tinta); outline-offset: 0.5rem; }
+.redact-frame canvas { display: block; max-width: 100%; max-height: 55svh; }
+.redact-box { position: absolute; cursor: move; touch-action: none; forced-color-adjust: none; }
+/* Dos colores, para que el borde se vea sobre cualquier foto */
+.redact-box.is-selected { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #000000; }
+.redact-box:focus-visible { outline: 3px dashed var(--tinta); outline-offset: 6px; }
+/* La esquina para cambiar el tamaño: se ve pequeña y se acierta con el dedo */
+.redact-handle { position: absolute; right: 0; bottom: 0; width: var(--toque); height: var(--toque); translate: 50% 50%; cursor: nwse-resize; }
+.redact-handle::after { content: ''; position: absolute; inset: 0.875rem; border: 3px solid #000000; border-radius: 50%; background: var(--marca); }
+
+.redact-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; }
+.redact-ink { margin-top: 1.25rem; }
+.redact-ink .choices { justify-content: center; }
+.redact-ink legend { margin-inline: auto; }
+
+@container (width >= 52rem) {
+  .redact-frame canvas { max-height: 70svh; }
+}

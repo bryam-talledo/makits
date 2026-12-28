@@ -58,6 +58,9 @@ const published: Record<string, string[]> = {
     '/compress-images/', '/es/comprimir-imagenes/', '/pt/comprimir-imagens/',
     '/fr/compresser-images/', '/de/bilder-komprimieren/', '/it/comprimere-immagini/',
   ],
+  'redact-photo': [
+    '/redact-photo/', '/es/tapar-datos-de-una-foto/', '/pt/ocultar-dados-em-foto/', '/fr/masquer-donnees-photo/', '/de/foto-schwaerzen/', '/it/oscurare-dati-foto/',
+  ],
   'clean-photos': [
     '/remove-photo-data/', '/es/quitar-datos-de-fotos/', '/pt/remover-dados-de-fotos/',
     '/fr/supprimer-donnees-photos/', '/de/fotodaten-entfernen/', '/it/rimuovere-dati-foto/',

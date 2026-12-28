@@ -40,6 +40,13 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   });
   await expect(page.locator('.photo-code').first()).toBeVisible();
 
+  await page.goto('/es/tapar-datos-de-una-foto/');
+  await page.setInputFiles('input[type=file]', { name: `${SECRET}.png`, mimeType: 'image/png', buffer: await readFile('public/favicon.png') });
+  await page.getByRole('button', { name: 'Añadir recuadro' }).click();
+  const redacted = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar tapada' }).click();
+  await redacted;
+
   for (const [path, action] of [
     ['/es/comprimir-imagenes/', 'Descargar en PNG'],
     ['/es/quitar-datos-de-fotos/', 'Descargar sin datos'],
