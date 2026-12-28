@@ -3,7 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'preact/c
 import { useCopy } from '../../shared/copy';
 import { downloadBlob } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
-import { useSaved } from '../../shared/storage';
+import { oneOf, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import Checkbox from '../../shared/ui/Checkbox';
 import CheckChoices from '../../shared/ui/CheckChoices';
@@ -43,7 +43,7 @@ const DEFAULTS: Choices = { format: 'none', otherFormat: 'snake', spaces: 'extra
 
 /** Lo guardado puede ser de una versión anterior: lo que no se reconozca vuelve a lo normal. */
 const restore = ({ format: savedFormat, otherFormat, spaces, order, unique, noEmpty }: Partial<Choices>): Choices => {
-  const format = [...proseFormats, ...codeFormats].find((item) => item === savedFormat) ?? DEFAULTS.format;
+  const format = oneOf([...proseFormats, ...codeFormats], savedFormat, DEFAULTS.format);
   return {
     format,
     otherFormat: isCodeFormat(format)

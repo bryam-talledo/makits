@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'preact/compat';
+import { Fragment, useEffect, useState, type ReactNode } from 'preact/compat';
 import { useCopy } from '../../shared/copy';
 import { formatNumber } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
@@ -15,12 +15,27 @@ import History from './History';
 import Meter from './Meter';
 import {
   DEFAULTS, generatePhrase, generatePin, loadWords, MAX_PIN, MAX_WORDS, MIN_PIN, MIN_WORDS, modes, phraseCombinations, pinCombinations, restoreChoices, separators,
-  type Choices,
+  type Choices, type Mode,
 } from './phrase';
 import { combinations, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, setKeys } from './processor';
 import { addToHistory, NO_HISTORY, restoreHistory, type SavedHistory } from './saved-history';
 import { texts } from './texts';
 import './passwords.css';
+
+/** Lo que cambia de un modo a otro. Un modo nuevo es una entrada más. */
+interface Strategy {
+  /** Si con las opciones de ahora se puede generar. */
+  ready: boolean;
+  generate: () => string;
+  /** Cómo se dibuja lo generado. */
+  show: (password: string) => ReactNode;
+  /** Lo que va debajo: cuánto cuesta adivinarlo o por qué no se puede generar. */
+  strength: () => ReactNode;
+  options: () => ReactNode;
+  regenerate: string;
+  /** Las notas de abajo. */
+  notes: () => ReactNode;
+}
 
 export default function Passwords({ locale }: { locale: Locale }) {
   const t = texts[locale];
@@ -33,21 +48,8 @@ export default function Passwords({ locale }: { locale: Locale }) {
   const { copied, failed, copy, reset } = useCopy();
   /** Null mientras llegan; vacía si no se pudieron cargar. */
   const [words, setWords] = useState<string[] | null>(null);
-  const ready = mode === 'pin' || (mode === 'phrase' ? Boolean(words?.length) : options.keys.length > 0);
-
   // Se piden al abrir la página y no al elegir «Frase»: así también funciona si luego no hay conexión.
   useEffect(() => void loadWords(locale).then(setWords, () => setWords([])), [locale]);
-
-  function generate() {
-    const next = !ready ? '' : mode === 'pin' ? generatePin(options.pinLength) : mode === 'phrase' ? generatePhrase(words!, options) : generatePassword(options);
-    setPassword(next);
-    reset();
-    // En el iPhone, dos toques seguidos pueden seleccionar el texto de al lado y el siguiente solo lo suelta.
-    getSelection()?.removeAllRanges();
-    return next;
-  }
-
-  useEffect(() => void generate(), [options, mode === 'phrase' && words]);
 
   const change = (changes: Partial<Choices>) => setOptions({ ...options, ...changes, ...fitMinimums({ ...options, ...changes }) });
 
@@ -65,7 +67,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
     { key: 'symbols', field: 'minSymbols', label: t.minSymbols },
   ] as const;
 
-  const passwordOptions = (
+  const passwordOptions = () => (
     <>
       <div>
         <Range
@@ -118,7 +120,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
     </>
   );
 
-  const phraseOptions = (
+  const phraseOptions = () => (
     <>
       <div>
         <Range
@@ -156,27 +158,93 @@ export default function Passwords({ locale }: { locale: Locale }) {
     </>
   );
 
+  const pinOptions = () => (
+    <div>
+      <Range
+        id="pin-length"
+        label={t.pinLength}
+        showValue
+        value={options.pinLength}
+        min={MIN_PIN}
+        max={MAX_PIN}
+        steps={[t.less(t.pinLength), t.more(t.pinLength)]}
+        onChange={(pinLength) => change({ pinLength })}
+      />
+    </div>
+  );
+
+  const notes = (ready: boolean) => () => (
+    <>
+      {ready && <p>{t.crackHelp}</p>}
+      <p>{t.note}</p>
+    </>
+  );
+  const asIs = (value: string) => value;
+  const hasSets = options.keys.length > 0;
+  const hasWords = Boolean(words?.length);
+
+  const strategies: Record<Mode, Strategy> = {
+    password: {
+      ready: hasSets,
+      generate: () => generatePassword(options),
+      show: asIs,
+      strength: () =>
+        hasSets ? (
+          <Meter locale={locale} total={combinations(options)} advice={t.strength} />
+        ) : (
+          <p className="notice-error" role="alert">{t.chooseSet}</p>
+        ),
+      options: passwordOptions,
+      regenerate: t.regenerate,
+      notes: notes(hasSets),
+    },
+    phrase: {
+      ready: hasWords,
+      generate: () => generatePhrase(words!, options),
+      // Cada palabra entera en su línea, y se puede cortar después del separador
+      show: (phrase) => phrase.match(/[^-. ]+[-. ]?/g)?.map((word, index) => <Fragment key={index}><span>{word}</span><wbr /></Fragment>),
+      strength: () => (
+        <>
+          <Meter locale={locale} total={phraseCombinations(options)} advice={t.phraseStrength} />
+          <ErrorNotice>{words && !words.length && t.wordsFailed}</ErrorNotice>
+        </>
+      ),
+      options: phraseOptions,
+      regenerate: t.regenerate,
+      notes: notes(hasWords),
+    },
+    pin: {
+      ready: true,
+      generate: () => generatePin(options.pinLength),
+      show: asIs,
+      strength: () => <p className="password-odds">{t.pinOdds(formatNumber(locale, pinCombinations(options.pinLength)))}</p>,
+      options: pinOptions,
+      regenerate: t.regeneratePin,
+      notes: () => <p>{t.pinHelp}</p>,
+    },
+  };
+  const current = strategies[mode];
+
+  function generate() {
+    const next = current.ready ? current.generate() : '';
+    setPassword(next);
+    reset();
+    // En el iPhone, dos toques seguidos pueden seleccionar el texto de al lado y el siguiente solo lo suelta.
+    getSelection()?.removeAllRanges();
+    return next;
+  }
+
+  useEffect(() => void generate(), [options, mode === 'phrase' && words]);
+
   return (
     <>
       <div className="password" data-mode={mode}>
         <div className="password-result">
           <h2 className="label">{t.titles[mode]}</h2>
           <p className="password-value" {...noTranslate} onCopy={() => remember(password)}>
-            {/* Cada palabra entera en su línea, y se puede cortar después del separador */}
-            {mode === 'phrase' ? password.match(/[^-. ]+[-. ]?/g)?.map((word, index) => <Fragment key={index}><span>{word}</span><wbr /></Fragment>) : password}
+            {current.show(password)}
           </p>
-          {mode === 'pin' ? (
-            <p className="password-odds">{t.pinOdds(formatNumber(locale, pinCombinations(options.pinLength)))}</p>
-          ) : mode === 'phrase' ? (
-            <>
-              <Meter locale={locale} total={phraseCombinations(options)} advice={t.phraseStrength} />
-              <ErrorNotice>{words && !words.length && t.wordsFailed}</ErrorNotice>
-            </>
-          ) : ready ? (
-            <Meter locale={locale} total={combinations(options)} advice={t.strength} />
-          ) : (
-            <p className="notice-error" role="alert">{t.chooseSet}</p>
-          )}
+          {current.strength()}
         </div>
 
         <div className="password-options">
@@ -186,35 +254,17 @@ export default function Passwords({ locale }: { locale: Locale }) {
             <p className="help">{t.modeHelp[mode]}</p>
           </fieldset>
 
-          {mode === 'password' && passwordOptions}
-          {mode === 'phrase' && phraseOptions}
-          {mode === 'pin' && (
-            <div>
-              <Range
-                id="pin-length"
-                label={t.pinLength}
-                showValue
-                value={options.pinLength}
-                min={MIN_PIN}
-                max={MAX_PIN}
-                steps={[t.less(t.pinLength), t.more(t.pinLength)]}
-                onChange={(pinLength) => change({ pinLength })}
-              />
-            </div>
-          )}
+          {current.options()}
         </div>
 
-        <div className="password-note">
-          {ready && mode !== 'pin' && <p>{t.crackHelp}</p>}
-          <p>{mode === 'pin' ? t.pinHelp : t.note}</p>
-        </div>
+        <div className="password-note">{current.notes()}</div>
 
         <div className="action-bar">
           <div className="actions">
             <Button primary disabled={!password} onClick={() => { void copy(password); remember(password); }}>
               {copied ? shared.copied : shared.copy}
             </Button>
-            <Button disabled={!ready} onClick={() => remember(generate())}>{mode === 'pin' ? t.regeneratePin : t.regenerate}</Button>
+            <Button disabled={!current.ready} onClick={() => remember(generate())}>{current.regenerate}</Button>
           </div>
           <CopyNotice done={copied && t.copiedStatuses[mode]} error={failed && shared.copyFailed} />
         </div>

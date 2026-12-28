@@ -1,5 +1,6 @@
 import type { Locale } from '../../shared/i18n';
 import { randomInt } from '../../shared/random';
+import { oneOf } from '../../shared/storage';
 import { restoreOptions, shuffle, DEFAULTS as PASSWORD, type Options } from './processor';
 
 /** Lo que se puede generar. */
@@ -39,9 +40,9 @@ export function restoreChoices(saved: Partial<Choices>): Choices {
     Number.isInteger(value) ? Math.min(Math.max(value as number, min), max) : fallback;
   return {
     ...restoreOptions(saved),
-    mode: modes.find((item) => item === saved.mode) ?? DEFAULTS.mode,
+    mode: oneOf(modes, saved.mode, DEFAULTS.mode),
     words: between(saved.words, MIN_WORDS, MAX_WORDS, DEFAULTS.words),
-    separator: separators.find((item) => item === saved.separator) ?? DEFAULTS.separator,
+    separator: oneOf(separators, saved.separator, DEFAULTS.separator),
     capitals: saved.capitals !== false,
     digit: saved.digit !== false,
     swaps: saved.swaps === true,

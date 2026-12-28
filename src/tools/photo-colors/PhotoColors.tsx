@@ -1,11 +1,11 @@
 import { ImageUp } from 'lucide-preact';
-import { useEffect, useRef, useState, type MouseEvent } from 'preact/compat';
+import { useEffect, useState, type MouseEvent } from 'preact/compat';
 import { formatColor, formats, type Format, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import { formatPercent } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import NotSaved from '../../shared/NotSaved';
-import { useSaved } from '../../shared/storage';
+import { oneOf, useSaved } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
 import Button from '../../shared/ui/Button';
 import DropZone from '../../shared/ui/DropZone';
@@ -14,9 +14,8 @@ import { ErrorNotice } from '../../shared/ui/Notices';
 import PointerText from '../../shared/ui/PointerText';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import SoftButton from '../../shared/ui/SoftButton';
-import { useFileDrop } from '../../shared/useFileDrop';
-import { usePaste } from '../../shared/usePaste';
-import { colorAt, openPhoto, prepareReader, type Photo } from './open-photo';
+import { useSinglePhoto } from '../../shared/image/useSinglePhoto';
+import { colorAt, openPhoto, prepareReader } from './open-photo';
 import { texts } from './texts';
 import './photo-colors.css';
 
@@ -35,55 +34,19 @@ const share = (locale: Locale, value: number) => (value < 0.01 ? `< ${formatPerc
 export default function PhotoColors({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   const t = texts[locale];
   const shared = sharedTexts[locale];
-  const [photo, setPhoto] = useState<Photo | null>(null);
   const [point, setPoint] = useState<Point | null>(null);
-  const [opening, setOpening] = useState(false);
-  const [error, setError] = useState('');
   const [{ format }, setChoices] = useSaved('photo-colors', DEFAULTS, (saved) => ({
-    format: formats.find((item) => item === saved.format) ?? DEFAULTS.format,
+    format: oneOf(formats, saved.format, DEFAULTS.format),
   }));
   const { copied, failed, copy, reset } = useCopy();
-  const { dropping, dropProps } = useFileDrop((files) => void open(files));
-  const board = useRef<HTMLDivElement>(null);
-  usePaste(() => board.current!.isConnected, (files) => void open(files));
-  const picker = useRef<HTMLInputElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  /** Si se elige otra foto mientras una se abre, gana la última. */
-  const latest = useRef(0);
-
-  useEffect(() => {
-    prepareReader();
-    if (initialFile) void open([initialFile]);
-  }, []);
-
-  // El lienzo ya está dibujado: se pone en la página tal cual, sin copiarlo.
-  useEffect(() => {
-    if (photo) frame.current?.prepend(photo.canvas);
-    return () => photo?.canvas.remove();
-  }, [photo]);
-
+  const { photo, opening, error, dropping, dropProps, openFiles, choose, board, frame, picker } = useSinglePhoto({
+    read: openPhoto,
+    prepare: prepareReader,
+    initialFile,
+    messages: t,
+    onOpen: () => setPoint(null),
+  });
   useEffect(reset, [photo, point, format]);
-
-  async function open(files: File[]) {
-    const file = files[0];
-    if (!file) return;
-    if (files.length > 1) return setError(t.onlyOne);
-    // Algunos sistemas no dicen de qué tipo es un archivo: se intenta abrir igual.
-    if (file.type && !file.type.startsWith('image/')) return setError(t.onlyImages);
-    const turn = ++latest.current;
-    setError('');
-    setOpening(true);
-    try {
-      const next = await openPhoto(file);
-      // Se abren en orden: si la siguiente falla, queda esta, y si no, la reemplaza.
-      setPhoto(next);
-      setPoint(null);
-    } catch {
-      if (turn === latest.current) setError(t.unreadable);
-    } finally {
-      if (turn === latest.current) setOpening(false);
-    }
-  }
 
   function pick(event: MouseEvent<HTMLElement>) {
     const box = photo!.canvas.getBoundingClientRect();
@@ -109,11 +72,9 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
     );
   };
 
-  const choose = () => picker.current?.click();
-
   return (
     <div className={`photo ${dropping ? 'is-dragging' : ''}`} ref={board} {...dropProps}>
-      <FilePicker ref={picker} accept="image/*" onFiles={(files) => void open(files)} />
+      <FilePicker ref={picker} accept="image/*" onFiles={openFiles} />
       {!photo && (
         <DropZone locale={locale} mouse={t.drop} touch={t.choose} opening={opening && t.opening}>
           <Button primary disabled={opening} onClick={choose}>
