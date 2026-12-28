@@ -37,7 +37,7 @@ export async function openFiles(page: Page, path: string, files: Awaited<ReturnT
   const tool = tools.find((item) => Object.values(localize((locale) => item[locale].path)).includes(path));
   if (tool?.category === 'images' || tool?.id === 'images-to-pdf') {
     await page.setInputFiles('input[type=file]', 'public/favicon.png');
-    await expect(page.locator('.photo-code, .images-thumb img').first()).toBeVisible();
+    await expect(page.locator('.photo-code, .images-thumb img, .redact-frame canvas').first()).toBeVisible();
   } else if (tool?.category === 'pdf') {
     await page.setInputFiles('input[type=file]', tool.id === 'merge-pdf' ? files : files[0]!);
     await expect(page.locator('.pdf-pages li, .merge-list li, .sign-pad, .pdf-password, .compress-pdf, .number-sheet').first()).toBeVisible();

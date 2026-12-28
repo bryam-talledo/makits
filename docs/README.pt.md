@@ -28,6 +28,7 @@
 | **Código QR** | Transforma um link, um texto ou uma rede wifi em um código QR, normal ou como uma cidade em 3D cujos telhados formam o código quando vista de cima. |
 | **Roleta para decidir** | Escolhe ao acaso entre as opções que você escrever, até 100. Pode ir removendo as que saem, para sortear turnos ou nomes sem repetir. |
 | **Comprimir e converter imagens** | Reduz o peso ou o tamanho de várias imagens de uma vez e as converte em JPG, PNG ou WebP. Você escolhe a qualidade ou um peso máximo. |
+| **Ocultar dados em uma foto** | Cobre com caixas sólidas um número de documento, um endereço ou um rosto. O que foi coberto não pode ser recuperado da cópia, que também sai sem dados ocultos. |
 | **Remover dados de fotos** | Mostra os dados ocultos de uma foto, como o lugar ou a câmera, e os remove sem tocar na imagem. |
 | **Cores de uma foto** | Mostra as cores principais de uma imagem, ou a de um ponto que você tocar, em HEX, RGB ou HSL. |
 | **Juntar PDF** | Junta vários PDFs em um só, na ordem que você escolher. |
@@ -150,6 +151,7 @@ src/
 │   ├── pdf-password/
 │   ├── photo-colors/
 │   ├── qr-code/
+│   ├── redact-photo/
 │   ├── rotate-pdf/
 │   ├── sign-pdf/
 │   ├── split-pdf/

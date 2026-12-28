@@ -28,6 +28,7 @@
 | **QR-Code** | Macht aus einem Link, einem Text oder einem WLAN einen QR-Code, normal oder als 3D-Stadt, deren Dächer von oben gesehen den Code bilden. |
 | **Glücksrad** | Wählt zufällig aus bis zu 100 Optionen, die du eingibst. Gezogene lassen sich entfernen, um Reihenfolgen oder Namen ohne Wiederholung auszulosen. |
 | **Bilder komprimieren und umwandeln** | Verringert Dateigröße oder Maße mehrerer Bilder auf einmal und wandelt sie in JPG, PNG oder WebP um. Du wählst die Qualität oder eine maximale Dateigröße. |
+| **Foto schwärzen** | Verdeckt eine Ausweisnummer, eine Adresse oder ein Gesicht mit deckenden Kästen. Das Verdeckte lässt sich aus der Kopie nicht wiederherstellen, und sie enthält keine versteckten Daten. |
 | **Fotodaten entfernen** | Zeigt die versteckten Daten eines Fotos, etwa Ort oder Kamera, und entfernt sie, ohne das Bild anzutasten. |
 | **Farben aus einem Foto** | Zeigt die Hauptfarben eines Bildes oder die Farbe eines Punktes, den du antippst, in HEX, RGB oder HSL. |
 | **PDF zusammenfügen** | Fügt mehrere PDFs in der Reihenfolge deiner Wahl zu einem zusammen. |
@@ -150,6 +151,7 @@ src/
 │   ├── pdf-password/
 │   ├── photo-colors/
 │   ├── qr-code/
+│   ├── redact-photo/
 │   ├── rotate-pdf/
 │   ├── sign-pdf/
 │   ├── split-pdf/
