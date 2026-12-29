@@ -32,9 +32,9 @@
 .hero img { display: none; }
 /* En el celular la portada es corta y las herramientas asoman debajo: el botón para ir a ellas sobra */
 @media (width < 46rem) {
-  .hero { margin-bottom: 2rem; padding-block: 1.5rem 1rem; }
-  .hero h1 { padding-block: 1rem; }
-  .hero-intro { margin-top: 0.75rem; font-size: var(--letra-nota); }
+  .hero { padding-block: 2.25rem 2.5rem; }
+  .hero h1 { width: 100%; padding: 2rem 1.5rem; }
+  .hero-intro { margin-top: 1.25rem; font-size: var(--letra-nota); }
   .hero-action { display: none; }
 }
 .drop-overlay {
@@ -44,9 +44,9 @@
 
 /* Listado: buscador y filtros por tipo */
 /* La altura mínima evita que la página salte cuando un filtro acorta la lista */
-.tools { container-type: inline-size; min-height: calc(100svh - 11rem); padding-top: 1.5rem; }
+.tools { container-type: inline-size; min-height: calc(100svh - 11rem); padding-top: 2.5rem; }
 .related { container-type: inline-size; }
-.tools-favorites { container-type: inline-size; padding-top: 1.5rem; }
+.tools-favorites { container-type: inline-size; padding-top: 2.5rem; }
 /* early-wait.js: aún faltan los favoritos, que van encima */
 .favorites-coming .tools { visibility: hidden; }
 /* Una onda separa lo propio de todo lo demás. Va dentro de la sección: Home.tsx compensa su altura completa */
@@ -197,7 +197,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 }
 
 /* Portada y favoritos: tarjetas en una franja, con el resumen recortado, para ver muchas de un vistazo */
-.tool-group { margin-top: 1.75rem; }
+.tool-group { margin-top: 2.75rem; }
 .tool-group h3 { display: flex; align-items: center; gap: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; line-height: 1.2; }
 .tool-group h3::before { content: ''; width: 0.875rem; height: 0.875rem; border: 2.5px solid var(--contorno); border-radius: 50%; background: #ff9d87; }
 .tool-group[data-group='data'] h3::before { background: #bfe07a; }
@@ -217,14 +217,14 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 }
 
 @media (width >= 46rem) {
-  .hero { padding-block: 1.5rem 2.5rem; }
-  .hero h1 { padding: 1.75rem 2rem; transform-origin: calc(100% + 2.5rem) calc(50% + 0.225rem); }
+  .hero { padding-block: 2.5rem 4rem; }
+  .hero h1 { padding: 2.75rem 3rem; transform-origin: calc(100% + 2.5rem) calc(50% + 0.225rem); }
   .hero h1::after { inset: calc(50% - 1.125rem) auto auto 100%; width: 2.5rem; height: 2.25rem; clip-path: polygon(0 0, 100% 60%, 0 100%); }
   .hero h1::before { inset: calc(50% - 1.125rem + 5px) auto auto calc(100% - 4px); width: calc(2.5rem - 5px); height: calc(2.25rem - 9px); clip-path: polygon(0 0, 100% 62%, 0 100%); }
   .hero-inner { display: grid; grid-template-columns: 1fr minmax(0, 14rem); align-items: center; column-gap: clamp(3rem, 6vw, 4.5rem); }
   .hero-intro { margin-top: 1rem; }
   .hero-action { margin-top: 1.25rem; padding-inline: 2rem; }
   .hero img { display: block; width: 100%; height: auto; }
-  :is(.tools, .tools-favorites) { padding-top: 2.5rem; }
+  :is(.tools, .tools-favorites) { padding-top: 3.5rem; }
   .tools-favorites::after { margin-block: 3.75rem 1.25rem; }
 }
