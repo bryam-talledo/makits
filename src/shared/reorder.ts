@@ -8,7 +8,9 @@ export function move<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-const DURATION = 200;
+const DURATION = 250;
+/** La misma curva que --curva (tokens.css): las animaciones desde código no leen variables. */
+const CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 /** A esta distancia del borde de la pantalla, arrastrar con el dedo también desplaza la página. */
 const EDGE = 72;
 
@@ -61,7 +63,7 @@ export function useDragToReorder<T extends HTMLElement = HTMLOListElement>(
       const x = left - row.offsetLeft;
       const y = top - row.offsetTop;
       if ((x || y) && row.isConnected && row !== finger.current?.row) {
-        row.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: DURATION, delay: previous!.delay, fill: 'backwards', easing: 'ease-out' });
+        row.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: DURATION, delay: previous!.delay, fill: 'backwards', easing: CURVE });
       }
     }
     if (finger.current) follow(finger.current);
@@ -131,7 +133,7 @@ export function useDragToReorder<T extends HTMLElement = HTMLOListElement>(
       row.style.translate = '';
       finger.current = null;
       setDragged(null);
-      if (from && !lessMotion()) row.animate([{ translate: from }, { translate: '0 0' }], { duration: DURATION, easing: 'ease-out' });
+      if (from && !lessMotion()) row.animate([{ translate: from }, { translate: '0 0' }], { duration: DURATION, easing: CURVE });
     };
     addEventListener('pointermove', move);
     addEventListener('pointerup', drop);
