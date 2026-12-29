@@ -87,7 +87,7 @@ main { overflow-anchor: none; }
     /* Con propiedades sueltas: al compilar, la forma corta mete dentro animation-timeline y el navegador la descarta */
     .tools .catalog li { animation-name: card-enter; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     :is(.tools, .tools-favorites) > h2 { animation-name: underline; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% cover 35%; }
-    @keyframes card-enter { from { opacity: 0; translate: 0 1.5rem; } }
+    @keyframes card-enter { from { opacity: 0; } }
     @keyframes underline { from { background-size: 0 0.25rem; } }
   }
 }
