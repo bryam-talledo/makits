@@ -85,3 +85,14 @@ it('entiende el límite escrito', () => {
   expect(readLimit(' ')).toBeNull();
   for (const wrong of ['0', '-5', '2.5', '1000001', 'x']) expect(readLimit(wrong)).toBeUndefined();
 });
+
+describe('cutAt con palabras', () => {
+  it('corta donde empieza la primera palabra que sobra', () => {
+    expect('uno, dos. tres'.slice(cutAt('uno, dos. tres', 2, 'words'))).toBe('tres');
+    expect(cutAt('uno dos', 2, 'words')).toBe(7);
+  });
+
+  it('cuenta igual que el total: una palabra con guion es una sola', () => {
+    expect('político-social y más'.slice(cutAt('político-social y más', 1, 'words'))).toBe('y más');
+  });
+});

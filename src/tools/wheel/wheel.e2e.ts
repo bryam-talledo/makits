@@ -113,6 +113,27 @@ test.describe('con movimiento reducido', () => {
     await expect(page.getByRole('region', { name: 'Ya salieron' })).toHaveCount(0);
   });
 
+  test('sin quitar la que sale, anota en orden todo lo que salió', async ({ page }) => {
+    await page.goto('/es/ruleta-para-decidir/');
+    await options(page).fill('Ana\nLuis\nRosa');
+    const seen: string[] = [];
+    for (let turn = 0; turn < 4; turn++) {
+      await page.getByRole('button', { name: /^Girar/ }).click();
+      seen.push((await result(page).textContent())!);
+    }
+    const history = page.getByRole('region', { name: 'Ya salieron' }).getByRole('listitem');
+    await expect(history).toHaveText(seen);
+    await expect(labels(page)).toHaveCount(3);
+    // Editar la lista o marcar la casilla no borra lo anotado.
+    await options(page).fill('Ana\nLuis\nRosa\nMar');
+    await expect(history).toHaveText(seen);
+    await page.getByLabel('Quitar la que salga').check();
+    await page.getByLabel('Quitar la que salga').uncheck();
+    await expect(history).toHaveText(seen);
+    await page.getByRole('button', { name: 'Borrar el historial' }).click();
+    await expect(history).toHaveCount(0);
+  });
+
   test('se puede sumar una opción a medio sorteo sin que vuelvan las que salieron', async ({ page }) => {
     await page.goto('/es/ruleta-para-decidir/');
     await options(page).fill('Ana\nLuis');

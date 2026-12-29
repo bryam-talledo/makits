@@ -18,15 +18,15 @@
 
 | Tool | What it does |
 | --- | --- |
-| **Word counter** | Counts the words, characters, sentences and paragraphs in a text, works out how long it takes to read and shows the most repeated words. With a character limit, it says how many are left and highlights in red whatever goes over. It also opens `.txt` and `.md` files. |
-| **Compare texts** | Puts two texts side by side and highlights what changes as you type. You can swap them. Downloads the differences as a `.diff`, like Git's. It also opens text files of up to 2 MB. |
+| **Word counter** | Counts the words, characters, sentences and paragraphs in a text, works out how long it takes to read and shows the most repeated words. With a limit of characters or words, it says how many are left and highlights in red whatever goes over. It also opens `.txt` and `.md` files. |
+| **Compare texts** | Puts two texts side by side and highlights what changes as you type. You can swap them. Below, it can list only the differences. Downloads them as a `.diff`, like Git's. It also opens text files of up to 2 MB. |
 | **Transform text** | Turns a text into UPPERCASE, lowercase, `snake_case`, `camelCase` and other formats, and removes extra spaces or all of them. It also finds and replaces, sorts lines and removes repeated or empty ones. The result can be copied or downloaded. |
 | **Convert Markdown** | Shows how a Markdown text looks and turns it into PDF (through the print window), HTML or plain text. It also opens `.md` and `.txt` files. |
 | **Test data** | Generates up to 1000 fictional people from eight countries, each with an ID document, phone and address, plus company, price, status and UUID, to test your programs, as CSV, JSON or an SQL script. |
 | **Password generator** | Creates random passwords with the length and characters you choose, phrases made of unrelated words (with symbols instead of some letters, if you like) and PINs. The history is off until you turn it on. |
 | **Color converter** | Converts a color between HEX, RGB and HSL, and says whether a text is readable on a background, following WCAG 2.2. |
 | **QR code** | Turns a link, a text or a wifi network into a QR code, either plain or as a 3D city whose rooftops form the code when seen from above. |
-| **Decision wheel** | Picks at random from the options you write, up to 100. It can remove the ones already picked, to draw turns or names without repeating. |
+| **Decision wheel** | Picks at random from the options you write, up to 100. It can remove the ones already picked, to draw turns or names without repeating. It keeps a history of what came out. |
 | **Compress and convert images** | Reduces the weight or size of several images at once and turns them into JPG, PNG or WebP. You choose the quality or a maximum weight. |
 | **Redact a photo** | Covers an ID number, an address or a face with solid boxes. What is covered cannot be recovered from the downloaded copy, which also carries no hidden data. |
 | **Remove photo data** | Shows the hidden data in a photo, such as the place or the camera, and removes it without touching the image. |

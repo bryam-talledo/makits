@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareTexts, compareWords, foldEqual, toSegments, wordsOf, type Row } from './processor';
+import { compareTexts, compareWords, toSegments, wordsOf, type Row } from './processor';
 
 const compare = (before: string, after: string) => compareTexts(before, after);
 /** Cada fila como «original | cambiado»; «=» delante si son iguales. */
@@ -116,23 +116,6 @@ describe('compareWords', () => {
   });
 });
 
-describe('foldEqual', () => {
-  const lines = Array.from({ length: 30 }, (_, index) => `línea ${index}`);
-  const sizes = (rows: Row[]) => foldEqual(rows).map((block) => [block.type, block.rows.length]);
-
-  it('pliega lo que queda lejos de un cambio', () => {
-    expect(sizes(compare(lines.join('\n'), lines.with(15, 'otra cosa').join('\n')).rows)).toEqual([['folded', 12], ['rows', 7], ['folded', 11]]);
-  });
-
-  it('no pliega una sola línea', () => {
-    expect(sizes(compare('1\n2\n3\n4\n5', '1\n2\n3\n4\n6').rows)).toEqual([['rows', 5]]);
-  });
-
-  it('parte los bloques muy largos', () => {
-    const many = Array.from({ length: 450 }, (_, index) => index);
-    expect(sizes(compare(many.map((n) => `a${n}`).join('\n'), many.map((n) => `b${n}`).join('\n')).rows)).toEqual([['rows', 200], ['rows', 200], ['rows', 50]]);
-  });
-});
 
 describe('toSegments', () => {
   it('junta las filas de cada diferencia y parte las muy largas', () => {
