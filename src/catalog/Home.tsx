@@ -11,6 +11,7 @@ import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
+import { useCurrentSection } from './useCurrentSection';
 import { useReveal } from './useReveal';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
@@ -74,12 +75,17 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     setFilter(categories.find((category) => slug(t.categories[category]) === slug(type)) ?? null);
   }, []);
 
-  // En móvil los filtros se deslizan: el elegido siempre queda a la vista.
+  // Con el listado completo, los filtros van marcando la sección por la que se va al bajar.
+  const current = useCurrentSection('.tool-group', String(grouped));
+  const section = grouped ? groups.find((group) => group[0] === current) : undefined;
+  const isMarked = (category: Category | null) => (section && category ? section.includes(category) : !section && filter === category);
+
+  // En móvil los filtros se deslizan: el marcado siempre queda a la vista.
   useEffect(() => {
     const row = filters.current;
-    const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && active) row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
-  }, [filter]);
+    const marked = row?.querySelector<HTMLElement>('[data-marked="true"]');
+    if (row && marked) row.scrollLeft = marked.offsetLeft - (row.clientWidth - marked.offsetWidth) / 2;
+  }, [filter, section]);
 
   function choose(category: Category | null) {
     // Con los filtros ya pegados arriba, lo filtrado se ve desde su principio y no desde la mitad.
@@ -194,6 +200,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
                     key={category ?? 'all'}
                     type="button"
                     aria-pressed={filter === category}
+                    aria-current={section && isMarked(category) ? 'location' : undefined}
+                    data-marked={isMarked(category)}
                     onClick={() => choose(category)}
                   >
                     {category ? t.categories[category] : t.all} <span>{count}</span>

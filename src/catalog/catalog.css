@@ -68,7 +68,8 @@ main { overflow-anchor: none; }
   background: var(--fondo); font-weight: 700; touch-action: manipulation;
 }
 .filters button span { margin-left: 0.25rem; font-weight: 400; }
-.filters button[aria-pressed='true'] { background: var(--marca); color: var(--sobre-marca); }
+/* Marcado: el filtro elegido o, con el listado completo, el de la sección que se está viendo */
+.filters button[data-marked='true'] { background: var(--marca); color: var(--sobre-marca); }
 .tools-bar input {
   width: 100%; min-height: 3rem; margin-top: 1rem; padding: 0 1rem;
   border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo);
@@ -170,7 +171,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 .card[data-category='pdf'] svg { --relleno: #ffbe5c; }
 .card strong { align-self: center; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; letter-spacing: -0.005em; line-height: 1.2; }
 @media (hover: hover) {
-  .filters button[aria-pressed='false']:hover { background: var(--marca-suave); }
+  .filters button[data-marked='false']:hover { background: var(--marca-suave); }
   .card:hover { background: var(--marca-suave); }
   .star:hover { background: var(--marca); color: var(--sobre-marca); }
 }

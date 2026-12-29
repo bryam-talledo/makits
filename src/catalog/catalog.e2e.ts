@@ -27,9 +27,10 @@ test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({
 
   await page.locator('.catalog li').nth(15).scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 600);
-  const all = page.getByRole('button', { name: 'Todas 22' });
-  await expect.poll(async () => (await all.boundingBox())!.y).toBeLessThan(40);
-  await expect(all).toBeInViewport();
+  // En el celular la fila se desliza hasta el filtro de la sección que se ve: «Todas» puede quedar a un lado.
+  const marked = page.locator('.filters [data-marked="true"]').first();
+  await expect.poll(async () => (await marked.boundingBox())!.y).toBeLessThan(40);
+  await expect(marked).toBeInViewport();
 
   // Al filtrar desde abajo, lo filtrado se ve desde el principio.
   await page.getByRole('button', { name: 'Texto 4' }).click();
@@ -85,6 +86,30 @@ test('el listado completo va por secciones y, al filtrar o buscar, en una sola l
   await page.getByRole('searchbox').fill('pdf');
   await expect(headings).toHaveCount(0);
 });
+
+for (const [size, width, height] of [['móvil', 390, 700], ['escritorio', 1280, 800]] as const) {
+  test(`al bajar, se marca el filtro de la sección que se ve, en ${size}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/es/', { waitUntil: 'networkidle' });
+    const marked = page.locator('.filters [data-marked="true"]');
+    await expect(marked).toHaveText(['Todas 22']);
+    const show = (group: string) =>
+      page.locator(`.tool-group[data-group="${group}"]`).evaluate((section) => scrollTo({ top: section.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
+    await show('text');
+    await expect(marked).toHaveText(['Texto 4']);
+    await show('data');
+    await expect(marked).toHaveText(['Datos 1', 'Utilidades 4']);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(marked).toHaveText(['PDF 9']);
+    await expect(marked).toBeInViewport();
+    // Solo se marca: el listado sigue completo.
+    await expect(page.locator('.tools .catalog li')).toHaveCount(22);
+    await expect(page.getByRole('button', { name: 'Todas 22' })).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(marked).toHaveText(['Todas 22']);
+  });
+}
 
 test('en el celular la portada no lleva el botón: las herramientas ya asoman', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
