@@ -31,7 +31,7 @@
 /* En móvil, Maki ya está en el logo de la cabecera: el grande sobra */
 .hero img { display: none; }
 .drop-overlay {
-  position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; padding: 2rem; pointer-events: none;
+  position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 2rem; pointer-events: none;
   background: var(--marca); color: var(--sobre-marca); font-family: var(--fuente-titulo); font-size: var(--letra-portada); font-weight: 850; line-height: 1.1; text-align: center;
 }
 
@@ -49,10 +49,11 @@
 }
 /* Home.tsx ya compensa lo que crece Favoritos: si el navegador también lo hiciera, se movería el doble */
 main { overflow-anchor: none; }
-.tools-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-top: 1rem; }
+/* En móvil, los filtros se quedan arriba al bajar por el listado; el buscador se va con la página */
+.tools-bar { display: contents; }
 /* Una sola fila que se desliza hasta el borde: no crece al sumar categorías */
 .filters {
-  order: 1; display: flex; gap: 0.5rem; margin-inline: calc(var(--borde) * -1); padding: 0.5rem var(--borde);
+  position: sticky; top: 0; z-index: 2; background: var(--fondo); display: flex; gap: 0.5rem; margin: 0.25rem calc(var(--borde) * -1) 0; padding: 0.5rem var(--borde);
   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
 }
 .filters button {
@@ -62,7 +63,7 @@ main { overflow-anchor: none; }
 .filters button span { margin-left: 0.25rem; font-weight: 400; }
 .filters button[aria-pressed='true'] { background: var(--marca); color: var(--sobre-marca); }
 .tools-bar input {
-  width: 100%; min-height: 3rem; padding: 0 1rem;
+  width: 100%; min-height: 3rem; margin-top: 1rem; padding: 0 1rem;
   border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo);
 }
 .tools-empty { display: grid; justify-items: start; gap: 1rem; padding-block: 1.75rem; overflow-wrap: anywhere; }
@@ -73,6 +74,36 @@ main { overflow-anchor: none; }
 }
 .tools-open h3 { margin: 0 0 0.25rem; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; line-height: 1.2; }
 .tools-open .notice-error { margin-top: 0.5rem; }
+
+/* Lo que llega al recibir el foco no debe quedar tapado por los filtros */
+.tools .catalog li { scroll-margin-top: 5rem; }
+
+/* Los títulos del listado llevan un subrayado de marca */
+:is(.tools, .tools-favorites) > h2 { width: fit-content; max-width: 100%; padding-bottom: 0.25rem; background: linear-gradient(var(--marca), var(--marca)) left bottom / 100% 0.25rem no-repeat; }
+
+/* Al bajar, las tarjetas van entrando y el subrayado se dibuja. Donde el navegador no sabe, se ven tal cual */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Con propiedades sueltas: al compilar, la forma corta mete dentro animation-timeline y el navegador la descarta */
+    .tools .catalog li { animation-name: card-enter; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    :is(.tools, .tools-favorites) > h2 { animation-name: underline; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes card-enter { from { opacity: 0; } }
+    @keyframes underline { from { background-size: 0 0.25rem; } }
+  }
+}
+
+/* Volver arriba: flota en la esquina y solo se ve cuando hace falta */
+.to-top {
+  position: fixed; z-index: 2; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: var(--trazo); border-radius: 50%;
+  background: var(--fondo); box-shadow: 3px 3px 0 var(--sombra); touch-action: manipulation;
+  visibility: hidden; opacity: 0; translate: 0 1rem;
+}
+.to-top[data-shown='true'] { visibility: visible; opacity: 1; translate: 0; }
+.to-top:active { background: var(--marca); color: var(--sobre-marca); }
+@media (prefers-reduced-motion: no-preference) {
+  .to-top { transition: opacity 0.2s, translate 0.2s, visibility 0.2s; }
+}
 
 /* Catálogo: una tarjeta por herramienta, todas con la misma forma */
 .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1rem; }
@@ -124,10 +155,11 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .star:hover { background: var(--marca); color: var(--sobre-marca); }
 }
 @container (width >= 42rem) {
-  .tools-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  /* Con sitio se queda arriba la fila entera: filtros y buscador */
+  .tools-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 0.5rem -0.5rem 0; padding: 0.5rem; background: var(--fondo); }
   /* En la misma fila, los filtros se quedan con el espacio libre; si el buscador baja, ocupa toda la suya */
-  .filters { order: 0; flex: 999 1 auto; flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
-  .tools-bar input { flex: 1 1 15rem; }
+  .filters { position: static; flex: 999 1 auto; flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+  .tools-bar input { order: 1; flex: 1 1 15rem; margin: 0; }
   .catalog { gap: 1.25rem; margin-top: 1.5rem; }
   .card { padding: 1.25rem 1.5rem; }
   .star { top: 1rem; right: 0.75rem; }

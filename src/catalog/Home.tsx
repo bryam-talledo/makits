@@ -13,6 +13,7 @@ import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
+import ToTop from './ToTop';
 import { searchTools } from './tools';
 import { usePageDrop } from './usePageDrop';
 import './catalog.css';
@@ -74,6 +75,9 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   }, [filter]);
 
   function choose(category: Category | null) {
+    // Con los filtros ya pegados arriba, lo filtrado se ve desde su principio y no desde la mitad.
+    const list = filters.current!.closest('section')!;
+    if (list.getBoundingClientRect().top < 0 && filters.current!.getBoundingClientRect().top < 1) list.scrollIntoView();
     setFilter(category);
     const url = new URL(location.href);
     if (category) url.searchParams.set(t.filterParam, slug(t.categories[category]));
@@ -148,6 +152,18 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
           <h2 id="tools-title">{sharedTexts[locale].tools}</h2>
 
           <div className="tools-bar">
+            <input
+              ref={search}
+              type="search"
+              aria-label={t.searchLabel}
+              placeholder={t.search}
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                // Al escribir en japonés o chino, el primer Enter solo confirma la palabra.
+                if (event.key === 'Enter' && !event.isComposing && query.trim() && results[0]) location.assign(results[0][locale].path);
+              }}
+            />
             <div className="filters" ref={filters} role="group" aria-label={t.filterLabel}>
               {[null, ...categories].map((category) => {
                 const count = category
@@ -165,18 +181,6 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
                 );
               })}
             </div>
-            <input
-              ref={search}
-              type="search"
-              aria-label={t.searchLabel}
-              placeholder={t.search}
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              onKeyDown={(event) => {
-                // Al escribir en japonés o chino, el primer Enter solo confirma la palabra.
-                if (event.key === 'Enter' && !event.isComposing && query.trim() && results[0]) location.assign(results[0][locale].path);
-              }}
-            />
           </div>
 
           <p className="visually-hidden" role="status">{t.count(results.length)}</p>
@@ -214,6 +218,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
           <FilePicker ref={picker} accept=".pdf,.txt,.md,.markdown,.heic,.heif,application/pdf,text/plain,text/markdown,image/*" multiple onFiles={open} />
         </section>
       </div>
+
+      <ToTop label={t.toTop} />
     </>
   );
 }
