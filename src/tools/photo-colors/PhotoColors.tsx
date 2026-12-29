@@ -108,7 +108,7 @@ export default function PhotoColors({ locale, initialFile }: { locale: Locale; i
 
             <h2>{t.colors}</h2>
             {photo.colors.length === 0 && <p className="notice">{t.none}</p>}
-            <ul className="photo-list">
+            <ul className="photo-list" key={photo.name}>
               {point && row('point', point.rgb, t.point)}
               {photo.colors.map(({ rgb, share: part }, index) => row(String(index), rgb, share(locale, part)))}
             </ul>

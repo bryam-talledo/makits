@@ -122,7 +122,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
           <NotSaved locale={locale} />
           <DropMore label={t.add} hint={t.dropHere} {...add} />
 
-          <ol className="merge-list" ref={rows.list}>
+          <ol className="merge-list file-list" ref={rows.list}>
             {items.map((item, index) => (
               <MergeRow
                 key={item.id}

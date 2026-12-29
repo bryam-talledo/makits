@@ -24,7 +24,7 @@ export default function RadioChoices<T extends string>({
         const Icon = icon?.(option);
         return (
           <label key={option}>
-            <input type="radio" name={name} autoComplete="off" checked={option === value} onChange={() => onChange(option)} />
+            <input className="cover-input" type="radio" name={name} autoComplete="off" checked={option === value} onChange={() => onChange(option)} />
             {Icon && <Icon aria-hidden="true" strokeWidth={2.5} />}
             {label(option)}
           </label>

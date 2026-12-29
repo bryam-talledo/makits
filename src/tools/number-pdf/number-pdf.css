@@ -15,7 +15,6 @@
 .number-spot[data-spot$='center'] { left: 50%; }
 .number-spot[data-spot='top-center'] { translate: -50% -50%; }
 .number-spot[data-spot='bottom-center'] { translate: -50% 50%; }
-.number-spot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .number-dot { width: 0.875rem; height: 0.875rem; border: 2px dashed #8f6fd6; border-radius: 50%; }
 .number-spot:has(:checked) .number-dot { border-style: solid; background: #c9b3f7; }
 /* El fondo solo señala el número: no sale en el PDF ni cambia su sitio */

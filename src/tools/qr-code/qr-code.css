@@ -31,3 +31,8 @@
   .qr-result { grid-area: 1 / 2 / span 3; margin-top: -11rem; }
   .qr-stage { width: min(100%, max(20rem, 64svh)); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Al abrir y al cambiar de estilo, no con cada letra */
+  .qr-stage > * { animation: appear 0.3s ease-out; }
+}

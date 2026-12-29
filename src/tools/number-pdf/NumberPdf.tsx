@@ -96,6 +96,7 @@ function Numbers({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
           {spots.map((item) => (
             <label key={item} className="number-spot" data-spot={item}>
               <input
+                className="cover-input"
                 type="radio"
                 name="number-spot"
                 autoComplete="off"

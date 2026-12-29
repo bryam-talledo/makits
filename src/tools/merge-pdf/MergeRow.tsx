@@ -46,10 +46,10 @@ export default function MergeRow({
     <li {...rowProps}>
       <DragGrip />
       <span className={`merge-tone tone-${tone}`} aria-hidden="true" />
-      <div className="merge-file">
+      <div className="file-name">
         <strong>{name}</strong>
         {problem ? (
-          <span className="merge-problem">{t[problem]}</span>
+          <span className="file-problem">{t[problem]}</span>
         ) : (
           <span>
             {info ? `${t.pages(info.pages)}, ` : ''}

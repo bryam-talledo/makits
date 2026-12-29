@@ -37,6 +37,8 @@ export default function PageImage({ image, noPreview }: { image: ReturnType<type
   if (!image.url) return <span className="pdf-waiting" aria-hidden="true" />;
   return (
     <img
+      className="pdf-new"
+      onAnimationEnd={({ currentTarget }) => currentTarget.classList.remove('pdf-new')}
       src={image.url}
       alt=""
       draggable={false}

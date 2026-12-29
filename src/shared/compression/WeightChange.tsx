@@ -33,7 +33,8 @@ export default function WeightChange({ locale, before, after, progress, unknown 
       </p>
       {/* El recuadro entero es lo que pesa ahora; lo pintado, lo que quedaría */}
       <div className="compress-bar" aria-hidden="true">
-        <span style={{ width: `${known ? Math.min(100, (100 * after) / before) : 100}%` }} />
+        {/* Se estira con scale, que no obliga a redibujar. Aunque quede muy poco, algo se ve */}
+        <span style={{ scale: `${known ? Math.max(0.03, Math.min(1, after / before)) : 1} 1` }} />
       </div>
     </div>
   );

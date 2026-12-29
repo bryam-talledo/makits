@@ -41,3 +41,9 @@ const guide = guides?.[locale];
     <slot name="after" />
   </Fragment>
 </ToolLayout>
+
+<script>
+  import { reveal } from './reveal';
+
+  reveal(document.querySelectorAll<HTMLElement>('.related li'));
+</script>

@@ -42,3 +42,8 @@
   .counter-repeated { grid-column: 1 / -1; }
   .counter-stats .counter-main { position: static; display: block; margin: 0; padding: 0 0 1rem; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra el recuadro, no cada palabra: mientras se escribe no se repite */
+  .counter-repeated { animation: rise 0.3s ease-out; }
+}
