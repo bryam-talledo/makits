@@ -14,7 +14,7 @@
 .color-codes dd { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .color-codes dd span { font-weight: 700; user-select: all; }
 /* Mismo ancho con «Copiar» y «Copiado» */
-.color-codes .button { min-width: 6.75rem; padding-inline: 0.75rem; }
+.color-codes .button-soft { min-width: 6.75rem; padding-inline: 0.75rem; }
 
 .contrast { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
 .contrast-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.25rem; }

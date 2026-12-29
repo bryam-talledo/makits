@@ -64,7 +64,7 @@ strong { font-weight: 700; }
 }
 
 /* Cabecera y pie */
-.site-header { background: var(--banda); padding-block: 1rem 0.625rem; }
+.site-header { background: var(--banda); padding-block: 1rem 0.75rem; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .site-logo { flex: none; display: flex; align-items: center; min-height: var(--toque); }
 .site-logo img { width: 7rem; height: auto; }
@@ -89,12 +89,12 @@ strong { font-weight: 700; }
 html:has(.menu[open]) { overflow: hidden; }
 .menu-panel { min-height: 100%; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 .menu-head {
-  display: flex; align-items: center; justify-content: space-between; padding: 0.625rem max(1rem, env(safe-area-inset-right)) 0.625rem 1.25rem;
+  display: flex; align-items: center; justify-content: space-between; padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem 1.25rem;
   background: var(--banda); border-bottom: var(--trazo); font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 800;
 }
 .menu-panel > nav { display: grid; gap: 0.25rem; padding: 0.75rem; }
 .menu-panel > nav a {
-  display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 0.875rem; border: 0; border-radius: 1.125rem; background: none;
+  display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0 0.75rem; border: 0; border-radius: 1.125rem; background: none;
   color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
 }
 .menu-panel > nav svg { width: 1.5rem; height: 1.5rem; }
@@ -132,7 +132,7 @@ a.github { color: inherit; gap: 0.75rem; margin-top: 1.25rem; padding-inline: 0.
 
 /* Botones */
 .button {
-  min-height: 3rem; padding: 0.5rem 1.375rem; border: var(--trazo); border-radius: 99rem;
+  min-height: 3rem; padding: 0.5rem 1.25rem; border: var(--trazo); border-radius: 99rem;
   max-width: 100%; background: var(--fondo); font-weight: 700; touch-action: manipulation;
   --caida: 3px; box-shadow: var(--caida) var(--caida) 0 var(--color-sombra, var(--sombra));
 }
@@ -148,7 +148,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .button:disabled { box-shadow: none; cursor: not-allowed; color: var(--apagado); background: var(--apagado-fondo); border-color: var(--apagado-borde); }
 /* Acciones secundarias, como borrar o deshacer. El subrayado queda para lo que lleva a otra página */
 .button-soft {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.25rem 1rem 0.25rem 0.875rem; border: 0; border-radius: 99rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.25rem 1rem 0.25rem 0.75rem; border: 0; border-radius: 99rem;
   background: var(--marca-suave); font-weight: 700; text-align: left; touch-action: manipulation;
 }
 .button-soft svg { flex: none; width: 1.125rem; height: 1.125rem; }
@@ -157,7 +157,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
   .button-soft:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
 }
 .button-soft:disabled { background: var(--apagado-fondo); color: var(--apagado); cursor: not-allowed; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .actions .button { flex: 1 1 auto; padding-inline: 0.75rem; }
 @container (width < 21rem) {
   .actions .button { padding-inline: 0.5rem; }
@@ -177,13 +177,13 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .text-box { overflow: clip; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
 .text-box:has(textarea:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .text-box-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding: 0.1875rem 0.375rem 0.1875rem 1.125rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding: 0.1875rem 0.5rem 0.1875rem 1rem;
   border-bottom: 1px solid var(--linea); background: inherit; font-weight: 700;
 }
 /* El resultado no se escribe: el fondo lo distingue del texto de entrada */
 .text-box.is-result { border-radius: var(--mano-2); background: var(--marca-suave); }
 .text-box.is-result .text-box-head { border-color: var(--apagado-borde); }
-:is(.text-box, .split-side) textarea { display: block; width: 100%; padding: 0.875rem 1.125rem 1rem; border: 0; border-radius: 0; background: none; outline: none; line-height: 1.6; }
+:is(.text-box, .split-side) textarea { display: block; width: 100%; padding: 0.75rem 1rem 1rem; border: 0; border-radius: 0; background: none; outline: none; line-height: 1.6; }
 
 /* Un cuadro partido en dos textos (SplitBox.tsx): uno sobre otro y, con ancho, lado a lado */
 .split { position: relative; }
@@ -194,8 +194,8 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .split-side.is-result { background: var(--marca-suave); }
 .split-side.is-dropping { background: var(--marca-suave); }
 .split-head, .split-tools { display: flex; align-items: center; border-bottom: 1px solid var(--linea); }
-.split-head { grid-area: head; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding-left: 1.125rem; }
-.split-tools { grid-area: tools; padding-inline: 0.25rem 0.375rem; }
+.split-head { grid-area: head; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding-left: 1rem; }
+.split-tools { grid-area: tools; padding-inline: 0.25rem 0.5rem; }
 .split-side.is-result > :is(.split-head, .split-tools) { border-color: var(--apagado-borde); }
 /* El texto en el que se escribe se reconoce por su línea oscura */
 .split-side:has(textarea:focus) > :is(.split-head, .split-tools) { border-color: var(--tinta); }
@@ -212,7 +212,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .mirror-sheet { position: relative; min-width: 0; }
 /* Todo lo que decide dónde se corta una línea tiene que coincidir en los dos */
 .mirror-text, .mirror-sheet textarea {
-  margin: 0; padding: 0.875rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
+  margin: 0; padding: 0.75rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
   white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
   line-break: auto; -webkit-nbsp-mode: normal; /* Safari en iPhone los cambia solo en el campo */
 }
@@ -241,7 +241,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .action-bar .notice { margin-top: 0.75rem; }
 /* Lo que se puede hacer con el resultado además de descargarlo (ResultActions.tsx) */
-.result-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .result-actions .button-soft { flex: 1 1 auto; padding-inline: 0.75rem; }
 /* En pantallas muy estrechas, los dos siguen en una sola fila */
 @container (width < 21rem) {
@@ -258,7 +258,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 /* Formularios */
 input::placeholder, textarea::placeholder { color: var(--gris); opacity: 1; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weight: 700; }
+legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight: 700; }
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .choices label {
   position: relative; display: flex; align-items: center; min-height: var(--toque); padding: 0.25rem 1rem; cursor: pointer; touch-action: manipulation;
@@ -281,12 +281,12 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .choices-main svg { flex: none; width: 1.25rem; height: 1.25rem; }
 /* Sin sitio para los dos, el icono va encima: así no se parte una palabra larga */
 @container (width < 21rem) {
-  .choices-main label { flex-direction: column; gap: 0.125rem; padding: 0.375rem 0.125rem; border-radius: 1.5rem; text-align: center; }
+  .choices-main label { flex-direction: column; gap: 0.125rem; padding: 0.5rem 0.125rem; border-radius: 1.5rem; text-align: center; }
 }
 /* Lista desplegable dibujada (Picker.tsx) */
 .picker { position: relative; width: 13rem; max-width: 100%; }
 .picker summary {
-  display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0 1rem; border: var(--trazo); border-radius: 99rem;
+  display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0 1rem; border: var(--trazo); border-radius: 99rem;
   background: var(--fondo); font-weight: 700; list-style: none; cursor: pointer; touch-action: manipulation;
   --caida: 3px; box-shadow: var(--caida) var(--caida) 0 var(--sombra);
 }
@@ -298,17 +298,17 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .picker[open] summary svg:last-child { rotate: 180deg; }
 /* Con muchas opciones, la lista se desplaza por dentro */
 .picker ul {
-  position: absolute; z-index: 2; inset-inline: 0; max-height: 19rem; margin: 0; padding: 0.375rem; overflow-y: auto; overscroll-behavior: contain;
+  position: absolute; z-index: 2; inset-inline: 0; max-height: 19rem; margin: 0; padding: 0.5rem; overflow-y: auto; overscroll-behavior: contain;
   border: var(--trazo); border-radius: var(--mano); background: var(--fondo); list-style: none; box-shadow: 4px 4px 0 var(--sombra);
 }
 .picker ul { top: calc(100% + 0.625rem); }
 /* En la barra: solo el código del idioma, y la lista alineada a la derecha */
 .compact { width: auto; }
-.compact summary { gap: 0.375rem; min-height: var(--toque); padding: 0 0.75rem; border-width: 2.5px; box-shadow: none; }
+.compact summary { gap: 0.5rem; min-height: var(--toque); padding: 0 0.75rem; border-width: 2.5px; box-shadow: none; }
 .compact svg:last-child { width: 1rem; height: 1rem; }
 .compact ul { left: auto; width: 12rem; }
 .picker :is(a, li button) {
-  display: flex; align-items: center; width: 100%; min-height: var(--toque); padding: 0 0.875rem; border: 0; border-radius: 1.125rem; background: none;
+  display: flex; align-items: center; width: 100%; min-height: var(--toque); padding: 0 0.75rem; border: 0; border-radius: 1.125rem; background: none;
   color: inherit; font-weight: 700; text-decoration: none; touch-action: manipulation;
 }
 .picker :is(a, li button):active { background: var(--marca-suave); }
@@ -332,17 +332,17 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 .split-button summary:active { translate: none; }
 .split-button .picker svg:last-child { margin: 0; }
 .split-button ul { inset-block: auto calc(100% + 0.75rem); max-height: min(24rem, 60svh); }
-.split-button li button { justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; padding-block: 0.375rem; text-align: left; line-height: 1.3; }
+.split-button li button { justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; padding-block: 0.5rem; text-align: left; line-height: 1.3; }
 .split-button li small { display: block; font-size: var(--letra-nota); font-weight: 400; }
 .split-button li span:last-child { flex: none; font-variant-numeric: tabular-nums; }
 @media (hover: hover) {
   .split-button .picker:not([open]) summary:hover { background: var(--marca-suave); color: var(--tinta); }
 }
 /* La ayuda va debajo de lo que explica */
-.help { margin-top: 0.625rem; color: var(--gris); font-size: var(--letra-nota); }
+.help { margin-top: 0.75rem; color: var(--gris); font-size: var(--letra-nota); }
 .help.notice-error { color: var(--error); }
 /* Casilla normal, para un sí o no */
-.check { display: flex; align-items: center; gap: 0.625rem; min-height: var(--toque); cursor: pointer; }
+.check { display: flex; align-items: center; gap: 0.75rem; min-height: var(--toque); cursor: pointer; }
 .check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--marca); cursor: inherit; }
 .field { width: 8rem; min-height: 3rem; padding: 0 1rem; border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo); }
 .field[aria-invalid='true'] { border-color: var(--error); }
@@ -394,7 +394,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 /* Subido lo justo para quedar centrado con la primera línea del título */
 .not-saved { position: relative; container-type: inline-size; flex: 1 1 0; height: 0; margin-top: calc((1.05 * var(--letra-titulo) - var(--toque)) / 2); }
 .not-saved button {
-  position: absolute; right: 0; display: flex; align-items: center; justify-content: flex-end; gap: 0.375rem; min-width: var(--toque); min-height: var(--toque); padding: 0 0 0 1rem;
+  position: absolute; right: 0; display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-width: var(--toque); min-height: var(--toque); padding: 0 0 0 1rem;
   border: 0; background: none; color: var(--gris); font-size: var(--letra-nota); line-height: 1.2; text-align: left; touch-action: manipulation;
 }
 .not-saved svg { flex: none; width: 1.125rem; height: 1.125rem; }
@@ -444,9 +444,9 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 @container (width >= 52rem) {
   .action-bar { position: static; margin: 1.25rem 0 0; padding: 0; border: 0; }
   .actions { gap: 0.75rem; }
-  .actions .button { flex: none; padding-inline: 1.375rem; }
+  .actions .button { flex: none; padding-inline: 1.25rem; }
   .result-actions { margin-top: 0.75rem; }
-  .result-actions .button-soft { flex: none; padding-inline: 0.875rem 1rem; }
+  .result-actions .button-soft { flex: none; padding-inline: 0.75rem 1rem; }
 }
 
 /* Con la letra del equipo muy grande, en el hueco apenas cabe una palabra: lo que iba al lado pasa debajo */
@@ -466,7 +466,7 @@ legend, .label { display: block; margin-bottom: 0.625rem; padding: 0; font-weigh
 
 @media (width >= 46rem) {
   .drop-zone { min-height: 19rem; }
-  .site-header { padding-block: 1.375rem 0.75rem; }
+  .site-header { padding-block: 1.25rem 0.75rem; }
   .site-logo img { width: 8.5rem; }
   .menu-open { display: none; }
   .site-nav { display: flex; gap: 0.25rem; margin: 0 auto 0 0.5rem; }

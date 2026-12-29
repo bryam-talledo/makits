@@ -2,17 +2,17 @@
 .data .action-bar { order: 1; }
 .data-options { display: grid; align-content: start; gap: 1.5rem; margin-bottom: 1.75rem; }
 .data-options :is(.picker, #data-amount) { width: 100%; }
-.data-quick { margin-top: 0.625rem; }
-.data-quick .choices label { flex: 1 1 auto; justify-content: center; padding-inline: 0.625rem; }
+.data-quick { margin-top: 0.75rem; }
+.data-quick .choices label { flex: 1 1 auto; justify-content: center; padding-inline: 0.75rem; }
 .data-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .data-preview { margin-top: 0.75rem; max-height: 32rem; overflow: auto; border: var(--trazo); border-radius: var(--mano); }
 .data-preview table { width: 100%; border-collapse: collapse; font-size: var(--letra-nota); font-variant-numeric: tabular-nums; }
-.data-preview :is(th, td) { padding: 0.625rem; text-align: left; white-space: nowrap; }
+.data-preview :is(th, td) { padding: 0.75rem; text-align: left; white-space: nowrap; }
 /* Los nombres de las columnas siguen a la vista al bajar */
 .data-preview th { position: sticky; top: 0; background: var(--marca-suave); font-weight: 700; }
 .data-preview :is(th, td):first-child { padding-left: 1.25rem; }
 .data-preview td { border-top: 1px solid var(--linea); }
-.data-preview pre { margin: 0; padding: 1.125rem 1.25rem; font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.data-preview pre { margin: 0; padding: 1rem 1.25rem; font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .data-note { margin-top: 1.5rem; max-width: 62ch; font-size: var(--letra-nota); }
 
 /* Con la letra del equipo muy grande, el botón va debajo del título */
