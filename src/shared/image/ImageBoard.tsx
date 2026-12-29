@@ -69,7 +69,7 @@ export default function ImageBoard({
             <NotSaved locale={locale} />
             <DropMore label={t.add} hint={t.drop} {...adder} />
             <ErrorNotice>{error}</ErrorNotice>
-            <ol className="images-list" ref={rows.list}>
+            <ol className="images-list file-list" ref={rows.list}>
               {items.map((item, index) => {
                 const { file, id, turn, opened } = item;
                 const lying = turn % 180 !== 0;
@@ -77,10 +77,10 @@ export default function ImageBoard({
                   <li key={id} {...(sortable && rows.rowProps(index))}>
                     {sortable && <DragGrip />}
                     <span className="images-thumb">{opened?.thumb && <img src={opened.thumb} alt="" draggable={false} style={{ rotate: `${turn}deg` }} />}</span>
-                    <div className="images-name">
+                    <div className="images-name file-name">
                       <strong>{file.name}</strong>
                       {opened?.width === 0 ? (
-                        <span className="images-problem">{t.unreadable}</span>
+                        <span className="images-problem file-problem">{t.unreadable}</span>
                       ) : (
                         <>
                           <span>{opened ? `${lying ? opened.height : opened.width} × ${lying ? opened.width : opened.height} px, ${formatBytes(locale, file.size)}` : t.opening}</span>

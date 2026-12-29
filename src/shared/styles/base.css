@@ -277,8 +277,8 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 }
 .choices label:has(:checked) { background: var(--marca); color: var(--sobre-marca); }
 .choices label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
-/* La casilla sigue ahí para el teclado y los lectores de pantalla */
-.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* La casilla de una opción dibujada: no se ve, pero sigue ahí para el teclado y los lectores de pantalla */
+.cover-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 /* La elección que decide qué otras opciones se ven: botones con sombra, y el elegido queda hundido */
 .choices-main { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 32rem; padding: 0 3px 3px 0; }
 .choices-main label {
@@ -291,6 +291,18 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 @container (width < 21rem) {
   .choices-main label { flex-direction: column; gap: 0.125rem; padding: 0.5rem 0.125rem; border-radius: 1.5rem; text-align: center; }
 }
+/* Lista de archivos elegidos: cada fila con su nombre, lo que se sabe de él y sus botones */
+.is-dragging .file-list { outline: 3px dashed var(--tinta); outline-offset: 0.5rem; }
+.file-list { margin-top: 1rem; border-top: 1px solid var(--linea); }
+.file-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--linea); background: var(--fondo); }
+.file-list li[draggable='true'] { cursor: grab; }
+.file-list li.is-moving { background: var(--marca-suave); }
+/* Si el nombre no tiene sitio, los botones bajan a su propia línea */
+.file-name { flex: 1 1 8rem; min-width: 0; display: grid; }
+.file-name strong { overflow-wrap: anywhere; line-height: 1.3; }
+.file-name span { color: var(--gris); font-size: var(--letra-nota); }
+.file-name .file-problem { color: var(--error); font-weight: 700; }
+.file-list .icon-buttons { flex: none; margin-left: auto; }
 /* Lista desplegable dibujada (Picker.tsx) */
 .picker { position: relative; width: 13rem; max-width: 100%; }
 .picker summary {

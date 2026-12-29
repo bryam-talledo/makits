@@ -28,7 +28,8 @@ export default function PageThumb({ preview, index }: { preview: Preview | null;
 
   return (
     <span className={`pdf-thumb ${waiting ? 'is-waiting' : ''}`} ref={box} aria-hidden="true">
-      {image ? <img src={image} alt="" draggable={false} /> : index + 1}
+      {/* La clase se quita al terminar: si la fila cambia de sitio, el fundido no se repite */}
+      {image ? <img className="pdf-new" src={image} alt="" draggable={false} onAnimationEnd={({ currentTarget }) => currentTarget.classList.remove('pdf-new')} /> : index + 1}
     </span>
   );
 }

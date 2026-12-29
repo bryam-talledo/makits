@@ -6,7 +6,7 @@
 .compress-weight svg { width: 1.5rem; height: 1.5rem; margin-top: 2rem; }
 .compress-weight em { margin-top: 0.25rem; padding: 0.125rem 0.75rem; border-radius: 99rem; background: var(--marca); color: var(--sobre-marca); font-style: normal; font-weight: 700; }
 .compress-bar { grid-column: 1 / -1; height: 2.25rem; border: 5px solid var(--contorno); border-radius: 99rem; overflow: hidden; }
-.compress-bar span { display: block; min-width: 0.5rem; height: 100%; background: var(--marca); transition: width 0.4s; }
+.compress-bar span { display: block; height: 100%; background: var(--marca); transform-origin: left; transition: scale 0.4s var(--curva); }
 
 /* Los niveles, cada uno con su peso. Van uno bajo otro, y en fila si caben: cuenta su propio hueco, no el de la herramienta */
 .compress-strength { container-type: inline-size; }
@@ -20,8 +20,6 @@
 }
 .compress-levels label:has(:checked) { background: var(--marca); color: var(--sobre-marca); }
 .compress-levels label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
-/* La casilla sigue ahí para el teclado y los lectores de pantalla */
-.compress-levels input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .compress-level { font-weight: 700; }
 .compress-outcome { font-variant-numeric: tabular-nums; }
 .compress-help { grid-column: 1 / -1; font-size: var(--letra-nota); }

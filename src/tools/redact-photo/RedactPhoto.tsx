@@ -1,5 +1,6 @@
 import { ImageUp, SquarePlus, Trash2, X } from 'lucide-preact';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'preact/compat';
+import { fadeAway } from '../../shared/motion';
 import { downloadBlob, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import NotSaved from '../../shared/NotSaved';
@@ -62,7 +63,13 @@ export default function RedactPhoto({ locale, initialFile }: { locale: Locale; i
 
   const replace = (next: Mark) => setMarks((current) => current.map((mark) => (mark.id === next.id ? next : mark)));
 
+  /** El que se quita es siempre el elegido; sin `all`, solo él. */
+  function fadeBoxes(all = false) {
+    fadeAway(frame.current!.querySelectorAll<HTMLElement>(all ? '.redact-box' : '.redact-box.is-selected'));
+  }
+
   function remove(id: number) {
+    fadeBoxes();
     setMarks((current) => current.filter((mark) => mark.id !== id));
     setSelected(null);
     frame.current?.focus();
@@ -208,7 +215,7 @@ export default function RedactPhoto({ locale, initialFile }: { locale: Locale; i
           <div className="redact-buttons">
             <SoftButton icon={SquarePlus} onClick={() => add(START)}>{t.add}</SoftButton>
             <SoftButton icon={X} disabled={selected === null} onClick={() => remove(selected!)}>{t.remove}</SoftButton>
-            <SoftButton icon={Trash2} disabled={!marks.length} onClick={() => { setMarks([]); setSelected(null); }}>{t.removeAll}</SoftButton>
+            <SoftButton icon={Trash2} disabled={!marks.length} onClick={() => { fadeBoxes(true); setMarks([]); setSelected(null); }}>{t.removeAll}</SoftButton>
             <SoftButton icon={ImageUp} disabled={opening} onClick={choose}>{t.changeFile}</SoftButton>
           </div>
 

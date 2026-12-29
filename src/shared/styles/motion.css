@@ -13,6 +13,9 @@
   :is(.button, .button-soft, .card, .picker summary, .choices label, .filters button) { transition: translate 0.15s ease-out, box-shadow 0.15s ease-out; }
   :is(.button, .button-soft, .card, .picker summary, .choices label, .filters button):active { transition-duration: 0s; }
 
+  /* Al pasar de una página a otra, la nueva se funde sobre la anterior. Sin JavaScript; donde no se entiende, cambia como siempre */
+  @view-transition { navigation: auto; }
+
   .theme-thumb { transition: translate 0.2s ease-out; }
   /* El color nuevo crece desde el interruptor (ThemeSwitch y theme.js) */
   :root[data-wipe]::view-transition-old(root), :root[data-wipe]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -41,6 +44,9 @@
   /* Las páginas de un PDF, mientras se dibujan. La hoja espera un instante: si llega enseguida, no parpadea */
   .pdf-waiting { animation: appear 0.2s 0.15s ease-out backwards, wait 0.8s 0.35s ease-in-out infinite alternate; }
   .pdf-thumb.is-waiting { animation: wait 0.8s ease-in-out infinite alternate; }
+
+  /* La página ya dibujada aparece con un fundido */
+  img.pdf-new { animation: appear 0.3s ease-out; }
 
   @keyframes wipe { from { clip-path: circle(0 at var(--wipe-x) var(--wipe-y)); } to { clip-path: circle(150vmax at var(--wipe-x) var(--wipe-y)); } }
   @keyframes tick { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }

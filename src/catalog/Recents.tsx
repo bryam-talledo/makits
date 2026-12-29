@@ -6,6 +6,7 @@ import Button from '../shared/ui/Button';
 import { useFavorites } from './favorites';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
+import { useReveal } from './useReveal';
 import { useToolList } from './useToolList';
 import './catalog.css';
 
@@ -16,6 +17,8 @@ export default function Recents({ locale }: { locale: Locale }) {
   const { favorites, toggle } = useFavorites();
   const [cleared, setCleared] = useState(false);
   const link = useRef<HTMLAnchorElement>(null);
+
+  useReveal('.catalog:not(.recents-waiting) li', recents?.map((tool) => tool.id).join() ?? '', '0px');
 
   // El botón que se pulsó desaparece: el foco pasa a lo que queda.
   useEffect(() => {
