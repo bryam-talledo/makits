@@ -11,6 +11,7 @@ import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
+import { useReveal } from './useReveal';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
 import ToTop from './ToTop';
@@ -29,6 +30,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const search = useRef<HTMLInputElement>(null);
   const filters = useRef<HTMLDivElement>(null);
   const { favorites, loaded, toggle } = useFavorites();
+  useReveal('.tools .catalog li');
   const favoritesBox = useRef<HTMLElement>(null);
   /** Aquí los pone early-favorites.js mientras llega este código. */
   const favoritesSpot = useRef<HTMLDivElement>(null);

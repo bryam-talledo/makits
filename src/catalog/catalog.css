@@ -81,13 +81,23 @@ main { overflow-anchor: none; }
 /* Los títulos del listado llevan un subrayado de marca */
 :is(.tools, .tools-favorites) > h2 { width: fit-content; max-width: 100%; padding-bottom: 0.25rem; background: linear-gradient(var(--marca), var(--marca)) left bottom / 100% 0.25rem no-repeat; }
 
-/* Al bajar, las tarjetas van entrando y el subrayado se dibuja. Donde el navegador no sabe, se ven tal cual */
+/*
+ * Las tarjetas que aún no se ven aparecen al llegar a ellas, una tras otra (useReveal.ts). Funciona
+ * en cualquier navegador; solo se mueven opacidad y posición, que no obligan a recalcular la página.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .catalog li.to-reveal { opacity: 0; }
+  .catalog li.revealing { animation: reveal 0.45s var(--espera, 0s) ease-out backwards; }
+  @keyframes reveal { from { opacity: 0; translate: 0 2.5rem; } }
+}
+
+/* Al bajar, la cabecera de la portada se va y deja el sitio al listado; el subrayado de los títulos se dibuja */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* Con propiedades sueltas: al compilar, la forma corta mete dentro animation-timeline y el navegador la descarta */
-    .tools .catalog li { animation-name: card-enter; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .hero-inner { animation-name: hero-leave; animation-timing-function: linear; animation-fill-mode: forwards; animation-timeline: view(); animation-range: exit 0% exit 85%; }
     :is(.tools, .tools-favorites) > h2 { animation-name: underline; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% cover 35%; }
-    @keyframes card-enter { from { opacity: 0; } }
+    @keyframes hero-leave { to { opacity: 0; translate: 0 2rem; scale: 0.92; } }
     @keyframes underline { from { background-size: 0 0.25rem; } }
   }
 }

@@ -49,6 +49,9 @@ test('las tarjetas entran según se baja', async ({ page }) => {
   await expect.poll(opacity).toBe(0);
   await last.evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(opacity).toBe(1);
+  // Una vez vista, no vuelve a esconderse.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(opacity).toBe(1);
 });
 
 test('cada herramienta tiene un icono distinto', async ({ page }) => {

@@ -14,8 +14,12 @@
   .theme-thumb { transition: translate 0.2s ease-out; }
   /* El color nuevo crece desde el interruptor (ThemeSwitch y theme.js) */
   :root[data-wipe]::view-transition-old(root), :root[data-wipe]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  :root[data-wipe]::view-transition-new(root) { animation: wipe 0.45s ease-in-out; }
-  .menu[open]::backdrop { animation: appear 0.2s ease-out; }
+  :root[data-wipe]::view-transition-new(root) { animation: wipe 0.35s ease-in-out; }
+  /* El menú del celular entra desde la derecha y vuelve por donde salió */
+  .menu[open] { animation: menu-in 0.25s ease-out; }
+  .menu[open]::backdrop { animation: appear 0.25s ease-out; }
+  .menu.is-closing { animation: menu-out 0.2s ease-in forwards; }
+  .menu.is-closing::backdrop { animation: disappear 0.2s ease-in forwards; }
 
   /* El subrayado del título se dibuja de izquierda a derecha */
   .tool h1::after { animation: draw 0.45s 0.1s ease-out backwards; }
@@ -41,6 +45,9 @@
   @keyframes stroke { from { stroke-dashoffset: 24; } }
   @keyframes wait { to { opacity: 0.45; } }
   @keyframes appear { from { opacity: 0; } }
+  @keyframes disappear { to { opacity: 0; } }
+  @keyframes menu-in { from { translate: 100% 0; } }
+  @keyframes menu-out { to { translate: 100% 0; } }
   @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   @keyframes rise { from { opacity: 0; translate: 0 0.5rem; } }
   @keyframes pop { from { opacity: 0; scale: 0.8; } }
