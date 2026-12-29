@@ -26,6 +26,8 @@ export default function Wheel({ locale }: { locale: Locale }) {
   const [drawn, setDrawn] = useState<string[]>([]);
   /** El lugar en la ruleta de la que salió, o de la que va a salir mientras gira. */
   const [place, setPlace] = useState<number | null>(null);
+  /** Lo que salió antes del giro que se ve, se quiten o no de la ruleta. */
+  const [past, setPast] = useState<string[]>([]);
   const [spinning, setSpinning] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
   const [angle, setAngle] = useState({ from: 0, to: 0 });
@@ -38,6 +40,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
   const items = useMemo(() => without(options, drawn), [options, drawn]);
   const winner = place === null ? null : items[place]!;
   const out = remove && winner !== null && !spinning ? [...drawn, winner] : drawn;
+  const history = winner !== null && !spinning ? [...past, winner] : past;
   const finished = remove && winner !== null && items.length === 1 && !spinning;
   const tooMany = options.length > MAX_OPTIONS;
   const tooFew = options.length < 2;
@@ -63,6 +66,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
 
   function restart() {
     setDrawn([]);
+    setPast([]);
     setPlace(null);
     setCelebrating(false);
     setAngle({ from: 0, to: 0 });
@@ -73,6 +77,8 @@ export default function Wheel({ locale }: { locale: Locale }) {
     // Las que ya salieron siguen fuera, salvo que se hayan borrado de la lista.
     const written = readOptions(next);
     setDrawn(out.filter((option) => written.includes(option)));
+    // El historial no se toca al editar la lista. Solo se vacía al borrarla o al dejar el ejemplo.
+    setPast(isExample || !written.length ? [] : history);
     setPlace(null);
     setCelebrating(false);
     setAngle({ from: 0, to: 0 });
@@ -93,6 +99,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
     const index = randomInt(left.length);
     const from = angle.to % 360;
     setDrawn(out);
+    setPast(history);
     setPlace(index);
     setCelebrating(false);
     setAngle({ from, to: landing(from, index, left.length, Math.random() * 0.7 - 0.35, TURNS) });
@@ -170,16 +177,22 @@ export default function Wheel({ locale }: { locale: Locale }) {
           disabled={spinning}
           onChange={(checked) => {
             setRemove(checked);
-            if (!checked) restart();
+            if (checked) return;
+            // Todas vuelven a la ruleta, pero lo que ya salió queda anotado.
+            setPast(history);
+            setDrawn([]);
+            setPlace(null);
+            setCelebrating(false);
+            setAngle({ from: 0, to: 0 });
           }}
         >
           {t.remove}
         </Checkbox>
-        {out.length > 0 && (
+        {history.length > 0 && (
           <section aria-labelledby="wheel-drawn">
             <h2 id="wheel-drawn">{t.drawn}</h2>
-            <ol {...noTranslate}>{out.map((option, index) => <li key={index}>{option}</li>)}</ol>
-            <SoftButton icon={RotateCcw} disabled={spinning} onClick={restart}>{t.putBack}</SoftButton>
+            <ol {...noTranslate}>{history.map((option, index) => <li key={index}>{option}</li>)}</ol>
+            <SoftButton icon={RotateCcw} disabled={spinning} onClick={restart}>{remove ? t.putBack : t.clearHistory}</SoftButton>
           </section>
         )}
         <p className="help" id="wheel-privacy">{t.privacy}</p>

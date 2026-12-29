@@ -18,15 +18,15 @@
 
 | Ferramenta | O que faz |
 | --- | --- |
-| **Contador de palavras** | Conta palavras, caracteres, frases e parágrafos de um texto, calcula quanto tempo leva para lê-lo e mostra as palavras mais repetidas. Com um limite de caracteres, diz quantos restam e destaca em vermelho o que passa. Também abre arquivos `.txt` e `.md`. |
-| **Comparar textos** | Coloca dois textos lado a lado e destaca o que muda enquanto você escreve. Dá para invertê-los. Baixa as diferenças em um `.diff`, como os do Git. Também abre arquivos de texto de até 2 MB. |
+| **Contador de palavras** | Conta palavras, caracteres, frases e parágrafos de um texto, calcula quanto tempo leva para lê-lo e mostra as palavras mais repetidas. Com um limite de caracteres ou de palavras, diz quanto resta e destaca em vermelho o que passa. Também abre arquivos `.txt` e `.md`. |
+| **Comparar textos** | Coloca dois textos lado a lado e destaca o que muda enquanto você escreve. Dá para invertê-los. Abaixo, pode listar só as diferenças. Baixa-as em um `.diff`, como os do Git. Também abre arquivos de texto de até 2 MB. |
 | **Transformar texto** | Passa um texto para MAIÚSCULAS, minúsculas, `snake_case`, `camelCase` e outros formatos, e remove os espaços a mais ou todos. Também localiza e substitui, ordena as linhas e remove as repetidas ou vazias. O resultado pode ser copiado ou baixado. |
 | **Converter Markdown** | Mostra como fica um texto em Markdown e o converte em PDF (com a janela de impressão), HTML ou texto sem formatação. Também abre arquivos `.md` e `.txt`. |
 | **Dados de teste** | Gera até 1000 pessoas fictícias de oito países, com o documento, o telefone e o endereço de cada uma, além de empresa, preço, status e UUID, para testar seus programas, em CSV, JSON ou um script SQL. |
 | **Gerador de senhas** | Cria senhas aleatórias, com o tamanho e os caracteres que você escolher, frases de palavras soltas (com símbolos no lugar de algumas letras, se quiser) e PINs. O histórico fica desligado até você ativá-lo. |
 | **Conversor de cores** | Converte uma cor entre HEX, RGB e HSL, e diz se um texto é legível sobre um fundo, segundo as WCAG 2.2. |
 | **Código QR** | Transforma um link, um texto ou uma rede wifi em um código QR, normal ou como uma cidade em 3D cujos telhados formam o código quando vista de cima. |
-| **Roleta para decidir** | Escolhe ao acaso entre as opções que você escrever, até 100. Pode ir removendo as que saem, para sortear turnos ou nomes sem repetir. |
+| **Roleta para decidir** | Escolhe ao acaso entre as opções que você escrever, até 100. Pode ir removendo as que saem, para sortear turnos ou nomes sem repetir. Mostra o histórico do que saiu. |
 | **Comprimir e converter imagens** | Reduz o peso ou o tamanho de várias imagens de uma vez e as converte em JPG, PNG ou WebP. Você escolhe a qualidade ou um peso máximo. |
 | **Ocultar dados em uma foto** | Cobre com caixas sólidas um número de documento, um endereço ou um rosto. O que foi coberto não pode ser recuperado da cópia, que também sai sem dados ocultos. |
 | **Remover dados de fotos** | Mostra os dados ocultos de uma foto, como o lugar ou a câmera, e os remove sem tocar na imagem. |

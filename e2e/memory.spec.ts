@@ -68,6 +68,7 @@ const savedToday = {
   'makits-qr-code': '{"look":"flat"}',
   'makits-word-counter': '{"limit":"280"}',
   'makits-contrast-color': '"#1b2f8f"',
+  'makits-compare-texts': '{"list":false}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);

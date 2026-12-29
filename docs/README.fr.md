@@ -18,15 +18,15 @@
 
 | Outil | Ce qu’il fait |
 | --- | --- |
-| **Compteur de mots** | Compte les mots, caractères, phrases et paragraphes d’un texte, calcule le temps de lecture et montre les mots les plus répétés. Avec une limite de caractères, il indique combien il en reste et surligne en rouge ce qui dépasse. Il ouvre aussi les fichiers `.txt` et `.md`. |
-| **Comparer des textes** | Place deux textes côte à côte et surligne ce qui change pendant que vous écrivez. On peut les inverser. Télécharge les différences dans un `.diff`, comme ceux de Git. Il ouvre aussi des fichiers texte jusqu’à 2 Mo. |
+| **Compteur de mots** | Compte les mots, caractères, phrases et paragraphes d’un texte, calcule le temps de lecture et montre les mots les plus répétés. Avec une limite de caractères ou de mots, il indique ce qu’il reste et surligne en rouge ce qui dépasse. Il ouvre aussi les fichiers `.txt` et `.md`. |
+| **Comparer des textes** | Place deux textes côte à côte et surligne ce qui change pendant que vous écrivez. On peut les inverser. En dessous, il peut lister les seules différences. Les télécharge dans un `.diff`, comme ceux de Git. Il ouvre aussi des fichiers texte jusqu’à 2 Mo. |
 | **Transformer un texte** | Passe un texte en MAJUSCULES, minuscules, `snake_case`, `camelCase` et d’autres formats, et supprime les espaces en trop ou tous. Il cherche et remplace aussi, trie les lignes et supprime celles qui sont répétées ou vides. Le résultat se copie ou se télécharge. |
 | **Convertir du Markdown** | Montre le rendu d’un texte en Markdown et le convertit en PDF (avec la fenêtre d’impression), HTML ou texte brut. Il ouvre aussi les fichiers `.md` et `.txt`. |
 | **Données de test** | Génère jusqu’à 1000 personnes fictives de huit pays, avec la pièce d’identité, le téléphone et l’adresse de chacune, ainsi qu’une entreprise, un prix, un statut et un UUID, pour tester vos programmes, en CSV, JSON ou script SQL. |
 | **Générateur de mots de passe** | Crée des mots de passe au hasard, avec la longueur et les caractères de votre choix, des phrases de mots sans lien (avec des symboles à la place de certaines lettres, si vous voulez) et des codes PIN. L’historique est désactivé tant que vous ne l’activez pas. |
 | **Convertisseur de couleurs** | Convertit une couleur entre HEX, RGB et HSL, et dit si un texte est lisible sur un fond, selon les WCAG 2.2. |
 | **Code QR** | Transforme un lien, un texte ou un réseau wifi en code QR, normal ou sous forme de ville en 3D dont les toits forment le code vu d’en haut. |
-| **Roue aléatoire** | Choisit au hasard parmi les options que vous écrivez, jusqu’à 100. Elle peut retirer celles qui sortent, pour tirer des tours ou des noms sans répétition. |
+| **Roue aléatoire** | Choisit au hasard parmi les options que vous écrivez, jusqu’à 100. Elle peut retirer celles qui sortent, pour tirer des tours ou des noms sans répétition. Elle garde l’historique des tirages. |
 | **Compresser et convertir des images** | Réduit le poids ou la taille de plusieurs images à la fois et les convertit en JPG, PNG ou WebP. On choisit la qualité ou un poids maximal. |
 | **Masquer des données sur une photo** | Couvre avec des cadres pleins un numéro de document, une adresse ou un visage. Ce qui est couvert ne peut pas être récupéré sur la copie, qui ne contient pas non plus de données cachées. |
 | **Supprimer les données des photos** | Montre les données cachées d’une photo, comme le lieu ou l’appareil, et les supprime sans toucher à l’image. |

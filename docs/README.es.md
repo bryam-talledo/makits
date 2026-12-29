@@ -18,15 +18,15 @@
 
 | Herramienta | Qué hace |
 | --- | --- |
-| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. Con un límite de caracteres, dice cuántos quedan y resalta en rojo lo que se pasa. También abre archivos `.txt` y `.md`. |
-| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Descarga las diferencias en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
+| **Contar palabras** | Cuenta palabras, caracteres, oraciones y párrafos de un texto, calcula cuánto se tarda en leerlo y muestra las palabras más repetidas. Con un límite de caracteres o de palabras, dice cuánto queda y resalta en rojo lo que se pasa. También abre archivos `.txt` y `.md`. |
+| **Comparar textos** | Pone dos textos lado a lado y resalta qué cambia mientras escribes. Se pueden invertir. Debajo puede listar solo las diferencias. Las descarga en un `.diff`, como los de Git. También abre archivos de texto de hasta 2 MB. |
 | **Transformar texto** | Pasa un texto a MAYÚSCULAS, minúsculas, `snake_case`, `camelCase` y otros formatos, y quita los espacios de más o todos. También busca y reemplaza, ordena las líneas y quita las repetidas o vacías. El resultado se copia o se descarga. |
 | **Convertir Markdown** | Muestra cómo queda un texto en Markdown y lo pasa a PDF (con la ventana de imprimir), HTML o texto sin formato. También abre archivos `.md` y `.txt`. |
 | **Datos de prueba** | Genera hasta 1000 personas ficticias de ocho países, con el documento, el teléfono y la dirección de cada uno, además de empresa, precio, estado y UUID, para probar tus programas, en CSV, JSON o un script SQL. |
 | **Generar contraseñas** | Crea contraseñas al azar, con el largo y los caracteres que elijas, frases de palabras sueltas (con símbolos en vez de algunas letras, si quieres) y PIN. El historial está apagado hasta que lo actives. |
 | **Convertir colores** | Pasa un color entre HEX, RGB y HSL, y dice si un texto se lee sobre un fondo, según WCAG 2.2. |
 | **Código QR** | Pasa un enlace, un texto o una red wifi a un código QR, normal o como una ciudad en 3D cuyos techos son el código al verla desde arriba. |
-| **Ruleta para decidir** | Elige al azar entre las opciones que escribas, hasta 100. Puede ir quitando las que salen, para sacar turnos o nombres sin repetir. |
+| **Ruleta para decidir** | Elige al azar entre las opciones que escribas, hasta 100. Puede ir quitando las que salen, para sacar turnos o nombres sin repetir. Guarda el historial de lo que salió. |
 | **Comprimir y convertir imágenes** | Baja el peso o el tamaño de varias imágenes a la vez y las pasa a JPG, PNG o WebP. Se elige la calidad o un peso máximo. |
 | **Tapar datos en una foto** | Cubre con recuadros sólidos un número de documento, una dirección o una cara. Lo tapado no se puede recuperar de la copia, que además sale sin datos ocultos. |
 | **Quitar datos de fotos** | Muestra los datos ocultos de una foto, como el lugar o la cámara, y los quita sin tocar la imagen. |

@@ -4,7 +4,9 @@ import { flushSync } from 'preact/compat';
 import { downloadBlob, dragHasFiles, withoutExtension } from '../../shared/files';
 import type { Locale } from '../../shared/i18n';
 import { decodeText, MAX_FILE_BYTES } from '../../shared/read-text';
+import { useSaved } from '../../shared/storage';
 import Button from '../../shared/ui/Button';
+import Checkbox from '../../shared/ui/Checkbox';
 import FilePicker from '../../shared/ui/FilePicker';
 import IconButton from '../../shared/ui/IconButton';
 import { ErrorNotice } from '../../shared/ui/Notices';
@@ -27,10 +29,16 @@ const SIDES: SideName[] = ['before', 'after'];
 const EMPTY: Record<SideName, Source> = { before: { text: '', file: '' }, after: { text: '', file: '' } };
 /** A partir de tantos caracteres se espera una pausa al escribir antes de comparar. */
 const DEBOUNCE_FROM = 50_000;
+interface Choices {
+  /** Si debajo se ve la lista con solo las diferencias. */
+  list: boolean;
+}
+const DEFAULTS: Choices = { list: true };
+const restore = ({ list }: Partial<Choices>): Choices => ({ list: typeof list === 'boolean' ? list : DEFAULTS.list });
 /** El mismo ancho con que compare-texts.css pone las cajas lado a lado. */
 const WIDE_REM = 42;
 
-/** Los dos campos se resaltan mientras se escribe. Donde no caben lado a lado, debajo sale además todo junto. */
+/** Los dos campos se resaltan mientras se escribe. Debajo, si se quiere, salen solo las diferencias. */
 export default function CompareTexts({ locale }: { locale: Locale }) {
   const t = texts[locale];
   const [sources, setSources] = useState(EMPTY);
@@ -39,6 +47,7 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
   const [error, setError] = useState('');
   const [dropping, setDropping] = useState<SideName | null>(null);
   const [narrow, setNarrow] = useState(false);
+  const [{ list }, setChoices] = useSaved('compare-texts', DEFAULTS, restore);
   const root = useRef<HTMLDivElement>(null);
   const fields = { before: useRef<HTMLTextAreaElement>(null), after: useRef<HTMLTextAreaElement>(null) };
   const boxes = { before: useRef<HTMLDivElement>(null), after: useRef<HTMLDivElement>(null) };
@@ -117,7 +126,8 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
       const part = box.querySelector<HTMLElement>(`[data-difference="${index}"]`);
       if (part) scrollBox(side, part.offsetTop - Math.max(0, box.clientHeight - part.offsetHeight) / 2);
     }
-    root.current!.querySelector(`.compare-list [data-difference="${index}"]`)?.scrollIntoView({ block: 'center' });
+    // Con las cajas lado a lado, bajar hasta la lista las sacaría de la vista.
+    if (narrow) root.current!.querySelector(`.compare-list [data-difference="${index}"]`)?.scrollIntoView({ block: 'center' });
   }
 
   /** Un archivo va al lado elegido; dos llenan ambos, en el orden en que llegan. */
@@ -246,7 +256,12 @@ export default function CompareTexts({ locale }: { locale: Locale }) {
       </div>
       {/* En el celular no cabe en la barra, que acompaña mientras se recorre la lista */}
       {narrow && download}
-      {narrow && differences > 0 && <Differences locale={locale} result={result!} current={current} />}
+      {differences > 0 && (
+        <>
+          <Checkbox checked={list} onChange={(list) => setChoices({ list })}>{t.onlyDifferences}</Checkbox>
+          {list && <Differences locale={locale} result={result!} current={current} />}
+        </>
+      )}
       <div className="compare-end">
         <p className="help">{t.files}</p>
         {(sources.before.text || sources.after.text) && (

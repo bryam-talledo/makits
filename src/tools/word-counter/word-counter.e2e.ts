@@ -90,6 +90,23 @@ test('con un límite, dice cuánto queda y resalta solo lo que se pasa', async (
   await expect(text).toHaveValue(/^una línea/);
 });
 
+test('el límite puede ser de palabras, y lo recuerda', async ({ page }) => {
+  await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: 'Palabras' }).check();
+  await page.getByLabel('Límite de palabras').fill('3');
+  await page.getByLabel('Tu texto').fill('uno dos');
+  await expect(page.getByText('Te queda 1 palabra')).toBeVisible();
+  await page.getByLabel('Tu texto').fill('uno dos tres cuatro cinco');
+  await expect(page.locator('.counter-field mark')).toHaveText('cuatro cinco', { useInnerText: false });
+  await expect(page.getByText('Te pasaste por 2 palabras')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Palabras' })).toBeChecked();
+  await expect(page.getByLabel('Límite de palabras')).toHaveValue('3');
+  await page.getByRole('radio', { name: 'Caracteres' }).check();
+  await expect(page.getByLabel('Límite de caracteres')).toHaveValue('3');
+});
+
 test('recuerda el límite, pero no el texto', async ({ page }) => {
   await page.goto('/es/contar-palabras/', { waitUntil: 'networkidle' });
   await page.getByLabel('Límite de caracteres').fill('280');
