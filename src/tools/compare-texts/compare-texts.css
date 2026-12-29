@@ -52,17 +52,13 @@
 .compare-end .help { flex: 1 1 20rem; }
 
 /* clip recorta las esquinas sin crear otro desplazamiento */
-.compare-list { overflow: clip; border: var(--trazo); border-radius: var(--mano); font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.compare-group + .compare-group { border-top: var(--trazo); }
+.compare-list { margin-top: 0.5rem; overflow: clip; border: var(--trazo); border-radius: var(--mano); font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .compare-line { display: grid; grid-template-columns: 2.75rem 1.25rem minmax(0, 1fr); padding: 0.125rem 0.75rem 0.125rem 0; }
 .compare-number { color: var(--gris); text-align: right; user-select: none; }
 :is(.is-before, .is-after) > .compare-number { color: inherit; }
 .compare-sign { text-align: center; font-weight: 700; user-select: none; }
 .compare-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.compare-folded {
-  display: block; width: 100%; min-height: var(--toque); padding: 0.25rem 1rem; border: 0; background: var(--marca-suave);
-  font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em;
-}
-.compare-folded:focus-visible { outline-offset: -4px; }
 .compare-more { display: block; margin: 1.25rem auto 0; }
 
 /* Una sobre otra, el botón queda en la unión: cada texto le deja sitio para que no lo tape */

@@ -8,7 +8,7 @@ const file = (name: string, content: string | Buffer) => ({ name, mimeType: '', 
 
 test.beforeEach(({ page }) => page.goto('/es/comparar-textos/', { waitUntil: 'networkidle' }));
 
-test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ page, isMobile }) => {
+test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ page }) => {
   await expect(page.getByText('Escribe o pega los dos textos')).toBeVisible();
   await before(page).fill('Hola\nNos vemos el lunes a las 5\nSaludos');
   await after(page).fill('Hola\nNos vemos el martes a las 5\nSaludos\nAna');
@@ -18,8 +18,8 @@ test('resalta en las mismas cajas lo que cambia mientras se escribe', async ({ p
   await expect(page.locator('.compare-pane del')).toHaveText(['lunes']);
   await expect(page.locator('.compare-pane ins')).toHaveText(['martes']);
   await expect(page.locator('[data-side=before] .is-gap')).toHaveCount(1);
-  // La lista junta solo hace falta donde las cajas no caben lado a lado.
-  await expect(page.locator('.compare-list')).toHaveCount(isMobile ? 1 : 0);
+  // Debajo, solo lo que cambió: ni «Hola» ni «Saludos».
+  await expect(page.locator('.compare-list .compare-text')).toHaveText(['Nos vemos el lunes a las 5', 'Nos vemos el martes a las 5', 'Ana']);
 
   await after(page).press('ControlOrMeta+End');
   await after(page).pressSequentially(' Torres');
@@ -171,6 +171,20 @@ test('descarga las diferencias en el formato de Git', async ({ page }) => {
   expect(text).toMatch(/^--- a\/datos\.csv\n\+\+\+ b\/nuevo\.csv\n/);
 });
 
+test('la lista de solo las diferencias se puede ocultar, y lo recuerda', async ({ page }) => {
+  const toggle = page.getByLabel('Ver solo las diferencias');
+  await expect(toggle).toHaveCount(0);
+  await before(page).fill('uno\ndos');
+  await after(page).fill('uno\ntres');
+  await expect(page.locator('.compare-list')).toBeVisible();
+  await toggle.uncheck();
+  await expect(page.locator('.compare-list')).toHaveCount(0);
+  await page.reload({ waitUntil: 'networkidle' });
+  await before(page).fill('uno\ndos');
+  await after(page).fill('uno\ntres');
+  await expect(toggle).not.toBeChecked();
+});
+
 test('salta de una diferencia a otra en las dos cajas', async ({ page, isMobile }) => {
   const lines = Array.from({ length: 4000 }, (_, index) => `línea ${index + 1}`);
   const changed = lines.map((line, index) => (index % 1000 === 999 ? 'final' : line));
@@ -183,9 +197,6 @@ test('salta de una diferencia a otra en las dos cajas', async ({ page, isMobile 
   await expect(marked).toHaveText(['línea 2000', 'final']);
   if (isMobile) {
     await expect(page.locator('.compare-list .is-current')).toBeInViewport();
-    await expect(page.locator('.compare-line')).toHaveCount(29);
-    await page.getByRole('button', { name: 'Mostrar 996 líneas iguales' }).click();
-    await expect(page.locator('.compare-line')).toHaveCount(1025);
   } else for (const side of await marked.all()) await expect(side).toBeInViewport();
   await expect(next).toBeInViewport();
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Diferencia anterior' }).click();

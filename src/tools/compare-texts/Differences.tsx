@@ -1,14 +1,14 @@
 import { memo, useMemo, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import Button from '../../shared/ui/Button';
-import { foldEqual, wordsOf, type Block, type Comparison, type Row, type SideName } from './processor';
+import { wordsOf, type Comparison, type Row, type SideName } from './processor';
 import { texts } from './texts';
 import Words from './Words';
 
 /** Un archivo largo puede dar miles de filas: se dibujan por partes para que la página responda. */
 const STEP = 1000;
 
-/** Los dos textos en una sola lista: lo igual sale una vez y lo cambiado, una versión sobre otra. */
+/** Solo lo que cambió, sin las líneas iguales: cada diferencia, con lo de antes sobre lo de ahora. */
 export default function Differences({
   locale,
   result,
@@ -20,52 +20,34 @@ export default function Differences({
   current: number | null;
 }) {
   const t = texts[locale];
-  const blocks = useMemo(() => foldEqual(result.rows), [result]);
+  const changed = useMemo(() => result.rows.filter((row) => row.difference !== undefined), [result]);
   const [limit, setLimit] = useState(STEP);
 
-  // Hasta dónde llega lo dibujado, contando siempre la diferencia a la que se saltó.
-  let end = 0;
-  let count = 0;
-  while (end < blocks.length && count < limit) count += rowsIn(blocks[end++]!);
-  if (current !== null) end = Math.max(end, 1 + blocks.findIndex((block) => block.rows.some((row) => row.difference === current)));
-  const hidden = blocks.slice(end).reduce((sum, block) => sum + block.rows.length, 0);
+  // Lo dibujado llega siempre hasta la diferencia a la que se saltó.
+  let end = Math.min(limit, changed.length);
+  if (current !== null) end = Math.max(end, 1 + changed.findLastIndex((row) => row.difference === current));
+  const groups: Row[][] = [];
+  for (const row of changed.slice(0, end)) {
+    if (groups.at(-1)?.[0]!.difference === row.difference) groups.at(-1)!.push(row);
+    else groups.push([row]);
+  }
+  const hidden = changed.length - end;
 
   return (
     <>
       <div className="compare-list" role="group" aria-label={t.result}>
-        {blocks.slice(0, end).map((block, index) => (
-          // Un bloque desplegado sigue abierto al escribir, salvo que cambie de tamaño.
-          <Rows key={`${index}-${block.type}-${block.rows.length}`} block={block} locale={locale} current={current} />
+        {groups.map((rows) => (
+          <div className="compare-group" key={rows[0]!.difference}>
+            {rows.map((row, index) => (
+              <Lines key={index} row={row} locale={locale} current={row.difference === current} />
+            ))}
+          </div>
         ))}
       </div>
       {hidden > 0 && (
-        <Button
-          className="compare-more"
-          onClick={() => setLimit(blocks.slice(0, end).reduce((sum, block) => sum + rowsIn(block), 0) + STEP)}
-        >
+        <Button className="compare-more" onClick={() => setLimit(end + STEP)}>
           {t.more(hidden)}
         </Button>
-      )}
-    </>
-  );
-}
-
-const rowsIn = (block: Block) => (block.type === 'folded' ? 1 : block.rows.length);
-
-function Rows({ block, locale, current }: { block: Block; locale: Locale; current: number | null }) {
-  const t = texts[locale];
-  const [shown, setShown] = useState(block.type === 'folded' ? 0 : block.rows.length);
-  const left = block.rows.length - shown;
-
-  return (
-    <>
-      {block.rows.slice(0, shown).map((row, index) => (
-        <Lines key={index} row={row} locale={locale} current={row.difference !== undefined && row.difference === current} />
-      ))}
-      {left > 0 && (
-        <button type="button" className="compare-folded" onClick={() => setShown(shown + Math.min(left, STEP))}>
-          {left > STEP ? t.unfoldSome(STEP, left) : t.unfold(left)}
-        </button>
       )}
     </>
   );
@@ -90,15 +72,6 @@ const Lines = memo(function Lines({ row, locale, current }: { row: Row; locale: 
     );
   };
 
-  if (row.difference === undefined) {
-    return (
-      <div className="compare-line">
-        <span className="compare-number">{row.after!.number}</span>
-        <span />
-        <span className="compare-text">{row.after!.text}</span>
-      </div>
-    );
-  }
   return (
     <div data-difference={row.difference} className={current ? 'is-current' : undefined}>
       {line('before')}

@@ -259,28 +259,3 @@ export function toSegments(rows: Row[], maxChanged = 100): Segment[] {
   }
   return segments;
 }
-
-export type Block = { type: 'rows' | 'folded'; rows: Row[] };
-
-/**
- * Deja unas pocas líneas iguales alrededor de cada cambio y pliega el resto.
- * Los bloques visibles tienen un máximo de filas, para poder dibujarlos por partes.
- */
-export function foldEqual(rows: Row[], context = 3, maxRows = 200): Block[] {
-  const visible = new Uint8Array(rows.length);
-  rows.forEach((row, index) => {
-    if (row.difference !== undefined) visible.fill(1, Math.max(0, index - context), index + context + 1);
-  });
-  // Plegar una sola línea ocuparía lo mismo que mostrarla.
-  rows.forEach((_, index) => {
-    if (!visible[index] && visible[index - 1] !== 0 && visible[index + 1] !== 0) visible[index] = 1;
-  });
-  const blocks: Block[] = [];
-  rows.forEach((row, index) => {
-    const type = visible[index] ? 'rows' : 'folded';
-    const last = blocks.at(-1);
-    if (last?.type === type && (type === 'folded' || last.rows.length < maxRows)) last.rows.push(row);
-    else blocks.push({ type, rows: [row] });
-  });
-  return blocks;
-}

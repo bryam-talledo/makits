@@ -18,15 +18,15 @@
 
 | Werkzeug | Was es macht |
 | --- | --- |
-| **Wörter zählen** | Zählt Wörter, Zeichen, Sätze und Absätze eines Textes, berechnet die Lesezeit und zeigt die häufigsten Wörter. Mit einer Zeichengrenze sagt es, wie viele übrig sind, und markiert rot, was darüber liegt. Es öffnet auch `.txt`- und `.md`-Dateien. |
-| **Texte vergleichen** | Stellt zwei Texte nebeneinander und markiert beim Schreiben, was sich ändert. Sie lassen sich tauschen. Lädt die Unterschiede als `.diff` herunter, wie bei Git. Es öffnet auch Textdateien bis 2 MB. |
+| **Wörter zählen** | Zählt Wörter, Zeichen, Sätze und Absätze eines Textes, berechnet die Lesezeit und zeigt die häufigsten Wörter. Mit einem Zeichen- oder Wortlimit sagt es, wie viel übrig ist, und markiert rot, was darüber liegt. Es öffnet auch `.txt`- und `.md`-Dateien. |
+| **Texte vergleichen** | Stellt zwei Texte nebeneinander und markiert beim Schreiben, was sich ändert. Sie lassen sich tauschen. Darunter kann es nur die Unterschiede auflisten. Lädt sie als `.diff` herunter, wie bei Git. Es öffnet auch Textdateien bis 2 MB. |
 | **Text umwandeln** | Wandelt einen Text in GROSSBUCHSTABEN, Kleinbuchstaben, `snake_case`, `camelCase` und andere Formate um und entfernt überflüssige oder alle Leerzeichen. Es sucht und ersetzt auch, sortiert Zeilen und entfernt doppelte oder leere. Das Ergebnis lässt sich kopieren oder herunterladen. |
 | **Markdown umwandeln** | Zeigt, wie ein Markdown-Text aussieht, und wandelt ihn in PDF (über das Druckfenster), HTML oder reinen Text um. Es öffnet auch `.md`- und `.txt`-Dateien. |
 | **Testdaten** | Erzeugt bis zu 1000 fiktive Personen aus acht Ländern, jeweils mit Ausweisnummer, Telefon und Adresse, dazu Firma, Preis, Status und UUID, um deine Programme zu testen, als CSV, JSON oder SQL-Skript. |
 | **Passwort-Generator** | Erstellt zufällige Passwörter mit der Länge und den Zeichen deiner Wahl, Phrasen aus einzelnen Wörtern (auf Wunsch mit Symbolen statt einiger Buchstaben) und PINs. Der Verlauf ist aus, bis du ihn einschaltest. |
 | **Farben umrechnen** | Rechnet eine Farbe zwischen HEX, RGB und HSL um und sagt nach WCAG 2.2, ob ein Text auf einem Hintergrund lesbar ist. |
 | **QR-Code** | Macht aus einem Link, einem Text oder einem WLAN einen QR-Code, normal oder als 3D-Stadt, deren Dächer von oben gesehen den Code bilden. |
-| **Glücksrad** | Wählt zufällig aus bis zu 100 Optionen, die du eingibst. Gezogene lassen sich entfernen, um Reihenfolgen oder Namen ohne Wiederholung auszulosen. |
+| **Glücksrad** | Wählt zufällig aus bis zu 100 Optionen, die du eingibst. Gezogene lassen sich entfernen, um Reihenfolgen oder Namen ohne Wiederholung auszulosen. Ein Verlauf hält fest, was gezogen wurde. |
 | **Bilder komprimieren und umwandeln** | Verringert Dateigröße oder Maße mehrerer Bilder auf einmal und wandelt sie in JPG, PNG oder WebP um. Du wählst die Qualität oder eine maximale Dateigröße. |
 | **Foto schwärzen** | Verdeckt eine Ausweisnummer, eine Adresse oder ein Gesicht mit deckenden Kästen. Das Verdeckte lässt sich aus der Kopie nicht wiederherstellen, und sie enthält keine versteckten Daten. |
 | **Fotodaten entfernen** | Zeigt die versteckten Daten eines Fotos, etwa Ort oder Kamera, und entfernt sie, ohne das Bild anzutasten. |

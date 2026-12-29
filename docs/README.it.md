@@ -18,15 +18,15 @@
 
 | Strumento | Cosa fa |
 | --- | --- |
-| **Contare parole** | Conta parole, caratteri, frasi e paragrafi di un testo, calcola quanto tempo serve per leggerlo e mostra le parole più ripetute. Con un limite di caratteri, dice quanti ne restano ed evidenzia in rosso quelli di troppo. Apre anche file `.txt` e `.md`. |
-| **Confrontare testi** | Mette due testi fianco a fianco ed evidenzia cosa cambia mentre scrivi. Si possono invertire. Scarica le differenze in un `.diff`, come quelli di Git. Apre anche file di testo fino a 2 MB. |
+| **Contare parole** | Conta parole, caratteri, frasi e paragrafi di un testo, calcola quanto tempo serve per leggerlo e mostra le parole più ripetute. Con un limite di caratteri o di parole, dice quanto resta ed evidenzia in rosso quelli di troppo. Apre anche file `.txt` e `.md`. |
+| **Confrontare testi** | Mette due testi fianco a fianco ed evidenzia cosa cambia mentre scrivi. Si possono invertire. Sotto può elencare solo le differenze. Le scarica in un `.diff`, come quelli di Git. Apre anche file di testo fino a 2 MB. |
 | **Trasformare testo** | Passa un testo a MAIUSCOLE, minuscole, `snake_case`, `camelCase` e altri formati, e toglie gli spazi in più o tutti. Inoltre cerca e sostituisce, ordina le righe e toglie quelle ripetute o vuote. Il risultato si copia o si scarica. |
 | **Convertire Markdown** | Mostra come appare un testo in Markdown e lo converte in PDF (con la finestra di stampa), HTML o testo semplice. Apre anche file `.md` e `.txt`. |
 | **Dati di prova** | Genera fino a 1000 persone fittizie di otto paesi, con il documento, il telefono e l’indirizzo di ognuna, oltre ad azienda, prezzo, stato e UUID, per provare i tuoi programmi, in CSV, JSON o uno script SQL. |
 | **Generatore di password** | Crea password casuali, con la lunghezza e i caratteri che scegli, frasi di parole sciolte (con simboli al posto di alcune lettere, se vuoi) e PIN. La cronologia è spenta finché non la attivi. |
 | **Convertire colori** | Converte un colore tra HEX, RGB e HSL, e dice se un testo si legge su uno sfondo, secondo le WCAG 2.2. |
 | **Codice QR** | Trasforma un link, un testo o una rete wifi in un codice QR, normale o come una città in 3D i cui tetti formano il codice vista dall’alto. |
-| **Ruota per decidere** | Sceglie a caso tra le opzioni che scrivi, fino a 100. Può togliere quelle uscite, per estrarre turni o nomi senza ripetere. |
+| **Ruota per decidere** | Sceglie a caso tra le opzioni che scrivi, fino a 100. Può togliere quelle uscite, per estrarre turni o nomi senza ripetere. Tiene la cronologia di quello che è uscito. |
 | **Comprimere e convertire immagini** | Riduce il peso o le dimensioni di più immagini insieme e le converte in JPG, PNG o WebP. Si sceglie la qualità o un peso massimo. |
 | **Oscurare dati in una foto** | Copre con riquadri pieni un numero di documento, un indirizzo o un volto. Ciò che è coperto non si può recuperare dalla copia, che inoltre non contiene dati nascosti. |
 | **Rimuovere dati dalle foto** | Mostra i dati nascosti di una foto, come il luogo o la fotocamera, e li toglie senza toccare l’immagine. |

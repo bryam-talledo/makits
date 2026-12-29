@@ -19,6 +19,7 @@
 }
 .counter-limit { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; margin-top: 1.5rem; }
 .counter-limit label { font-weight: 700; }
+.counter-unit { grid-column: 1 / -1; margin-top: 0.75rem; }
 .counter-limit .help { grid-column: 1 / -1; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
 .counter.is-dragging .text-box { background: var(--marca-suave); }
 /* Va al final: aparece y crece al escribir, y así no empuja nada */
@@ -36,7 +37,7 @@
   .counter .text-box > textarea { min-height: 22rem; max-height: none; field-sizing: fixed; }
   .counter-field { height: 22rem; max-height: none; }
   .counter-limit { grid-template-columns: auto auto 1fr; }
-  .counter-limit .help { grid-column: auto; margin: 0; }
+  .counter-unit { grid-column: auto; margin: 0; }
   .counter-stats { display: block; }
   .counter-repeated { grid-column: 1 / -1; }
   .counter-stats .counter-main { position: static; display: block; margin: 0; padding: 0 0 1rem; }

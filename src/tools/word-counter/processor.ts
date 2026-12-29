@@ -26,13 +26,14 @@ const JOINER = /^[-‐‑'’]$/;
  * texto cuentan una, así que unimos los segmentos que solo separa un guion o
  * apóstrofo.
  */
-function splitWords(text: string): string[] {
+function splitWords(text: string, max = Infinity): { words: string[]; end: number } {
   const words: string[] = [];
   let joiner = '';
   let previousWasWord = false;
-  for (const { segment, isWordLike } of wordSegmenter.segment(text)) {
+  for (const { segment, index, isWordLike } of wordSegmenter.segment(text)) {
     if (isWordLike) {
       if (joiner) words[words.length - 1] += joiner + segment;
+      else if (words.length === max) return { words, end: index };
       else words.push(segment);
       joiner = '';
     } else {
@@ -40,7 +41,7 @@ function splitWords(text: string): string[] {
     }
     previousWasWord = Boolean(isWordLike);
   }
-  return words;
+  return { words, end: text.length };
 }
 
 const MAX_REPEATED = 10;
@@ -86,10 +87,13 @@ export function readLimit(text: string): number | null | undefined {
   return Number.isInteger(limit) && limit >= 1 && limit <= MAX_LIMIT ? limit : undefined;
 }
 
-/** Dónde cortar el texto para que el primer trozo tenga `limit` caracteres, contados como en analyzeText. */
-export function cutAt(text: string, limit: number): number {
-  // Un carácter ocupa como mínimo una posición: un texto corto cabe seguro.
+export type LimitUnit = 'characters' | 'words';
+
+/** Dónde cortar el texto para que el primer trozo tenga `limit` caracteres o palabras, contados como en analyzeText. */
+export function cutAt(text: string, limit: number, unit: LimitUnit = 'characters'): number {
+  // Un carácter o una palabra ocupa como mínimo una posición: un texto corto cabe seguro.
   if (text.length <= limit) return text.length;
+  if (unit === 'words') return splitWords(text, limit).end;
   let count = 0;
   for (const { index } of graphemeSegmenter.segment(text)) if (count++ === limit) return index;
   return text.length;
@@ -112,6 +116,6 @@ export function analyzeText(text: string): TextStats {
 
   const paragraphs = text.split(/\r\n|\r|\n/).filter((line) => line.trim() !== '').length;
 
-  const words = splitWords(text);
+  const { words } = splitWords(text);
   return { words: words.length, characters, charactersNoSpaces, sentences, paragraphs, repeated: findRepeated(words) };
 }
