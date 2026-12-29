@@ -30,7 +30,6 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const search = useRef<HTMLInputElement>(null);
   const filters = useRef<HTMLDivElement>(null);
   const { favorites, loaded, toggle } = useFavorites();
-  useReveal('.tools .catalog li');
   const favoritesBox = useRef<HTMLElement>(null);
   /** Aquí los pone early-favorites.js mientras llega este código. */
   const favoritesSpot = useRef<HTMLDivElement>(null);
@@ -40,6 +39,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const removed = useRef<number | null>(null);
   const matches = searchTools(query, locale);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
+  useReveal('.tools .catalog li', results.map((tool) => tool.id).join());
 
   // Favoritos está encima del listado: al crecer o encogerse no debe mover lo que se está mirando.
   useLayoutEffect(() => {
