@@ -293,7 +293,7 @@ pas de tailles isolées dans d’autres styles : un test le vérifie.
 | `--letra-portada` | Titre de l’accueil | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Titre de chaque outil | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Sections, comme « Outils » | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Noms dans la liste | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Noms sur les cartes récentes et liées | 18 px | 20 px | 22 px |
 | `--letra-intro` | Phrase de l’accueil | 16 px | 18 px | 20 px |
 | `--letra-texto` | Textes, boutons et champs | 16 px | 16 px | 17 px |
 | `--letra-nota` | Aides, étiquettes et tableaux | 14 px | 14 px | 14 px |

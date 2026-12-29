@@ -4,13 +4,14 @@ import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
 import type { Locale } from '../shared/i18n';
 import { withoutAccents } from '../shared/plain-text';
 import { texts as sharedTexts } from '../shared/texts';
-import { categories, type Category } from '../shared/tool';
+import { categories, type Category, type Tool } from '../shared/tool';
 import Button from '../shared/ui/Button';
 import FilePicker from '../shared/ui/FilePicker';
 import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
+import { useCurrentSection } from './useCurrentSection';
 import { useReveal } from './useReveal';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
@@ -18,6 +19,9 @@ import ToTop from './ToTop';
 import { searchTools } from './tools';
 import { usePageDrop } from './usePageDrop';
 import './catalog.css';
+
+/** Las secciones del listado completo. Datos tiene muy pocas herramientas y va junto con Utilidades. */
+const groups: Category[][] = [['text'], ['data', 'utilities'], ['images'], ['pdf']];
 
 export default function Home({ mascot, locale }: { mascot: string; locale: Locale }) {
   const t = texts[locale];
@@ -39,7 +43,9 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const removed = useRef<number | null>(null);
   const matches = searchTools(query, locale);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
-  useReveal('.tools .catalog li', results.map((tool) => tool.id).join());
+  // Al filtrar o buscar, lo encontrado va en una sola lista.
+  const grouped = !filter && !query.trim();
+  useReveal('.tools .catalog li', `${grouped} ${results.map((tool) => tool.id).join()}`);
 
   // Favoritos está encima del listado: al crecer o encogerse no debe mover lo que se está mirando.
   useLayoutEffect(() => {
@@ -69,12 +75,17 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
     setFilter(categories.find((category) => slug(t.categories[category]) === slug(type)) ?? null);
   }, []);
 
-  // En móvil los filtros se deslizan: el elegido siempre queda a la vista.
+  // Con el listado completo, los filtros van marcando la sección por la que se va al bajar.
+  const current = useCurrentSection('.tool-group', String(grouped));
+  const section = grouped ? groups.find((group) => group[0] === current) : undefined;
+  const isMarked = (category: Category | null) => (section && category ? section.includes(category) : !section && filter === category);
+
+  // En móvil los filtros se deslizan: el marcado siempre queda a la vista.
   useEffect(() => {
     const row = filters.current;
-    const active = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && active) row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
-  }, [filter]);
+    const marked = row?.querySelector<HTMLElement>('[data-marked="true"]');
+    if (row && marked) row.scrollLeft = marked.offsetLeft - (row.clientWidth - marked.offsetWidth) / 2;
+  }, [filter, section]);
 
   function choose(category: Category | null) {
     // Con los filtros ya pegados arriba, lo filtrado se ve desde su principio y no desde la mitad.
@@ -105,6 +116,19 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
       document.getElementById('abrir-archivo')?.scrollIntoView({ block: 'center' });
     }
   }
+
+  const card = (tool: Tool) => (
+    <ToolCard
+      key={tool.id}
+      tool={tool}
+      locale={locale}
+      favorite={favorites.includes(tool)}
+      onToggle={(star) => {
+        pressed.current = { star, top: star.getBoundingClientRect().top };
+        toggle(tool);
+      }}
+    />
+  );
 
   // Con un archivo abierto, la portada espera fuera de la página.
   const isShown = () => search.current!.isConnected;
@@ -176,6 +200,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
                     key={category ?? 'all'}
                     type="button"
                     aria-pressed={filter === category}
+                    aria-current={section && isMarked(category) ? 'location' : undefined}
+                    data-marked={isMarked(category)}
                     onClick={() => choose(category)}
                   >
                     {category ? t.categories[category] : t.all} <span>{count}</span>
@@ -187,20 +213,16 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
 
           <p className="visually-hidden" role="status">{t.count(results.length)}</p>
 
-          <ul className="catalog">
-            {results.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-                locale={locale}
-                favorite={favorites.includes(tool)}
-                onToggle={(star) => {
-                  pressed.current = { star, top: star.getBoundingClientRect().top };
-                  toggle(tool);
-                }}
-              />
-            ))}
-          </ul>
+          {grouped ? (
+            groups.map((group) => (
+              <div className="tool-group" data-group={group[0]} key={group[0]}>
+                <h3>{group.length > 1 ? t.dataAndUtilities : t.categories[group[0]!]}</h3>
+                <ul className="catalog">{results.filter((tool) => group.includes(tool.category)).map(card)}</ul>
+              </div>
+            ))
+          ) : (
+            <ul className="catalog">{results.map(card)}</ul>
+          )}
 
           {results.length === 0 && (
             <div className="tools-empty">

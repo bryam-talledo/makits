@@ -293,7 +293,7 @@ escriben tamaños sueltos en otros estilos: una prueba lo comprueba.
 | `--letra-portada` | Título de la portada | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Título de cada herramienta | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Secciones, como «Herramientas» | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Nombres en el listado | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Nombres en las tarjetas de recientes y relacionadas | 18 px | 20 px | 22 px |
 | `--letra-intro` | Frase de la portada | 16 px | 18 px | 20 px |
 | `--letra-texto` | Textos, botones y campos | 16 px | 16 px | 17 px |
 | `--letra-nota` | Ayudas, etiquetas y tablas | 14 px | 14 px | 14 px |

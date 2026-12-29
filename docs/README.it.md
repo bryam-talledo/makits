@@ -293,7 +293,7 @@ scrivono dimensioni sciolte in altri stili: un test lo verifica.
 | `--letra-portada` | Titolo della pagina iniziale | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Titolo di ogni strumento | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Sezioni, come «Strumenti» | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Nomi nell’elenco | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Nomi nelle schede recenti e correlate | 18 px | 20 px | 22 px |
 | `--letra-intro` | Frase della pagina iniziale | 16 px | 18 px | 20 px |
 | `--letra-texto` | Testi, pulsanti e campi | 16 px | 16 px | 17 px |
 | `--letra-nota` | Aiuti, etichette e tabelle | 14 px | 14 px | 14 px |

@@ -293,7 +293,7 @@ write loose sizes in other styles: a test checks it.
 | `--letra-portada` | Home page title | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Title of each tool | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Sections, such as “Tools” | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Names in the list | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Names on recent and related cards | 18 px | 20 px | 22 px |
 | `--letra-intro` | Home page sentence | 16 px | 18 px | 20 px |
 | `--letra-texto` | Texts, buttons and fields | 16 px | 16 px | 17 px |
 | `--letra-nota` | Help, labels and tables | 14 px | 14 px | 14 px |
