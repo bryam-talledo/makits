@@ -1,10 +1,11 @@
+import { Check, Copy } from 'lucide-preact';
 import { useEffect, useState } from 'preact/compat';
 import { formatColor, formats, toHex, type Rgb } from '../../shared/color';
 import { useCopy } from '../../shared/copy';
 import type { Locale } from '../../shared/i18n';
 import { load, save } from '../../shared/storage';
 import { texts as sharedTexts } from '../../shared/texts';
-import Button from '../../shared/ui/Button';
+import SoftButton from '../../shared/ui/SoftButton';
 import { CopyNotice } from '../../shared/ui/Notices';
 import TextField from '../../shared/ui/TextField';
 import Contrast from './Contrast';
@@ -67,9 +68,9 @@ export default function Colors({ locale }: { locale: Locale }) {
                   <dt>{format}</dt>
                   <dd>
                     <span>{value}</span>
-                    <Button aria-label={t.copyCode(format)} onClick={() => copy(value, format)}>
+                    <SoftButton icon={copied === format ? Check : Copy} aria-label={t.copyCode(format)} onClick={() => copy(value, format)}>
                       {copied === format ? shared.copied : shared.copy}
-                    </Button>
+                    </SoftButton>
                   </dd>
                 </div>
               );
