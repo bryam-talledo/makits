@@ -5,6 +5,7 @@ import type { Locale } from '../i18n';
 import NotSaved from '../NotSaved';
 import { useDragToReorder } from '../reorder';
 import Button from '../ui/Button';
+import DragGrip from '../ui/DragGrip';
 import DropMore from '../ui/DropMore';
 import DropZone from '../ui/DropZone';
 import FilePicker from '../ui/FilePicker';
@@ -46,7 +47,7 @@ export default function ImageBoard({
   const board = useRef<HTMLDivElement>(null);
   const { dropping, dropProps } = useFileDrop(add);
   usePaste(() => board.current!.isConnected, add);
-  const rowProps = useDragToReorder(busy || !sortable, images.place);
+  const rows = useDragToReorder(busy || !sortable, images.place);
 
   /** Lo llevan los dos recuadros: al quitar una imagen, el foco vuelve al que esté a la vista. */
   const adder = { id: 'images-add', disabled: busy, onClick: () => picker.current?.click() };
@@ -68,12 +69,13 @@ export default function ImageBoard({
             <NotSaved locale={locale} />
             <DropMore label={t.add} hint={t.drop} {...adder} />
             <ErrorNotice>{error}</ErrorNotice>
-            <ol className="images-list">
+            <ol className="images-list" ref={rows.list}>
               {items.map((item, index) => {
                 const { file, id, turn, opened } = item;
                 const lying = turn % 180 !== 0;
                 return (
-                  <li key={id} {...(sortable && rowProps(index))}>
+                  <li key={id} {...(sortable && rows.rowProps(index))}>
+                    {sortable && <DragGrip />}
                     <span className="images-thumb">{opened?.thumb && <img src={opened.thumb} alt="" draggable={false} style={{ rotate: `${turn}deg` }} />}</span>
                     <div className="images-name">
                       <strong>{file.name}</strong>
@@ -92,11 +94,11 @@ export default function ImageBoard({
                       busy={busy}
                       extra={rotatable && Boolean(opened?.width) && <IconButton icon={RotateCw} label={t.turn(file.name)} disabled={busy} onClick={() => images.rotate(item)} />}
                       canMove={(step) => Boolean(items[index + step])}
-                      onMove={sortable ? (step) => { images.place(index, index + step); refocusMove(id, step); } : undefined}
-                      onRemove={() => {
+                      onMove={sortable ? (step) => { rows.animate(); images.place(index, index + step); refocusMove(id, step); } : undefined}
+                      onRemove={() => rows.leave(index, () => {
                         images.remove(item);
                         requestAnimationFrame(() => document.getElementById('images-add')?.focus());
-                      }}
+                      })}
                     />
                   </li>
                 );

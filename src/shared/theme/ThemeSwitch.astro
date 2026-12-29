@@ -22,6 +22,11 @@ interface Props {
     const sync = () => button.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
     button.addEventListener('click', () => {
       const detail = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      // El color nuevo crece desde aquí.
+      const { left, top, width, height } = button.getBoundingClientRect();
+      root.style.setProperty('--wipe-x', `${left + width / 2}px`);
+      root.style.setProperty('--wipe-y', `${top + height / 2}px`);
+      root.dataset.wipe = '';
       document.dispatchEvent(new CustomEvent('theme-chosen', { detail }));
     });
     document.addEventListener('theme-applied', sync);

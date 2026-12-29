@@ -31,6 +31,30 @@ test('se puede reordenar arrastrando y soltar archivos', async ({ page, isMobile
   await expect(rows.locator('strong')).toHaveText(['c.pdf', 'a.pdf', 'b.pdf']);
 });
 
+test('con el dedo se arrastra desde los puntitos', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'con ratón se arrastra desde toda la fila');
+  await page.goto('/es/unir-pdf/');
+  await page.setInputFiles(picker, [await pdf('a.pdf', [100]), await pdf('b.pdf', [200]), await pdf('c.pdf', [300])]);
+  await expect(page.getByText('El PDF final tendrá 3 páginas')).toBeVisible();
+
+  const grips = page.locator('.merge-list .drag-grip');
+  await grips.nth(2).scrollIntoViewIfNeeded();
+  const from = (await grips.nth(2).boundingBox())!;
+  const to = (await grips.nth(0).boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+    touch.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: from.x + from.width / 2, y }] });
+  const start = from.y + from.height / 2;
+  const end = to.y + to.height / 2;
+  await send('touchStart', start);
+  for (let step = 1; step <= 12; step++) {
+    await send('touchMove', start + ((end - start) * step) / 12);
+    await page.waitForTimeout(50);
+  }
+  await send('touchEnd');
+  await expect(page.locator('.merge-list strong')).toHaveText(['c.pdf', 'a.pdf', 'b.pdf']);
+});
+
 test('explica los archivos con problemas y deja unir el resto', async ({ page }) => {
   await page.goto('/es/unir-pdf/');
   await page.setInputFiles(picker, [
