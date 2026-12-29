@@ -18,6 +18,39 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
   expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
+test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/');
+  const up = page.getByRole('button', { name: 'Volver arriba' });
+  await expect(up).toBeHidden();
+
+  await page.locator('.catalog li').nth(15).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  const all = page.getByRole('button', { name: 'Todas 22' });
+  await expect.poll(async () => (await all.boundingBox())!.y).toBeLessThan(40);
+  await expect(all).toBeInViewport();
+
+  // Al filtrar desde abajo, lo filtrado se ve desde el principio.
+  await page.getByRole('button', { name: 'Texto 4' }).click();
+  await expect(page.locator('.catalog li').first()).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Todas 22' }).click();
+  await page.mouse.wheel(0, 1500);
+  await up.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(up).toBeHidden();
+});
+
+test('las tarjetas entran según se baja', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto('/es/');
+  const last = page.locator('.tools .catalog li').last();
+  const opacity = () => last.evaluate((card) => Number(getComputedStyle(card).opacity));
+  await expect.poll(opacity).toBe(0);
+  await last.evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(opacity).toBe(1);
+});
+
 test('cada herramienta tiene un icono distinto', async ({ page }) => {
   await page.goto('/es/');
   const icons = await page.locator('.catalog a').evaluateAll((links) => links.map((link) => link.querySelector('svg')?.innerHTML));
@@ -165,7 +198,7 @@ test('el buscador ocupa todo el ancho cuando no cabe junto a los filtros', async
   await page.goto('/es/');
   const sizes = () =>
     page.evaluate(() => {
-      const [bar, filters, input] = ['.tools-bar', '.filters', '.tools-bar input'].map((item) => document.querySelector(item)!.getBoundingClientRect());
+      const [bar, filters, input] = ['.tools', '.filters', '.tools-bar input'].map((item) => document.querySelector(item)!.getBoundingClientRect());
       return { below: input!.top >= filters!.bottom || input!.bottom <= filters!.top, full: Math.abs(input!.width - bar!.width) < 1 };
     });
   for (const width of [390, 740, 800]) {
