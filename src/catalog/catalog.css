@@ -100,6 +100,15 @@ main { overflow-anchor: none; }
   .catalog li:is(.to-reveal, .revealing) > * { will-change: translate, opacity; }
   .catalog li.revealing > * { animation: reveal 0.6s var(--espera, 0s) var(--curva) backwards; }
   @keyframes reveal { from { opacity: 0; translate: 0 var(--desde, 2rem); } }
+  /* El icono se dibuja mientras llega su tarjeta. Dura lo mismo que ella: al acabar se quitan las dos a la vez */
+  .catalog li.revealing .card svg * { stroke-dasharray: 100; animation: draw 0.6s var(--espera, 0s) ease-out backwards; }
+  @keyframes draw { from { stroke-dashoffset: 100; } }
+  /* Los títulos suben desde detrás de su propia línea, que los recorta */
+  :is(.tools > h2, .tool-group h3) > span { display: inline-block; }
+  :is(.tools > h2, .tool-group h3):is(.to-reveal, .revealing) { overflow: clip; }
+  :is(.tools > h2, .tool-group h3).to-reveal > span { opacity: 0; }
+  :is(.tools > h2, .tool-group h3).revealing > span { animation: rise 0.6s var(--espera, 0s) var(--curva) backwards; }
+  @keyframes rise { from { translate: 0 100%; } }
 }
 
 /* Al bajar, la cabecera de la portada se va y deja el sitio al listado; el subrayado de los títulos se dibuja */

@@ -2,7 +2,7 @@
   "name": "makits-front",
   "private": true,
   "type": "module",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "engines": {
     "node": ">=22.23.4"
   },
