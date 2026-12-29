@@ -293,7 +293,7 @@ escrevem tamanhos soltos em outros estilos: um teste verifica isso.
 | `--letra-portada` | Título da página inicial | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Título de cada ferramenta | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Seções, como “Ferramentas” | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Nomes na lista | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Nomes nos cartões recentes e relacionados | 18 px | 20 px | 22 px |
 | `--letra-intro` | Frase da página inicial | 16 px | 18 px | 20 px |
 | `--letra-texto` | Textos, botões e campos | 16 px | 16 px | 17 px |
 | `--letra-nota` | Ajudas, etiquetas e tabelas | 14 px | 14 px | 14 px |

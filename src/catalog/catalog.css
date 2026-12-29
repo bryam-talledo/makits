@@ -30,6 +30,13 @@
 .hero-action { margin-top: 1.25rem; min-height: 3.5rem; padding-inline: 1.5rem; }
 /* En móvil, Maki ya está en el logo de la cabecera: el grande sobra */
 .hero img { display: none; }
+/* En el celular la portada es corta y las herramientas asoman debajo: el botón para ir a ellas sobra */
+@media (width < 46rem) {
+  .hero { margin-bottom: 2rem; padding-block: 1.5rem 1rem; }
+  .hero h1 { padding-block: 1rem; }
+  .hero-intro { margin-top: 0.75rem; font-size: var(--letra-nota); }
+  .hero-action { display: none; }
+}
 .drop-overlay {
   position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 2rem; pointer-events: none;
   background: var(--marca); color: var(--sobre-marca); font-family: var(--fuente-titulo); font-size: var(--letra-portada); font-weight: 850; line-height: 1.1; text-align: center;
@@ -61,7 +68,8 @@ main { overflow-anchor: none; }
   background: var(--fondo); font-weight: 700; touch-action: manipulation;
 }
 .filters button span { margin-left: 0.25rem; font-weight: 400; }
-.filters button[aria-pressed='true'] { background: var(--marca); color: var(--sobre-marca); }
+/* Marcado: el filtro elegido o, con el listado completo, el de la sección que se está viendo */
+.filters button[data-marked='true'] { background: var(--marca); color: var(--sobre-marca); }
 .tools-bar input {
   width: 100%; min-height: 3rem; margin-top: 1rem; padding: 0 1rem;
   border: 2.5px solid var(--contorno); border-radius: 99rem; background: var(--fondo);
@@ -163,7 +171,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 .card[data-category='pdf'] svg { --relleno: #ffbe5c; }
 .card strong { align-self: center; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; letter-spacing: -0.005em; line-height: 1.2; }
 @media (hover: hover) {
-  .filters button[aria-pressed='false']:hover { background: var(--marca-suave); }
+  .filters button[data-marked='false']:hover { background: var(--marca-suave); }
   .card:hover { background: var(--marca-suave); }
   .star:hover { background: var(--marca); color: var(--sobre-marca); }
 }
@@ -179,15 +187,35 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .tools-open { grid-template-columns: 1fr auto; align-items: center; gap: 2rem; margin-top: 4rem; padding: 1.5rem 1.75rem; }
 }
 
+/* Portada y favoritos: tarjetas en una franja, con el resumen recortado, para ver muchas de un vistazo */
+.tool-group { margin-top: 1.75rem; }
+.tool-group h3 { display: flex; align-items: center; gap: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; line-height: 1.2; }
+.tool-group h3::before { content: ''; width: 0.875rem; height: 0.875rem; border: 2.5px solid var(--contorno); border-radius: 50%; background: #ff9d87; }
+.tool-group[data-group='data'] h3::before { background: #bfe07a; }
+.tool-group[data-group='images'] h3::before { background: #9edcf2; }
+.tool-group[data-group='pdf'] h3::before { background: #ffbe5c; }
+:is(.tools, .tools-favorites) .catalog { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+:is(.tools, .tools-favorites) .card { grid-template: auto auto / auto minmax(0, 1fr); align-content: center; gap: 0 0.75rem; padding: 0.75rem 3rem 0.75rem 0.75rem; --caida: 3px; }
+:is(.tools, .tools-favorites) .card:active { --caida: 0; translate: 3px 3px; }
+:is(.tools, .tools-favorites) .card svg { align-self: center; width: 1.25rem; height: 1.25rem; }
+:is(.tools, .tools-favorites) .card strong { align-self: end; padding-right: 0; font-size: var(--letra-texto); }
+:is(.tools, .tools-favorites) .card span { display: -webkit-box; align-self: start; overflow: hidden; color: var(--gris); font-size: var(--letra-nota); line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+:is(.tools, .tools-favorites) .star { top: 0; right: 0.25rem; bottom: 0; margin-block: auto; }
+:is(.tools, .tools-favorites) .card:active + .star { translate: 3px 3px; }
+@container (width >= 42rem) {
+  :is(.tools, .tools-favorites) .card { padding-block: 1rem; }
+  :is(.tools, .tools-favorites) .card span { -webkit-line-clamp: 2; }
+}
+
 @media (width >= 46rem) {
-  .hero { padding-block: clamp(1.5rem, 5vw, 3.5rem) 4.5rem; }
-  .hero h1 { padding: 3rem 2rem 2.5rem; transform-origin: calc(100% + 2.5rem) calc(50% + 0.225rem); }
+  .hero { padding-block: 1.5rem 2.5rem; }
+  .hero h1 { padding: 1.75rem 2rem; transform-origin: calc(100% + 2.5rem) calc(50% + 0.225rem); }
   .hero h1::after { inset: calc(50% - 1.125rem) auto auto 100%; width: 2.5rem; height: 2.25rem; clip-path: polygon(0 0, 100% 60%, 0 100%); }
   .hero h1::before { inset: calc(50% - 1.125rem + 5px) auto auto calc(100% - 4px); width: calc(2.5rem - 5px); height: calc(2.25rem - 9px); clip-path: polygon(0 0, 100% 62%, 0 100%); }
-  .hero-inner { display: grid; grid-template-columns: 1fr minmax(0, 21rem); align-items: center; column-gap: clamp(3rem, 6vw, 4.5rem); }
+  .hero-inner { display: grid; grid-template-columns: 1fr minmax(0, 14rem); align-items: center; column-gap: clamp(3rem, 6vw, 4.5rem); }
   .hero-intro { margin-top: 1rem; }
-  .hero-action { margin-top: 2rem; padding-inline: 2rem; }
-  .hero img { display: block; }
+  .hero-action { margin-top: 1.25rem; padding-inline: 2rem; }
+  .hero img { display: block; width: 100%; height: auto; }
   :is(.tools, .tools-favorites) { padding-top: 2.5rem; }
   .tools-favorites::after { margin-block: 3.75rem 1.25rem; }
 }
