@@ -79,16 +79,29 @@ main { overflow-anchor: none; }
 .tools .catalog li { scroll-margin-top: 5rem; }
 
 /* Los títulos del listado llevan un subrayado de marca */
-:is(.tools, .tools-favorites) > h2 { width: fit-content; max-width: 100%; padding-bottom: 0.25rem; background: linear-gradient(var(--marca), var(--marca)) left bottom / 100% 0.25rem no-repeat; }
+:is(.tools, .tools-favorites) > h2 { position: relative; width: fit-content; max-width: 100%; padding-bottom: 0.25rem; }
+:is(.tools, .tools-favorites) > h2::after { content: ''; position: absolute; inset: auto 0 0; height: 0.25rem; background: var(--marca); transform-origin: left; }
 
-/* Al bajar, las tarjetas van entrando y el subrayado se dibuja. Donde el navegador no sabe, se ven tal cual */
+/*
+ * Las tarjetas aparecen cada vez que entran en la pantalla, una tras otra (useReveal.ts). Funciona
+ * en cualquier navegador; solo se mueven opacidad y posición, que no obligan a recalcular la página.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .catalog li.to-reveal { opacity: 0; }
+  /* La tarjeta se prepara antes de moverse: si no, el primer cuadro llega tarde y se nota un tirón */
+  .catalog li:is(.to-reveal, .revealing) > * { will-change: translate, opacity; }
+  .catalog li.revealing > * { animation: reveal 0.6s var(--espera, 0s) var(--curva) backwards; }
+  @keyframes reveal { from { opacity: 0; translate: 0 var(--desde, 2rem); } }
+}
+
+/* Al bajar, la cabecera de la portada se va y deja el sitio al listado; el subrayado de los títulos se dibuja */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* Con propiedades sueltas: al compilar, la forma corta mete dentro animation-timeline y el navegador la descarta */
-    .tools .catalog li { animation-name: card-enter; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-    :is(.tools, .tools-favorites) > h2 { animation-name: underline; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% cover 35%; }
-    @keyframes card-enter { from { opacity: 0; } }
-    @keyframes underline { from { background-size: 0 0.25rem; } }
+    .hero-inner { animation-name: hero-leave; animation-timing-function: linear; animation-fill-mode: forwards; animation-timeline: view(); animation-range: exit 0% exit 85%; will-change: translate, opacity; }
+    :is(.tools, .tools-favorites) > h2::after { animation-name: underline; animation-timing-function: linear; animation-fill-mode: backwards; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes hero-leave { to { opacity: 0; translate: 0 2rem; } }
+    @keyframes underline { from { scale: 0 1; } }
   }
 }
 

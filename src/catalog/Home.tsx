@@ -11,6 +11,7 @@ import { usePaste } from '../shared/usePaste';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { wordCounter } from '../tools/word-counter/tool';
 import { useFavorites } from './favorites';
+import { useReveal } from './useReveal';
 import { texts } from './texts';
 import ToolCard from './ToolCard';
 import ToTop from './ToTop';
@@ -38,6 +39,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const removed = useRef<number | null>(null);
   const matches = searchTools(query, locale);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
+  useReveal('.tools .catalog li', results.map((tool) => tool.id).join());
 
   // Favoritos está encima del listado: al crecer o encogerse no debe mover lo que se está mirando.
   useLayoutEffect(() => {

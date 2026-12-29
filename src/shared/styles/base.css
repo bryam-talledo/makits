@@ -105,10 +105,6 @@ html:has(.menu[open]) { overflow: hidden; }
 /* Está al final del menú: su lista se abre hacia arriba para caber en pantallas bajas */
 .menu .picker ul { top: auto; bottom: calc(100% + 0.5rem); }
 .menu .label:has(+ .picker[open]) { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] { animation: menu 0.2s ease-out; }
-  @keyframes menu { from { translate: 100% 0; } }
-}
 
 /* Interruptor de claro y oscuro: el dedo tiene 44 px aunque el dibujo sea menor */
 .theme-switch { display: grid; place-items: center; min-height: var(--toque); padding: 0 0.25rem; border: 0; border-radius: 99rem; background: none; touch-action: manipulation; }

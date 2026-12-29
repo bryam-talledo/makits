@@ -78,10 +78,28 @@ const showLanguage = current !== 'settings';
   // <dialog> ya encierra el foco, se cierra con Escape y lo devuelve al botón.
   const menu = document.getElementById('menu') as HTMLDialogElement;
   document.getElementById('menu-open')!.addEventListener('click', () => menu.showModal());
+  // Al cerrarlo vuelve por donde salió, y solo entonces se cierra de verdad.
+  function leave() {
+    if (!menu.open || menu.classList.contains('is-closing')) return;
+    menu.classList.add('is-closing');
+    const moving = menu.getAnimations?.() ?? [];
+    const done = () => {
+      menu.classList.remove('is-closing');
+      menu.close();
+    };
+    if (moving.length) Promise.all(moving.map((animation) => animation.finished)).then(done, done);
+    else done();
+  }
   menu.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
-    // El propio <dialog> solo recibe el clic en la parte oscura. Un enlace puede llevar a esta misma página.
-    if (target === menu || target.closest('.menu-close, a')) menu.close();
+    // Un enlace puede llevar a esta misma página: se cierra ya, para que pueda desplazarse.
+    if (target.closest('a')) menu.close();
+    // El propio <dialog> solo recibe el clic en la parte oscura.
+    else if (target === menu || target.closest('.menu-close')) leave();
+  });
+  menu.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    leave();
   });
   // Al girar el teléfono o agrandar la ventana, la barra completa lo reemplaza.
   matchMedia('(width >= 46rem)').addEventListener('change', () => menu.close());

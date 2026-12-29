@@ -41,15 +41,38 @@ test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({
   await expect(up).toBeHidden();
 });
 
-test('las tarjetas entran según se baja', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 640 });
-  await page.goto('/es/');
-  const last = page.locator('.tools .catalog li').last();
-  const opacity = () => last.evaluate((card) => Number(getComputedStyle(card).opacity));
-  await expect.poll(opacity).toBe(0);
-  await last.evaluate((card) => card.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect.poll(opacity).toBe(1);
-});
+for (const [size, width, height] of [['móvil', 390, 640], ['escritorio', 1280, 700]] as const) {
+  test(`las tarjetas entran cada vez, al bajar y al subir, en ${size}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/es/');
+    const cards = page.locator('.tools .catalog li');
+    const opacity = (card: typeof cards) => () => card.evaluate((li) => Number(getComputedStyle(li).opacity));
+    const show = (card: typeof cards) => card.evaluate((li) => li.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    for (let turn = 0; turn < 2; turn++) {
+      // Bajando entra desde abajo y, al subir, la primera vuelve desde arriba.
+      await expect.poll(opacity(cards.last())).toBe(0);
+      await show(cards.last());
+      await expect.poll(opacity(cards.last())).toBe(1);
+      await expect.poll(opacity(cards.first())).toBe(0);
+      await show(cards.first());
+      await expect.poll(opacity(cards.first())).toBe(1);
+      // Subiendo a saltos, la que asoma por arriba entra desde arriba.
+      await show(cards.last());
+      await expect.poll(opacity(cards.first())).toBe(0);
+      await cards.first().evaluate((li) => scrollTo({ top: li.getBoundingClientRect().top + scrollY - 70, behavior: 'instant' }));
+      await expect.poll(() => cards.first().evaluate((li) => li.style.getPropertyValue('--desde'))).toBe('-2rem');
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    }
+    // Ninguna de las que están a la vista se queda escondida.
+    const hidden = () => cards.evaluateAll((all) => all.filter((li) => {
+      const box = li.getBoundingClientRect();
+      return box.bottom > 80 && box.top < innerHeight && getComputedStyle(li).opacity === '0';
+    }).length);
+    await expect.poll(hidden).toBe(0);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect.poll(hidden).toBe(0);
+  });
+}
 
 test('cada herramienta tiene un icono distinto', async ({ page }) => {
   await page.goto('/es/');

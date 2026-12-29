@@ -5,6 +5,8 @@
  * catalog/catalog.css). Nada retrasa el trabajo: filtros y resultados cambian al
  * instante, y las filas de una lista se deslizan (shared/reorder.ts) en 0,2 s. La única excepción es la ruleta (tools/wheel), donde esperar es
  * parte de la gracia, y lo que aún se está dibujando, que late hasta que llega. Quien pide menos movimiento en su equipo no ve ninguno.
+ * Para que sea fluido, lo que se mueve anima transform, translate, scale, rotate
+ * u opacity: animar tamaños, fondos o sombras obliga a redibujar en cada cuadro.
  */
 @media (prefers-reduced-motion: no-preference) {
   /* Lo que se pulsa se hunde al momento y vuelve con suavidad. El color no se anima: al pasar a oscuro, iría por detrás de la página */
@@ -14,14 +16,18 @@
   .theme-thumb { transition: translate 0.2s ease-out; }
   /* El color nuevo crece desde el interruptor (ThemeSwitch y theme.js) */
   :root[data-wipe]::view-transition-old(root), :root[data-wipe]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  :root[data-wipe]::view-transition-new(root) { animation: wipe 0.45s ease-in-out; }
-  .menu[open]::backdrop { animation: appear 0.2s ease-out; }
+  :root[data-wipe]::view-transition-new(root) { animation: wipe 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+  /* El menú del celular entra desde la derecha y vuelve por donde salió */
+  .menu[open] { animation: menu-in 0.4s var(--curva); will-change: translate; }
+  .menu[open]::backdrop { animation: appear 0.4s ease-out; }
+  .menu.is-closing { animation: menu-out 0.25s cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .menu.is-closing::backdrop { animation: disappear 0.25s ease-in forwards; }
 
   /* El subrayado del título se dibuja de izquierda a derecha */
   .tool h1::after { animation: draw 0.45s 0.1s ease-out backwards; }
 
   /* La fila que se arrastra se levanta de la lista */
-  li.is-moving { position: relative; z-index: 1; scale: 1.02; rotate: -0.6deg; border-radius: 1rem; box-shadow: 0 0 0 0.5rem var(--marca-suave), 4px 8px 0 0.5rem var(--sombra); transition: scale 0.15s, rotate 0.15s, box-shadow 0.15s; }
+  li.is-moving { position: relative; z-index: 1; scale: 1.02; rotate: -0.6deg; border-radius: 1rem; box-shadow: 0 0 0 0.5rem var(--marca-suave), 4px 8px 0 0.5rem var(--sombra); transition: scale 0.2s var(--curva), rotate 0.2s var(--curva); }
 
   /* El ✓ se dibuja: al terminar un archivo y al copiar */
   .done-check path { animation: tick 0.35s 0.1s ease-out backwards; }
@@ -41,6 +47,9 @@
   @keyframes stroke { from { stroke-dashoffset: 24; } }
   @keyframes wait { to { opacity: 0.45; } }
   @keyframes appear { from { opacity: 0; } }
+  @keyframes disappear { to { opacity: 0; } }
+  @keyframes menu-in { from { translate: 100% 0; } }
+  @keyframes menu-out { to { translate: 100% 0; } }
   @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   @keyframes rise { from { opacity: 0; translate: 0 0.5rem; } }
   @keyframes pop { from { opacity: 0; scale: 0.8; } }
