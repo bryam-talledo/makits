@@ -6,6 +6,7 @@ import PageThumb from '../../shared/pdf/PageThumb';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
 import { move, useDragToReorder } from '../../shared/reorder';
 import Button from '../../shared/ui/Button';
+import DragGrip from '../../shared/ui/DragGrip';
 import IconButton from '../../shared/ui/IconButton';
 import { Cross, Left, Right } from '../../shared/ui/icons';
 import PointerText from '../../shared/ui/PointerText';
@@ -30,7 +31,6 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const [order, setOrder] = useState(() => originalOrder(pdf.pages));
   const [busy, setBusy] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const list = useRef<HTMLOListElement>(null);
   const changed = order.length !== pdf.pages || order.some((page, index) => page !== index);
 
   function place(from: number, to: number) {
@@ -39,10 +39,12 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
     setAnnouncement(t.moved(order[from]! + 1, to + 1, order.length));
   }
 
-  const rowProps = useDragToReorder(busy, place);
+  const rows = useDragToReorder(busy, place);
+  const { list } = rows;
 
   /** Reordenar puede quitar el foco o sacar la página de la pantalla: se devuelve al mismo control. */
   function placeAndFocus(from: number, to: number, control: string) {
+    rows.animate();
     place(from, to);
     const page = order[from];
     requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-control="${page}:${control}"]`)?.focus());
@@ -59,9 +61,10 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         {order.map((page, index) => {
           const number = page + 1;
           return (
-            <li key={page} {...rowProps(index)}>
+            <li key={page} {...rows.rowProps(index)}>
               <PageThumb preview={pdf.preview} index={page} />
               <div className="organize-row">
+                <DragGrip />
                 <Position
                   position={index + 1}
                   total={order.length}
@@ -88,14 +91,14 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
                   label={t.remove(number)}
                   data-control={`${page}:remove`}
                   disabled={busy}
-                  onClick={() => {
+                  onClick={() => rows.leave(index, () => {
                     const next = order[index + 1] ?? order[index - 1];
-                    setOrder(order.filter((item) => item !== page));
+                    setOrder((current) => current.filter((item) => item !== page));
                     setAnnouncement(t.removed(number));
                     requestAnimationFrame(() =>
                       list.current?.querySelector<HTMLElement>(`[data-control="${next}:remove"]`)?.focus(),
                     );
-                  }}
+                  })}
                 />
               </div>
             </li>
@@ -114,7 +117,7 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         disabled={!order.length || !changed}
         onBusy={setBusy}
       >
-        <Button disabled={busy || !changed} onClick={() => setOrder(originalOrder(pdf.pages))}>
+        <Button disabled={busy || !changed} onClick={() => { rows.animate(); setOrder(originalOrder(pdf.pages)); }}>
           {t.reset}
         </Button>
       </ExtractBar>

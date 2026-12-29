@@ -41,7 +41,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
   }, []);
 
   const { dropping, dropProps } = useFileDrop(addFiles);
-  const rowProps = useDragToReorder(busy, place);
+  const rows = useDragToReorder(busy, place);
   const usable = items.filter((item) => item.info);
   const reading = items.some((item) => !item.info && !item.problem);
   const blocked = items.some((item) => item.problem);
@@ -88,14 +88,17 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
   }
 
   function moveWithButton(index: number, step: -1 | 1) {
+    rows.animate();
     place(index, index + step);
     refocusMove(items[index]!.id, step);
   }
 
   function remove(item: Item) {
-    change((current) => current.filter(({ id }) => id !== item.id));
-    setAnnouncement(t.removed(item.file.name));
-    requestAnimationFrame(() => document.getElementById('merge-add')?.focus());
+    rows.leave(items.indexOf(item), () => {
+      change((current) => current.filter(({ id }) => id !== item.id));
+      setAnnouncement(t.removed(item.file.name));
+      requestAnimationFrame(() => document.getElementById('merge-add')?.focus());
+    });
   }
 
   /** Lo llevan los dos recuadros: al quitar un archivo, el foco vuelve al que esté a la vista. */
@@ -119,7 +122,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
           <NotSaved locale={locale} />
           <DropMore label={t.add} hint={t.dropHere} {...add} />
 
-          <ol className="merge-list">
+          <ol className="merge-list" ref={rows.list}>
             {items.map((item, index) => (
               <MergeRow
                 key={item.id}
@@ -129,7 +132,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
                 canMove={(step) => Boolean(items[index + step])}
                 onMove={(step) => moveWithButton(index, step)}
                 onRemove={() => remove(item)}
-                rowProps={rowProps(index)}
+                rowProps={rows.rowProps(index)}
               />
             ))}
           </ol>

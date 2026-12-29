@@ -31,7 +31,13 @@
       if (choice === 'system') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, choice);
     } catch {}
-    apply();
+    // Solo desde el interruptor, y si el navegador sabe hacerlo: si no, cambia al instante.
+    if ('wipe' in root.dataset && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(apply).finished.finally(() => delete root.dataset.wipe);
+    } else {
+      delete root.dataset.wipe;
+      apply();
+    }
   });
   system.addEventListener('change', apply);
   addEventListener('storage', read); // se cambió en otra pestaña

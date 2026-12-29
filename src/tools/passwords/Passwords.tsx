@@ -20,6 +20,7 @@ import {
 import { combinations, fitMinimums, generatePassword, MAX_LENGTH, MIN_LENGTH, setKeys } from './processor';
 import { addToHistory, NO_HISTORY, restoreHistory, type SavedHistory } from './saved-history';
 import { texts } from './texts';
+import { useDecode } from './useDecode';
 import './passwords.css';
 
 /** Lo que cambia de un modo a otro. Un modo nuevo es una entrada más. */
@@ -46,6 +47,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
   // Empieza vacía: una contraseña escrita en el HTML sería la misma para todo el mundo.
   const [password, setPassword] = useState('');
   const { copied, failed, copy, reset } = useCopy();
+  const decoding = useDecode();
   /** Null mientras llegan; vacía si no se pudieron cargar. */
   const [words, setWords] = useState<string[] | null>(null);
   // Se piden al abrir la página y no al elegir «Frase»: así también funciona si luego no hay conexión.
@@ -228,6 +230,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
   function generate() {
     const next = current.ready ? current.generate() : '';
     setPassword(next);
+    decoding.stop();
     reset();
     // En el iPhone, dos toques seguidos pueden seleccionar el texto de al lado y el siguiente solo lo suelta.
     getSelection()?.removeAllRanges();
@@ -241,7 +244,7 @@ export default function Passwords({ locale }: { locale: Locale }) {
       <div className="password" data-mode={mode}>
         <div className="password-result">
           <h2 className="label">{t.titles[mode]}</h2>
-          <p className="password-value" {...noTranslate} onCopy={() => remember(password)}>
+          <p className="password-value" data-decoding={decoding.shown ?? undefined} {...noTranslate} onCopy={() => remember(password)}>
             {current.show(password)}
           </p>
           {current.strength()}
@@ -264,7 +267,14 @@ export default function Passwords({ locale }: { locale: Locale }) {
             <Button primary disabled={!password} onClick={() => { void copy(password); remember(password); }}>
               {copied ? shared.copied : shared.copy}
             </Button>
-            <Button disabled={!current.ready} onClick={() => remember(generate())}>{current.regenerate}</Button>
+            <Button
+              disabled={!current.ready}
+              onClick={() => {
+                const next = generate();
+                if (mode === 'password') decoding.decode(next);
+                remember(next);
+              }}
+            >{current.regenerate}</Button>
           </div>
           <CopyNotice done={copied && t.copiedStatuses[mode]} error={failed && shared.copyFailed} />
         </div>
