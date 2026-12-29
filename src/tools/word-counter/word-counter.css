@@ -1,11 +1,11 @@
 /* En móvil el total queda arriba mientras se escribe y el detalle va debajo del texto */
 .counter { display: flex; flex-wrap: wrap; column-gap: 1.5rem; font-variant-numeric: tabular-nums; }
 .counter-stats { display: contents; }
-.counter-stats div { order: 2; flex: 1 1 8.5rem; display: flex; align-items: baseline; justify-content: space-between; padding: 0.625rem 0; border-top: 1px solid var(--linea); }
+.counter-stats div { order: 2; flex: 1 1 8.5rem; display: flex; align-items: baseline; justify-content: space-between; padding: 0.75rem 0; border-top: 1px solid var(--linea); }
 .counter-stats dd { font-weight: 700; }
 .counter-stats .counter-main {
   position: sticky; top: 0; z-index: 1; order: 0; flex: 1 0 100%; margin-inline: calc(var(--borde) * -1);
-  padding: 0.25rem var(--borde) 0.5rem; margin-bottom: 0.875rem; border: 0; background: var(--fondo);
+  padding: 0.25rem var(--borde) 0.5rem; margin-bottom: 0.75rem; border: 0; background: var(--fondo);
 }
 .counter-main dt { font-weight: 700; }
 .counter-stats .counter-main dd { font-size: var(--letra-cifra); font-weight: 900; line-height: 1.1; letter-spacing: -0.04em; }
@@ -24,11 +24,11 @@
 /* Va al final: aparece y crece al escribir, y así no empuja nada */
 .counter-repeated { order: 3; flex: 1 0 100%; margin-top: 2rem; }
 .counter-repeated ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); column-gap: 2rem; margin-top: 0.75rem; }
-.counter-repeated li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--linea); }
+.counter-repeated li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--linea); }
 .counter-repeated span { min-width: 0; overflow-wrap: anywhere; }
 /* Con la letra del equipo muy grande, el número va debajo de su nombre */
 @container (width < 14rem) {
-  .counter-limit { grid-template-columns: minmax(0, 1fr); row-gap: 0.625rem; }
+  .counter-limit { grid-template-columns: minmax(0, 1fr); row-gap: 0.75rem; }
 }
 @container (width >= 42rem) {
   .counter { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: clamp(1.5rem, 5vw, 4rem); }

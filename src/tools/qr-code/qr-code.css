@@ -3,12 +3,12 @@
 .qr .action-bar { margin-top: 0; }
 .qr-options { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; }
 /* Una línea que crece con el texto: así el código queda a la vista */
-.qr textarea { display: block; width: 100%; min-height: 3rem; max-height: 10rem; padding: 0.625rem 1.25rem; border: var(--trazo); border-radius: 1.5rem; background: var(--fondo); resize: vertical; field-sizing: content; }
+.qr textarea { display: block; width: 100%; min-height: 3rem; max-height: 10rem; padding: 0.75rem 1.25rem; border: var(--trazo); border-radius: 1.5rem; background: var(--fondo); resize: vertical; field-sizing: content; }
 .qr .field { width: 100%; }
 /* Encima del margen del ejemplo: al escribir desaparece y nada se mueve de sitio */
 .qr-result { position: relative; }
 .qr-sample { position: absolute; z-index: 1; inset: 0.25rem 0 auto; width: fit-content; max-width: calc(100% - 1rem); margin-inline: auto; padding: 0.25rem 0.75rem 0.25rem 0.25rem; border-radius: 1rem; background: var(--fondo); font-size: var(--letra-nota); text-align: center; pointer-events: none; }
-.qr-sample strong { display: inline-block; padding: 0.125rem 0.625rem; border-radius: 99rem; background: var(--marca); color: var(--sobre-marca); }
+.qr-sample strong { display: inline-block; padding: 0.125rem 0.75rem; border-radius: 99rem; background: var(--marca); color: var(--sobre-marca); }
 /* Entero a la vista: así se puede escanear sin mover la página */
 .qr-stage { display: grid; place-items: center; width: min(100%, max(17rem, 56svh)); margin-inline: auto; aspect-ratio: 1; overflow: hidden; border: var(--trazo); border-radius: var(--mano); background: var(--marca-suave); text-align: center; }
 .qr-stage > p { max-width: 24ch; padding: 1rem; color: var(--gris); }
@@ -27,7 +27,7 @@
 @container (width >= 52rem) {
   .tool:has(.qr) > .tool-summary { max-width: 38%; }
   .qr { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1.5fr); gap: 1.25rem 3rem; }
-  .qr textarea { min-height: 7rem; max-height: 40svh; padding: 0.75rem 1.125rem; border-radius: var(--mano); }
+  .qr textarea { min-height: 7rem; max-height: 40svh; padding: 0.75rem 1rem; border-radius: var(--mano); }
   .qr-result { grid-area: 1 / 2 / span 3; margin-top: -11rem; }
   .qr-stage { width: min(100%, max(20rem, 64svh)); }
 }
