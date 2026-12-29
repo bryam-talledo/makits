@@ -45,7 +45,9 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
   // Al filtrar o buscar, lo encontrado va en una sola lista.
   const grouped = !filter && !query.trim();
-  useReveal('.tools .catalog li', `${grouped} ${results.map((tool) => tool.id).join()}`);
+  const list = `${grouped} ${results.map((tool) => tool.id).join()}`;
+  useReveal('.tools .catalog li', list);
+  useReveal('.tools > h2, .tool-group h3', list);
 
   // Favoritos está encima del listado: al crecer o encogerse no debe mover lo que se está mirando.
   useLayoutEffect(() => {
@@ -175,7 +177,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
         </div>
 
         <section className="tools" aria-labelledby="tools-title">
-          <h2 id="tools-title">{sharedTexts[locale].tools}</h2>
+          <h2 id="tools-title"><span>{sharedTexts[locale].tools}</span></h2>
 
           <div className="tools-bar">
             <input
@@ -216,7 +218,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
           {grouped ? (
             groups.map((group) => (
               <div className="tool-group" data-group={group[0]} key={group[0]}>
-                <h3>{group.length > 1 ? t.dataAndUtilities : t.categories[group[0]!]}</h3>
+                <h3><span>{group.length > 1 ? t.dataAndUtilities : t.categories[group[0]!]}</span></h3>
                 <ul className="catalog">{results.filter((tool) => group.includes(tool.category)).map(card)}</ul>
               </div>
             ))

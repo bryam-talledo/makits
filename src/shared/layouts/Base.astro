@@ -3,7 +3,9 @@ import '@fontsource-variable/grandstander/wght.css';
 import '@fontsource/m-plus-rounded-1c/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
+import { Image } from 'astro:assets';
 import { version } from '../../../package.json';
+import maki from '../../assets/maki.png';
 import { fallbackLocale, locales } from '../i18n';
 import languageScript from '../language.js?raw';
 import prefetchRules from '../prefetch.json?raw';
@@ -65,21 +67,38 @@ const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? 
     <main id="contenido"><slot /></main>
     <footer class="site-footer">
       <div class="wrap">
-        <p>{t.slogan}</p>
-        <p>{t.about}</p>
-        {/* En otra pestaña, para no perder lo que haya abierto en la herramienta */}
-        <a class="button github" href="https://github.com/bryam-talledo/makits" target="_blank" rel="noopener">
-          {/* La silueta de GitHub, con el trazo y la cara de Maki */}
-          <span class="github-cat">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 22v-3.35c-.07-.62-.02-1.25.15-1.85s.46-1.16.85-1.65C7 14.5 4 12.5 4 9c0-1.25.35-2.5 1-3.5-.3-1.15-.3-2.35 0-3.5 0 0 1 0 3 1.5 2.64-.5 5.36-.5 8 0C18 2 19 2 19 2c.28 1.15.28 2.35 0 3.5.73 1.02 1.08 2.25 1 3.5 0 3.5-3 5.5-6 6.15.7 1 1.05 2.25 1 3.5V22" />
-              <path d="M9 19c-4.5 1.6-5-2-7-2" />
-              <path d="M7.9 9.3q.9-1.2 1.8 0M14.3 9.3q.9-1.2 1.8 0M10.8 11.2q1.2 1.1 2.4 0" />
-            </svg>
-          </span>
-          {t.github}
-        </a>
-        <p class="site-version">{t.version} {version}</p>
+        {/* Maki cuenta qué es esto con un globo, como el que saluda en la portada */}
+        <div class="footer-hello">
+          <Image src={maki} alt="" width={256} />
+          <div>
+            <h2>{t.whatIs}</h2>
+            <p>{t.about}</p>
+          </div>
+        </div>
+        <div class="footer-points">
+          {t.points.map(({ title, text }) => (
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+        <div class="footer-end">
+          {/* En otra pestaña, para no perder lo que haya abierto en la herramienta */}
+          <a class="button github" href="https://github.com/bryam-talledo/makits" target="_blank" rel="noopener">
+            {/* La silueta de GitHub, con el trazo y la cara de Maki */}
+            <span class="github-cat">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 22v-3.35c-.07-.62-.02-1.25.15-1.85s.46-1.16.85-1.65C7 14.5 4 12.5 4 9c0-1.25.35-2.5 1-3.5-.3-1.15-.3-2.35 0-3.5 0 0 1 0 3 1.5 2.64-.5 5.36-.5 8 0C18 2 19 2 19 2c.28 1.15.28 2.35 0 3.5.73 1.02 1.08 2.25 1 3.5 0 3.5-3 5.5-6 6.15.7 1 1.05 2.25 1 3.5V22" />
+                <path d="M9 19c-4.5 1.6-5-2-7-2" />
+                <path d="M7.9 9.3q.9-1.2 1.8 0M14.3 9.3q.9-1.2 1.8 0M10.8 11.2q1.2 1.1 2.4 0" />
+              </svg>
+            </span>
+            {t.github}
+          </a>
+          <p>{t.slogan}</p>
+          <p class="site-version">{t.version} {version}</p>
+        </div>
       </div>
     </footer>
     <script>

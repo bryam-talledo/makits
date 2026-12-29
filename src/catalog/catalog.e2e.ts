@@ -25,8 +25,8 @@ test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({
   const up = page.getByRole('button', { name: 'Volver arriba' });
   await expect(up).toBeHidden();
 
-  await page.locator('.catalog li').nth(15).scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 600);
+  // Hasta las herramientas de PDF, todavía dentro del listado: pasado él, los filtros se van con la página.
+  await page.locator('.catalog li').nth(15).evaluate((card) => card.scrollIntoView({ block: 'start', behavior: 'instant' }));
   // En el celular la fila se desliza hasta el filtro de la sección que se ve: «Todas» puede quedar a un lado.
   const marked = page.locator('.filters [data-marked="true"]').first();
   await expect.poll(async () => (await marked.boundingBox())!.y).toBeLessThan(40);
@@ -100,7 +100,8 @@ for (const [size, width, height] of [['móvil', 390, 700], ['escritorio', 1280, 
     await expect(marked).toHaveText(['Texto 4']);
     await show('data');
     await expect(marked).toHaveText(['Datos 1', 'Utilidades 4']);
-    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    // No hasta el final de la página: pasado el listado, los filtros se van con él y queda el pie.
+    await show('pdf');
     await expect(marked).toHaveText(['PDF 9']);
     await expect(marked).toBeInViewport();
     // Solo se marca: el listado sigue completo.
@@ -116,6 +117,19 @@ test('en el celular la portada no lleva el botón: las herramientas ya asoman', 
   await page.goto('/es/');
   await expect(page.getByRole('link', { name: 'Ver herramientas' })).toBeHidden();
   await expect(page.locator('.tools .catalog li').first()).toBeInViewport();
+});
+
+test('los títulos suben al entrar en la pantalla y los iconos se dibujan', async ({ page }) => {
+  await page.goto('/es/');
+  const title = page.locator('.tool-group h3').last();
+  await expect(title).toHaveClass(/to-reveal/);
+  const drawing = page.evaluate(
+    () => new Promise((done) => addEventListener('animationstart', (event) => event.animationName === 'draw' && done(true), true)),
+  );
+  await title.evaluate((heading) => heading.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(title).not.toHaveClass(/to-reveal|revealing/);
+  await expect(title.locator('span')).toHaveCSS('opacity', '1');
+  expect(await drawing).toBe(true);
 });
 
 test('cada herramienta tiene un icono distinto', async ({ page }) => {

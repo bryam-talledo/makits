@@ -12,7 +12,7 @@ for (const { device, width, home, title, section, name, text } of sizes) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/es/');
     await expect(page.locator('h1')).toHaveCSS('font-size', `${home}px`);
-    await expect(page.locator('h2')).toHaveCSS('font-size', `${section}px`);
+    await expect(page.locator('.tools h2')).toHaveCSS('font-size', `${section}px`);
     // En la portada las tarjetas son compactas: su nombre va al tamaño del texto.
     await expect(page.locator('.catalog strong').first()).toHaveCSS('font-size', `${text}px`);
     await expect(page.getByRole('searchbox')).toHaveCSS('font-size', `${text}px`);
