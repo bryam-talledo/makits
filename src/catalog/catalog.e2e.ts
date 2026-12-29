@@ -4,6 +4,7 @@ import { dragged, drop, image, pdf, test } from '../../e2e/helpers';
 const picker = 'input[type=file]';
 
 test('el botón de la portada lleva al listado', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/es/', { waitUntil: 'networkidle' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('link', { name: 'Ver herramientas' }).click();
@@ -73,6 +74,24 @@ for (const [size, width, height] of [['móvil', 390, 640], ['escritorio', 1280, 
     await expect.poll(hidden).toBe(0);
   });
 }
+
+test('el listado completo va por secciones y, al filtrar o buscar, en una sola lista', async ({ page }) => {
+  await page.goto('/es/', { waitUntil: 'networkidle' });
+  const headings = page.locator('.tools .tool-group h3');
+  await expect(headings).toHaveText(['Texto', 'Datos y utilidades', 'Imágenes', 'PDF']);
+  await page.getByRole('button', { name: 'PDF 9' }).click();
+  await expect(headings).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todas 22' }).click();
+  await page.getByRole('searchbox').fill('pdf');
+  await expect(headings).toHaveCount(0);
+});
+
+test('en el celular la portada no lleva el botón: las herramientas ya asoman', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/es/');
+  await expect(page.getByRole('link', { name: 'Ver herramientas' })).toBeHidden();
+  await expect(page.locator('.tools .catalog li').first()).toBeInViewport();
+});
 
 test('cada herramienta tiene un icono distinto', async ({ page }) => {
   await page.goto('/es/');

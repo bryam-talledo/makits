@@ -293,7 +293,7 @@ keine einzelnen Größen: Ein Test prüft das.
 | `--letra-portada` | Titel der Startseite | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Titel jedes Werkzeugs | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Abschnitte wie „Werkzeuge“ | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Namen in der Liste | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Namen auf den Karten „zuletzt“ und „ähnlich“ | 18 px | 20 px | 22 px |
 | `--letra-intro` | Satz auf der Startseite | 16 px | 18 px | 20 px |
 | `--letra-texto` | Texte, Knöpfe und Felder | 16 px | 16 px | 17 px |
 | `--letra-nota` | Hilfen, Beschriftungen und Tabellen | 14 px | 14 px | 14 px |
