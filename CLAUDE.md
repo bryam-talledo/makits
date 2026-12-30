@@ -33,4 +33,5 @@ Código en inglés; comentarios, pruebas y variables CSS en español. El README 
 - Cada cambio que llega a la web sube la versión en su mismo PR a `develop`. Qué número y cómo: skill `subir-version`.
 - En la Mac de Bryam, los commits y el push los hace él, en `develop`, salvo que te los pida.
 - En la nube, con acceso a GitHub: parte de `develop` en una rama propia y abre un PR hacia `develop`, que se une con squash. Push directo a `develop`, solo si Bryam lo pide.
+- El repositorio es público: los commits, los PR y sus comentarios no llevan enlaces a conversaciones o proyectos de Claude ni firmas de que los generó Claude.
 - `main` es la web publicada: solo cambia con un PR desde `develop` y el visto bueno de Bryam. Los pasos están en la skill `publicar`.
