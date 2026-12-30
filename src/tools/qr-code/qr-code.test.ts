@@ -92,6 +92,17 @@ describe('buildCity', () => {
     expect(covered).toBe(matrix.flat().filter(Boolean).length);
   });
 
+  it('los adornos nunca pisan un edificio ni se salen del suelo', () => {
+    const matrix = encodeQr('https://makits.pages.dev')!;
+    const { extras, half } = buildCity(matrix);
+    const middle = matrix.length / 2;
+    for (const { x, y, z, width, depth } of extras) {
+      expect(Math.max(Math.abs(x) + width / 2, Math.abs(z) + depth / 2)).toBeLessThanOrEqual(half);
+      // Lo del suelo, dentro del código, solo va en cuadritos claros.
+      if (y === 0) expect(matrix[Math.floor(z + middle)]?.[Math.floor(x + middle)]).toBeFalsy();
+    }
+  });
+
   it('es siempre igual para el mismo código', () => expect(buildCity(encodeQr('hola')!)).toEqual(buildCity(encodeQr('hola')!)));
 
   it('desde arriba llena la imagen, y al girarla no cambia de tamaño', () => {
