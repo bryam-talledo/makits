@@ -2,6 +2,8 @@
 {
   "name": "makits",
   "compatibility_date": "2026-12-01",
+  // Sin este bloque, las vistas previas de las ramas fallan.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Una dirección que no existe muestra la página 404 de su idioma (ver scripts/not-found.mjs).

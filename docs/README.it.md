@@ -8,7 +8,7 @@
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Italiano**
 
-[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/it/)
+[makits.pages.dev](https://makits.pages.dev/it/)
 
 </div>
 
@@ -181,7 +181,7 @@ scripts/preload.mjs              annota in ogni pagina il codice che userà, per
 scripts/one-locale.mjs           alla compilazione, separa i testi per lingua: ogni pagina porta solo i suoi
 scripts/not-found.mjs            mette ogni pagina 404 dove la cerca Cloudflare
 public/_headers                  intestazioni di sicurezza per Cloudflare
-public/_redirects                vecchi indirizzi; le regole 404 le usa solo `npm run serve`
+public/_redirects                vecchi indirizzi
 public/google….html              prova per Google Search Console che il sito è nostro: non si cancella né si modifica
 wrangler.jsonc                   come Cloudflare pubblica dist/
 ```
@@ -264,7 +264,7 @@ tornando indietro. Chi non ha mai scelto e arriva alla pagina iniziale la vede n
 inglese; gli altri link si aprono nella lingua del loro indirizzo.
 
 Per aggiungere una lingua, inseriscila in `src/shared/i18n.ts` e completa ciò che segnala `npm run check`. Le sue
-pagine e la sua opzione nel selettore appaiono da sole. Va aggiunta a mano la sua riga in `public/_redirects`, per la pagina 404.
+pagine e la sua opzione nel selettore appaiono da sole.
 
 Anche questo README è in tutte e sei: il principale è quello in inglese e gli altri sono in `docs/`. Se ne cambi uno, cambiali tutti.
 

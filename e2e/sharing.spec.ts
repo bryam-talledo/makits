@@ -6,7 +6,7 @@ import { pagesIn, test } from './helpers';
 
 // Lo que leen los buscadores y las aplicaciones que muestran la vista previa de un enlace.
 
-const SITE = 'https://makits.bryam-talledo-github.workers.dev';
+const SITE = 'https://makits.pages.dev';
 
 test('cada página trae su vista previa para compartirla', async ({ page, request }) => {
   for (const path of [...pagesIn('es'), '/', tools[0]!.de.path]) {

@@ -116,3 +116,9 @@ it('las direcciones de cuando el español iba sin prefijo llevan a las de ahora'
     expect(moved[spanish!.replace('/es/', '/')]).toBe(spanish);
   }
 });
+
+// Con otro código, como 404, Cloudflare rechaza la publicación entera.
+it('_redirects solo usa los códigos que admite Cloudflare', () => {
+  const rules = readFileSync('public/_redirects', 'utf8').split('\n').filter((line) => line.startsWith('/'));
+  for (const rule of rules) expect(['200', '301', '302', '303', '307', '308'], rule).toContain(rule.trim().split(/\s+/)[2]);
+});

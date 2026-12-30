@@ -53,11 +53,3 @@
 /en/pomodoro-timer/      /pomodoro-timer/  301
 /contar-palabras/        /es/contar-palabras/  301
 /en/word-counter/        /word-counter/  301
-
-# Si una dirección no existe, se muestra la página 404 de su idioma; las demás usan 404.html, en inglés.
-# Cloudflare no admite estas reglas y las ignora: allí lo resuelve wrangler.jsonc.
-/es/*  /es/404/index.html  404
-/pt/*  /pt/404/index.html  404
-/fr/*  /fr/404/index.html  404
-/de/*  /de/404/index.html  404
-/it/*  /it/404/index.html  404

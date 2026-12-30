@@ -8,7 +8,7 @@
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md)
 
-[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/de/)
+[makits.pages.dev](https://makits.pages.dev/de/)
 
 </div>
 
@@ -181,7 +181,7 @@ scripts/preload.mjs              vermerkt in jeder Seite den benötigten Code, d
 scripts/one-locale.mjs           trennt beim Bauen die Texte nach Sprache: Jede Seite bringt nur ihre eigenen mit
 scripts/not-found.mjs            legt jede 404-Seite dorthin, wo Cloudflare sie sucht
 public/_headers                  Sicherheits-Header für Cloudflare
-public/_redirects                alte Adressen; die 404-Regeln nutzt nur `npm run serve`
+public/_redirects                alte Adressen
 public/google….html              Nachweis für die Google Search Console, dass die Website uns gehört: nie löschen oder ändern
 wrangler.jsonc                   wie Cloudflare dist/ veröffentlicht
 ```
@@ -264,7 +264,7 @@ Zurückgehen. Wer nie gewählt hat und auf der Startseite ankommt, sieht sie in 
 Englisch; alle anderen Links öffnen in der Sprache ihrer Adresse.
 
 Um eine Sprache hinzuzufügen, ergänze sie in `src/shared/i18n.ts` und vervollständige, was `npm run check` meldet. Ihre
-Seiten und ihre Option in der Auswahl entstehen von selbst. Von Hand fehlt nur ihre Zeile in `public/_redirects`, für die 404-Seite.
+Seiten und ihre Option in der Auswahl entstehen von selbst.
 
 Auch dieses README gibt es in allen sechs: Das englische ist das wichtigste, die anderen liegen in `docs/`. Änderst du eines, ändere alle.
 
