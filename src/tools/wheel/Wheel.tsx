@@ -114,7 +114,12 @@ export default function Wheel({ locale }: { locale: Locale }) {
     const start = performance.now() - removing * duration;
     let frame = requestAnimationFrame(function step(now) {
       const time = (now - start) / duration;
-      if (time >= 1) return void takeOut();
+      if (time >= 1) {
+        takeOut();
+        // Un rebote suave de toda la ruleta, como tras un apretón.
+        disc.current!.ownerSVGElement!.animate([{ scale: '1' }, { scale: '1.025 0.98' }, { scale: '0.99 1.01' }, { scale: '1' }], { duration: 320, easing: 'ease-out' });
+        return;
+      }
       setRemoving(Math.max(0, time));
       frame = requestAnimationFrame(step);
     });

@@ -67,36 +67,37 @@ export function sector(from: number, sweep: number, radius = RADIUS): string {
 export const slice = (index: number, count: number) => sector((index - 0.5) * (360 / count), 360 / count);
 
 const PLEATS = 8;
+/** Lo más que se hunden y se abultan las tiras al apretarlas. */
+const DENT = 24;
+const BULGE = 0.06;
 
 /**
- * La porción plegada como un acordeón: tiras con el borde en zigzag, apretadas hacia su centro según
- * `fold` (de 0 a 1) y recogidas hacia el centro de la ruleta según baja `reach`.
+ * La porción aplastada como un acordeón: tiras con el borde en zigzag que ocupan justo el hueco que le
+ * dejan las vecinas. Cuanto más apretada (`fold`, de 0 a 1), más hondo el zigzag y algo más salida.
  */
-export function pleats(from: number, sweep: number, fold: number, reach: number): string[] {
-  const width = sweep * (1 - 0.82 * fold);
-  const start = from + (sweep - width) / 2;
-  const step = width / PLEATS;
-  const dent = 14 * Math.min(1, fold * 2.5);
+export function pleats(from: number, sweep: number, fold: number): string[] {
+  const step = sweep / PLEATS;
+  const dent = DENT * fold;
+  const out = 1 + BULGE * Math.sin(Math.PI * fold);
   return Array.from({ length: PLEATS }, (_, index) => {
-    const near = (RADIUS - (index % 2 ? dent : 0)) * reach;
-    const far = (RADIUS - (index % 2 ? 0 : dent)) * reach;
-    return `M0 0L${point(start + index * step, near)}L${point(start + (index + 1) * step, far)}Z`;
+    const near = (RADIUS - (index % 2 ? dent : 0)) * out;
+    const far = (RADIUS - (index % 2 ? 0 : dent)) * out;
+    return `M0 0L${point(from + index * step, near)}L${point(from + (index + 1) * step, far)}Z`;
   });
 }
 
-/** Cuánto dura quitar la ganadora: plegarla y después cerrar el círculo. */
-export const removalTime = (count: number) => (hasPegs(count) ? 1400 : 500);
+/** Cuánto dura quitar la ganadora. Con demasiadas porciones no hay pliegue que ver: solo se cierra. */
+export const removalTime = (count: number) => (hasPegs(count) ? 800 : 500);
 
-const smooth = (time: number) => time * time * (3 - 2 * time);
-const part = (time: number, from: number, to: number) => Math.max(0, Math.min(1, (time - from) / (to - from)));
+/** Arranca y termina sin tirones: ni la velocidad ni la aceleración dan saltos. */
+const glide = (time: number) => time * time * time * (time * (time * 6 - 15) + 10);
 
 /**
- * La ruleta mientras se quita la opción `gone`, con `time` de 0 a 1. Primero se pliega sin que las demás
- * se muevan y después ellas cierran el hueco. Con demasiadas porciones el pliegue no se vería: solo se cierra.
+ * La ruleta mientras se quita la opción `gone`, con `time` de 0 a 1: las vecinas avanzan hasta cerrar el
+ * círculo y en el camino la aplastan.
  */
 export function removalAt(time: number, gone: number, count: number) {
-  const folds = hasPegs(count);
-  const close = smooth(folds ? part(time, 0.65, 1) : time);
+  const close = glide(Math.max(0, Math.min(1, time)));
   const step = 360 / count;
   const sweeps = Array.from({ length: count }, (_, index) =>
     index === gone ? step * (1 - close) : step + (360 / (count - 1) - step) * close);
@@ -107,7 +108,7 @@ export function removalAt(time: number, gone: number, count: number) {
     from += sweep;
     return sector;
   });
-  return { sectors, fold: folds ? smooth(part(time, 0, 0.45)) : 0, reach: folds ? 1 - part(time, 0.45, 0.6) ** 2 : 0 };
+  return { sectors, fold: close };
 }
 
 /** Cuánto queda girada la ruleta sin la opción `gone`, para que nada salte al terminar de cerrarse. */

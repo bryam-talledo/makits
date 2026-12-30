@@ -105,11 +105,14 @@ it('al quitar opciones, cada una conserva su color y nunca quedan dos vecinas ig
     }
 });
 
-it('primero se pliega sin que las demás se muevan, y después cierran el círculo', () => {
-  const still = removalAt(0, 2, 6).sectors.filter((_, index) => index !== 2);
-  const folded = removalAt(0.6, 2, 6);
-  expect(folded.sectors.filter((_, index) => index !== 2)).toEqual(still);
-  expect(folded.reach).toBeCloseTo(0);
+it('las vecinas cierran el círculo a la vez que aplastan la porción, sin tirones', () => {
+  const half = removalAt(0.5, 2, 6).sectors;
+  expect(half[2]!.sweep).toBeCloseTo(30);
+  expect(half[0]!.sweep).toBeCloseTo(66);
+  expect(half.reduce((total, { sweep }) => total + sweep, 0)).toBeCloseTo(360);
+  // Sale y llega despacio.
+  expect(removalAt(0.05, 2, 6).fold).toBeLessThan(0.01);
+  expect(removalAt(0.95, 2, 6).fold).toBeGreaterThan(0.99);
   const closed = removalAt(1, 2, 6).sectors;
   expect(closed[2]!.sweep).toBeCloseTo(0);
   for (const [index, { sweep }] of closed.entries()) if (index !== 2) expect(sweep).toBeCloseTo(72);
@@ -128,7 +131,9 @@ it('la ruleta sin la quitada se dibuja justo donde terminó de cerrarse', () => 
     }
 });
 
-it('el acordeón se aprieta hacia el centro de su porción', () => {
-  expect(pleats(0, 60, 0, 1)).toHaveLength(8);
-  expect(pleats(-30, 60, 1, 1)[0]).toMatch(/^M0 0L-9\.\d+ -99\./);
+it('el acordeón ocupa justo el hueco y su zigzag se hunde al apretarlo', () => {
+  expect(pleats(0, 60, 0)).toHaveLength(8);
+  // Sin apretar, todas las puntas llegan al borde; apretado, se alternan.
+  expect(pleats(0, 60, 0)[0]).toBe('M0 0L0.00 -100.00L13.05 -99.14Z');
+  expect(pleats(0, 30, 1)[0]).toBe('M0 0L0.00 -100.00L4.97 -75.84Z');
 });

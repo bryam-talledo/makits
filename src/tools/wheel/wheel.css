@@ -15,8 +15,7 @@
 .wheel [data-color='4'] { --porcion: #ffbe5c; }
 .wheel [data-color='5'] { --porcion: #ffffff; }
 .wheel-drawing text { fill: #000000; font-weight: 700; }
-/* La que se quita: el hueco que deja y las tiras del acordeón */
-.wheel-gap { fill: var(--apagado-fondo); stroke: #000000; stroke-width: 2.6; stroke-linejoin: round; }
+/* La que se quita: las tiras del acordeón */
 .wheel-pleat { fill: var(--porcion); stroke: #000000; stroke-width: 1.6; stroke-linejoin: round; }
 .wheel-shade { fill: #000000; }
 /* Las que no salieron se apagan sobre un gris, pero su nombre se sigue leyendo */
