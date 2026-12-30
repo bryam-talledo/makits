@@ -157,13 +157,6 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
         </div>
       </section>
 
-      {/* Repite lo que ya dice el pie: es un adorno y los lectores de pantalla se lo saltan */}
-      <div className="tape" aria-hidden="true">
-        <p>
-          {[0, 1, 2, 3].map((copy) => t.tape.map((words) => <span key={`${copy} ${words}`}>{words}</span>))}
-        </p>
-      </div>
-
       <div className="wrap" id={sharedTexts[locale].toolsAnchor}>
         <div className="favorites-spot" data-title={t.favorites} ref={favoritesSpot}>
           {favorites.length > 0 && (
