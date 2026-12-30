@@ -153,7 +153,10 @@ test('la cara del recuadro anima a soltar, y al unir las hojas se apilan y se va
   await page.dispatchEvent('.drop-zone', 'dragover', { dataTransfer: data });
   await expect(page.locator('.drop-mouth')).toBeVisible();
 
+  const zone = (await page.locator('.drop-zone').boundingBox())!;
   await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
+  // El recuadro no se achica de golpe: una copia suya sigue ahí, del mismo alto, mientras come.
+  expect((await page.locator('.drop-gulp').boundingBox())!.height).toBeCloseTo(zone.height, 0);
   await expect(page.locator('.drop-gulp')).toHaveCount(0);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Unir y descargar' }).click();

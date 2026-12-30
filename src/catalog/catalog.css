@@ -45,14 +45,6 @@
   .hero-intro { margin-top: 1.25rem; }
   .hero-action { display: none; }
 }
-/* La cinta: una tira torcida que corre de lado mientras se baja. El recorte evita que la página se salga de ancho */
-.tape { overflow: clip; padding-block: 0.75rem; }
-.tape p {
-  display: flex; width: max-content; min-width: 104%; margin-left: -2%; padding-block: 0.75rem; rotate: -1.5deg;
-  background: var(--contorno); color: var(--fondo); font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; white-space: nowrap;
-}
-.tape span { display: flex; align-items: center; gap: 1.25rem; padding-right: 1.25rem; }
-.tape span::after { content: ''; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--marca); }
 .drop-overlay {
   position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 2rem; pointer-events: none;
   background: var(--marca); color: var(--sobre-marca); font-family: var(--fuente-titulo); font-size: var(--letra-portada); font-weight: 850; line-height: 1.1; text-align: center;
@@ -142,9 +134,6 @@ main { overflow-anchor: none; }
     .hero-bit:nth-of-type(2) { --hondo: -11rem; }
     .hero-bit:nth-of-type(3) { --hondo: 8rem; }
     @keyframes depth { to { translate: 0 var(--hondo); } }
-    .tape { view-timeline-name: --cinta; }
-    .tape p { animation-name: slide; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --cinta; animation-range: cover; }
-    @keyframes slide { to { translate: -30% 0; } }
     @keyframes underline { from { scale: 0 1; } }
   }
 }

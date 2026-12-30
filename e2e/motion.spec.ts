@@ -48,8 +48,8 @@ test('las relacionadas de una herramienta entran al llegar a ellas', async ({ pa
 
 test('al bajar la portada se mueve con la página, y al llegar al pie Maki queda asomado con aire', async ({ page }) => {
   await page.goto('/es/', { waitUntil: 'networkidle' });
-  const tape = page.locator('.tape p');
-  const moved = () => tape.evaluate((strip) => getComputedStyle(strip).translate);
+  const bit = page.locator('.hero-bit').first();
+  const moved = () => bit.evaluate((dot) => getComputedStyle(dot).translate);
   const before = await moved();
   await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
   await expect.poll(moved).not.toBe(before);
