@@ -7,6 +7,7 @@ export default function RadioChoices<T extends string>({
   value,
   label,
   icon,
+  disabled,
   onChange,
 }: {
   /** Distinto en cada grupo de la página: es lo que los separa. */
@@ -16,6 +17,8 @@ export default function RadioChoices<T extends string>({
   label: (option: T) => string;
   /** Con icono salen más grandes: para la elección que decide qué otras opciones se ven. */
   icon?: (option: T) => LucideIcon;
+  /** Se ve cuál está elegida, pero no se puede cambiar. */
+  disabled?: boolean;
   onChange: (option: T) => void;
 }) {
   return (
@@ -24,7 +27,7 @@ export default function RadioChoices<T extends string>({
         const Icon = icon?.(option);
         return (
           <label key={option}>
-            <input className="cover-input" type="radio" name={name} autoComplete="off" checked={option === value} onChange={() => onChange(option)} />
+            <input className="cover-input" type="radio" name={name} autoComplete="off" checked={option === value} disabled={disabled} onChange={() => onChange(option)} />
             {Icon && <Icon aria-hidden="true" strokeWidth={2.5} />}
             {label(option)}
           </label>

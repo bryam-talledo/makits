@@ -1,0 +1,12 @@
+---
+import ToolPage from '../catalog/ToolPage.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import Pomodoro from '../tools/pomodoro/Pomodoro';
+import { pomodoro } from '../tools/pomodoro/tool';
+
+export const getStaticPaths = () => localizedPaths('pomodoro', (locale) => pomodoro[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<ToolPage tool={pomodoro} locale={locale}><Pomodoro client:load locale={locale} /></ToolPage>

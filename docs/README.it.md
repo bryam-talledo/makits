@@ -27,6 +27,7 @@
 | **Convertire colori** | Converte un colore tra HEX, RGB e HSL, e dice se un testo si legge su uno sfondo, secondo le WCAG 2.2. |
 | **Codice QR** | Trasforma un link, un testo o una rete wifi in un codice QR, normale o come una città in 3D i cui tetti formano il codice vista dall’alto. |
 | **Ruota per decidere** | Sceglie a caso tra le opzioni che scrivi, fino a 100. Può togliere quelle uscite, per estrarre turni o nomi senza ripetere. Tiene la cronologia di quello che è uscito. |
+| **Pomodoro** | Conta i tuoi blocchi di lavoro e le pause con una scena animata diversa secondo la durata: una torta in forno (fino a 25 minuti), un viaggio in auto (fino a 60), un volo (fino a 3 ore) e una tazza di caffè nelle pause. Suona alla fine e mostra il tempo nella scheda. |
 | **Comprimere e convertire immagini** | Riduce il peso o le dimensioni di più immagini insieme e le converte in JPG, PNG o WebP. Si sceglie la qualità o un peso massimo. |
 | **Oscurare dati in una foto** | Copre con riquadri pieni un numero di documento, un indirizzo o un volto. Ciò che è coperto non si può recuperare dalla copia, che inoltre non contiene dati nascosti. |
 | **Rimuovere dati dalle foto** | Mostra i dati nascosti di una foto, come il luogo o la fotocamera, e li toglie senza toccare l’immagine. |
@@ -150,6 +151,7 @@ src/
 │   ├── passwords/
 │   ├── pdf-password/
 │   ├── photo-colors/
+│   ├── pomodoro/
 │   ├── qr-code/
 │   ├── redact-photo/
 │   ├── rotate-pdf/

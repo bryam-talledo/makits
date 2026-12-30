@@ -69,6 +69,10 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
   await expect(page.locator('.wheel-result strong')).toHaveText(SECRET);
 
+  await page.goto('/es/temporizador-pomodoro/');
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+
   await page.goto('/es/convertir-colores/');
   await page.getByLabel('O escribe su código').fill('#ff0000');
 

@@ -3,8 +3,8 @@
  * (se abre una página, se pulsa, aparece un aviso), dura menos de medio segundo
  * y no se repite (en la portada, además, lo que sigue al desplazamiento:
  * catalog/catalog.css). Nada retrasa el trabajo: filtros y resultados cambian al
- * instante, y las filas de una lista se deslizan (shared/reorder.ts) en 0,2 s. La única excepción es la ruleta (tools/wheel), donde esperar es
- * parte de la gracia, y lo que aún se está dibujando, que late hasta que llega. Quien pide menos movimiento en su equipo no ve ninguno.
+ * instante, y las filas de una lista se deslizan (shared/reorder.ts) en 0,2 s. Las excepciones son la ruleta (tools/wheel), donde esperar es
+ * parte de la gracia, las escenas del Pomodoro (tools/pomodoro), que se mueven mientras corre el tiempo, y lo que aún se está dibujando, que late hasta que llega. Quien pide menos movimiento en su equipo no ve ninguno.
  * Para que sea fluido, lo que se mueve anima transform, translate, scale, rotate
  * u opacity: animar tamaños, fondos o sombras obliga a redibujar en cada cuadro.
  */

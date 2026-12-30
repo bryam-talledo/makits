@@ -14,6 +14,7 @@ import { organizePdf } from '../tools/organize-pdf/tool';
 import { passwords } from '../tools/passwords/tool';
 import { pdfPassword } from '../tools/pdf-password/tool';
 import { photoColors } from '../tools/photo-colors/tool';
+import { pomodoro } from '../tools/pomodoro/tool';
 import { qrCode } from '../tools/qr-code/tool';
 import { redactPhoto } from '../tools/redact-photo/tool';
 import { rotatePdf } from '../tools/rotate-pdf/tool';
@@ -36,6 +37,7 @@ export const tools: Tool[] = [
   colors,
   qrCode,
   wheel,
+  pomodoro,
   compressImages,
   redactPhoto,
   cleanPhotos,
