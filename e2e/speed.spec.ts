@@ -157,8 +157,8 @@ for (const [path, sheet] of [['/es/numerar-pdf/', '.number-sheet'], ['/es/firmar
     await expect(box.locator('.pdf-waiting')).toHaveCount(0);
     const after = (await box.boundingBox())!;
     expect(Math.abs(after.height - before.height)).toBeLessThan(2);
-    // Ya dibujada, nada sigue latiendo.
-    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+    // Ya dibujada, nada sigue latiendo. Las que siguen al desplazamiento no cuentan: no corren solas.
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((animation) => animation.timeline === document.timeline).length)).toBe(0);
   });
 }
 

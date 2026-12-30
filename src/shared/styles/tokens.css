@@ -9,6 +9,8 @@
   --marca: #c9b3f7;
   --marca-suave: #efe8fd;
   --sobre-marca: #000000;
+  /* Las palabras de un título que se quieren destacar */
+  --acento: #6a3fc4;
   /* Cabecera y portada */
   --banda: #c9b3f7;
   --fondo: #ffffff;
@@ -35,6 +37,7 @@
   color-scheme: dark;
   --marca: #b19bdf;
   --marca-suave: #322a49;
+  --acento: #c9b3f7;
   --banda: #2e2647;
   --fondo: #1d1928;
   --tinta: #ddd6ea;

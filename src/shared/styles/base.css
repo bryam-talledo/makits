@@ -116,10 +116,13 @@ html:has(.menu[open]) { overflow: hidden; }
 [data-theme='dark'] .theme-thumb svg:last-child { display: block; }
 
 /* El pie repite la banda de la cabecera, con una línea que lo separa del contenido */
-.site-footer { margin-top: 3.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); background: var(--banda); }
+/* El margen de arriba deja sitio a Maki, que va fuera del pie */
+.site-footer { position: relative; margin-top: 9.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); border-radius: 2rem 2rem 0 0; background: var(--banda); }
+/* Su borde de abajo es el del pie: lo que aún no ha subido queda escondido detrás. El sitio de la derecha es para el botón de volver arriba */
+.footer-peek { position: absolute; right: calc(var(--borde) + 4rem); bottom: calc(100% + 3px); display: grid; align-items: end; width: 7rem; height: 8rem; padding-bottom: 0.75rem; overflow: clip; pointer-events: none; }
+.footer-peek::after { content: ''; position: absolute; inset: auto 1rem 0.25rem; height: 0.5rem; border-radius: 50%; background: var(--sombra); opacity: 0.15; }
+.footer-peek img { position: relative; z-index: 1; width: 100%; height: auto; }
 .site-footer p { max-width: 62ch; }
-.footer-hello { display: grid; gap: 1rem; }
-.footer-hello img { width: 8rem; height: auto; }
 .footer-hello > div { padding: 1.5rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
 .footer-hello h2 { margin-bottom: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 800; line-height: 1.2; }
 .footer-points { margin-top: 2rem; }
@@ -526,8 +529,8 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
   .site-controls > a svg { width: 1.625rem; height: 1.625rem; }
   .site-nav > [aria-current] { background: var(--tinta); color: var(--fondo); }
   .site-controls > [aria-current] { background: var(--fondo); }
-  .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
-  .footer-hello { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2rem; }
+  .site-footer { margin-top: 11rem; padding-block: 2.5rem; }
+  .footer-peek { width: 8.5rem; height: 9.5rem; }
   .footer-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2.5px dashed var(--contorno); }
   .footer-points > div { padding: 1.25rem 1.5rem 0; border-top: 0; }
   .footer-points > div:first-child { padding-left: 0; }
@@ -540,4 +543,21 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 /* La promesa solo sale si sobra sitio: está también en el pie */
 @media (width >= 72rem) {
   .site-header .wrap > p { display: block; font-size: var(--letra-nota); font-weight: 700; }
+}
+
+/* La parte de un título que va en color */
+h1 em, .accent, .footer-hello em { color: var(--acento); }
+
+/*
+ * Al llegar al pie, sus esquinas se asientan y Maki sube desde detrás. Lo mueve el desplazamiento:
+ * si la persona no baja, no se mueve nada. Donde el navegador no sabe hacerlo, se ve ya colocado.
+ */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* Con propiedades sueltas, como en la portada: la forma corta se pierde al compilar */
+    .site-footer { view-timeline-name: --pie; animation-name: settle; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: --pie; animation-range: entry 0% entry 90%; }
+    .footer-peek img { animation-name: peek; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --pie; animation-range: entry 5% entry 60%; }
+    @keyframes settle { from { border-radius: 6rem 6rem 0 0; } }
+    @keyframes peek { from { translate: 0 110%; rotate: -8deg; } 70% { translate: 0 -6%; rotate: 3deg; } }
+  }
 }
