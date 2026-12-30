@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'preact/compat';
 import type { Locale } from '../i18n';
 import { toFiles } from '../result-files';
 import ResultActions from '../ResultActions';
+import StackUp from '../StackUp';
 import Button from '../ui/Button';
 import { ErrorNotice } from '../ui/Notices';
 import Downloaded from './Downloaded';
@@ -20,6 +21,7 @@ export default function JobBar({
   disabled = false,
   explain,
   continues = true,
+  joined = 0,
   tell,
   hint,
   onBusy,
@@ -39,6 +41,8 @@ export default function JobBar({
   explain?: (error: unknown) => string | undefined;
   /** Si otra herramienta puede abrir lo creado. */
   continues?: boolean;
+  /** Cuántos archivos se juntan en el resultado. Con dos o más, se ven apilarse. */
+  joined?: number;
   /** Qué se está haciendo, según el avance. Sin él, que se prepara la descarga. */
   tell?: (progress: number) => string;
   /** Se ve mientras no haya nada en marcha ni creado: qué falta o qué saldrá. */
@@ -85,6 +89,7 @@ export default function JobBar({
 
   return (
     <div className="action-bar">
+      {result && joined > 1 && <StackUp count={joined} />}
       <div className="actions">
         {progress === null ? (
           <Button primary disabled={disabled} onClick={() => void createAndDownload()}>{label}</Button>

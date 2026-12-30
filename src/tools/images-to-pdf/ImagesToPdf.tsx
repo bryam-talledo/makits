@@ -80,6 +80,7 @@ export default function ImagesToPdf({ locale, initialFiles }: { locale: Locale; 
         work={create}
         request={[size, margin, ...items.map((item) => `${item.id}:${item.turn % 360}`)].join()}
         steps={usable.length + 1}
+        joined={usable.length}
         fileName={fileName}
         label={t.create}
         done={`${t.done}: ${imageTexts[locale].images(usable.length)}`}
