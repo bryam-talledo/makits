@@ -1,4 +1,4 @@
-# Netlify lee este archivo. Lo que sí existe no se toca.
+# Cloudflare lee este archivo.
 
 # Hasta diciembre de 2026 el español iba sin prefijo y el inglés en /en/. Estas direcciones están en Google,
 # en favoritos y en enlaces compartidos: no se quitan. Una herramienta nueva no necesita ninguna aquí.
@@ -55,6 +55,7 @@
 /en/word-counter/        /word-counter/  301
 
 # Si una dirección no existe, se muestra la página 404 de su idioma; las demás usan 404.html, en inglés.
+# Cloudflare no admite estas reglas y las ignora: allí lo resuelve wrangler.jsonc.
 /es/*  /es/404/index.html  404
 /pt/*  /pt/404/index.html  404
 /fr/*  /fr/404/index.html  404

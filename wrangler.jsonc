@@ -1,0 +1,10 @@
+// Cómo publica Cloudflare la web: solo los archivos de dist/, sin código de servidor.
+{
+  "name": "makits",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Una dirección que no existe muestra la página 404 de su idioma (ver scripts/not-found.mjs).
+    "not_found_handling": "404-page"
+  }
+}

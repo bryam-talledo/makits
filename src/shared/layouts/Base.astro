@@ -23,10 +23,8 @@ interface Props extends HeaderProps {
 const { locale, paths, title, description, current, hidden } = Astro.props;
 const t = texts[locale];
 const address = new URL(paths[locale], Astro.site);
-// Quien muestra la vista previa de un enlace pide la imagen con su dirección completa. En las webs de
-// prueba de Netlify se usa la suya, para poder verla antes de publicar.
-const { CONTEXT, DEPLOY_PRIME_URL } = process.env;
-const preview = new URL('/compartir.png', CONTEXT && CONTEXT !== 'production' ? DEPLOY_PRIME_URL : Astro.site);
+// Quien muestra la vista previa de un enlace pide la imagen con su dirección completa.
+const preview = new URL('/compartir.png', Astro.site);
 ---
 
 <!doctype html>

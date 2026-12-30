@@ -8,7 +8,7 @@
 
 [English](../README.md) · **Español** · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
-[makits.netlify.app](https://makits.netlify.app/es/)
+[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/es/)
 
 </div>
 
@@ -179,9 +179,11 @@ docs/                            este README en los demás idiomas, y sus captur
 e2e/                             pruebas de toda la web: privacidad, móvil, letra, modo oscuro e idiomas
 scripts/preload.mjs              anota en cada página el código que usará, para que se pida todo a la vez
 scripts/one-locale.mjs           al compilar, separa los textos por idioma: cada página trae solo los del suyo
-public/_headers                  cabeceras de seguridad para Netlify
-public/_redirects                direcciones antiguas y página 404 de cada idioma, también para Netlify
+scripts/not-found.mjs            deja cada página 404 donde la busca Cloudflare
+public/_headers                  cabeceras de seguridad para Cloudflare
+public/_redirects                direcciones antiguas; sus reglas 404 solo las usa `npm run serve`
 public/google….html              prueba ante Google Search Console de que la web es nuestra: no se borra ni se cambia
+wrangler.jsonc                   cómo publica Cloudflare dist/
 ```
 
 Una herramienta no importa código de otra, y `shared/` no importa herramientas. Así puedes cambiar o
@@ -316,7 +318,7 @@ En el listado, el color del icono depende del tipo de herramienta (`src/catalog/
 ### Al publicar
 
 Un worker no hereda la CSP del `<meta>` de la página: obedece las cabeceras de su propio archivo. Por
-eso el alojamiento debe aplicar `public/_headers`, como hace Netlify. Si lo ignora, el worker de
+eso el alojamiento debe aplicar `public/_headers`, como hace Cloudflare. Si lo ignora, el worker de
 los PDF pierde esa protección. `npm run dev` tampoco aplica esas cabeceras; para comprobarlas usa
 `npm run build` y luego `npm run serve`.
 

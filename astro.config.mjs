@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import preload from './scripts/preload.mjs';
+import notFoundPages from './scripts/not-found.mjs';
 
 // Van en línea en la página: su hash les da permiso en la CSP.
 const inlineScripts = [
@@ -20,9 +21,9 @@ const hashes = inlineScripts.map((path) => {
 
 export default defineConfig({
   // La dirección pública: con ella se arman el mapa del sitio y la vista previa de los enlaces.
-  site: 'https://makits.netlify.app',
+  site: 'https://makits.bryam-talledo-github.workers.dev',
   output: 'static',
-  integrations: [preact({ compat: true }), preload()],
+  integrations: [preact({ compat: true }), preload(), notFoundPages()],
   // Con los estilos dentro de la página se ve al llegar, sin esperar otros archivos: algunas usaban 17.
   build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
