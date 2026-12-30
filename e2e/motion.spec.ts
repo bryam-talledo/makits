@@ -45,3 +45,18 @@ test('las relacionadas de una herramienta entran al llegar a ellas', async ({ pa
   await card.evaluate((li) => li.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(opacity).toBe(1);
 });
+
+test('al bajar la portada se mueve con la página, y al llegar al pie Maki queda asomado con aire', async ({ page }) => {
+  await page.goto('/es/', { waitUntil: 'networkidle' });
+  const tape = page.locator('.tape p');
+  const moved = () => tape.evaluate((strip) => getComputedStyle(strip).translate);
+  const before = await moved();
+  await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
+  await expect.poll(moved).not.toBe(before);
+  const footer = page.locator('.site-footer');
+  // El hueco entre los pies de Maki y el borde del pie de página.
+  const air = () => footer.evaluate((element) => element.getBoundingClientRect().top - element.querySelector('.footer-peek img')!.getBoundingClientRect().bottom);
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await expect.poll(air).toBeGreaterThan(8);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
