@@ -1,5 +1,5 @@
 import { memo, type RefObject } from 'preact/compat';
-import { labelFor, pegs, pleats, removalAt, sector, slice } from './processor';
+import { hasPegs, labelFor, pegs, pleats, removalAt, sector, slice } from './processor';
 
 /** La ruleta. Las opciones ya están escritas en el campo: aquí solo se ven. */
 type Group = RefObject<SVGGElement | null>;
@@ -28,15 +28,22 @@ export default memo(function Drawing({ items, colors, angle, winner, removal, la
             const shape = closing?.sectors[index];
             if (closing && index === removal!.gone) {
               const { from, sweep } = shape!;
+              const { fold } = closing;
               return (
                 <g key={index} className="wheel-removed">
-                  {sweep > 0.1 && <path className="wheel-gap" d={sector(from, sweep)} />}
-                  {closing.reach > 0 && pleats(from, sweep, closing.fold, closing.reach).map((d, pleat) => (
+                  {hasPegs(items.length) && sweep > 0.3 && pleats(from, sweep, fold).map((d, pleat) => (
                     <g key={pleat}>
-                      <path className="wheel-pleat" data-color={colors[index]} d={d} />
-                      {pleat % 2 === 1 && <path className="wheel-shade" d={d} fillOpacity={0.28 * closing.fold} />}
+                      {/* Las rayas entran poco a poco: al empezar, todavía se ve una porción entera */}
+                      <path className="wheel-pleat" data-color={colors[index]} d={d} strokeOpacity={Math.min(1, fold * 5)} style={{ strokeWidth: Math.min(1.6, sweep / 20) }} />
+                      {pleat % 2 === 1 && <path className="wheel-shade" d={d} fillOpacity={0.1 * Math.min(1, fold * 5) + 0.3 * fold} />}
                     </g>
                   ))}
+                  {/* El nombre se apaga mientras se arruga */}
+                  {written && fold < 0.25 && (
+                    <text transform={`rotate(${from + sweep / 2 - 90}) translate(86 0)`} textAnchor="end" dominantBaseline="central" fontSize={written.size} opacity={1 - fold * 4}>
+                      {written.text}
+                    </text>
+                  )}
                 </g>
               );
             }
