@@ -1,6 +1,7 @@
 import { PenLine, RotateCcw, Trash2 } from 'lucide-preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
+import { lessMotion } from '../../shared/motion';
 import { randomInt } from '../../shared/random';
 import { showAboveBar } from '../../shared/show-above-bar';
 import Button from '../../shared/ui/Button';
@@ -12,7 +13,7 @@ import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
 import Celebration, { preloadMascot } from './Celebration';
 import Drawing from './Drawing';
-import { colorOf, landing, MAX_OPTIONS, readOptions, SPIN_AND_SETTLE, spinFrames, without } from './processor';
+import { angleWithout, colorsFor, landing, MAX_OPTIONS, readOptions, remaining, removalTime, SPIN_AND_SETTLE, spinFrames, without } from './processor';
 import { texts } from './texts';
 import './wheel.css';
 
@@ -33,6 +34,10 @@ export default function Wheel({ locale }: { locale: Locale }) {
   /** La porción ganadora sale y vuelve a su sitio antes de celebrar. */
   const [popping, setPopping] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
+  /** Cuánto va de quitar la ganadora, de 0 a 1. Sin valor, no se está quitando nada. */
+  const [removing, setRemoving] = useState<number | null>(null);
+  /** La que salió y ya no está dibujada: su nombre se sigue viendo debajo. */
+  const [gone, setGone] = useState<string | null>(null);
   const [angle, setAngle] = useState({ from: 0, to: 0 });
   const textarea = useRef<HTMLTextAreaElement>(null);
   const disc = useRef<SVGGElement>(null);
@@ -42,11 +47,16 @@ export default function Wheel({ locale }: { locale: Locale }) {
 
   const isExample = !text.trim();
   const options = useMemo(() => (isExample ? t.example : readOptions(text)), [text, isExample, t]);
-  const items = useMemo(() => without(options, drawn), [options, drawn]);
+  const places = useMemo(() => remaining(options, drawn), [options, drawn]);
+  const items = useMemo(() => places.map((index) => options[index]!), [options, places]);
+  const colors = useMemo(() => colorsFor(places, options.length), [places, options]);
   const winner = place === null ? null : items[place]!;
   const out = remove && winner !== null && !spinning ? [...drawn, winner] : drawn;
   const history = winner !== null && !spinning ? [...past, winner] : past;
   const finished = remove && winner !== null && items.length === 1 && !spinning;
+  const chosen = winner ?? gone;
+  /** Cuántas de las últimas del historial ya no están en la ruleta: van tachadas. */
+  const struck = remove ? out.length : 0;
   const tooMany = options.length > MAX_OPTIONS;
   const tooFew = options.length < 2;
 
@@ -97,12 +107,52 @@ export default function Wheel({ locale }: { locale: Locale }) {
     return () => animation.cancel();
   }, [popping]);
 
+  // De diseño y no useEffect: el cuadro pendiente se cancela antes de que pueda volver a empezar lo ya cortado.
+  useLayoutEffect(() => {
+    if (removing === null) return;
+    const duration = removalTime(items.length);
+    const start = performance.now() - removing * duration;
+    let frame = requestAnimationFrame(function step(now) {
+      const time = (now - start) / duration;
+      if (time >= 1) return void takeOut();
+      setRemoving(Math.max(0, time));
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [removing === null]);
+
+  /** Deja la ganadora fuera de la ruleta, ya cerrada, y dice cómo queda. */
+  function takeOut() {
+    const next = { drawn: [...drawn, winner!], past: [...past, winner!], angle: angleWithout(angle.to, place!, items.length) };
+    setDrawn(next.drawn);
+    setPast(next.past);
+    setPlace(null);
+    setGone(winner);
+    setRemoving(null);
+    setAngle({ from: next.angle, to: next.angle });
+    return next;
+  }
+
+  /** Al cerrarse la celebración: con la casilla marcada, la ganadora se quita a la vista. */
+  function closeCelebration() {
+    setCelebrating(false);
+    // Con una sola no hay círculo que cerrar: se queda, y el botón ofrece empezar de nuevo.
+    if (remove && place !== null && items.length > 1 && !lessMotion()) setRemoving(0);
+  }
+
+  /** Deja de lado lo que estuviera pasando con la última ganadora. */
+  function settle() {
+    setPopping(false);
+    setCelebrating(false);
+    setRemoving(null);
+    setGone(null);
+  }
+
   function restart() {
     setDrawn([]);
     setPast([]);
     setPlace(null);
-    setPopping(false);
-    setCelebrating(false);
+    settle();
     setAngle({ from: 0, to: 0 });
   }
 
@@ -114,24 +164,24 @@ export default function Wheel({ locale }: { locale: Locale }) {
     // El historial no se toca al editar la lista. Solo se vacía al borrarla o al dejar el ejemplo.
     setPast(isExample || !written.length ? [] : history);
     setPlace(null);
-    setPopping(false);
-    setCelebrating(false);
+    settle();
     setAngle({ from: 0, to: 0 });
   }
 
   function spin() {
     if (spinning) return;
     if (finished) return restart();
-    const left = without(options, out);
+    // Girar otra vez no espera: si aún se estaba quitando, queda quitada ya.
+    const now = removing === null ? { drawn: out, past: history, angle: angle.to } : takeOut();
+    const left = without(options, now.drawn);
     if (!left.length) return;
     // Primero elige el azar y después la ruleta va hasta ahí: el dibujo no decide nada.
     const index = randomInt(left.length);
-    const from = angle.to % 360;
-    setDrawn(out);
-    setPast(history);
+    const from = now.angle % 360;
+    setDrawn(now.drawn);
+    setPast(now.past);
     setPlace(index);
-    setPopping(false);
-    setCelebrating(false);
+    settle();
     setAngle({ from, to: landing(from, index, left.length, Math.random() * 0.7 - 0.35, TURNS) });
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     setSpinning(!still);
@@ -141,21 +191,21 @@ export default function Wheel({ locale }: { locale: Locale }) {
 
   return (
     <div className="wheel">
-      {celebrating && winner !== null && <Celebration title={t.result} name={winner} color={colorOf(place!, items.length)} close={t.close} onEnd={() => setCelebrating(false)} />}
+      {celebrating && winner !== null && <Celebration title={t.result} name={winner} color={colors[place!]!} close={t.close} onEnd={closeCelebration} />}
       <div className="wheel-main" ref={main}>
         {!tooMany && (
           // Tocar la ruleta es otro modo de girarla; con teclado, está el botón.
           <div className="wheel-touch" data-ready={!tooFew && !spinning && items.length > 0 ? '' : undefined} onClick={() => !tooFew && items.length > 0 && spin()}>
-            <Drawing items={items} angle={angle.to} winner={spinning ? null : place} label={t.wheel(items.length)} disc={disc} pegRing={pegRing} pointer={pointer} />
+            <Drawing items={items} colors={colors} angle={angle.to} winner={spinning || removing !== null ? null : place} removal={removing === null || place === null ? null : { gone: place, time: removing }} label={t.wheel(items.length)} disc={disc} pegRing={pegRing} pointer={pointer} />
           </div>
         )}
         <div className="wheel-result" role="status">
           {spinning ? (
             <p>{t.spinning}</p>
-          ) : winner !== null ? (
+          ) : chosen !== null ? (
             <>
               <p>{t.result}</p>
-              <strong {...noTranslate}>{winner}</strong>
+              <strong {...noTranslate}>{chosen}</strong>
             </>
           ) : (
             !tooMany && !tooFew && <p>{t.ready}</p>
@@ -165,7 +215,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
         <div className="action-bar">
           <div className="actions">
             <Button primary disabled={tooMany || tooFew || !items.length} aria-disabled={spinning || undefined} onClick={spin}>
-              {finished ? t.restart : winner !== null && !spinning ? t.again : t.spin}
+              {finished ? t.restart : chosen !== null && !spinning ? t.again : t.spin}
             </Button>
           </div>
         </div>
@@ -218,8 +268,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
             setPast(history);
             setDrawn([]);
             setPlace(null);
-            setPopping(false);
-    setCelebrating(false);
+            settle();
             setAngle({ from: 0, to: 0 });
           }}
         >
@@ -228,7 +277,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
         {history.length > 0 && (
           <section aria-labelledby="wheel-drawn">
             <h2 id="wheel-drawn">{t.drawn}</h2>
-            <ol {...noTranslate}>{history.map((option, index) => <li key={index}>{option}</li>)}</ol>
+            <ol {...noTranslate}>{history.map((option, index) => <li key={index}>{index >= history.length - struck ? <s>{option}</s> : option}</li>)}</ol>
             <SoftButton icon={RotateCcw} disabled={spinning} onClick={restart}>{remove ? t.putBack : t.clearHistory}</SoftButton>
           </section>
         )}

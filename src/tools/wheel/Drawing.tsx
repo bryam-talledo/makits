@@ -1,12 +1,22 @@
 import { memo, type RefObject } from 'preact/compat';
-import { colorOf, labelFor, pegs, slice } from './processor';
+import { labelFor, pegs, pleats, removalAt, sector, slice } from './processor';
 
 /** La ruleta. Las opciones ya están escritas en el campo: aquí solo se ven. */
 type Group = RefObject<SVGGElement | null>;
 
-export default memo(function Drawing({ items, angle, winner, label, disc, pegRing, pointer }: { items: string[]; angle: number; winner: number | null; label: string; disc: Group; pegRing: Group; pointer: Group }) {
+/** La opción que se está quitando y cuánto va de su animación, de 0 a 1. */
+export interface Removal {
+  gone: number;
+  time: number;
+}
+
+export default memo(function Drawing({ items, colors, angle, winner, removal, label, disc, pegRing, pointer }: { items: string[]; colors: number[]; angle: number; winner: number | null; removal: Removal | null; label: string; disc: Group; pegRing: Group; pointer: Group }) {
   // La ganadora se dibuja al final: así su contorno queda entero sobre las vecinas, que se apagan.
   const order = items.map((_, index) => index).sort((a, b) => Number(a === winner) - Number(b === winner));
+  const closing = removal && removalAt(removal.time, removal.gone, items.length);
+  const dots = closing
+    ? closing.sectors.filter(({ sweep }) => sweep > 1).map(({ from }) => [100 * Math.sin((from * Math.PI) / 180), -100 * Math.cos((from * Math.PI) / 180)] as const)
+    : pegs(items.length);
   return (
     <svg className="wheel-drawing" viewBox="0 -2 220 228" role="img" aria-label={label}>
       <g transform="translate(110 116)">
@@ -15,12 +25,27 @@ export default memo(function Drawing({ items, angle, winner, label, disc, pegRin
         <g ref={disc} transform={`rotate(${angle})`}>
           {order.map((index) => {
             const written = labelFor(items[index]!, items.length);
+            const shape = closing?.sectors[index];
+            if (closing && index === removal!.gone) {
+              const { from, sweep } = shape!;
+              return (
+                <g key={index} className="wheel-removed">
+                  {sweep > 0.1 && <path className="wheel-gap" d={sector(from, sweep)} />}
+                  {closing.reach > 0 && pleats(from, sweep, closing.fold, closing.reach).map((d, pleat) => (
+                    <g key={pleat}>
+                      <path className="wheel-pleat" data-color={colors[index]} d={d} />
+                      {pleat % 2 === 1 && <path className="wheel-shade" d={d} fillOpacity={0.28 * closing.fold} />}
+                    </g>
+                  ))}
+                </g>
+              );
+            }
             return (
               <g key={index} className={winner === null || index === winner ? undefined : 'is-out'}>
-                <path className="wheel-slice" data-color={colorOf(index, items.length)} d={slice(index, items.length)} />
+                <path className="wheel-slice" data-color={colors[index]} d={shape ? sector(shape.from, shape.sweep) : slice(index, items.length)} />
                 {written && (
                   <text
-                    transform={`rotate(${(index * 360) / items.length - 90}) translate(86 0)`}
+                    transform={`rotate(${(shape ? shape.from + shape.sweep / 2 : (index * 360) / items.length) - 90}) translate(86 0)`}
                     textAnchor="end"
                     dominantBaseline="central"
                     fontSize={written.size}
@@ -35,7 +60,7 @@ export default memo(function Drawing({ items, angle, winner, label, disc, pegRin
         <circle className="wheel-rim" r="101" />
         {/* Encima del borde y girando con la ruleta */}
         <g ref={pegRing} transform={`rotate(${angle})`}>
-          {pegs(items.length).map(([x, y], index) => <circle key={index} className="wheel-peg" cx={x} cy={y} r={items.length > 24 ? 2.5 : 4} />)}
+          {dots.map(([x, y], index) => <circle key={index} className="wheel-peg" cx={x} cy={y} r={items.length > 24 ? 2.5 : 4} />)}
         </g>
         <circle className="wheel-center" r="11" />
         <g className="wheel-flap" ref={pointer}>

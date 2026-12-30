@@ -25,7 +25,8 @@ test('gira y la flecha señala la opción que salió', async ({ page }) => {
   await expect(labels(page)).toHaveText(['Ana', 'Luis', 'Rosa', 'José', 'Mar']);
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
   await expect(page.getByText('Girando…')).toBeVisible();
-  await expect(result(page)).toHaveText(/^(Ana|Luis|Rosa|José|Mar)$/);
+  // El giro dura 4,5 s: con el equipo ocupado, la espera normal queda justa.
+  await expect(result(page)).toHaveText(/^(Ana|Luis|Rosa|José|Mar)$/, SPUN);
   await expect(winner(page)).toHaveCount(0);
   expect(await pointed(page)).toBe(await result(page).textContent());
   await expect(page.getByRole('button', { name: 'Girar otra vez' })).toBeEnabled();
@@ -192,4 +193,32 @@ test('tocar la ruleta también la gira', async ({ page }) => {
   await page.locator('.wheel-drawing').click();
   await expect(page.getByText('Girando…')).toBeVisible();
   await expect(winner(page)).toBeVisible(SPUN);
+});
+
+test('al quitar la que sale, se pliega y sale de la ruleta sin esperar al siguiente giro', async ({ page }) => {
+  await page.goto('/es/ruleta-para-decidir/');
+  await options(page).fill('Ana\nLuis\nRosa\nMar');
+  await page.getByLabel('Quitar la que salga').check();
+  await page.getByRole('button', { name: 'Girar', exact: true }).click();
+  await expect(winner(page)).toBeVisible(SPUN);
+  const name = (await result(page).textContent())!;
+  await page.keyboard.press('Escape');
+  await expect(labels(page)).toHaveText(['Ana', 'Luis', 'Rosa', 'Mar'].filter((option) => option !== name));
+  await expect(page.locator('.wheel-removed')).toHaveCount(0);
+  await expect(result(page)).toHaveText(name);
+  await expect(page.locator('.wheel-options s')).toHaveText([name]);
+  await expect(page.getByRole('button', { name: 'Girar otra vez' })).toBeEnabled();
+});
+
+test('girar mientras se está quitando no espera a que termine', async ({ page }) => {
+  await page.goto('/es/ruleta-para-decidir/');
+  await options(page).fill('Ana\nLuis\nRosa\nMar');
+  await page.getByLabel('Quitar la que salga').check();
+  await page.getByRole('button', { name: 'Girar', exact: true }).click();
+  await expect(winner(page)).toBeVisible(SPUN);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Girar otra vez' }).click();
+  await expect(labels(page)).toHaveCount(3);
+  await expect(winner(page)).toBeVisible(SPUN);
+  await expect(page.getByRole('region', { name: 'Ya salieron' }).getByRole('listitem')).toHaveCount(2);
 });

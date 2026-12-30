@@ -3,21 +3,41 @@ export const MAX_OPTIONS = 100;
 /** Una opción por línea, sin las vacías. Una repetida cuenta dos veces: así se le da más peso. */
 export const readOptions = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
-/** Las que quedan. Si «Ana» está dos veces y salió una, queda la otra. */
-export function without(options: readonly string[], drawn: readonly string[]): string[] {
+/** El lugar en la lista de las que quedan. Si «Ana» está dos veces y salió una, queda la otra. */
+export function remaining(options: readonly string[], drawn: readonly string[]): number[] {
   const pending = [...drawn];
-  return options.filter((option) => {
-    const index = pending.indexOf(option);
-    if (index >= 0) pending.splice(index, 1);
-    return index < 0;
+  return options.flatMap((option, index) => {
+    const found = pending.indexOf(option);
+    if (found < 0) return [index];
+    pending.splice(found, 1);
+    return [];
   });
 }
+
+/** Las que quedan. */
+export const without = (options: readonly string[], drawn: readonly string[]): string[] => remaining(options, drawn).map((index) => options[index]!);
 
 const COLORS = 6;
 
 /** El color de cada opción, de 0 a 5. La última toca a la primera, así que no pueden ser iguales. */
 export const colorOf = (index: number, count: number) =>
   index > 0 && index === count - 1 && index % COLORS === 0 ? 2 : index % COLORS;
+
+/**
+ * El color de cada una de las que quedan: cada opción conserva el suyo aunque se quiten otras, y solo
+ * cambia si le tocara al lado de una igual. `places` es su lugar entre las `total` escritas.
+ */
+export function colorsFor(places: readonly number[], total: number): number[] {
+  const colors = places.map((place) => colorOf(place, total));
+  colors.forEach((color, index) => {
+    const before = colors[index - 1];
+    const after = index === colors.length - 1 && index > 0 ? colors[0] : colors[index + 1];
+    if (color === before || (index === colors.length - 1 && color === after)) {
+      colors[index] = Array.from({ length: COLORS }, (_, other) => other).find((other) => other !== before && other !== after)!;
+    }
+  });
+  return colors;
+}
 
 /**
  * Cuántos grados girar para que la flecha, que está arriba, señale una opción. La primera está centrada
@@ -31,18 +51,68 @@ export function landing(from: number, index: number, count: number, offset: numb
 }
 
 const RADIUS = 100;
-const point = (degrees: number) => {
+const point = (degrees: number, radius = RADIUS) => {
   const angle = (degrees * Math.PI) / 180;
-  return `${(Math.sin(angle) * RADIUS).toFixed(2)} ${(-Math.cos(angle) * RADIUS).toFixed(2)}`;
+  return `${(Math.sin(angle) * radius).toFixed(2)} ${(-Math.cos(angle) * radius).toFixed(2)}`;
 };
 
-/** El dibujo de una porción, con el centro de la ruleta en 0 0. */
-export function slice(index: number, count: number): string {
+/** Un sector del círculo, con el centro en 0 0: empieza en `from` grados y abarca `sweep`. */
+export function sector(from: number, sweep: number, radius = RADIUS): string {
   // Un arco que termina donde empieza no se dibuja: el círculo entero va en dos mitades.
-  if (count === 1) return `M${point(0)}A${RADIUS} ${RADIUS} 0 0 1 ${point(180)}A${RADIUS} ${RADIUS} 0 0 1 ${point(0)}Z`;
-  const step = 360 / count;
-  return `M0 0L${point((index - 0.5) * step)}A${RADIUS} ${RADIUS} 0 0 1 ${point((index + 0.5) * step)}Z`;
+  if (sweep >= 359.99) return `M${point(0, radius)}A${radius} ${radius} 0 0 1 ${point(180, radius)}A${radius} ${radius} 0 0 1 ${point(0, radius)}Z`;
+  return `M0 0L${point(from, radius)}A${radius} ${radius} 0 ${sweep > 180 ? 1 : 0} 1 ${point(from + sweep, radius)}Z`;
 }
+
+/** El dibujo de una porción, con el centro de la ruleta en 0 0. */
+export const slice = (index: number, count: number) => sector((index - 0.5) * (360 / count), 360 / count);
+
+const PLEATS = 8;
+
+/**
+ * La porción plegada como un acordeón: tiras con el borde en zigzag, apretadas hacia su centro según
+ * `fold` (de 0 a 1) y recogidas hacia el centro de la ruleta según baja `reach`.
+ */
+export function pleats(from: number, sweep: number, fold: number, reach: number): string[] {
+  const width = sweep * (1 - 0.82 * fold);
+  const start = from + (sweep - width) / 2;
+  const step = width / PLEATS;
+  const dent = 14 * Math.min(1, fold * 2.5);
+  return Array.from({ length: PLEATS }, (_, index) => {
+    const near = (RADIUS - (index % 2 ? dent : 0)) * reach;
+    const far = (RADIUS - (index % 2 ? 0 : dent)) * reach;
+    return `M0 0L${point(start + index * step, near)}L${point(start + (index + 1) * step, far)}Z`;
+  });
+}
+
+/** Cuánto dura quitar la ganadora: plegarla y después cerrar el círculo. */
+export const removalTime = (count: number) => (hasPegs(count) ? 1400 : 500);
+
+const smooth = (time: number) => time * time * (3 - 2 * time);
+const part = (time: number, from: number, to: number) => Math.max(0, Math.min(1, (time - from) / (to - from)));
+
+/**
+ * La ruleta mientras se quita la opción `gone`, con `time` de 0 a 1. Primero se pliega sin que las demás
+ * se muevan y después ellas cierran el hueco. Con demasiadas porciones el pliegue no se vería: solo se cierra.
+ */
+export function removalAt(time: number, gone: number, count: number) {
+  const folds = hasPegs(count);
+  const close = smooth(folds ? part(time, 0.65, 1) : time);
+  const step = 360 / count;
+  const sweeps = Array.from({ length: count }, (_, index) =>
+    index === gone ? step * (1 - close) : step + (360 / (count - 1) - step) * close);
+  // El centro del hueco no se mueve.
+  let from = gone * step - sweeps.slice(0, gone).reduce((total, sweep) => total + sweep, 0) - sweeps[gone]! / 2;
+  const sectors = sweeps.map((sweep) => {
+    const sector = { from, sweep };
+    from += sweep;
+    return sector;
+  });
+  return { sectors, fold: folds ? smooth(part(time, 0, 0.45)) : 0, reach: folds ? 1 - part(time, 0.45, 0.6) ** 2 : 0 };
+}
+
+/** Cuánto queda girada la ruleta sin la opción `gone`, para que nada salte al terminar de cerrarse. */
+export const angleWithout = (angle: number, gone: number, count: number) =>
+  (angle + gone * (360 / count) - (gone - 0.5) * (360 / (count - 1))) % 360;
 
 const LONGEST = 18;
 
