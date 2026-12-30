@@ -28,3 +28,56 @@ export const Steam = ({ x, y }: { x: number; y: number }) => (
     {[0, 1, 2].map((index) => <path key={index} className="pomo-steam" data-delay={index} d={`M${x + index * 30} ${y}q9-12 0-24t0-24`} />)}
   </g>
 );
+
+/** Un degradado de arriba abajo, o de lado con `across`: da volumen sin imágenes. */
+export const Shade = ({ id, from, to, across }: { id: string; from: string; to: string; across?: boolean }) => (
+  <linearGradient id={id} x1="0" y1="0" x2={across ? 1 : 0} y2={across ? 0 : 1}>
+    <stop offset="0" stop-color={from} />
+    <stop offset="1" stop-color={to} />
+  </linearGradient>
+);
+
+/** La sombra que algo deja en el suelo. */
+export const Shadow = ({ x, y, width, height = width / 6 }: { x: number; y: number; width: number; height?: number }) => (
+  <ellipse cx={x} cy={y} rx={width / 2} ry={height / 2} fill="#000" opacity="0.14" />
+);
+
+export const Sparkle = ({ x, y, size = 1, delay = 0 }: { x: number; y: number; size?: number; delay?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${size})`}>
+    <path className="pomo-twinkle" data-delay={delay} d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12z" fill="#ffd34d" stroke="#000" stroke-width="2" stroke-linejoin="round" />
+  </g>
+);
+
+/** Los ojos de cualquier personaje: parpadean de vez en cuando. */
+export const Eyes = ({ x, y, gap }: { x: number; y: number; gap: number }) => (
+  <g className="pomo-blink">
+    {[x - gap / 2, x + gap / 2].map((center) => (
+      <g key={center}>
+        <ellipse cx={center} cy={y} rx="4" ry="5" fill="#000" />
+        <circle cx={center + 1.5} cy={y - 2} r="1.5" fill="#fff" />
+      </g>
+    ))}
+  </g>
+);
+
+/** La pared de la cocina, con sus azulejos y una ventana. */
+export const Kitchen = () => (
+  <>
+    <defs>
+      <Shade id="pomo-wall" from="#fff6e6" to="#f7e3c4" />
+      <Shade id="pomo-sky" from="#9fd8f5" to="#e3f6ff" />
+      <Shade id="pomo-wood" from="#f0c391" to="#cf965f" />
+    </defs>
+    <rect width="360" height="360" fill="url(#pomo-wall)" />
+    <path d="M0 176h360M0 212h360M0 248h360M30 176v36M90 176v36M150 176v36M210 176v36M270 176v36M330 176v36M60 212v36M120 212v36M180 212v36M240 212v36M300 212v36" stroke="#eed9b4" stroke-width="2.5" />
+    <g {...INK}>
+      <rect x="208" y="28" width="124" height="104" rx="12" fill="url(#pomo-sky)" />
+      <path d="M209 112q30-30 58-8t64-14v30q0 11-11 11h-100q-11 0-11-11z" fill="#a9d86e" />
+      <circle cx="300" cy="56" r="13" fill="#ffd34d" />
+      <path d="M270 28v104M208 80h124" />
+      <path d="M198 24q34 8 26 56-4 22-26 30z" fill="#c9b3f7" />
+      <path d="M342 24q-34 8-26 56 4 22 26 30z" fill="#c9b3f7" />
+      <path d="M190 24h160" stroke-width="5" />
+    </g>
+  </>
+);
