@@ -1,4 +1,4 @@
-// Sirve dist/ aplicando public/_headers y public/_redirects como lo hará Netlify. `astro preview`
+// Sirve dist/ aplicando public/_headers y public/_redirects como lo hará el alojamiento. `astro preview`
 // ignora ese archivo, y sin él no se puede comprobar la política del worker.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -34,7 +34,7 @@ const redirects = (await readFile(join(root, '_redirects'), 'utf8'))
   .filter((line) => line.startsWith('/'))
   .map((line) => line.split(/\s+/))
   .map(([from, to, status]) => ({ from, to, status }));
-/** Las direcciones de antes y la suya de ahora. Netlify no mira si acaban en barra. */
+/** Las direcciones de antes y la suya de ahora. */
 const moved = new Map(redirects.filter(({ status }) => status === '301').map(({ from, to }) => [from, to]));
 /** La página que se muestra si una dirección no existe: la de su idioma o, si no, 404.html. */
 const notFound = redirects.filter(({ status }) => status === '404').map(({ from, to }) => ({ prefix: from.replace(/\*$/, ''), to }));

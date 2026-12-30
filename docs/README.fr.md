@@ -8,7 +8,7 @@
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · **Français** · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
-[makits.netlify.app](https://makits.netlify.app/fr/)
+[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/fr/)
 
 </div>
 
@@ -177,9 +177,11 @@ docs/                            ce README dans les autres langues, et ses captu
 e2e/                             tests de tout le site : confidentialité, mobile, typographie, mode sombre et langues
 scripts/preload.mjs              note dans chaque page le code qu’elle utilisera, pour tout demander à la fois
 scripts/one-locale.mjs           à la compilation, sépare les textes par langue : chaque page n’apporte que les siens
-public/_headers                  en-têtes de sécurité pour Netlify
-public/_redirects                anciennes adresses et page 404 de chaque langue, aussi pour Netlify
+scripts/not-found.mjs            place chaque page 404 là où Cloudflare la cherche
+public/_headers                  en-têtes de sécurité pour Cloudflare
+public/_redirects                anciennes adresses ; ses règles 404 ne servent qu’à `npm run serve`
 public/google….html              preuve pour Google Search Console que le site est à nous : à ne pas supprimer ni modifier
+wrangler.jsonc                   comment Cloudflare publie dist/
 ```
 
 Un outil n’importe pas de code d’un autre, et `shared/` n’importe pas d’outils. Vous pouvez ainsi modifier ou
@@ -314,7 +316,7 @@ Dans la liste, la couleur de l’icône dépend du type d’outil (`src/catalog/
 ### À la publication
 
 Un worker n’hérite pas de la CSP du `<meta>` de la page : il obéit aux en-têtes de son propre fichier. C’est
-pourquoi l’hébergement doit appliquer `public/_headers`, comme le fait Netlify. S’il l’ignore, le worker des
+pourquoi l’hébergement doit appliquer `public/_headers`, comme le fait Cloudflare. S’il l’ignore, le worker des
 PDF perd cette protection. `npm run dev` n’applique pas non plus ces en-têtes ; pour les vérifier, utilisez
 `npm run build` puis `npm run serve`.
 
