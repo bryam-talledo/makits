@@ -4,7 +4,10 @@
 # La CSP no alcanza a WebRTC, que podría enviar datos. Connection-Allowlist lo cierra en los
 # navegadores que ya la admiten. Las direcciones que permite son para abrir enlaces, como los de
 # un Markdown: fetch y los demás envíos los sigue bloqueando la CSP.
+# «! Link»: Pages repite las precargas de cada página en una cabecera Link. Con ella, al recargar el
+# navegador pide el código antes de leer el importmap y la página no arranca.
 /*
+  ! Link
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
   Connection-Allowlist: (response-origin "https://*:*/*" "http://*:*/*"); redirects=allow
   Referrer-Policy: no-referrer
