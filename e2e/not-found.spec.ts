@@ -29,7 +29,7 @@ test('quien ya eligió un idioma ve el aviso en ese idioma', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(catalogTexts.en.notFound);
 });
 
-// Cloudflare no lee las reglas 404 de _redirects: busca un 404.html en la carpeta del idioma.
+// Cloudflare busca un 404.html en la carpeta del idioma.
 test('cada idioma tiene su página 404 donde la busca Cloudflare', async ({ request }) => {
   for (const locale of locales) {
     const response = await request.get(`${texts[locale].home}404.html`);

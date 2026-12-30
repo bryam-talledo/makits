@@ -5,7 +5,7 @@ description: Pasos para publicar Makits, de develop a main, con PR, pruebas y re
 
 # Publicar Makits
 
-Unir un PR en `main` publica en <https://makits.bryam-talledo-github.workers.dev>: Cloudflare compila la rama y publica `dist/` según `wrangler.jsonc`.
+Unir un PR en `main` publica en <https://makits.pages.dev>: Cloudflare Pages compila la rama y publica `dist/`.
 
 ## 1. Preparar
 
@@ -32,7 +32,7 @@ Unir un PR en `main` publica en <https://makits.bryam-talledo-github.workers.dev
 1. El workflow «Poner develop al día» terminó bien. Si falló por un conflicto, une `main` en `develop` a mano, sin forzar.
 2. El workflow «Marcar la versión» creó la etiqueta y su página en <https://github.com/bryam-talledo/makits/releases>.
 3. La web publicada ya tiene los cambios y el pie dice la versión nueva. Abre la portada, lo que cambió y otro idioma.
-4. Las cabeceras siguen ahí: `curl -sI https://makits.bryam-talledo-github.workers.dev/` muestra `content-security-policy` con `connect-src 'none'`.
+4. Las cabeceras siguen ahí: `curl -sI https://makits.pages.dev/` muestra `content-security-policy` con `connect-src 'none'`.
 
 ## 5. Avisar
 
