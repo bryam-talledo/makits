@@ -117,10 +117,18 @@ html:has(.menu[open]) { overflow: hidden; }
 
 /* El pie repite la banda de la cabecera, con una línea que lo separa del contenido */
 /* El margen de arriba deja sitio a Maki, que va fuera del pie */
-.site-footer { position: relative; margin-top: 9.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); border-radius: 2rem 2rem 0 0; background: var(--banda); }
-/* Su borde de abajo es el del pie: lo que aún no ha subido queda escondido detrás. El sitio de la derecha es para el botón de volver arriba */
-.footer-peek { position: absolute; right: calc(var(--borde) + 4rem); bottom: calc(100% + 3px); display: grid; align-items: end; width: 7rem; height: 8rem; padding-bottom: 0.75rem; overflow: clip; pointer-events: none; }
-.footer-peek::after { content: ''; position: absolute; inset: auto 1rem 0.25rem; height: 0.5rem; border-radius: 50%; background: var(--sombra); opacity: 0.15; }
+.site-footer { position: relative; margin-top: 9.5rem; padding-block: 1.5rem max(2rem, env(safe-area-inset-bottom)); background: radial-gradient(circle, var(--puntos) 1.5px, #0000 2px) 50% 0 / 1rem 1rem var(--banda); }
+/*
+ * Los dientes: el molde del borde de la portada (catalog.css). Los círculos miden y se repiten igual,
+ * así que sus puntas llenan justo los huecos que deja la nube de arriba.
+ */
+.site-footer::before {
+  content: ''; position: absolute; z-index: 1; inset: auto 0 calc(100% - 0.25rem); height: 1.25rem; pointer-events: none;
+  background: radial-gradient(circle at 50% -0.625rem, #0000 calc(1.625rem - 0.5px), var(--contorno) 1.625rem calc(1.625rem + 2.5px), var(--banda) calc(1.625rem + 3px)) 50% 0 / 3rem 100% repeat-x;
+}
+/* Lo que aún no ha subido queda escondido detrás de los dientes, que van por encima. El sitio de la derecha es para el botón de volver arriba */
+.footer-peek { position: absolute; right: calc(var(--borde) + 4rem); bottom: 100%; display: grid; align-items: end; width: 7rem; height: 8.5rem; padding-bottom: 1.75rem; overflow: clip; pointer-events: none; }
+.footer-peek::after { content: ''; position: absolute; inset: auto 1rem 1.25rem; height: 0.5rem; border-radius: 50%; background: var(--sombra); opacity: 0.15; }
 .footer-peek img { position: relative; z-index: 1; width: 100%; height: auto; }
 .site-footer p { max-width: 62ch; }
 .footer-hello > div { padding: 1.5rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
@@ -440,7 +448,7 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
   .site-nav > [aria-current] { background: var(--tinta); color: var(--fondo); }
   .site-controls > [aria-current] { background: var(--fondo); }
   .site-footer { margin-top: 11rem; padding-block: 2.5rem; }
-  .footer-peek { width: 8.5rem; height: 9.5rem; }
+  .footer-peek { width: 8.5rem; height: 10rem; }
   .footer-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2.5px dashed var(--contorno); }
   .footer-points > div { padding: 1.25rem 1.5rem 0; border-top: 0; }
   .footer-points > div:first-child { padding-left: 0; }
@@ -459,15 +467,14 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 h1 em, .accent, .footer-hello em { color: var(--acento); }
 
 /*
- * Al llegar al pie, sus esquinas se asientan y Maki sube desde detrás. Lo mueve el desplazamiento:
+ * Al llegar al pie, Maki sube desde detrás. Lo mueve el desplazamiento:
  * si la persona no baja, no se mueve nada. Donde el navegador no sabe hacerlo, se ve ya colocado.
  */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
     /* Con propiedades sueltas, como en la portada: la forma corta se pierde al compilar */
-    .site-footer { view-timeline-name: --pie; animation-name: settle; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: --pie; animation-range: entry 0% entry 90%; }
+    .site-footer { view-timeline-name: --pie; }
     .footer-peek img { animation-name: peek; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --pie; animation-range: entry 5% entry 60%; }
-    @keyframes settle { from { border-radius: 6rem 6rem 0 0; } }
     @keyframes peek { from { translate: 0 110%; rotate: -8deg; } 70% { translate: 0 -6%; rotate: 3deg; } }
   }
 }
