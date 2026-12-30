@@ -177,9 +177,11 @@ docs/                            questo README nelle altre lingue, e le sue sche
 e2e/                             test di tutto il sito: privacy, telefono, caratteri, modalità scura e lingue
 scripts/preload.mjs              annota in ogni pagina il codice che userà, per chiederlo tutto insieme
 scripts/one-locale.mjs           alla compilazione, separa i testi per lingua: ogni pagina porta solo i suoi
+scripts/not-found.mjs            mette ogni pagina 404 dove la cerca Cloudflare
 public/_headers                  intestazioni di sicurezza per Netlify
 public/_redirects                vecchi indirizzi e pagina 404 di ogni lingua, sempre per Netlify
 public/google….html              prova per Google Search Console che il sito è nostro: non si cancella né si modifica
+wrangler.jsonc                   come Cloudflare pubblica dist/
 ```
 
 Uno strumento non importa codice da un altro, e `shared/` non importa strumenti. Così puoi modificarne o

@@ -177,9 +177,11 @@ docs/                            this README in the other languages, and its scr
 e2e/                             tests for the whole site: privacy, mobile, type, dark mode and languages
 scripts/preload.mjs              notes in each page the code it will use, so it is all requested at once
 scripts/one-locale.mjs           splits the texts by language when building: each page only brings its own
+scripts/not-found.mjs            leaves each 404 page where Cloudflare looks for it
 public/_headers                  security headers for Netlify
 public/_redirects                old addresses and the 404 page of each language, also for Netlify
 public/google….html              proof for Google Search Console that the site is ours: never deleted or changed
+wrangler.jsonc                   how Cloudflare publishes dist/
 ```
 
 A tool does not import code from another, and `shared/` does not import tools. That way you can change or

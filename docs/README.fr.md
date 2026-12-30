@@ -177,9 +177,11 @@ docs/                            ce README dans les autres langues, et ses captu
 e2e/                             tests de tout le site : confidentialité, mobile, typographie, mode sombre et langues
 scripts/preload.mjs              note dans chaque page le code qu’elle utilisera, pour tout demander à la fois
 scripts/one-locale.mjs           à la compilation, sépare les textes par langue : chaque page n’apporte que les siens
+scripts/not-found.mjs            place chaque page 404 là où Cloudflare la cherche
 public/_headers                  en-têtes de sécurité pour Netlify
 public/_redirects                anciennes adresses et page 404 de chaque langue, aussi pour Netlify
 public/google….html              preuve pour Google Search Console que le site est à nous : à ne pas supprimer ni modifier
+wrangler.jsonc                   comment Cloudflare publie dist/
 ```
 
 Un outil n’importe pas de code d’un autre, et `shared/` n’importe pas d’outils. Vous pouvez ainsi modifier ou
