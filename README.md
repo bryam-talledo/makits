@@ -8,7 +8,7 @@
 
 **English** · [Español](docs/README.es.md) · [Português](docs/README.pt.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md)
 
-[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/)
+[makits.pages.dev](https://makits.pages.dev/)
 
 </div>
 
