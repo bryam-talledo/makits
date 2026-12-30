@@ -15,6 +15,10 @@
 .wheel [data-color='4'] { --porcion: #ffbe5c; }
 .wheel [data-color='5'] { --porcion: #ffffff; }
 .wheel-drawing text { fill: #000000; font-weight: 700; }
+/* La que se quita: el hueco que deja y las tiras del acordeón */
+.wheel-gap { fill: var(--apagado-fondo); stroke: #000000; stroke-width: 2.6; stroke-linejoin: round; }
+.wheel-pleat { fill: var(--porcion); stroke: #000000; stroke-width: 1.6; stroke-linejoin: round; }
+.wheel-shade { fill: #000000; }
 /* Las que no salieron se apagan sobre un gris, pero su nombre se sigue leyendo */
 .wheel-back { fill: var(--apagado-borde); }
 [data-theme='dark'] .wheel-back { fill: var(--contorno); }
@@ -40,6 +44,7 @@
 .wheel-options h2 { font-family: inherit; font-size: var(--letra-texto); font-weight: 700; letter-spacing: normal; }
 .wheel-options ol { margin-block: 0.5rem 1rem; padding-left: 2.25rem; list-style: decimal; }
 .wheel-options li { overflow-wrap: anywhere; }
+.wheel-options s { text-decoration-thickness: 2px; }
 
 /* El ganador, a pantalla completa. Se cierra solo, y también al tocar en cualquier parte */
 .wheel-win {
@@ -63,6 +68,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .is-out .wheel-slice { transition: fill-opacity 0.3s ease-out; }
+  .wheel-options li:last-child s { animation: strike 0.4s ease-out; }
+  @keyframes strike { from { text-decoration-color: #0000; } }
   .wheel-win { animation: appear 0.2s ease-out; }
   .wheel-win h2 { animation: win 0.6s ease-out; }
   .wheel-prize img { animation: land 0.75s 0.25s var(--curva) backwards; }

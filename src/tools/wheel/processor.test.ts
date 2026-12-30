@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorOf, flight, labelFor, landing, pegs, readOptions, slice, spinFrames, without } from './processor';
+import { angleWithout, colorOf, colorsFor, flight, labelFor, landing, pegs, pleats, readOptions, remaining, removalAt, slice, spinFrames, without } from './processor';
 
 it('lee una opción por línea, sin espacios de más ni líneas vacías', () => {
   expect(readOptions(' Ana \r\n\n  \nLuis\nAna')).toEqual(['Ana', 'Luis', 'Ana']);
@@ -89,4 +89,46 @@ it('cada papelito sale de su esquina hacia el centro, sube y termina cayendo, si
         expect(x * toward).toBeLessThan(400);
       }
     }
+});
+
+it('dice en qué lugar de la lista está cada una de las que quedan', () => {
+  expect(remaining(['Ana', 'Luis', 'Ana', 'Rosa'], ['Ana', 'Rosa'])).toEqual([1, 2]);
+});
+
+it('al quitar opciones, cada una conserva su color y nunca quedan dos vecinas iguales', () => {
+  expect(colorsFor([0, 1, 3, 4], 6)).toEqual([0, 1, 3, 4]);
+  for (let total = 2; total <= 20; total++)
+    for (let gone = 0; gone < total; gone++) {
+      const places = Array.from({ length: total }, (_, index) => index).filter((index) => index !== gone && index % 7 !== 3);
+      const colors = colorsFor(places, total);
+      if (colors.length > 1) colors.forEach((color, index) => expect(color, `${places} de ${total}`).not.toBe(colors[(index + 1) % colors.length]));
+    }
+});
+
+it('primero se pliega sin que las demás se muevan, y después cierran el círculo', () => {
+  const still = removalAt(0, 2, 6).sectors.filter((_, index) => index !== 2);
+  const folded = removalAt(0.6, 2, 6);
+  expect(folded.sectors.filter((_, index) => index !== 2)).toEqual(still);
+  expect(folded.reach).toBeCloseTo(0);
+  const closed = removalAt(1, 2, 6).sectors;
+  expect(closed[2]!.sweep).toBeCloseTo(0);
+  for (const [index, { sweep }] of closed.entries()) if (index !== 2) expect(sweep).toBeCloseTo(72);
+});
+
+it('la ruleta sin la quitada se dibuja justo donde terminó de cerrarse', () => {
+  for (const count of [2, 5, 6, 40, 100])
+    for (const gone of [0, 1, count - 1]) {
+      const left = removalAt(1, gone, count).sectors.filter((_, index) => index !== gone);
+      const step = 360 / (count - 1);
+      const shift = angleWithout(0, gone, count);
+      left.forEach(({ from }, index) => {
+        const apart = from - ((index - 0.5) * step + shift);
+        expect(Math.cos((apart * Math.PI) / 180)).toBeCloseTo(1);
+      });
+    }
+});
+
+it('el acordeón se aprieta hacia el centro de su porción', () => {
+  expect(pleats(0, 60, 0, 1)).toHaveLength(8);
+  expect(pleats(-30, 60, 1, 1)[0]).toMatch(/^M0 0L-9\.\d+ -99\./);
 });
