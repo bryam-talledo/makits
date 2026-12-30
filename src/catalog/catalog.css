@@ -34,7 +34,7 @@
 @media (width < 46rem) {
   .hero { padding-block: 2.25rem 2.5rem; }
   .hero h1 { width: 100%; padding: 2rem 1.5rem; }
-  .hero-intro { margin-top: 1.25rem; font-size: var(--letra-nota); }
+  .hero-intro { margin-top: 1.25rem; }
   .hero-action { display: none; }
 }
 .drop-overlay {
@@ -221,7 +221,7 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   .hero h1 { padding: 2.75rem 3rem; transform-origin: calc(100% + 2.5rem) calc(50% + 0.225rem); }
   .hero h1::after { inset: calc(50% - 1.125rem) auto auto 100%; width: 2.5rem; height: 2.25rem; clip-path: polygon(0 0, 100% 60%, 0 100%); }
   .hero h1::before { inset: calc(50% - 1.125rem + 5px) auto auto calc(100% - 4px); width: calc(2.5rem - 5px); height: calc(2.25rem - 9px); clip-path: polygon(0 0, 100% 62%, 0 100%); }
-  .hero-inner { display: grid; grid-template-columns: 1fr minmax(0, 14rem); align-items: center; column-gap: clamp(3rem, 6vw, 4.5rem); }
+  .hero-inner { display: grid; grid-template-columns: 1fr minmax(0, 21rem); align-items: center; column-gap: clamp(3rem, 6vw, 4.5rem); }
   .hero-intro { margin-top: 1rem; }
   .hero-action { margin-top: 1.25rem; padding-inline: 2rem; }
   .hero img { display: block; width: 100%; height: auto; }
