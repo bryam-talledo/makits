@@ -6,7 +6,7 @@ import type { Locale } from '../../shared/i18n';
 import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import { toFiles } from '../../shared/result-files';
 import ResultActions from '../../shared/ResultActions';
-import { useSaved } from '../../shared/storage';
+import { oneOf, useSaved } from '../../shared/storage';
 import Button from '../../shared/ui/Button';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import { texts } from './texts';
@@ -18,7 +18,7 @@ interface Options {
 }
 
 const DEFAULTS: Options = { strength: 'medium' };
-const restore = ({ strength }: Partial<Options>): Options => ({ strength: strengths.find((item) => item === strength) ?? DEFAULTS.strength });
+const restore = ({ strength }: Partial<Options>): Options => ({ strength: oneOf(strengths, strength, DEFAULTS.strength) });
 
 export default function CompressPdf({ locale, initialFile }: { locale: Locale; initialFile?: File }) {
   return (

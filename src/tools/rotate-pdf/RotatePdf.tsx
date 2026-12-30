@@ -42,7 +42,7 @@ function Rotate({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       <ul className="pdf-pages">
         {turns.map((turn, page) => (
           <li key={page}>
-            <button type="button" className="rotate-page" aria-label={t.turn(page + 1)} disabled={busy} onClick={() => turnOne(page)}>
+            <button type="button" className="rotate-page pdf-card" aria-label={t.turn(page + 1)} disabled={busy} onClick={() => turnOne(page)}>
               <span className="rotate-sheet" style={{ rotate: `${turn}deg` }}>
                 <PageThumb preview={pdf.preview} index={page} />
               </span>

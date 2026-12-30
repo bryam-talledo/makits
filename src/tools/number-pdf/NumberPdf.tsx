@@ -6,7 +6,7 @@ import OnePdf, { type OpenedPdf } from '../../shared/pdf/OnePdf';
 import PageImage, { usePageImage } from '../../shared/pdf/PageImage';
 import PageTurner from '../../shared/pdf/PageTurner';
 import { numberMargins, numberSizes, spots, type NumberSize, type Spot } from '../../shared/pdf/options';
-import { useSaved } from '../../shared/storage';
+import { oneOf, useSaved } from '../../shared/storage';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import TextField from '../../shared/ui/TextField';
 import { lowestFirst, MAX_NUMBER, numberPages, orders, parseWhole, styles, usualFirst, type Order, type Style } from './processor';
@@ -24,9 +24,9 @@ const sizes = Object.keys(numberSizes) as NumberSize[];
 const DEFAULTS: Choices = { spot: 'bottom-center', style: 'plain', size: 'normal' };
 
 const restore = ({ spot, style, size }: Partial<Choices>): Choices => ({
-  spot: spots.find((item) => item === spot) ?? DEFAULTS.spot,
-  style: styles.find((item) => item === style) ?? DEFAULTS.style,
-  size: sizes.find((item) => item === size) ?? DEFAULTS.size,
+  spot: oneOf(spots, spot, DEFAULTS.spot),
+  style: oneOf(styles, style, DEFAULTS.style),
+  size: oneOf(sizes, size, DEFAULTS.size),
 });
 
 export default function NumberPdf({ locale, initialFile }: { locale: Locale; initialFile?: File }) {

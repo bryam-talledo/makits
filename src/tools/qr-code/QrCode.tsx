@@ -4,7 +4,7 @@ import type { Locale } from '../../shared/i18n';
 import { encode } from '../../shared/image/canvas';
 import { toFiles } from '../../shared/result-files';
 import ResultActions from '../../shared/ResultActions';
-import { useSaved } from '../../shared/storage';
+import { oneOf, useSaved } from '../../shared/storage';
 import Button from '../../shared/ui/Button';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import TextField from '../../shared/ui/TextField';
@@ -24,7 +24,7 @@ interface Options {
 }
 
 const DEFAULTS: Options = { look: 'city' };
-const restore = ({ look }: Partial<Options>): Options => ({ look: looks.find((item) => item === look) ?? DEFAULTS.look });
+const restore = ({ look }: Partial<Options>): Options => ({ look: oneOf(looks, look, DEFAULTS.look) });
 
 /** Lado aproximado de las imágenes que se descargan, en píxeles. */
 const DOWNLOAD = 1200;

@@ -3,6 +3,7 @@ import type { Locale } from '../i18n';
 import DropFace from './DropFace';
 import PointerText from './PointerText';
 import { texts } from '../texts';
+import './drop.css';
 
 /** El recuadro para elegir o soltar archivos cuando todavía no hay ninguno. Dentro va su botón. */
 export default function DropZone({

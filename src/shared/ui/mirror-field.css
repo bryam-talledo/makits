@@ -1,0 +1,23 @@
+/* Campo que se resalta (MirrorField.tsx) */
+/* En la capa base, como el resto de lo común: el CSS de cada herramienta lo puede cambiar */
+@layer base {
+  .mirror-box { display: grid; overflow: hidden auto; overscroll-behavior: contain; --lado: 1.125rem; }
+  .mirror-sheet { position: relative; min-width: 0; }
+  /* Todo lo que decide dónde se corta una línea tiene que coincidir en los dos */
+  .mirror-text, .mirror-box .mirror-sheet textarea {
+    margin: 0; padding: 0.75rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
+    white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
+    line-break: auto; -webkit-nbsp-mode: normal; /* Safari en iPhone los cambia solo en el campo */
+  }
+  /* El renglón de sobra evita saltos al escribir al final */
+  .mirror-text { position: relative; padding-bottom: 3.5rem; color: transparent; user-select: none; }
+  .mirror-text > div { position: relative; }
+  .mirror-box .mirror-sheet textarea {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; max-height: none; overflow: hidden; resize: none;
+    border-radius: 0; background: none; outline: none;
+  }
+  @media (forced-colors: active) {
+    /* El sistema pone un fondo detrás de lo escrito, que taparía los subrayados de la copia */
+    .mirror-sheet textarea { forced-color-adjust: none; color: CanvasText; }
+  }
+}

@@ -1,4 +1,4 @@
-import type { Rgb } from '../../shared/color';
+import { linear, type Rgb } from '../../shared/color';
 
 export interface FoundColor {
   rgb: Rgb;
@@ -16,10 +16,7 @@ type Lab = [lightness: number, a: number, b: number];
 
 /** OKLab: ahí la distancia entre dos colores se parece a la diferencia que ve una persona. */
 function toLab(rgb: Rgb): Lab {
-  const [r, g, b] = rgb.map((value) => {
-    const c = value / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as Rgb;
+  const [r, g, b] = rgb.map(linear) as Rgb;
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);

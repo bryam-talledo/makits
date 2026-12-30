@@ -60,8 +60,9 @@ function Organize({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       <ol className="pdf-pages organize-pages" ref={list}>
         {order.map((page, index) => {
           const number = page + 1;
+          const row = rows.rowProps(index);
           return (
-            <li key={page} {...rows.rowProps(index)}>
+            <li key={page} {...row} className={`pdf-card ${row.className ?? ''}`}>
               <PageThumb preview={pdf.preview} index={page} />
               <div className="organize-row">
                 <DragGrip />

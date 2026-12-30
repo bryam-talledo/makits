@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'preact/compat';
+import './split-box.css';
 
 /** Un solo cuadro partido en dos textos: lado a lado si hay ancho, uno sobre otro en el celular. Dentro van dos `SplitSide`. */
 export default function SplitBox({ middle, children }: {
