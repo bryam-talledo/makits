@@ -55,19 +55,81 @@ export function labelFor(option: string, count: number): { text: string; size: n
   return { text, size: Math.round(Math.min(10, 210 / count, 120 / [...text].length) * 10) / 10 };
 }
 
+/** Con más opciones, los topes se amontonan: tampoco se escriben los nombres. */
+export const hasPegs = (count: number) => count > 1 && count <= 40;
+
+/** Dónde va cada tope: en el borde, entre una porción y la siguiente. */
+export const pegs = (count: number) =>
+  hasPegs(count) ? Array.from({ length: count }, (_, index) => point((index - 0.5) * (360 / count)).split(' ').map(Number) as [number, number]) : [];
+
+export const SPIN = 4000;
+/** Lo que dura el giro que se graba: al parar, la flecha todavía se mece un momento. */
+export const SPIN_AND_SETTLE = SPIN + 500;
+const FRAME = 1000 / 60;
+/** Grados que retrocede para tomar impulso. */
+const WIND_UP = 22;
+
+const inOut = (time: number) => (time < 0.5 ? 2 * time * time : 1 - (-2 * time + 2) ** 2 / 2);
+
 /**
- * El vuelo de un papelito, en píxeles desde donde estalla: sale disparado hacia arriba y a un lado, y cae.
- * `random` da números de 0 a 1. Las distancias dependen de la pantalla, para llenar igual un celular que una computadora.
+ * El ángulo de la ruleta en cada momento del giro, con `time` de 0 a 1: toma impulso hacia atrás, sale,
+ * frena, se pasa un poco y vuelve. Nunca se pasa tanto como para señalar a la vecina.
  */
-export function flight(random: () => number, width: number, height: number): { x: number; y: number; turn: number }[] {
-  const steps = 16;
-  const side = (random() - 0.5) * width * 1.1;
-  const rise = height * (0.25 + random() * 0.4);
-  const fall = height * (0.7 + random() * 0.4);
-  const spin = (random() - 0.5) * 1440;
+export function turnAt(time: number, from: number, to: number, count: number): number {
+  const over = Math.min(8, (360 / count) * 0.14);
+  if (time < 0.1) return from - WIND_UP * inOut(time / 0.1);
+  if (time < 0.87) return from - WIND_UP + (to + over - from + WIND_UP) * (1 - (1 - (time - 0.1) / 0.77) ** 3.5);
+  return to + over * (1 - inOut(Math.min(1, (time - 0.87) / 0.13)));
+}
+
+/**
+ * El giro entero, cuadro a cuadro: la ruleta y la flecha, que se dobla con cada tope que pasa y vuelve como
+ * un muelle. Se calcula antes de empezar para que el navegador lo mueva sin saltos.
+ */
+export function spinFrames(from: number, to: number, count: number): { wheel: number; pointer: number }[] {
+  const step = 360 / count;
+  const total = Math.round(SPIN_AND_SETTLE / FRAME);
+  const passed = (angle: number) => Math.floor((angle + step / 2) / step);
+  let last = passed(from);
+  let flap = 0;
+  let speed = 0;
+  return Array.from({ length: total + 1 }, (_, frame) => {
+    const wheel = turnAt(Math.min(1, (frame * FRAME) / SPIN), from, to, count);
+    const now = passed(wheel);
+    if (now !== last && hasPegs(count)) speed = now > last ? -520 : 260;
+    last = now;
+    // En tramos cortos: con pasos de un cuadro entero, el muelle se descontrola.
+    for (let part = 0; part < 4; part++) {
+      const time = FRAME / 4000;
+      speed += (-flap * 520 - speed * 22) * time;
+      flap = Math.max(-32, Math.min(32, flap + speed * time));
+    }
+    return { wheel, pointer: frame === total ? 0 : flap };
+  });
+}
+
+/**
+ * El vuelo de un papelito, en píxeles desde la esquina de abajo que lo dispara: sube hacia el centro, el aire
+ * lo frena y cae meciéndose. `random` da números de 0 a 1. `toward` es 1 desde la izquierda y -1 desde la
+ * derecha. Las distancias dependen de la pantalla, para llenar igual un celular que una computadora.
+ */
+export function flight(random: () => number, width: number, height: number, toward: 1 | -1): { x: number; y: number; turn: number; face: number }[] {
+  const steps = 30;
+  const across = random() * width * 0.85;
+  const rise = height * (0.45 + random() * 0.5);
+  const fall = height * (0.55 + random() * 0.3);
+  const spin = (random() - 0.5) * 1080;
+  const phase = random() * Math.PI * 2;
+  /** En qué momento del vuelo llega a lo más alto. */
+  const top = 0.3;
   return Array.from({ length: steps + 1 }, (_, step) => {
     const time = step / steps;
-    // A los lados, el aire lo frena; hacia abajo, cada vez va más rápido.
-    return { x: side * (1 - (1 - time) ** 2), y: -rise * 4 * time * (1 - time) + fall * time ** 2, turn: spin * time };
+    const down = Math.max(0, (time - top) / (1 - top));
+    return {
+      x: toward * (across * (1 - (1 - time) ** 3) + Math.sin(time * 14 + phase) * 16 * down),
+      y: time < top ? -rise * (1 - (1 - time / top) ** 2) : -rise + fall * down ** 1.6,
+      turn: spin * time,
+      face: Math.cos(time * 22 + phase),
+    };
   });
 }
