@@ -183,7 +183,6 @@ scripts/not-found.mjs            leaves each 404 page where Cloudflare looks for
 public/_headers                  security headers for Cloudflare
 public/_redirects                old addresses
 public/google….html              proof for Google Search Console that the site is ours: never deleted or changed
-wrangler.jsonc                   how Cloudflare publishes dist/
 ```
 
 A tool does not import code from another, and `shared/` does not import tools. That way you can change or
