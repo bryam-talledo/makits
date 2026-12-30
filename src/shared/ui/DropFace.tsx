@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/compat';
 import { lessMotion } from '../motion';
+import './drop.css';
 
 /** Lo más que se mueven las pupilas, en unidades del dibujo. */
 const LOOK = 5;

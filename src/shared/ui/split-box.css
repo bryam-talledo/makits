@@ -1,0 +1,24 @@
+/* Un cuadro partido en dos textos (SplitBox.tsx): uno sobre otro y, con ancho, lado a lado */
+/* En la capa base, como el resto de lo común: el CSS de cada herramienta lo puede cambiar */
+@layer base {
+  .split { position: relative; }
+  .split-box { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
+  .split-box:has(textarea:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .split-side { display: grid; grid-template: 'head tools' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; min-width: 0; }
+  .split-side + .split-side { border-top: var(--trazo); }
+  .split-side.is-result { background: var(--marca-suave); }
+  .split-side.is-dropping { background: var(--marca-suave); }
+  .split-head, .split-tools { display: flex; align-items: center; border-bottom: 1px solid var(--linea); }
+  .split-head { grid-area: head; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding-left: 1rem; }
+  .split-tools { grid-area: tools; padding-inline: 0.25rem 0.5rem; }
+  .split-side.is-result > :is(.split-head, .split-tools) { border-color: var(--apagado-borde); }
+  /* El texto en el que se escribe se reconoce por su línea oscura */
+  .split-side:has(textarea:focus) > :is(.split-head, .split-tools) { border-color: var(--tinta); }
+  .split-name { display: grid; min-width: 0; line-height: 1.3; font-weight: 700; }
+  .split-name span[title] { overflow: hidden; color: var(--gris); font-size: var(--letra-nota); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+  .split-body { grid-area: body; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  @container (width >= 42rem) {
+    .split-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .split-side + .split-side { border-top: 0; border-left: var(--trazo); }
+  }
+}

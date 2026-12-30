@@ -16,6 +16,7 @@ import { useSinglePhoto } from '../../shared/image/useSinglePhoto';
 import { between, longestSide, moveTo, outputOf, resizeTo, START, type Box } from './processor';
 import { openPhoto, prepareOpener, redact } from './redact';
 import { texts } from './texts';
+import { arrowStep } from '../../shared/arrows';
 import './redact-photo.css';
 
 const INKS = { black: '#000000', white: '#ffffff' };
@@ -23,8 +24,6 @@ type Ink = keyof typeof INKS;
 
 /** En píxeles de pantalla: menos que esto es un toque, no un recuadro. */
 const TAP = 8;
-const STEP = 0.01;
-const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 interface Mark extends Box {
   id: number;
@@ -124,10 +123,10 @@ export default function RedactPhoto({ locale, initialFile }: { locale: Locale; i
       event.preventDefault();
       return remove(mark.id);
     }
-    const arrow = ARROWS[event.key];
+    const arrow = arrowStep(event.key);
     if (!arrow) return;
     event.preventDefault();
-    const [across, down] = [arrow[0] * STEP, arrow[1] * STEP];
+    const [across, down] = arrow;
     replace(
       event.shiftKey
         ? { ...resizeTo(mark, mark.width + across, mark.height + down), id: mark.id }

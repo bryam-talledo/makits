@@ -1,4 +1,5 @@
 import { useLayoutEffect, type ReactNode, type RefObject } from 'preact/compat';
+import './mirror-field.css';
 
 /**
  * Un campo de texto que se puede resaltar. Un <textarea> no admite colores, así que

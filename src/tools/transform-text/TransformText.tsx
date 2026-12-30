@@ -47,10 +47,10 @@ const restore = ({ format: savedFormat, otherFormat, spaces, order, unique, noEm
   return {
     format,
     otherFormat: isCodeFormat(format)
-      ? (proseFormats.find((item) => item === otherFormat) ?? 'none')
-      : (codeFormats.find((item) => item === otherFormat) ?? 'snake'),
-    spaces: spaceModes.find((item) => item === spaces) ?? DEFAULTS.spaces,
-    order: lineOrders.find((item) => item === order) ?? DEFAULTS.order,
+      ? (oneOf(proseFormats, otherFormat, 'none'))
+      : (oneOf(codeFormats, otherFormat, 'snake')),
+    spaces: oneOf(spaceModes, spaces, DEFAULTS.spaces),
+    order: oneOf(lineOrders, order, DEFAULTS.order),
     unique: unique === true,
     noEmpty: noEmpty === true,
   };

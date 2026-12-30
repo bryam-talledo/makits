@@ -4,6 +4,12 @@ export type Rgb = [red: number, green: number, blue: number];
 export const formats = ['HEX', 'RGB', 'HSL'] as const;
 export type Format = (typeof formats)[number];
 
+/** Un canal de sRGB (0 a 255) como cantidad de luz, de 0 a 1: lo que piden WCAG y OKLab para sus cuentas. */
+export const linear = (value: number) => {
+  const part = value / 255;
+  return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+};
+
 export const toHex = (rgb: Rgb) => `#${rgb.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 
 function toHsl([red, green, blue]: Rgb): [number, number, number] {

@@ -12,7 +12,7 @@
 .data-preview th { position: sticky; top: 0; background: var(--marca-suave); font-weight: 700; }
 .data-preview :is(th, td):first-child { padding-left: 1.25rem; }
 .data-preview td { border-top: 1px solid var(--linea); }
-.data-preview pre { margin: 0; padding: 1rem 1.25rem; font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.data-preview pre { margin: 0; padding: 1rem 1.25rem; font: var(--letra-nota)/1.6 var(--fuente-mono); }
 .data-note { margin-top: 1.5rem; max-width: 62ch; font-size: var(--letra-nota); }
 
 /* Con la letra del equipo muy grande, el botón va debajo del título */

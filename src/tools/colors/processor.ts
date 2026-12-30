@@ -1,4 +1,4 @@
-import type { Rgb } from '../../shared/color';
+import { linear, type Rgb } from '../../shared/color';
 
 function fromHsl(hue: number, saturation: number, lightness: number): Rgb {
   const s = saturation / 100;
@@ -33,10 +33,7 @@ export function parseColor(text: string): Rgb | null {
 
 /** Cuánta luz da un color, de 0 a 1, según las pautas de accesibilidad WCAG 2. */
 function luminance(rgb: Rgb): number {
-  const [red, green, blue] = rgb.map((value) => {
-    const part = value / 255;
-    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-  }) as Rgb;
+  const [red, green, blue] = rgb.map(linear) as Rgb;
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 

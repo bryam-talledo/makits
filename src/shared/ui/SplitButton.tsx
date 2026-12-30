@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-preact';
 import type { ReactNode } from 'preact/compat';
 import Button from './Button';
 import { usePicker } from './Picker';
+import './split-button.css';
 
 /** El botón principal con una flecha al lado, que abre las maneras de hacer lo mismo. Elegir una no lo pulsa. */
 export default function SplitButton<T extends string>({ children, disabled, onClick, label, options, value, text, help, detail, onChange, onToggle }: {

@@ -53,7 +53,7 @@
 
 /* clip recorta las esquinas sin crear otro desplazamiento */
 .compare-group + .compare-group { border-top: var(--trazo); }
-.compare-list { margin-top: 0.5rem; overflow: clip; border: var(--trazo); border-radius: var(--mano); font: var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.compare-list { margin-top: 0.5rem; overflow: clip; border: var(--trazo); border-radius: var(--mano); font: var(--letra-nota)/1.6 var(--fuente-mono); }
 .compare-line { display: grid; grid-template-columns: 2.75rem 1.25rem minmax(0, 1fr); padding: 0.125rem 0.75rem 0.125rem 0; }
 .compare-number { color: var(--gris); text-align: right; user-select: none; }
 :is(.is-before, .is-after) > .compare-number { color: inherit; }

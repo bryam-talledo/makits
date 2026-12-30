@@ -209,45 +209,6 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .text-box.is-result .text-box-head { border-color: var(--apagado-borde); }
 :is(.text-box, .split-side) textarea { display: block; width: 100%; padding: 0.75rem 1rem 1rem; border: 0; border-radius: 0; background: none; outline: none; line-height: 1.6; }
 
-/* Un cuadro partido en dos textos (SplitBox.tsx): uno sobre otro y, con ancho, lado a lado */
-.split { position: relative; }
-.split-box { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
-.split-box:has(textarea:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
-.split-side { display: grid; grid-template: 'head tools' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; min-width: 0; }
-.split-side + .split-side { border-top: var(--trazo); }
-.split-side.is-result { background: var(--marca-suave); }
-.split-side.is-dropping { background: var(--marca-suave); }
-.split-head, .split-tools { display: flex; align-items: center; border-bottom: 1px solid var(--linea); }
-.split-head { grid-area: head; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding-left: 1rem; }
-.split-tools { grid-area: tools; padding-inline: 0.25rem 0.5rem; }
-.split-side.is-result > :is(.split-head, .split-tools) { border-color: var(--apagado-borde); }
-/* El texto en el que se escribe se reconoce por su línea oscura */
-.split-side:has(textarea:focus) > :is(.split-head, .split-tools) { border-color: var(--tinta); }
-.split-name { display: grid; min-width: 0; line-height: 1.3; font-weight: 700; }
-.split-name span[title] { overflow: hidden; color: var(--gris); font-size: var(--letra-nota); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-.split-body { grid-area: body; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
-@container (width >= 42rem) {
-  .split-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .split-side + .split-side { border-top: 0; border-left: var(--trazo); }
-}
-
-/* Campo que se resalta (MirrorField.tsx). La caja se desplaza; dentro, el campo y su calco miden siempre lo mismo */
-.mirror-box { display: grid; overflow: hidden auto; overscroll-behavior: contain; --lado: 1.125rem; }
-.mirror-sheet { position: relative; min-width: 0; }
-/* Todo lo que decide dónde se corta una línea tiene que coincidir en los dos */
-.mirror-text, .mirror-sheet textarea {
-  margin: 0; padding: 0.75rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
-  white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
-  line-break: auto; -webkit-nbsp-mode: normal; /* Safari en iPhone los cambia solo en el campo */
-}
-/* El renglón de sobra evita saltos al escribir al final */
-.mirror-text { position: relative; padding-bottom: 3.5rem; color: transparent; user-select: none; }
-.mirror-text > div { position: relative; }
-.mirror-sheet textarea {
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; max-height: none; overflow: hidden; resize: none;
-  border-radius: 0; background: none; outline: none;
-}
-
 /*
  * La acción principal, siempre al alcance del pulgar: se queda abajo mientras
  * se recorre la herramienta. En pantallas muy bajas taparía demasiado.
@@ -362,23 +323,6 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
   .picker[open] ul { animation: picker 0.14s ease-out; }
   @keyframes picker { from { opacity: 0; scale: 0.96; } }
 }
-/* Botón principal con una flecha para elegir (SplitButton.tsx). La sombra es de los dos juntos; la lista se abre hacia arriba */
-.split-button { position: relative; flex: 1 1 auto; display: flex; min-width: 0; border-radius: 99rem; background: var(--fondo); box-shadow: 3px 3px 0 var(--sombra-marca); }
-.actions .split-button > .button { flex: 1 1 auto; min-width: 0; border-right: 0; border-radius: 99rem 0 0 99rem; box-shadow: none; }
-.split-button > .button:active:not(:disabled) { translate: none; }
-.split-button .picker { position: static; flex: none; display: flex; width: auto; }
-.split-button summary {
-  justify-content: center; width: 3.75rem; margin-left: 2px; padding: 0; border-left: 0; border-radius: 0 99rem 99rem 0; background: var(--tinta); color: var(--fondo); box-shadow: none;
-}
-.split-button summary:active { translate: none; }
-.split-button .picker svg:last-child { margin: 0; }
-.split-button ul { inset-block: auto calc(100% + 0.75rem); max-height: min(24rem, 60svh); }
-.split-button li button { justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; padding-block: 0.5rem; text-align: left; line-height: 1.3; }
-.split-button li small { display: block; font-size: var(--letra-nota); font-weight: 400; }
-.split-button li span:last-child { flex: none; font-variant-numeric: tabular-nums; }
-@media (hover: hover) {
-  .split-button .picker:not([open]) summary:hover { background: var(--marca-suave); color: var(--tinta); }
-}
 /* La ayuda va debajo de lo que explica */
 .help { margin-top: 0.75rem; color: var(--gris); font-size: var(--letra-nota); }
 .help.notice-error { color: var(--error); }
@@ -394,38 +338,6 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 .step-button:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
 .step-button:disabled { border-color: var(--apagado-borde); color: var(--apagado-borde); cursor: not-allowed; }
 .step-button svg { width: 1.125rem; height: 1.125rem; }
-
-/* Recuadro para elegir o soltar archivos (DropZone.tsx) */
-.drop-zone {
-  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; align-content: center; gap: 1.25rem;
-  min-height: 16rem; padding: 2rem 1rem; text-align: center;
-  background: var(--marca-suave); border: 3px dashed var(--contorno); border-radius: var(--mano);
-}
-.drop-zone-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
-.is-dragging .drop-zone-title > span { display: none; }
-.is-dragging .drop-zone-title::after { content: attr(data-release); }
-/* La cara del recuadro (DropFace.tsx). Los ojos son claros también en el modo oscuro */
-.drop-face { width: 6rem; height: auto; overflow: visible; }
-.drop-eye { fill: #ffffff; stroke: #000000; stroke-width: 4; }
-.drop-pupil { fill: #000000; }
-.drop-smile { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linecap: round; }
-.drop-mouth { display: none; fill: #3a1030; stroke: #000000; stroke-width: 4; stroke-linejoin: round; }
-.is-dragging .drop-face .drop-mouth, .drop-face.is-open .drop-mouth { display: inline; }
-.is-dragging .drop-face .drop-smile, .drop-face.is-open .drop-smile { display: none; }
-/* La copia del recuadro que se come el archivo cuando el de verdad ya no está */
-.drop-gulp { position: fixed; z-index: 20; pointer-events: none; background: var(--marca-suave); border: 3px dashed var(--contorno); border-radius: var(--mano); }
-.drop-gulp > div { position: absolute; margin: -3px 0 0 -3px; }
-.drop-gulp .drop-face { display: block; width: 100%; }
-.drop-gulp span { position: absolute; top: 55%; left: 50%; width: 1.75rem; height: 2.25rem; border: 3px solid #000000; border-radius: 0.25rem; background: #ffffff; }
-/* Con archivos ya elegidos: igual de ancho, pero bajo, para que la lista quede cerca */
-.drop-zone.drop-more { width: 100%; min-height: 4.5rem; gap: 0.25rem; padding: 0.75rem 1rem; color: inherit; font: inherit; cursor: pointer; }
-.drop-more-label { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
-.drop-more svg { flex: none; width: 1.5rem; height: 1.5rem; }
-.is-dragging .drop-zone, .drop-more:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
-@media (hover: hover) {
-  .drop-more:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
-}
-.drop-more:disabled { background: var(--apagado-fondo); color: var(--apagado); border-color: var(--apagado-borde); cursor: not-allowed; }
 
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }
@@ -516,12 +428,9 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
  */
 @media (forced-colors: active) {
   :is([aria-pressed='true']:not(.sign-mark), [aria-current], label:not(.check):has(:checked)) { forced-color-adjust: none; }
-  /* El sistema pone un fondo detrás de lo escrito, que taparía los subrayados de la copia */
-  .mirror-sheet textarea { forced-color-adjust: none; color: CanvasText; }
 }
 
 @media (width >= 46rem) {
-  .drop-zone { min-height: 19rem; }
   .site-header { padding-block: 1.25rem 0.75rem; }
   .site-logo img { width: 8.5rem; }
   .menu-open { display: none; }
