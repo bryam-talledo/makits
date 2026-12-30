@@ -142,3 +142,22 @@ test('se puede descargar otra vez, hasta que la lista cambia', async ({ page }) 
   await page.getByRole('button', { name: 'Bajar a.pdf' }).click();
   await expect(page.getByText('PDF unido')).toHaveCount(0);
 });
+
+test('la cara del recuadro anima a soltar, y al unir las hojas se apilan y se van solas', async ({ page }) => {
+  await page.goto('/es/unir-pdf/');
+  const data = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['x'], 'a.pdf', { type: 'application/pdf' }));
+    return transfer;
+  });
+  await page.dispatchEvent('.drop-zone', 'dragover', { dataTransfer: data });
+  await expect(page.locator('.drop-mouth')).toBeVisible();
+
+  await page.setInputFiles('input[type=file]', [await pdf('a.pdf', [100]), await pdf('b.pdf', [200])]);
+  await expect(page.locator('.drop-gulp')).toHaveCount(0);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Unir y descargar' }).click();
+  await download;
+  await expect(page.locator('.stack-up span')).toHaveCount(2);
+  await expect(page.locator('.stack-up')).toHaveCount(0);
+});

@@ -1,9 +1,19 @@
 /* Cuánto pesa y cuánto pesaría: las dos cifras y, debajo, la barra que las compara */
 .compress-weight { display: grid; grid-template-columns: auto auto 1fr; align-items: start; gap: 1rem 0.75rem; }
 .compress-weight p { display: grid; justify-items: start; }
+.compress-weight strong[data-count] { position: relative; color: #0000; }
+.compress-weight strong[data-count]::after { content: attr(data-count); position: absolute; inset: 0 auto auto 0; color: var(--tinta); white-space: nowrap; }
+/* La prensa (Press.tsx). La hoja es clara también en el modo oscuro */
+.press { grid-column: 1 / -1; position: relative; height: 5.5rem; overflow: hidden; }
+.press::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 7rem; height: 0.5rem; margin-left: -3.5rem; border-radius: 99rem; background: var(--contorno); }
+.press-plate { position: absolute; z-index: 1; top: 0; left: 50%; width: 7rem; height: 0.5rem; margin-left: -3.5rem; border-radius: 99rem; background: var(--contorno); transform: translateY(-100%); }
+.press-plate::before { content: ''; position: absolute; bottom: 100%; left: 50%; width: 0.5rem; height: 6rem; margin-left: -0.25rem; background: var(--contorno); }
+.press-sheet { position: absolute; bottom: 0.5rem; left: 50%; display: grid; place-items: center; width: 3rem; height: 4rem; margin-left: -1.5rem; border: 3px solid #000000; border-radius: 0.5rem; background: #ffffff; transform-origin: 50% 100%; }
+.press-sheet svg { width: 2.25rem; margin: 0; fill: #000000; }
+.press-sheet path { fill: none; stroke: #000000; stroke-width: 3.5; stroke-linecap: round; }
 .compress-weight p span { color: var(--gris); font-size: var(--letra-nota); }
 .compress-weight strong { font-family: var(--fuente-titulo); font-size: var(--letra-titulo); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.compress-weight svg { width: 1.5rem; height: 1.5rem; margin-top: 2rem; }
+.compress-weight > svg { width: 1.5rem; height: 1.5rem; margin-top: 2rem; }
 .compress-weight em { margin-top: 0.25rem; padding: 0.125rem 0.75rem; border-radius: 99rem; background: var(--marca); color: var(--sobre-marca); font-style: normal; font-weight: 700; }
 .compress-bar { grid-column: 1 / -1; height: 2.25rem; border: 5px solid var(--contorno); border-radius: 99rem; overflow: hidden; }
 .compress-bar span { display: block; height: 100%; background: var(--marca); transform-origin: left; transition: scale 0.4s var(--curva); }
@@ -27,7 +37,7 @@
 /* Con la letra del equipo muy grande, las dos cifras y el peso de cada nivel van uno debajo de otro */
 @container (width < 14rem) {
   .compress-weight, .compress-levels label { grid-template-columns: minmax(0, 1fr); }
-  .compress-weight svg { margin: 0; rotate: 90deg; }
+  .compress-weight > svg { margin: 0; rotate: 90deg; }
 }
 @container (width >= 40rem) {
   .compress-levels { grid-template-columns: repeat(3, 1fr); }

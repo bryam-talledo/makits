@@ -27,6 +27,7 @@
 | **Color converter** | Converts a color between HEX, RGB and HSL, and says whether a text is readable on a background, following WCAG 2.2. |
 | **QR code** | Turns a link, a text or a wifi network into a QR code, either plain or as a 3D city whose rooftops form the code when seen from above. |
 | **Decision wheel** | Picks at random from the options you write, up to 100. It can remove the ones already picked, to draw turns or names without repeating. It keeps a history of what came out. |
+| **Pomodoro** | Times your work and breaks with a different animated scene for each length: a cake in the oven (up to 25 minutes), a road trip (up to 60), a flight (up to 3 hours) and a cup of coffee for breaks. It rings at the end and shows the time on the tab. |
 | **Compress and convert images** | Reduces the weight or size of several images at once and turns them into JPG, PNG or WebP. You choose the quality or a maximum weight. |
 | **Redact a photo** | Covers an ID number, an address or a face with solid boxes. What is covered cannot be recovered from the downloaded copy, which also carries no hidden data. |
 | **Remove photo data** | Shows the hidden data in a photo, such as the place or the camera, and removes it without touching the image. |
@@ -150,6 +151,7 @@ src/
 │   ├── passwords/
 │   ├── pdf-password/
 │   ├── photo-colors/
+│   ├── pomodoro/
 │   ├── qr-code/
 │   ├── redact-photo/
 │   ├── rotate-pdf/
@@ -181,7 +183,6 @@ scripts/not-found.mjs            leaves each 404 page where Cloudflare looks for
 public/_headers                  security headers for Cloudflare
 public/_redirects                old addresses
 public/google….html              proof for Google Search Console that the site is ours: never deleted or changed
-wrangler.jsonc                   how Cloudflare publishes dist/
 ```
 
 A tool does not import code from another, and `shared/` does not import tools. That way you can change or

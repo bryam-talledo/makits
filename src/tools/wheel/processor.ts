@@ -3,21 +3,41 @@ export const MAX_OPTIONS = 100;
 /** Una opción por línea, sin las vacías. Una repetida cuenta dos veces: así se le da más peso. */
 export const readOptions = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
-/** Las que quedan. Si «Ana» está dos veces y salió una, queda la otra. */
-export function without(options: readonly string[], drawn: readonly string[]): string[] {
+/** El lugar en la lista de las que quedan. Si «Ana» está dos veces y salió una, queda la otra. */
+export function remaining(options: readonly string[], drawn: readonly string[]): number[] {
   const pending = [...drawn];
-  return options.filter((option) => {
-    const index = pending.indexOf(option);
-    if (index >= 0) pending.splice(index, 1);
-    return index < 0;
+  return options.flatMap((option, index) => {
+    const found = pending.indexOf(option);
+    if (found < 0) return [index];
+    pending.splice(found, 1);
+    return [];
   });
 }
+
+/** Las que quedan. */
+export const without = (options: readonly string[], drawn: readonly string[]): string[] => remaining(options, drawn).map((index) => options[index]!);
 
 const COLORS = 6;
 
 /** El color de cada opción, de 0 a 5. La última toca a la primera, así que no pueden ser iguales. */
 export const colorOf = (index: number, count: number) =>
   index > 0 && index === count - 1 && index % COLORS === 0 ? 2 : index % COLORS;
+
+/**
+ * El color de cada una de las que quedan: cada opción conserva el suyo aunque se quiten otras, y solo
+ * cambia si le tocara al lado de una igual. `places` es su lugar entre las `total` escritas.
+ */
+export function colorsFor(places: readonly number[], total: number): number[] {
+  const colors = places.map((place) => colorOf(place, total));
+  colors.forEach((color, index) => {
+    const before = colors[index - 1];
+    const after = index === colors.length - 1 && index > 0 ? colors[0] : colors[index + 1];
+    if (color === before || (index === colors.length - 1 && color === after)) {
+      colors[index] = Array.from({ length: COLORS }, (_, other) => other).find((other) => other !== before && other !== after)!;
+    }
+  });
+  return colors;
+}
 
 /**
  * Cuántos grados girar para que la flecha, que está arriba, señale una opción. La primera está centrada
@@ -31,18 +51,69 @@ export function landing(from: number, index: number, count: number, offset: numb
 }
 
 const RADIUS = 100;
-const point = (degrees: number) => {
+const point = (degrees: number, radius = RADIUS) => {
   const angle = (degrees * Math.PI) / 180;
-  return `${(Math.sin(angle) * RADIUS).toFixed(2)} ${(-Math.cos(angle) * RADIUS).toFixed(2)}`;
+  return `${(Math.sin(angle) * radius).toFixed(2)} ${(-Math.cos(angle) * radius).toFixed(2)}`;
 };
 
-/** El dibujo de una porción, con el centro de la ruleta en 0 0. */
-export function slice(index: number, count: number): string {
+/** Un sector del círculo, con el centro en 0 0: empieza en `from` grados y abarca `sweep`. */
+export function sector(from: number, sweep: number, radius = RADIUS): string {
   // Un arco que termina donde empieza no se dibuja: el círculo entero va en dos mitades.
-  if (count === 1) return `M${point(0)}A${RADIUS} ${RADIUS} 0 0 1 ${point(180)}A${RADIUS} ${RADIUS} 0 0 1 ${point(0)}Z`;
-  const step = 360 / count;
-  return `M0 0L${point((index - 0.5) * step)}A${RADIUS} ${RADIUS} 0 0 1 ${point((index + 0.5) * step)}Z`;
+  if (sweep >= 359.99) return `M${point(0, radius)}A${radius} ${radius} 0 0 1 ${point(180, radius)}A${radius} ${radius} 0 0 1 ${point(0, radius)}Z`;
+  return `M0 0L${point(from, radius)}A${radius} ${radius} 0 ${sweep > 180 ? 1 : 0} 1 ${point(from + sweep, radius)}Z`;
 }
+
+/** El dibujo de una porción, con el centro de la ruleta en 0 0. */
+export const slice = (index: number, count: number) => sector((index - 0.5) * (360 / count), 360 / count);
+
+const PLEATS = 8;
+/** Lo más que se hunden y se abultan las tiras al apretarlas. */
+const DENT = 24;
+const BULGE = 0.06;
+
+/**
+ * La porción aplastada como un acordeón: tiras con el borde en zigzag que ocupan justo el hueco que le
+ * dejan las vecinas. Cuanto más apretada (`fold`, de 0 a 1), más hondo el zigzag y algo más salida.
+ */
+export function pleats(from: number, sweep: number, fold: number): string[] {
+  const step = sweep / PLEATS;
+  const dent = DENT * fold;
+  const out = 1 + BULGE * Math.sin(Math.PI * fold);
+  return Array.from({ length: PLEATS }, (_, index) => {
+    const near = (RADIUS - (index % 2 ? dent : 0)) * out;
+    const far = (RADIUS - (index % 2 ? 0 : dent)) * out;
+    return `M0 0L${point(from + index * step, near)}L${point(from + (index + 1) * step, far)}Z`;
+  });
+}
+
+/** Cuánto dura quitar la ganadora. Con demasiadas porciones no hay pliegue que ver: solo se cierra. */
+export const removalTime = (count: number) => (hasPegs(count) ? 800 : 500);
+
+/** Arranca y termina sin tirones: ni la velocidad ni la aceleración dan saltos. */
+const glide = (time: number) => time * time * time * (time * (time * 6 - 15) + 10);
+
+/**
+ * La ruleta mientras se quita la opción `gone`, con `time` de 0 a 1: las vecinas avanzan hasta cerrar el
+ * círculo y en el camino la aplastan.
+ */
+export function removalAt(time: number, gone: number, count: number) {
+  const close = glide(Math.max(0, Math.min(1, time)));
+  const step = 360 / count;
+  const sweeps = Array.from({ length: count }, (_, index) =>
+    index === gone ? step * (1 - close) : step + (360 / (count - 1) - step) * close);
+  // El centro del hueco no se mueve.
+  let from = gone * step - sweeps.slice(0, gone).reduce((total, sweep) => total + sweep, 0) - sweeps[gone]! / 2;
+  const sectors = sweeps.map((sweep) => {
+    const sector = { from, sweep };
+    from += sweep;
+    return sector;
+  });
+  return { sectors, fold: close };
+}
+
+/** Cuánto queda girada la ruleta sin la opción `gone`, para que nada salte al terminar de cerrarse. */
+export const angleWithout = (angle: number, gone: number, count: number) =>
+  (angle + gone * (360 / count) - (gone - 0.5) * (360 / (count - 1))) % 360;
 
 const LONGEST = 18;
 
@@ -55,19 +126,81 @@ export function labelFor(option: string, count: number): { text: string; size: n
   return { text, size: Math.round(Math.min(10, 210 / count, 120 / [...text].length) * 10) / 10 };
 }
 
+/** Con más opciones, los topes se amontonan: tampoco se escriben los nombres. */
+export const hasPegs = (count: number) => count > 1 && count <= 40;
+
+/** Dónde va cada tope: en el borde, entre una porción y la siguiente. */
+export const pegs = (count: number) =>
+  hasPegs(count) ? Array.from({ length: count }, (_, index) => point((index - 0.5) * (360 / count)).split(' ').map(Number) as [number, number]) : [];
+
+export const SPIN = 4000;
+/** Lo que dura el giro que se graba: al parar, la flecha todavía se mece un momento. */
+export const SPIN_AND_SETTLE = SPIN + 500;
+const FRAME = 1000 / 60;
+/** Grados que retrocede para tomar impulso. */
+const WIND_UP = 22;
+
+const inOut = (time: number) => (time < 0.5 ? 2 * time * time : 1 - (-2 * time + 2) ** 2 / 2);
+
 /**
- * El vuelo de un papelito, en píxeles desde donde estalla: sale disparado hacia arriba y a un lado, y cae.
- * `random` da números de 0 a 1. Las distancias dependen de la pantalla, para llenar igual un celular que una computadora.
+ * El ángulo de la ruleta en cada momento del giro, con `time` de 0 a 1: toma impulso hacia atrás, sale,
+ * frena, se pasa un poco y vuelve. Nunca se pasa tanto como para señalar a la vecina.
  */
-export function flight(random: () => number, width: number, height: number): { x: number; y: number; turn: number }[] {
-  const steps = 16;
-  const side = (random() - 0.5) * width * 1.1;
-  const rise = height * (0.25 + random() * 0.4);
-  const fall = height * (0.7 + random() * 0.4);
-  const spin = (random() - 0.5) * 1440;
+export function turnAt(time: number, from: number, to: number, count: number): number {
+  const over = Math.min(8, (360 / count) * 0.14);
+  if (time < 0.1) return from - WIND_UP * inOut(time / 0.1);
+  if (time < 0.87) return from - WIND_UP + (to + over - from + WIND_UP) * (1 - (1 - (time - 0.1) / 0.77) ** 3.5);
+  return to + over * (1 - inOut(Math.min(1, (time - 0.87) / 0.13)));
+}
+
+/**
+ * El giro entero, cuadro a cuadro: la ruleta y la flecha, que se dobla con cada tope que pasa y vuelve como
+ * un muelle. Se calcula antes de empezar para que el navegador lo mueva sin saltos.
+ */
+export function spinFrames(from: number, to: number, count: number): { wheel: number; pointer: number }[] {
+  const step = 360 / count;
+  const total = Math.round(SPIN_AND_SETTLE / FRAME);
+  const passed = (angle: number) => Math.floor((angle + step / 2) / step);
+  let last = passed(from);
+  let flap = 0;
+  let speed = 0;
+  return Array.from({ length: total + 1 }, (_, frame) => {
+    const wheel = turnAt(Math.min(1, (frame * FRAME) / SPIN), from, to, count);
+    const now = passed(wheel);
+    if (now !== last && hasPegs(count)) speed = now > last ? -520 : 260;
+    last = now;
+    // En tramos cortos: con pasos de un cuadro entero, el muelle se descontrola.
+    for (let part = 0; part < 4; part++) {
+      const time = FRAME / 4000;
+      speed += (-flap * 520 - speed * 22) * time;
+      flap = Math.max(-32, Math.min(32, flap + speed * time));
+    }
+    return { wheel, pointer: frame === total ? 0 : flap };
+  });
+}
+
+/**
+ * El vuelo de un papelito, en píxeles desde la esquina de abajo que lo dispara: sube hacia el centro, el aire
+ * lo frena y cae meciéndose. `random` da números de 0 a 1. `toward` es 1 desde la izquierda y -1 desde la
+ * derecha. Las distancias dependen de la pantalla, para llenar igual un celular que una computadora.
+ */
+export function flight(random: () => number, width: number, height: number, toward: 1 | -1): { x: number; y: number; turn: number; face: number }[] {
+  const steps = 30;
+  const across = random() * width * 0.85;
+  const rise = height * (0.45 + random() * 0.5);
+  const fall = height * (0.55 + random() * 0.3);
+  const spin = (random() - 0.5) * 1080;
+  const phase = random() * Math.PI * 2;
+  /** En qué momento del vuelo llega a lo más alto. */
+  const top = 0.3;
   return Array.from({ length: steps + 1 }, (_, step) => {
     const time = step / steps;
-    // A los lados, el aire lo frena; hacia abajo, cada vez va más rápido.
-    return { x: side * (1 - (1 - time) ** 2), y: -rise * 4 * time * (1 - time) + fall * time ** 2, turn: spin * time };
+    const down = Math.max(0, (time - top) / (1 - top));
+    return {
+      x: toward * (across * (1 - (1 - time) ** 3) + Math.sin(time * 14 + phase) * 16 * down),
+      y: time < top ? -rise * (1 - (1 - time / top) ** 2) : -rise + fall * down ** 1.6,
+      turn: spin * time,
+      face: Math.cos(time * 22 + phase),
+    };
   });
 }

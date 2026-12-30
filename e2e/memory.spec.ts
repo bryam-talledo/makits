@@ -69,6 +69,7 @@ const savedToday = {
   'makits-word-counter': '{"limit":"280"}',
   'makits-contrast-color': '"#1b2f8f"',
   'makits-compare-texts': '{"list":false}',
+  'makits-pomodoro': '{"work":45,"short":10,"long":20,"sound":false,"auto":true,"awake":false}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);

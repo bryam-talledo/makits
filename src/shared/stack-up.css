@@ -1,0 +1,14 @@
+/* Sin alto propio: el montón flota sobre lo que hay encima de la barra */
+.stack-up { position: relative; z-index: 2; height: 0; pointer-events: none; }
+.stack-up > div { position: absolute; bottom: 1rem; left: 50%; width: 4.5rem; height: 6rem; margin-left: -2.25rem; }
+/* Las hojas son claras también en el modo oscuro */
+.stack-up span {
+  position: absolute; inset: 0; border: 3px solid #000000; border-radius: 0.5rem; box-shadow: 4px 4px 0 var(--sombra);
+  background: linear-gradient(#d9dcd2 0 0) 50% 1rem / 70% 0.75rem no-repeat, linear-gradient(#d9dcd2 0 0) 50% 2.5rem / 70% 0.25rem no-repeat, linear-gradient(#d9dcd2 0 0) 50% 3.25rem / 70% 0.25rem no-repeat, var(--hoja);
+}
+.stack-up span:nth-child(1) { z-index: 3; --hoja: #ffbe5c; }
+.stack-up span:nth-child(2) { z-index: 2; --hoja: #bfe07a; }
+.stack-up span:nth-child(3) { z-index: 1; --hoja: #9edcf2; }
+.stack-up svg { position: absolute; z-index: 4; top: -1rem; left: 50%; width: 1.75rem; height: 3rem; margin-left: -0.5rem; fill: none; stroke-linecap: round; stroke-linejoin: round; rotate: 8deg; }
+.stack-up path:first-child { stroke: #000000; stroke-width: 7; }
+.stack-up path:last-child { stroke: #d9dcd2; stroke-width: 2.5; }

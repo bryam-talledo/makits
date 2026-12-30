@@ -1,0 +1,86 @@
+/* En el celular, la escena y su botón van primero, y los ajustes debajo */
+.pomodoro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.pomodoro-main { scroll-margin-top: 0.75rem; text-align: center; }
+.pomodoro-main .choices { justify-content: center; }
+.pomodoro-main .choices label { padding-inline: 0.75rem; }
+.pomodoro-heading { margin-block: 0.75rem; font-size: var(--letra-seccion); line-height: 1.2; }
+.pomodoro-heading small { display: block; color: var(--gris); font-family: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif; font-size: var(--letra-nota); }
+
+.pomodoro-scene {
+  width: min(100%, 24rem, 40svh); min-width: min(100%, 14rem); margin-inline: auto; overflow: hidden;
+  border: var(--trazo); border-radius: var(--mano); box-shadow: 4px 4px 0 var(--sombra);
+}
+.pomodoro-scene svg { display: block; width: 100%; height: auto; }
+.pomodoro-scene text { font-family: var(--fuente-titulo); font-weight: 800; }
+/* Las ilustraciones son claras: en el modo oscuro se apagan un poco para no deslumbrar */
+[data-theme='dark'] .pomodoro-scene svg { filter: brightness(0.85); }
+
+.pomodoro-time { margin-top: 0.75rem; font-family: var(--fuente-titulo); font-size: var(--letra-cifra); font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; }
+.pomodoro-caption { margin-top: 0.25rem; color: var(--gris); font-weight: 700; }
+.pomodoro-progress {
+  display: block; appearance: none; width: min(100%, 24rem); height: 0.75rem; margin: 0.75rem auto 0; overflow: hidden;
+  border: 2px solid var(--contorno); border-radius: 99rem; background: var(--fondo);
+}
+.pomodoro-progress::-webkit-progress-bar { background: var(--fondo); }
+.pomodoro-progress::-webkit-progress-value { background: var(--marca); }
+.pomodoro-progress::-moz-progress-bar { background: var(--marca); }
+.pomodoro-round { margin-top: 0.75rem; }
+.pomodoro-round span { display: flex; justify-content: center; gap: 0.5rem; }
+.pomodoro-round i { width: 1rem; height: 1rem; border: 2px solid var(--contorno); border-radius: 50%; }
+.pomodoro-round i.is-done { background: var(--marca); }
+.pomodoro-round p { color: var(--gris); font-size: var(--letra-nota); }
+.pomodoro-finished { margin-top: 0.5rem; font-weight: 700; }
+.pomodoro .action-bar { margin-top: 0.75rem; }
+.pomodoro .actions { justify-content: center; }
+.pomodoro .actions .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.pomodoro .actions svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.pomodoro-secondary { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+
+.pomodoro-options h2 { margin-bottom: 0.75rem; font-size: var(--letra-seccion); }
+.pomodoro-options > div { margin-top: 0.75rem; }
+.pomodoro-options .label { margin-bottom: 0.25rem; }
+.pomodoro-options > .check { margin-top: 0.5rem; font-weight: 700; }
+
+/* Las zonas de la escena que cambian de tamaño crecen desde abajo */
+.pomo-grow { transform-box: fill-box; transform-origin: bottom; }
+
+/* Lo que se mueve siempre mientras corre el tiempo: solo transform y opacity, para que vaya fluido */
+@media (prefers-reduced-motion: no-preference) {
+  .pomo-stir { transform-box: fill-box; transform-origin: bottom; animation: pomo-stir 0.7s ease-in-out infinite alternate; }
+  .pomo-steam { animation: pomo-steam 2.4s ease-in-out infinite; }
+  .pomo-steam[data-delay='1'] { animation-delay: -0.8s; }
+  .pomo-steam[data-delay='2'] { animation-delay: -1.6s; }
+  .pomo-drift { animation: pomo-drift 9s ease-in-out infinite alternate; }
+  .pomo-bob { animation: pomo-bob 0.6s ease-in-out infinite alternate; }
+  .pomo-blink { transform-box: fill-box; transform-origin: center; animation: pomo-blink 4s infinite; }
+  .pomo-twinkle { transform-box: fill-box; transform-origin: center; animation: pomo-twinkle 1.6s ease-in-out infinite alternate; }
+  .pomo-twinkle[data-delay='1'] { animation-delay: -0.5s; }
+  .pomo-twinkle[data-delay='2'] { animation-delay: -1.1s; }
+  .pomo-puff { transform-box: fill-box; transform-origin: center; animation: pomo-puff 1.8s ease-out infinite; }
+  .pomo-puff[data-delay='1'] { animation-delay: -0.6s; }
+  .pomo-puff[data-delay='2'] { animation-delay: -1.2s; }
+  .pomo-spin { transform-box: fill-box; transform-origin: center; animation: pomo-spin 6s linear infinite; }
+  .pomo-float { animation: pomo-float 3.4s ease-in-out infinite alternate; }
+  .pomo-wave { animation: pomo-wave 2.6s ease-in-out infinite alternate; }
+  .pomo-sway { transform-box: fill-box; transform-origin: bottom; animation: pomo-sway 3s ease-in-out infinite alternate; }
+  /* En pausa, todo se queda quieto donde está */
+  .pomodoro:not(.is-running) .pomodoro-scene * { animation-play-state: paused; }
+
+  @keyframes pomo-stir { from { rotate: -22deg; } to { rotate: 22deg; } }
+  @keyframes pomo-steam { from { opacity: 0; translate: 0 8px; } 40% { opacity: 1; } to { opacity: 0; translate: 0 -12px; } }
+  @keyframes pomo-drift { from { translate: -12px 0; } to { translate: 24px 0; } }
+  @keyframes pomo-bob { to { scale: 1.05; } }
+  @keyframes pomo-blink { 0%, 93%, 100% { scale: 1; } 96% { scale: 1 0.1; } }
+  @keyframes pomo-twinkle { from { scale: 0.5; opacity: 0.4; } to { scale: 1; opacity: 1; } }
+  @keyframes pomo-wave { from { translate: -5px 0; } to { translate: 5px 0; } }
+  @keyframes pomo-puff { from { translate: 0 6px; opacity: 1; } to { translate: 0 -18px; opacity: 0; } }
+  @keyframes pomo-spin { to { rotate: 360deg; } }
+  @keyframes pomo-float { from { translate: 0 -5px; } to { translate: 0 5px; } }
+  @keyframes pomo-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+}
+@container (width >= 52rem) {
+  .pomodoro { grid-template-columns: 21rem minmax(0, 1fr); gap: 3rem; }
+  .pomodoro-options { grid-area: 1 / 1; }
+  .pomodoro-main { grid-area: 1 / 2; }
+  .pomodoro .actions .button { min-width: 14rem; }
+}

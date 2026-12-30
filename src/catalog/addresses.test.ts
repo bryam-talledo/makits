@@ -97,6 +97,10 @@ const published: Record<string, string[]> = {
     '/decision-wheel/', '/es/ruleta-para-decidir/', '/pt/roleta-para-decidir/',
     '/fr/roue-aleatoire/', '/de/gluecksrad/', '/it/ruota-per-decidere/',
   ],
+  'pomodoro': [
+    '/pomodoro-timer/', '/es/temporizador-pomodoro/', '/pt/temporizador-pomodoro/',
+    '/fr/minuteur-pomodoro/', '/de/pomodoro-timer/', '/it/timer-pomodoro/',
+  ],
 };
 
 it('las herramientas publicadas conservan su id y sus direcciones', () => {

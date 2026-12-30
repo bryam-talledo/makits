@@ -27,6 +27,8 @@ export interface Box {
 
 export interface City {
   boxes: Box[];
+  /** Árboles, pista, autos y azoteas: solo se ven de lado. */
+  extras: Box[];
   /** Medio lado del suelo, con el margen del código. */
   half: number;
   /** De lo más hondo del suelo a la punta de la antena más alta. */
@@ -51,6 +53,57 @@ const PAINTS = [
 function noise(x: number, z: number): number {
   const value = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
   return value - Math.floor(value);
+}
+
+const CAR_PAINTS = ['#ff7a66', '#ffd36e', '#5b8def', '#ffffff'];
+/** A cuántos cuadritos del código, ya en el margen, van la pista y la fila de árboles. */
+const [ROAD, PARK] = [2, MARGIN];
+
+/**
+ * Lo que adorna la ciudad. Va aparte de los edificios porque no es parte del
+ * código: se encoge hasta desaparecer al mirar desde arriba. En el suelo solo
+ * ocupa calles y margen, nunca un cuadrito oscuro.
+ */
+function decorate(matrix: Matrix, buildings: Box[]): Box[] {
+  const size = matrix.length;
+  const middle = size / 2;
+  const extras: Box[] = [];
+  const add = (x: number, y: number, z: number, width: number, height: number, depth: number, color: string) =>
+    extras.push({ x, y, z, width, height, depth, wall: hex(color), roof: hex(color), windows: false });
+  const tree = (x: number, z: number, scale: number) => {
+    add(x, 0, z, 0.16, 0.5 * scale, 0.16, '#8a5a44');
+    add(x, 0.45 * scale, z, 0.75 * scale, 0.7 * scale, 0.75 * scale, noise(x, z) > 0.5 ? '#5cbf8a' : '#7ed39b');
+    add(x, 1.1 * scale, z, 0.45 * scale, 0.45 * scale, 0.45 * scale, '#9ce0b0');
+  };
+
+  for (let z = -MARGIN; z < size + MARGIN; z++) {
+    for (let x = -MARGIN; x < size + MARGIN; x++) {
+      const [centerX, centerZ] = [x + 0.5 - middle, z + 0.5 - middle];
+      /** Cuántos cuadritos fuera del código está; 0 o menos, dentro. */
+      const out = Math.max(-x, -z, x - size + 1, z - size + 1);
+      if (out <= 0) {
+        if (!matrix[z]![x] && noise(x * 5, z * 3) > 0.86) tree(centerX, centerZ, 0.85);
+      } else if (out === PARK) {
+        if ((x + z) % 2 === 0) tree(centerX, centerZ, 1.25);
+      } else if (out === ROAD) {
+        add(centerX, 0, centerZ, 1, 0.05, 1, '#b9a8e0');
+        if (noise(x * 2, z * 9) <= 0.8) continue;
+        // Cada auto mira a lo largo de su tramo de pista.
+        const across = z < 0 || z >= size;
+        const paint = CAR_PAINTS[Math.floor(noise(x, z * 2) * CAR_PAINTS.length)]!;
+        add(centerX, 0.08, centerZ, across ? 1.3 : 0.65, 0.45, across ? 0.65 : 1.3, paint);
+        add(centerX, 0.52, centerZ, across ? 0.7 : 0.55, 0.32, across ? 0.55 : 0.7, '#3d3560');
+      }
+    }
+  }
+
+  // Tanques y jardines en las azoteas bajas y anchas.
+  for (const { x, y, z, width, height, depth, windows } of buildings) {
+    if (!windows || y !== 0 || width * depth < 2 || height > 7) continue;
+    if (noise(x, z) > 0.45) add(x + width * 0.18, height, z - depth * 0.15, 0.5, 0.45, 0.5, '#e9e4f7');
+    else add(x, height, z, width * 0.7, 0.18, depth * 0.7, '#6cc28f');
+  }
+  return extras;
 }
 
 /** Lado de los tres cuadrados grandes de las esquinas. */
@@ -97,5 +150,5 @@ export function buildCity(matrix: Matrix): City {
     }
   }
 
-  return { boxes, half: side / 2, bottom: -GROUND.height, top: Math.max(...boxes.map(({ y, height }) => y + height)) };
+  return { boxes, extras: decorate(matrix, boxes), half: side / 2, bottom: -GROUND.height, top: Math.max(...boxes.map(({ y, height }) => y + height)) };
 }
