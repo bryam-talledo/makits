@@ -27,6 +27,7 @@
 | **Farben umrechnen** | Rechnet eine Farbe zwischen HEX, RGB und HSL um und sagt nach WCAG 2.2, ob ein Text auf einem Hintergrund lesbar ist. |
 | **QR-Code** | Macht aus einem Link, einem Text oder einem WLAN einen QR-Code, normal oder als 3D-Stadt, deren Dächer von oben gesehen den Code bilden. |
 | **Glücksrad** | Wählt zufällig aus bis zu 100 Optionen, die du eingibst. Gezogene lassen sich entfernen, um Reihenfolgen oder Namen ohne Wiederholung auszulosen. Ein Verlauf hält fest, was gezogen wurde. |
+| **Pomodoro** | Misst deine Arbeitsblöcke und Pausen mit einer eigenen animierten Szene je nach Dauer: ein Kuchen im Ofen (bis 25 Minuten), eine Autofahrt (bis 60), ein Flug (bis 3 Stunden) und eine Tasse Kaffee in den Pausen. Er klingelt am Ende und zeigt die Zeit im Tab. |
 | **Bilder komprimieren und umwandeln** | Verringert Dateigröße oder Maße mehrerer Bilder auf einmal und wandelt sie in JPG, PNG oder WebP um. Du wählst die Qualität oder eine maximale Dateigröße. |
 | **Foto schwärzen** | Verdeckt eine Ausweisnummer, eine Adresse oder ein Gesicht mit deckenden Kästen. Das Verdeckte lässt sich aus der Kopie nicht wiederherstellen, und sie enthält keine versteckten Daten. |
 | **Fotodaten entfernen** | Zeigt die versteckten Daten eines Fotos, etwa Ort oder Kamera, und entfernt sie, ohne das Bild anzutasten. |
@@ -150,6 +151,7 @@ src/
 │   ├── passwords/
 │   ├── pdf-password/
 │   ├── photo-colors/
+│   ├── pomodoro/
 │   ├── qr-code/
 │   ├── redact-photo/
 │   ├── rotate-pdf/

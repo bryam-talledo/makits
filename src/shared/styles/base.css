@@ -284,6 +284,8 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
   .choices label:hover { background: var(--marca-suave); }
 }
 .choices label:has(:checked) { background: var(--marca); color: var(--sobre-marca); }
+.choices label:has(:disabled) { cursor: not-allowed; }
+.choices label:has(:disabled:not(:checked)) { border-color: var(--apagado-borde); background: none; color: var(--apagado); }
 .choices label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
 /* La casilla de una opción dibujada: no se ve, pero sigue ahí para el teclado y los lectores de pantalla */
 .cover-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

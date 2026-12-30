@@ -2,6 +2,7 @@ import { PenLine, RotateCcw, Trash2 } from 'lucide-preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import { randomInt } from '../../shared/random';
+import { showAboveBar } from '../../shared/show-above-bar';
 import Button from '../../shared/ui/Button';
 import Checkbox from '../../shared/ui/Checkbox';
 import IconButton from '../../shared/ui/IconButton';
@@ -84,12 +85,6 @@ export default function Wheel({ locale }: { locale: Locale }) {
     setAngle({ from: 0, to: 0 });
   }
 
-  /** En un celular bajo, la flecha o el resultado pueden quedar fuera de la vista o detrás de la barra. */
-  function show(behavior: ScrollBehavior) {
-    const edge = (selector: string) => main.current!.querySelector(selector)!.getBoundingClientRect();
-    if (edge('.wheel-drawing').top < 0 || edge('.wheel-result').bottom > edge('.action-bar').top) main.current!.scrollIntoView({ block: 'start', behavior });
-  }
-
   function spin() {
     if (spinning) return;
     if (finished) return restart();
@@ -105,7 +100,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
     setAngle({ from, to: landing(from, index, left.length, Math.random() * 0.7 - 0.35, TURNS) });
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     setSpinning(!still);
-    show(still ? 'instant' : 'smooth');
+    showAboveBar(main.current!, '.wheel-drawing', '.wheel-result', still ? 'instant' : 'smooth');
   }
 
   return (
