@@ -11,18 +11,19 @@
 .transform-replace :is(.check, .help) { grid-column: 1 / -1; margin: 0; }
 
 /*
- * Al bajar por los formatos se ve cómo cambia el resultado. En móvil, el cuadro sube
- * hasta que solo queda su segunda mitad: lo que se resta es lo que mide la primera.
+ * Al bajar por los formatos se ve cómo cambia el resultado: en móvil se quedan arriba los dos
+ * cuadros, más bajos para dejar sitio a las opciones. En una pantalla muy baja no cabrían.
  */
-@media (height >= 30rem) {
-  .transform-texts { position: sticky; top: calc(-3.25rem - var(--alto) - 3px); z-index: 1; }
+@media (height >= 34rem) {
+  .transform { --alto: clamp(4.5rem, 12svh, 7.5rem); }
+  .transform-texts { position: sticky; top: 0; z-index: 1; padding-top: 0.5rem; margin-top: -0.5rem; }
   /* Lo que recibe el foco no debe quedar detrás */
-  html:has(.transform) { scroll-padding-top: 13rem; }
+  html:has(.transform) { scroll-padding-top: calc(2 * clamp(4.5rem, 12svh, 7.5rem) + 8rem); }
 }
 
 @container (width >= 42rem) {
   .transform { --alto: clamp(9rem, 30svh, 18rem); }
-  .transform-texts { position: static; }
+  .transform-texts { position: static; padding-top: 0; margin-top: 0; }
   .transform-options { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2rem; }
   .transform-options > :is(.transform-mode, .transform-code) { grid-column: 1 / -1; }
 }

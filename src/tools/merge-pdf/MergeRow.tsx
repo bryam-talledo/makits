@@ -4,6 +4,7 @@ import type { Locale } from '../../shared/i18n';
 import type { PdfInfo } from '../../shared/pdf/document';
 import type { PdfProblem } from '../../shared/pdf/problem';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
+import DragGrip from '../../shared/ui/DragGrip';
 import RowButtons from '../../shared/ui/RowButtons';
 import { texts } from './texts';
 
@@ -43,11 +44,12 @@ export default function MergeRow({
 
   return (
     <li {...rowProps}>
+      <DragGrip />
       <span className={`merge-tone tone-${tone}`} aria-hidden="true" />
-      <div className="merge-file">
+      <div className="file-name">
         <strong>{name}</strong>
         {problem ? (
-          <span className="merge-problem">{t[problem]}</span>
+          <span className="file-problem">{t[problem]}</span>
         ) : (
           <span>
             {info ? `${t.pages(info.pages)}, ` : ''}

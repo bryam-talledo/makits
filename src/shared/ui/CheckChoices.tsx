@@ -18,6 +18,7 @@ export default function CheckChoices<T extends string>({
       {options.map((option) => (
         <label key={option}>
           <input
+            className="cover-input"
             type="checkbox"
             autoComplete="off"
             checked={checked(option)}

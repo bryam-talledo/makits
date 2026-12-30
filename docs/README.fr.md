@@ -8,7 +8,7 @@
 
 [English](../README.md) · [Español](README.es.md) · [Português](README.pt.md) · **Français** · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
-[makits.netlify.app](https://makits.netlify.app/fr/)
+[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/fr/)
 
 </div>
 
@@ -177,9 +177,11 @@ docs/                            ce README dans les autres langues, et ses captu
 e2e/                             tests de tout le site : confidentialité, mobile, typographie, mode sombre et langues
 scripts/preload.mjs              note dans chaque page le code qu’elle utilisera, pour tout demander à la fois
 scripts/one-locale.mjs           à la compilation, sépare les textes par langue : chaque page n’apporte que les siens
-public/_headers                  en-têtes de sécurité pour Netlify
-public/_redirects                anciennes adresses et page 404 de chaque langue, aussi pour Netlify
+scripts/not-found.mjs            place chaque page 404 là où Cloudflare la cherche
+public/_headers                  en-têtes de sécurité pour Cloudflare
+public/_redirects                anciennes adresses ; ses règles 404 ne servent qu’à `npm run serve`
 public/google….html              preuve pour Google Search Console que le site est à nous : à ne pas supprimer ni modifier
+wrangler.jsonc                   comment Cloudflare publie dist/
 ```
 
 Un outil n’importe pas de code d’un autre, et `shared/` n’importe pas d’outils. Vous pouvez ainsi modifier ou
@@ -293,7 +295,7 @@ pas de tailles isolées dans d’autres styles : un test le vérifie.
 | `--letra-portada` | Titre de l’accueil | 36 px | 48 px | 64 px |
 | `--letra-titulo` | Titre de chaque outil | 28 px | 36 px | 44 px |
 | `--letra-seccion` | Sections, comme « Outils » | 20 px | 24 px | 28 px |
-| `--letra-nombre` | Noms dans la liste | 18 px | 20 px | 22 px |
+| `--letra-nombre` | Noms sur les cartes récentes et liées | 18 px | 20 px | 22 px |
 | `--letra-intro` | Phrase de l’accueil | 16 px | 18 px | 20 px |
 | `--letra-texto` | Textes, boutons et champs | 16 px | 16 px | 17 px |
 | `--letra-nota` | Aides, étiquettes et tableaux | 14 px | 14 px | 14 px |
@@ -314,7 +316,7 @@ Dans la liste, la couleur de l’icône dépend du type d’outil (`src/catalog/
 ### À la publication
 
 Un worker n’hérite pas de la CSP du `<meta>` de la page : il obéit aux en-têtes de son propre fichier. C’est
-pourquoi l’hébergement doit appliquer `public/_headers`, comme le fait Netlify. S’il l’ignore, le worker des
+pourquoi l’hébergement doit appliquer `public/_headers`, comme le fait Cloudflare. S’il l’ignore, le worker des
 PDF perd cette protection. `npm run dev` n’applique pas non plus ces en-têtes ; pour les vérifier, utilisez
 `npm run build` puis `npm run serve`.
 

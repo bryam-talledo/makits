@@ -15,7 +15,7 @@ const options = ['system', 'light', 'dark'] as const;
   <div class="looks">
     {options.map((value) => (
       <label class="look">
-        <input type="radio" name="theme" value={value} autocomplete="off" />
+        <input class="cover-input" type="radio" name="theme" value={value} autocomplete="off" />
         <ThemePreview look={value} />
         <span>{t[value]}</span>
       </label>

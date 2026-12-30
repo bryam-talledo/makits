@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test';
 import { test } from './helpers';
 
-const running = () => document.getAnimations().map((animation) => (animation as CSSAnimation).animationName ?? 'transition');
+// Las que siguen al desplazamiento (scroll) no corren solas: solo avanzan cuando la persona baja.
+const running = () => document.getAnimations().filter((animation) => animation.timeline === document.timeline).map((animation) => (animation as CSSAnimation).animationName ?? 'transition');
 
 test('nada se mueve sin parar: los efectos terminan solos', async ({ page }) => {
   for (const address of ['/es/', '/es/unir-pdf/']) {
@@ -19,4 +20,28 @@ test('con movimiento reducido no hay efectos al abrir una página', async ({ pag
         ['', '::after'].map((part) => getComputedStyle(element, part || null).animationName)));
     expect(new Set(names)).toEqual(new Set(['none']));
   }
+});
+
+test('al pasar de una página a otra hay un fundido, salvo con movimiento reducido', async ({ page }) => {
+  await page.addInitScript(() => addEventListener('pagereveal', (event) => {
+    document.documentElement.dataset.transition = String(Boolean((event as Event & { viewTransition: unknown }).viewTransition));
+  }));
+  const html = page.locator('html');
+  for (const [motion, expected] of [['no-preference', 'true'], ['reduce', 'false']] as const) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('/es/');
+    await page.locator('.tools .catalog a[href="/es/unir-pdf/"]').click();
+    await expect(page).toHaveURL(/unir-pdf/);
+    await expect(html).toHaveAttribute('data-transition', expected);
+  }
+});
+
+test('las relacionadas de una herramienta entran al llegar a ellas', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto('/es/unir-pdf/', { waitUntil: 'networkidle' });
+  const card = page.locator('.related li').last();
+  const opacity = () => card.evaluate((li) => Number(getComputedStyle(li).opacity));
+  await expect.poll(opacity).toBe(0);
+  await card.evaluate((li) => li.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(opacity).toBe(1);
 });

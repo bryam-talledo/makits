@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 test('sin escribir se ve un ejemplo, que no se confunde con el propio', async ({ page }) => {
   const hint = page.getByText('Escribe tu enlace para crear el tuyo.');
   await expect(hint).toBeVisible();
-  await expect(page.getByLabel('Tu enlace o texto')).toHaveAttribute('placeholder', 'https://makits.netlify.app');
+  await expect(page.getByLabel('Tu enlace o texto')).toHaveAttribute('placeholder', 'https://example.com');
   await expect(page.getByRole('img', { name: 'Una ciudad en 3D vista de lado' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Descargar imagen' })).toBeDisabled();
   await page.getByRole('radio', { name: 'Normal' }).check();

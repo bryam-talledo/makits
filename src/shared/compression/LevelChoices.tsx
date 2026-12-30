@@ -35,7 +35,7 @@ export default function LevelChoices({ locale, value, help, before, weights, cal
       <div className="compress-levels">
         {strengths.map((level) => (
           <label key={level}>
-            <input type="radio" name="strength" autoComplete="off" checked={level === value} onChange={() => onChange(level)} />
+            <input className="cover-input" type="radio" name="strength" autoComplete="off" checked={level === value} onChange={() => onChange(level)} />
             <span className="compress-level">{t.strengths[level]}</span>
             <span className="compress-outcome">{outcome(level)}</span>
             <span className="compress-help">{help[level]}</span>

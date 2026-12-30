@@ -1,5 +1,6 @@
 import { CalendarDays, Files, PenLine, Trash2, Type } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/compat';
+import { fadeAway } from '../../shared/motion';
 import { formatDay } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { stampFile } from '../../shared/pdf/client';
@@ -125,6 +126,9 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const summary = !stamps.length ? t.onlyTexts(written.length)
     : t.done(stamps.length) + (written.length ? ` + ${t.texts(written.length)}` : '');
 
+  /** La firma o el texto que se está cambiando se desvanece al quitarlo. */
+  const fadeChosen = () => fadeAway(sheet.current!.querySelectorAll<HTMLElement>('.sign-mark.is-selected'));
+
   return (
     <div className="sign">
       <PageTurner locale={locale} page={page} pages={pdf.pages} disabled={busy} onChange={setPage}>
@@ -199,7 +203,7 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
               onChange={(ink) => changeText(chosen.id, { ink })}
             />
             <p className="help">{t.textHelp}</p>
-            <SoftButton icon={Trash2} disabled={busy} onClick={() => setMarks(marks.filter((mark) => mark !== chosen))}>{t.removeText}</SoftButton>
+            <SoftButton icon={Trash2} disabled={busy} onClick={() => { fadeChosen(); setMarks(marks.filter((mark) => mark !== chosen)); }}>{t.removeText}</SoftButton>
           </>
         ) : !signature ? null : place ? (
           <>
@@ -215,7 +219,7 @@ function Sign({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
               />
             </div>
             <p className="help">{t.help}</p>
-            <SoftButton icon={Trash2} disabled={busy} onClick={() => put(null)}>{t.remove}</SoftButton>
+            <SoftButton icon={Trash2} disabled={busy} onClick={() => { fadeChosen(); put(null); }}>{t.remove}</SoftButton>
             {pdf.pages > 1 && stamps.length < pdf.pages && (
               <SoftButton
                 icon={Files}

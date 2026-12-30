@@ -27,6 +27,8 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
 });
 
 test('marcar un favorito no mueve lo que se está mirando', async ({ page }) => {
+  // Sin la entrada de las tarjetas, que las dibuja un instante más abajo mientras aparecen.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/', { waitUntil: 'networkidle' });
   const star = list(page).locator('.star').nth(5);
   await star.scrollIntoViewIfNeeded();

@@ -1,4 +1,4 @@
-# Netlify lee este archivo. Un worker no hereda el <meta> CSP de la página:
+# Cloudflare lee este archivo. Un worker no hereda el <meta> CSP de la página:
 # obedece las cabeceras con las que se sirve su propio archivo. Por eso
 # connect-src 'none' también tiene que estar aquí.
 # La CSP no alcanza a WebRTC, que podría enviar datos. Connection-Allowlist lo cierra en los

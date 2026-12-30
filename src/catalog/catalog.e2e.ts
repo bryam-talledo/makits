@@ -4,6 +4,7 @@ import { dragged, drop, image, pdf, test } from '../../e2e/helpers';
 const picker = 'input[type=file]';
 
 test('el botón de la portada lleva al listado', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/es/', { waitUntil: 'networkidle' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('link', { name: 'Ver herramientas' }).click();
@@ -16,6 +17,119 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
   await page.getByRole('button', { name: 'PDF 9' }).click();
   await expect(page.locator('.catalog li')).toHaveCount(9);
   expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
+});
+
+test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/');
+  const up = page.getByRole('button', { name: 'Volver arriba' });
+  await expect(up).toBeHidden();
+
+  // Hasta las herramientas de PDF, todavía dentro del listado: pasado él, los filtros se van con la página.
+  await page.locator('.catalog li').nth(15).evaluate((card) => card.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  // En el celular la fila se desliza hasta el filtro de la sección que se ve: «Todas» puede quedar a un lado.
+  const marked = page.locator('.filters [data-marked="true"]').first();
+  await expect.poll(async () => (await marked.boundingBox())!.y).toBeLessThan(40);
+  await expect(marked).toBeInViewport();
+
+  // Al filtrar desde abajo, lo filtrado se ve desde el principio.
+  await page.getByRole('button', { name: 'Texto 4' }).click();
+  await expect(page.locator('.catalog li').first()).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Todas 22' }).click();
+  await page.mouse.wheel(0, 1500);
+  await up.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(up).toBeHidden();
+});
+
+for (const [size, width, height] of [['móvil', 390, 640], ['escritorio', 1280, 700]] as const) {
+  test(`las tarjetas entran cada vez, al bajar y al subir, en ${size}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/es/');
+    const cards = page.locator('.tools .catalog li');
+    const opacity = (card: typeof cards) => () => card.evaluate((li) => Number(getComputedStyle(li).opacity));
+    const show = (card: typeof cards) => card.evaluate((li) => li.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    for (let turn = 0; turn < 2; turn++) {
+      // Bajando entra desde abajo y, al subir, la primera vuelve desde arriba.
+      await expect.poll(opacity(cards.last())).toBe(0);
+      await show(cards.last());
+      await expect.poll(opacity(cards.last())).toBe(1);
+      await expect.poll(opacity(cards.first())).toBe(0);
+      await show(cards.first());
+      await expect.poll(opacity(cards.first())).toBe(1);
+      // Subiendo a saltos, la que asoma por arriba entra desde arriba.
+      await show(cards.last());
+      await expect.poll(opacity(cards.first())).toBe(0);
+      await cards.first().evaluate((li) => scrollTo({ top: li.getBoundingClientRect().top + scrollY - 70, behavior: 'instant' }));
+      await expect.poll(() => cards.first().evaluate((li) => li.style.getPropertyValue('--desde'))).toBe('-2rem');
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    }
+    // Ninguna de las que están a la vista se queda escondida.
+    const hidden = () => cards.evaluateAll((all) => all.filter((li) => {
+      const box = li.getBoundingClientRect();
+      return box.bottom > 80 && box.top < innerHeight && getComputedStyle(li).opacity === '0';
+    }).length);
+    await expect.poll(hidden).toBe(0);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect.poll(hidden).toBe(0);
+  });
+}
+
+test('el listado completo va por secciones y, al filtrar o buscar, en una sola lista', async ({ page }) => {
+  await page.goto('/es/', { waitUntil: 'networkidle' });
+  const headings = page.locator('.tools .tool-group h3');
+  await expect(headings).toHaveText(['Texto', 'Datos y utilidades', 'Imágenes', 'PDF']);
+  await page.getByRole('button', { name: 'PDF 9' }).click();
+  await expect(headings).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todas 22' }).click();
+  await page.getByRole('searchbox').fill('pdf');
+  await expect(headings).toHaveCount(0);
+});
+
+for (const [size, width, height] of [['móvil', 390, 700], ['escritorio', 1280, 800]] as const) {
+  test(`al bajar, se marca el filtro de la sección que se ve, en ${size}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/es/', { waitUntil: 'networkidle' });
+    const marked = page.locator('.filters [data-marked="true"]');
+    await expect(marked).toHaveText(['Todas 22']);
+    const show = (group: string) =>
+      page.locator(`.tool-group[data-group="${group}"]`).evaluate((section) => scrollTo({ top: section.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
+    await show('text');
+    await expect(marked).toHaveText(['Texto 4']);
+    await show('data');
+    await expect(marked).toHaveText(['Datos 1', 'Utilidades 4']);
+    // No hasta el final de la página: pasado el listado, los filtros se van con él y queda el pie.
+    await show('pdf');
+    await expect(marked).toHaveText(['PDF 9']);
+    await expect(marked).toBeInViewport();
+    // Solo se marca: el listado sigue completo.
+    await expect(page.locator('.tools .catalog li')).toHaveCount(22);
+    await expect(page.getByRole('button', { name: 'Todas 22' })).toHaveAttribute('aria-pressed', 'true');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(marked).toHaveText(['Todas 22']);
+  });
+}
+
+test('en el celular la portada no lleva el botón: las herramientas ya asoman', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/es/');
+  await expect(page.getByRole('link', { name: 'Ver herramientas' })).toBeHidden();
+  await expect(page.locator('.tools .catalog li').first()).toBeInViewport();
+});
+
+test('los títulos suben al entrar en la pantalla y los iconos se dibujan', async ({ page }) => {
+  await page.goto('/es/');
+  const title = page.locator('.tool-group h3').last();
+  await expect(title).toHaveClass(/to-reveal/);
+  const drawing = page.evaluate(
+    () => new Promise((done) => addEventListener('animationstart', (event) => event.animationName === 'draw' && done(true), true)),
+  );
+  await title.evaluate((heading) => heading.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(title).not.toHaveClass(/to-reveal|revealing/);
+  await expect(title.locator('span')).toHaveCSS('opacity', '1');
+  expect(await drawing).toBe(true);
 });
 
 test('cada herramienta tiene un icono distinto', async ({ page }) => {
@@ -165,7 +279,7 @@ test('el buscador ocupa todo el ancho cuando no cabe junto a los filtros', async
   await page.goto('/es/');
   const sizes = () =>
     page.evaluate(() => {
-      const [bar, filters, input] = ['.tools-bar', '.filters', '.tools-bar input'].map((item) => document.querySelector(item)!.getBoundingClientRect());
+      const [bar, filters, input] = ['.tools', '.filters', '.tools-bar input'].map((item) => document.querySelector(item)!.getBoundingClientRect());
       return { below: input!.top >= filters!.bottom || input!.bottom <= filters!.top, full: Math.abs(input!.width - bar!.width) < 1 };
     });
   for (const width of [390, 740, 800]) {
