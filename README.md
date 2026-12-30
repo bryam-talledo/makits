@@ -179,7 +179,7 @@ scripts/preload.mjs              notes in each page the code it will use, so it 
 scripts/one-locale.mjs           splits the texts by language when building: each page only brings its own
 scripts/not-found.mjs            leaves each 404 page where Cloudflare looks for it
 public/_headers                  security headers for Cloudflare
-public/_redirects                old addresses; its 404 rules are only for `npm run serve`
+public/_redirects                old addresses
 public/google….html              proof for Google Search Console that the site is ours: never deleted or changed
 wrangler.jsonc                   how Cloudflare publishes dist/
 ```
@@ -262,7 +262,7 @@ going back. Someone who has never chosen and arrives at the home page sees it in
 that we have, or in English; all other links open in the language of their address.
 
 To add a language, add it in `src/shared/i18n.ts` and complete whatever `npm run check` points out. Its
-pages and its option in the picker appear by themselves. Its line in `public/_redirects`, for the 404 page, has to be added by hand.
+pages and its option in the picker appear by themselves.
 
 This README is also in all six: the English one is the main one, and the rest are in `docs/`. If you change one, change them all.
 

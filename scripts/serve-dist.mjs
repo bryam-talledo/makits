@@ -36,8 +36,6 @@ const redirects = (await readFile(join(root, '_redirects'), 'utf8'))
   .map(([from, to, status]) => ({ from, to, status }));
 /** Las direcciones de antes y la suya de ahora. */
 const moved = new Map(redirects.filter(({ status }) => status === '301').map(({ from, to }) => [from, to]));
-/** La página que se muestra si una dirección no existe: la de su idioma o, si no, 404.html. */
-const notFound = redirects.filter(({ status }) => status === '404').map(({ from, to }) => ({ prefix: from.replace(/\*$/, ''), to }));
 
 createServer(async (request, response) => {
   const { pathname, search } = new URL(request.url, 'http://localhost');
@@ -58,6 +56,8 @@ createServer(async (request, response) => {
     }
     response.statusCode = 404;
     response.setHeader('Content-Type', types['.html']);
-    response.end(await readFile(join(root, notFound.find(({ prefix }) => path.startsWith(prefix))?.to ?? '404.html')));
+    // Como Cloudflare: el 404.html de la carpeta del idioma o, si no hay, el de la raíz.
+    const own = await readFile(join(root, path.split('/')[1], '404.html')).catch(() => null);
+    response.end(own ?? (await readFile(join(root, '404.html'))));
   }
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));
