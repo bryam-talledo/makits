@@ -8,7 +8,7 @@
 
 [English](../README.md) · [Español](README.es.md) · **Português** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md)
 
-[makits.netlify.app](https://makits.netlify.app/pt/)
+[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/pt/)
 
 </div>
 
@@ -178,8 +178,8 @@ e2e/                             testes do site todo: privacidade, celular, letr
 scripts/preload.mjs              anota em cada página o código que ela vai usar, para pedir tudo de uma vez
 scripts/one-locale.mjs           ao compilar, separa os textos por idioma: cada página traz só os do seu
 scripts/not-found.mjs            deixa cada página 404 onde o Cloudflare a procura
-public/_headers                  cabeçalhos de segurança para o Netlify
-public/_redirects                endereços antigos e página 404 de cada idioma, também para o Netlify
+public/_headers                  cabeçalhos de segurança para o Cloudflare
+public/_redirects                endereços antigos; as regras 404 só as usa `npm run serve`
 public/google….html              prova ao Google Search Console de que o site é nosso: não se apaga nem se muda
 wrangler.jsonc                   como o Cloudflare publica dist/
 ```
@@ -316,7 +316,7 @@ Na lista, a cor do ícone depende do tipo de ferramenta (`src/catalog/catalog.cs
 ### Ao publicar
 
 Um worker não herda a CSP do `<meta>` da página: obedece aos cabeçalhos do seu próprio arquivo. Por
-isso a hospedagem deve aplicar `public/_headers`, como faz o Netlify. Se o ignorar, o worker dos
+isso a hospedagem deve aplicar `public/_headers`, como faz o Cloudflare. Se o ignorar, o worker dos
 PDFs perde essa proteção. `npm run dev` também não aplica esses cabeçalhos; para verificá-los, use
 `npm run build` e depois `npm run serve`.
 

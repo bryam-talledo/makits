@@ -81,7 +81,7 @@ export default function QrCode({ locale }: { locale: Locale }) {
         {content === 'text' ? (
           <div>
             <label className="label" htmlFor="qr-text">{t.text}</label>
-            <textarea id="qr-text" rows={1} autoComplete="off" spellcheck={false} placeholder={SAMPLE} value={text} onChange={(event) => setText(event.currentTarget.value)} />
+            <textarea id="qr-text" rows={1} autoComplete="off" spellcheck={false} placeholder="https://example.com" value={text} onChange={(event) => setText(event.currentTarget.value)} />
           </div>
         ) : (
           <>

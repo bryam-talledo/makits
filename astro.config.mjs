@@ -21,7 +21,7 @@ const hashes = inlineScripts.map((path) => {
 
 export default defineConfig({
   // La dirección pública: con ella se arman el mapa del sitio y la vista previa de los enlaces.
-  site: 'https://makits.netlify.app',
+  site: 'https://makits.bryam-talledo-github.workers.dev',
   output: 'static',
   integrations: [preact({ compat: true }), preload(), notFoundPages()],
   // Con los estilos dentro de la página se ve al llegar, sin esperar otros archivos: algunas usaban 17.

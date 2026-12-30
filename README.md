@@ -8,7 +8,7 @@
 
 **English** · [Español](docs/README.es.md) · [Português](docs/README.pt.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md)
 
-[makits.netlify.app](https://makits.netlify.app/)
+[makits.bryam-talledo-github.workers.dev](https://makits.bryam-talledo-github.workers.dev/)
 
 </div>
 
@@ -178,8 +178,8 @@ e2e/                             tests for the whole site: privacy, mobile, type
 scripts/preload.mjs              notes in each page the code it will use, so it is all requested at once
 scripts/one-locale.mjs           splits the texts by language when building: each page only brings its own
 scripts/not-found.mjs            leaves each 404 page where Cloudflare looks for it
-public/_headers                  security headers for Netlify
-public/_redirects                old addresses and the 404 page of each language, also for Netlify
+public/_headers                  security headers for Cloudflare
+public/_redirects                old addresses; its 404 rules are only for `npm run serve`
 public/google….html              proof for Google Search Console that the site is ours: never deleted or changed
 wrangler.jsonc                   how Cloudflare publishes dist/
 ```
@@ -316,7 +316,7 @@ In the list, the icon color depends on the type of tool (`src/catalog/catalog.cs
 ### Publishing
 
 A worker does not inherit the CSP from the page's `<meta>`: it obeys the headers of its own file. That is
-why the hosting must apply `public/_headers`, as Netlify does. If it ignores it, the PDF worker
+why the hosting must apply `public/_headers`, as Cloudflare does. If it ignores it, the PDF worker
 loses that protection. `npm run dev` does not apply those headers either; to check them, use
 `npm run build` and then `npm run serve`.
 
