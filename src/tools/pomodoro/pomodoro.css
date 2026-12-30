@@ -52,6 +52,17 @@
   .pomo-steam[data-delay='2'] { animation-delay: -1.6s; }
   .pomo-drift { animation: pomo-drift 9s ease-in-out infinite alternate; }
   .pomo-bob { animation: pomo-bob 0.6s ease-in-out infinite alternate; }
+  .pomo-blink { transform-box: fill-box; transform-origin: center; animation: pomo-blink 4s infinite; }
+  .pomo-twinkle { transform-box: fill-box; transform-origin: center; animation: pomo-twinkle 1.6s ease-in-out infinite alternate; }
+  .pomo-twinkle[data-delay='1'] { animation-delay: -0.5s; }
+  .pomo-twinkle[data-delay='2'] { animation-delay: -1.1s; }
+  .pomo-puff { transform-box: fill-box; transform-origin: center; animation: pomo-puff 1.8s ease-out infinite; }
+  .pomo-puff[data-delay='1'] { animation-delay: -0.6s; }
+  .pomo-puff[data-delay='2'] { animation-delay: -1.2s; }
+  .pomo-spin { transform-box: fill-box; transform-origin: center; animation: pomo-spin 6s linear infinite; }
+  .pomo-float { animation: pomo-float 3.4s ease-in-out infinite alternate; }
+  .pomo-wave { animation: pomo-wave 2.6s ease-in-out infinite alternate; }
+  .pomo-sway { transform-box: fill-box; transform-origin: bottom; animation: pomo-sway 3s ease-in-out infinite alternate; }
   /* En pausa, todo se queda quieto donde está */
   .pomodoro:not(.is-running) .pomodoro-scene * { animation-play-state: paused; }
 
@@ -59,6 +70,13 @@
   @keyframes pomo-steam { from { opacity: 0; translate: 0 8px; } 40% { opacity: 1; } to { opacity: 0; translate: 0 -12px; } }
   @keyframes pomo-drift { from { translate: -12px 0; } to { translate: 24px 0; } }
   @keyframes pomo-bob { to { scale: 1.05; } }
+  @keyframes pomo-blink { 0%, 93%, 100% { scale: 1; } 96% { scale: 1 0.1; } }
+  @keyframes pomo-twinkle { from { scale: 0.5; opacity: 0.4; } to { scale: 1; opacity: 1; } }
+  @keyframes pomo-wave { from { translate: -5px 0; } to { translate: 5px 0; } }
+  @keyframes pomo-puff { from { translate: 0 6px; opacity: 1; } to { translate: 0 -18px; opacity: 0; } }
+  @keyframes pomo-spin { to { rotate: 360deg; } }
+  @keyframes pomo-float { from { translate: 0 -5px; } to { translate: 0 5px; } }
+  @keyframes pomo-sway { from { rotate: -3deg; } to { rotate: 3deg; } }
 }
 @container (width >= 52rem) {
   .pomodoro { grid-template-columns: 21rem minmax(0, 1fr); gap: 3rem; }
