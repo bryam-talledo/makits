@@ -4,42 +4,38 @@ import { encodeQr, multiply } from './encoder';
 import { MARGIN, toSvg, wifiText } from './processor';
 import { between, reach, SIDE, TOP } from './scene';
 
-/** Comprobado con un lector de códigos QR independiente (jsQR), que lee «https://makits.netlify.app/». */
+/** Comprobado con un lector de códigos QR independiente (jsQR), que lee «https://makits.pages.dev/». */
 const KNOWN = `
-#######.####.##..##...#######
-#.....#.....#....##.#.#.....#
-#.###.#...#..#..#..##.#.###.#
-#.###.#..#..#....#.#..#.###.#
-#.###.#.#..##.#.#####.#.###.#
-#.....#.#.#.###..#..#.#.....#
-#######.#.#.#.#.#.#.#.#######
-.........#....#####..........
-.#######...##...#......##...#
-.#...#..#.######.###.##.##..#
-##.#.#####.#.#..#.#..####....
-.##.......#..#.##....##..#.#.
-###...#####.##..##...#.#..###
-##.#.#.#.#..###.#..####.##..#
-.#.#####.##..#.##.#.#.##.....
-.#...#.##....###....###.##...
-.#.#..#######.##..###..#.##..
-##...#.#.....####..##########
-#.##.##.#.#.##........#......
-#.####.#.##.##..#.#...####..#
-#.##.##.###......#..#####.###
-........#.##.#..##..#...##.##
-#######.####.###.#.##.#.#....
-#.....#.#.#..#..#####...##.##
-#.###.#.#.#####.#...#######.#
-#.###.#.#####..#..####.#..#..
-#.###.#.#.###.############.#.
-#.....#.##.##.##...###..##.#.
-#######...#.##.#.###....#.#..`;
+#######..#......#.#######
+#.....#.....#####.#.....#
+#.###.#.####..##..#.###.#
+#.###.#.#...####..#.###.#
+#.###.#.#.###...#.#.###.#
+#.....#.#.###.##..#.....#
+#######.#.#.#.#.#.#######
+........##..#.##.........
+#.#####..#.#.####.#####..
+..##.#..#.##..#.#..#...#.
+.#.##.#......#.#..##.#.##
+...###..#..#..#.#####...#
+##.#####....##...##.#.###
+#####........#.....#.#.#.
+#.##..#..#.######..###.##
+#.##...#...#.....#.##...#
+#.....##.############.#..
+........#...#...#...##...
+#######...#...#.#.#.#.###
+#.....#.#.##....#...##.##
+#.###.#.##.##########.#..
+#.###.#.#.###..#.##.#####
+#.###.#.#...#.#......##.#
+#.....#..###..#.#..###..#
+#######.##...##..########`;
 
 const drawn = (text: string) => encodeQr(text)!.map((row) => row.map((dark) => (dark ? '#' : '.')).join('')).join('\n');
 
 describe('encodeQr', () => {
-  it('crea un código que un lector entiende', () => expect(drawn('https://makits.netlify.app/')).toBe(KNOWN.trim()));
+  it('crea un código que un lector entiende', () => expect(drawn('https://makits.pages.dev/')).toBe(KNOWN.trim()));
 
   it('crece con el texto, hasta el límite de la norma', () => {
     expect(encodeQr('a')).toHaveLength(21);
@@ -87,7 +83,7 @@ describe('buildCity', () => {
   });
 
   it('ningún edificio se sale de sus cuadritos', () => {
-    const matrix = encodeQr('https://makits.netlify.app/')!;
+    const matrix = encodeQr('https://makits.pages.dev/')!;
     const covered = buildCity(matrix).boxes.filter((box) => box.y === 0).reduce((sum, box) => sum + box.width * box.depth, 0);
     expect(covered).toBe(matrix.flat().filter(Boolean).length);
   });
