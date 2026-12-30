@@ -1,5 +1,5 @@
 import { along, part } from './motion';
-import { Eyes, INK, Kitchen, Shade, Shadow, Sparkle, Steam } from './parts';
+import { INK, Kitchen, Shade, Shadow, Sparkle, Steam } from './parts';
 import type { Scene } from './types';
 
 const CUP = 'M104 172h152v84q0 66-76 66t-76-66z';
@@ -23,6 +23,10 @@ const Art = () => (
       <path d="M-5 300h370v12H-5z" fill="#f8d8ae" />
       <path d="M30 344q60-10 110 0M220 350q50-12 110-2" fill="none" stroke="#b07c48" stroke-width="2.5" />
     </g>
+    <g {...INK} stroke-width="2.5">
+      <path d="M62 306h236l24 44H38z" fill="#c9b3f7" />
+      <path d="M74 312h212l18 32H56z" fill="none" stroke="#fff" stroke-dasharray="6 6" />
+    </g>
     <Shadow x={180} y={330} width={250} height={28} />
     <g {...INK}>
       <ellipse cx="180" cy="322" rx="122" ry="17" fill="url(#pomo-cup-side)" />
@@ -38,18 +42,17 @@ const Art = () => (
     <g clip-path="url(#pomo-cup)">
       <g data-anim="level">
         <rect x="104" y="172" width="152" height="160" fill="url(#pomo-coffee)" />
-        <rect x="104" y="172" width="152" height="10" fill="#e8c39a" />
+        <ellipse cx="180" cy="173" rx="78" ry="9" fill="#e8c39a" stroke="#6f4326" stroke-width="2" />
+        <path d="M160 173q10-6 20 0q10-6 20 0q-8 6-20 7q-12-1-20-7z" fill="#fff4e0" />
       </g>
       <path d="M118 182v72q2 40 30 54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0.55" />
     </g>
     <path d={CUP} fill="none" {...INK} />
     <ellipse cx="180" cy="172" rx="76" ry="9" fill="none" {...INK} />
     <g {...INK}>
-      <circle cx="180" cy="252" r="34" fill="#fff" />
-      <Eyes x={180} y={246} gap={28} />
-      <circle cx="158" cy="260" r="5" fill="#ff9d8a" stroke="none" opacity="0.7" />
-      <circle cx="202" cy="260" r="5" fill="#ff9d8a" stroke="none" opacity="0.7" />
-      <path d="M168 262q12 13 24 0" fill="none" />
+      <circle cx="156" cy="248" r="4" fill="#000" />
+      <circle cx="204" cy="248" r="4" fill="#000" />
+      <path d="M165 266q15 13 30 0" fill="none" />
       <circle cx="300" cy="328" r="22" fill="#d99a52" />
     </g>
     <g fill="#6f4326">
@@ -57,7 +60,13 @@ const Art = () => (
       <circle cx="308" cy="326" r="3.5" />
       <circle cx="296" cy="337" r="3.5" />
     </g>
-    <Steam x={150} y={152} />
+    <Steam x={160} y={150} />
+    {/* Un mantelito y la cuchara */}
+    <g {...INK} stroke-width="2.5">
+      <path d="M78 346l62-6" stroke-width="7" />
+      <path d="M78 346l62-6" stroke="#d9d3ea" stroke-width="3" />
+      <ellipse cx="150" cy="339" rx="14" ry="8" fill="#efeaf7" />
+    </g>
     <Sparkle x={88} y={150} size={0.7} delay={1} />
   </>
 );

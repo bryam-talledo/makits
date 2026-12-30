@@ -37,9 +37,14 @@ const Art = ({ from, to }: ArtProps) => (
       <Shade id="pomo-river" from="#a9ddf5" to="#6fc0e8" />
     </defs>
     <rect width="360" height="360" fill="url(#pomo-land)" />
-    <g transform="rotate(-12 320 190)" stroke="#000" stroke-width="2">
-      <rect x="292" y="168" width="80" height="62" rx="8" fill="#ffe08a" />
-      <path d="M292 184h80M292 199h80M292 214h80" stroke="#e5b84d" stroke-width="4" />
+    {/* La chacra con su granero */}
+    <g transform="rotate(-10 320 196)" {...INK} stroke-width="2.5">
+      <rect x="282" y="170" width="86" height="66" rx="8" fill="#ffe08a" />
+      <path d="M290 186h70M290 202h70M290 218h70" fill="none" stroke="#d9a62e" stroke-width="4" stroke-dasharray="2 7" />
+    </g>
+    <g {...INK} stroke-width="2.5">
+      <path d="M300 172v-22l18-15 18 15v22z" fill="#ff7a6b" />
+      <path d="M311 172v-16h14v16zM311 156l14 16M325 156l-14 16" fill="#fff" />
     </g>
     <path d="M10 186h62q10 0 10 10v40q0 10-10 10H10q-10 0-10-10v-40q0-10 10-10z" fill="#b9dc85" />
     <path d={RIVER} fill="url(#pomo-river)" stroke="#e7d9a8" stroke-width="7" />
@@ -53,6 +58,25 @@ const Art = ({ from, to }: ArtProps) => (
     <House x={28} y={286} wall="#d9f1ff" roof="#a98be8" />
     <House x={118} y={240} wall="#fff" roof="#ff7a6b" />
     <House x={318} y={46} wall="#ffd3e0" roof="#6fc0e8" />
+    {/* Cerros nevados, un molino que gira y flores */}
+    <g {...INK} stroke-width="2.5">
+      <g transform="translate(40 116)">
+      <path d="M196 62l28-46 28 46z" fill="#b9a7c9" />
+      <path d="M215 31l9-15 9 15-9 7z" fill="#fff" />
+      <path d="M228 66l22-34 24 34z" fill="#d3c4de" />
+      </g>
+      <g transform="translate(-76 -4)">
+      <path d="M106 178l6-34h8l6 34z" fill="#fff" />
+      <g transform="translate(116 144)">
+        <g className="pomo-spin">
+          <path d="M0 0l-4-22h8zM0 0l22-4v8zM0 0l4 22h-8zM0 0l-22 4v-8z" fill="#c9b3f7" />
+        </g>
+        <circle r="4" fill="#fff" />
+      </g>
+      </g>
+    </g>
+    <path d="M22 140h.1M36 156h.1M20 166h.1M234 270h.1M224 290h.1M242 318h.1M300 140h.1M340 128h.1M168 162h.1" stroke="#ff9d8a" stroke-width="7" stroke-linecap="round" />
+    <path d="M30 148h.1M46 170h.1M232 306h.1M318 134h.1M186 172h.1" stroke="#fff" stroke-width="7" stroke-linecap="round" />
     <Tree x={258} y={244} />
     <Tree x={290} y={268} size={1.2} />
     <Tree x={262} y={304} size={0.9} />
@@ -62,8 +86,8 @@ const Art = ({ from, to }: ArtProps) => (
     <Tree x={246} y={44} size={0.9} />
     <Tree x={340} y={250} size={0.8} />
     <g {...INK} stroke-width="2.5">
-      <path d="M150 334q24-14 48 0t-4 20-44-20z" fill="#8fd0ee" />
-      <path d="M170 336h12l-6-10z" fill="#fff" />
+      <path d="M196 328q24-14 48 0t-4 20-44-20z" fill="#8fd0ee" />
+      <path d="M216 332h14l-7-12z" fill="#fff" />
     </g>
     <g fill="none" stroke-linecap="round">
       <path d={ROAD} stroke="#000" stroke-width="28" />

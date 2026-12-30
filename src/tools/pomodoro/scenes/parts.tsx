@@ -73,11 +73,25 @@ export const Kitchen = () => (
     <g {...INK}>
       <rect x="208" y="28" width="124" height="104" rx="12" fill="url(#pomo-sky)" />
       <path d="M209 112q30-30 58-8t64-14v30q0 11-11 11h-100q-11 0-11-11z" fill="#a9d86e" />
-      <circle cx="300" cy="56" r="13" fill="#ffd34d" />
+      <circle cx="240" cy="54" r="13" fill="#ffd34d" />
       <path d="M270 28v104M208 80h124" />
       <path d="M198 24q34 8 26 56-4 22-26 30z" fill="#c9b3f7" />
       <path d="M342 24q-34 8-26 56 4 22 26 30z" fill="#c9b3f7" />
       <path d="M190 24h160" stroke-width="5" />
+      <path d="M200 132h140v10H200z" fill="url(#pomo-wood)" />
+      {/* El gato de la ventana: mueve la cola y parpadea */}
+      <path className="pomo-sway" d="M322 130q24-4 16-34" fill="none" stroke-width="11" />
+      <path className="pomo-sway" d="M322 130q24-4 16-34" fill="none" stroke="#f5a65b" stroke-width="6" />
+      <path d="M286 132q-4-40 20-40t20 40z" fill="#f5a65b" />
+      <path d="M288 80l-2-24 16 12h8l16-12-2 24q0 18-18 18t-18-18z" fill="#f5a65b" />
+      <path d="M298 98q8 6 16 0l-2 18q-6 6-12 0z" fill="#fff" stroke="none" />
+      <Eyes x={306} y={78} gap={16} />
+      <path d="M302 87q4 4 4 0q0 4 4 0M290 86l-14-2M290 91l-13 4M322 86l14-2M322 91l13 4" fill="none" stroke-width="2" />
+    </g>
+    {/* El reloj de pared */}
+    <g {...INK}>
+      <circle cx="180" cy="46" r="19" fill="#fff" />
+      <path d="M180 46V34M180 46l9 5" fill="none" />
     </g>
   </>
 );

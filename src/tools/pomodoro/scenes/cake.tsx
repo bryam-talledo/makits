@@ -13,7 +13,8 @@ const Arm = ({ from, bend, hand }: { from: [number, number]; bend: [number, numb
     <g fill="none" stroke-linecap="round">
       <path d={path} stroke="#000" stroke-width="24" />
       <path d={path} stroke="#fff" stroke-width="18" />
-      <circle cx={hand[0]} cy={hand[1]} r="10" fill="#f6c7a0" {...INK} />
+      <circle cx={hand[0]} cy={hand[1]} r="11" fill="#f6c7a0" {...INK} />
+      <path d={`M${hand[0] - 5} ${hand[1]}h10M${hand[0] - 4} ${hand[1] + 5}h8`} stroke="#000" stroke-width="2" />
     </g>
   );
 };
@@ -59,12 +60,20 @@ const Art = ({ t }: ArtProps) => (
       <path d="M118 96l-6-30h36l-6 30z" fill="#ffbe5c" />
       <path d="M130 66q-22-6-16-28 20 2 16 28 0-30 22-30 4 22-22 30z" fill="#7fbf4d" />
     </g>
+    {/* Utensilios colgados */}
+    <g {...INK} stroke-width="2.5">
+      <path d="M18 112h84" stroke-width="4" />
+      <path d="M32 112v30M60 112v26M88 112v24" fill="none" />
+      <ellipse cx="32" cy="154" rx="8" ry="13" fill="#d9d3ea" />
+      <path d="M52 138h16v14q-8 8-16 0z" fill="#ff7a6b" />
+      <circle cx="88" cy="148" r="12" fill="#ffbe5c" />
+    </g>
     <Cook />
 
     <g data-anim="mix">
       <Shadow x={212} y={298} width={150} />
       <g {...INK}>
-        <Arm from={[122, 244]} bend={[150, 190]} hand={[204, 216]} />
+        <Arm from={[122, 246]} bend={[162, 242]} hand={[205, 214]} />
         <g className="pomo-stir">
           <path d="M206 214l6 34" stroke-width="8" />
           <path d="M212 244q-24 16-4 46M212 244q24 16 12 46M212 244q-4 24 4 50" fill="none" />
@@ -77,6 +86,12 @@ const Art = ({ t }: ArtProps) => (
         <path d="M292 262h48v20h-48z" fill="#9edcf2" />
         <ellipse cx="318" cy="292" rx="11" ry="13" fill="#fff" />
         <ellipse cx="339" cy="295" rx="11" ry="11" fill="#f6dcc0" />
+      </g>
+      {/* La harina que salta al batir */}
+      <g fill="#fff" stroke="#000" stroke-width="1.5">
+        <circle className="pomo-puff" data-delay="0" cx="160" cy="232" r="5" />
+        <circle className="pomo-puff" data-delay="1" cx="252" cy="226" r="7" />
+        <circle className="pomo-puff" data-delay="2" cx="272" cy="240" r="4" />
       </g>
       <Sparkle x={300} y={204} size={0.7} />
     </g>

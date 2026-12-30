@@ -48,6 +48,32 @@ const Art = ({ from, to }: ArtProps) => (
       <path d="M308 176h16v-28h-16zM328 176h14v-40h-14z" fill="#fff" />
       <path d="M312 156h8M312 164h8M332 144h6M332 154h6M332 164h6" stroke="#6fc0e8" />
     </g>
+    {/* Bosque, faro, una ballena, un globo y la rosa de los vientos */}
+    <g fill="#8cc65a" stroke="#000" stroke-width="2">
+      <path d="M58 282a9 9 0 1 1 1 0zM72 294a8 8 0 1 1 1 0zM338 100a10 10 0 1 1 1 0zM352 118a9 9 0 1 1 1 0zM268 130a9 9 0 1 1 1 0z" />
+    </g>
+    <g {...INK} stroke-width="2.5">
+      <path transform="translate(-36 -4)" d="M62 262l4-34h12l4 34z" fill="#fff" />
+      <path transform="translate(-36 -4)" d="M64 250h16l1 8H63zM66 236h12l1 7H65z" fill="#ff7a6b" />
+      <path transform="translate(-36 -4)" d="M65 228v-9l7-7 7 7v9z" fill="#ffd34d" />
+      <path d="M140 262q4-24 34-20t30 14l14-10q0 16-6 22t-30 8q-36 2-42-14z" fill="#5b7fbf" />
+      <circle cx="156" cy="258" r="3" fill="#000" />
+      <path d="M146 268q10 6 22 2" fill="none" />
+      <g className="pomo-twinkle">
+        <path d="M168 238q-2-16-12-16M168 238q0-18 12-16" fill="none" stroke="#fff" stroke-width="4" />
+      </g>
+      <g className="pomo-float">
+        <path d="M312 262l8 22M340 262l-8 22" fill="none" />
+        <path d="M304 248q0-28 22-28t22 28q-4 14-18 20h-8q-14-6-18-20z" fill="#ff7a6b" />
+        <path d="M317 224q-12 22 5 44h8q17-22 5-44-9-6-18 0z" fill="#ffd34d" />
+        <path d="M319 284h14v11h-14z" fill="#c4803b" />
+      </g>
+      <g transform="translate(196 36)">
+        <circle r="19" fill="#fff" />
+        <path d="M0-14l5 14H-5z" fill="#ff7a6b" />
+        <path d="M0 14L-5 0H5z" fill="#c9b3f7" />
+      </g>
+    </g>
     <Palm x={98} y={292} />
     <Palm x={222} y={304} />
     <g {...INK} stroke-width="2.5">
@@ -63,7 +89,7 @@ const Art = ({ from, to }: ArtProps) => (
     <Sign x={120} y={326} name={from} />
     <Sign x={286} y={200} name={to} />
     <Cloud x={46} y={50} size={1.2} />
-    <Cloud x={196} y={232} size={0.9} />
+    <Cloud x={190} y={150} size={0.9} />
     <Cloud x={250} y={24} size={0.7} />
     <g data-anim="vehicle" transform="translate(55 290) rotate(-81)">
       <g className="pomo-bob" {...INK} stroke-width="2.5">
