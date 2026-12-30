@@ -54,9 +54,9 @@ test('al bajar la portada se mueve con la página, y al llegar al pie Maki queda
   await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
   await expect.poll(moved).not.toBe(before);
   const footer = page.locator('.site-footer');
-  // El hueco entre los pies de Maki y el borde del pie de página.
+  // El hueco entre Maki y el pie de página, cuyos dientes suben 1rem por encima.
   const air = () => footer.evaluate((element) => element.getBoundingClientRect().top - element.querySelector('.footer-peek img')!.getBoundingClientRect().bottom);
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expect.poll(air).toBeGreaterThan(8);
+  await expect.poll(air).toBeGreaterThan(20);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
