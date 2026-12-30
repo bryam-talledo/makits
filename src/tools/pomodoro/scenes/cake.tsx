@@ -52,21 +52,16 @@ const Art = ({ t }: ArtProps) => (
     </defs>
     <Kitchen />
     <g {...INK}>
-      <path d="M14 96h160" stroke-width="7" />
-      <path d="M28 96v-34h30v34z" fill="#ffd3e0" />
-      <path d="M26 56h34v8H26z" fill="#ff7a6b" />
-      <path d="M72 96V54q0-8 14-8t14 8v42z" fill="#fff" />
-      <path d="M72 70h28v14H72z" fill="#a9d86e" />
-      <path d="M118 96l-6-30h36l-6 30z" fill="#ffbe5c" />
-      <path d="M130 66q-22-6-16-28 20 2 16 28 0-30 22-30 4 22-22 30z" fill="#7fbf4d" />
-    </g>
-    {/* Utensilios colgados */}
-    <g {...INK} stroke-width="2.5">
-      <path d="M18 112h84" stroke-width="4" />
-      <path d="M32 112v30M60 112v26M88 112v24" fill="none" />
-      <ellipse cx="32" cy="154" rx="8" ry="13" fill="#d9d3ea" />
-      <path d="M52 138h16v14q-8 8-16 0z" fill="#ff7a6b" />
-      <circle cx="88" cy="148" r="12" fill="#ffbe5c" />
+      {/* La repisa, corrida a la izquierda para dejar sitio al reloj */}
+      <g transform="translate(-10 0)">
+        <path d="M14 96h158" stroke-width="7" />
+        <path d="M28 96v-34h30v34z" fill="#ffd3e0" />
+        <path d="M26 56h34v8H26z" fill="#ff7a6b" />
+        <path d="M72 96V54q0-8 14-8t14 8v42z" fill="#fff" />
+        <path d="M72 70h28v14H72z" fill="#a9d86e" />
+        <path d="M118 96l-6-30h36l-6 30z" fill="#ffbe5c" />
+        <path d="M130 66q-22-6-16-28 20 2 16 28 0-30 22-30 4 22-22 30z" fill="#7fbf4d" />
+      </g>
     </g>
     <Cook />
 
@@ -84,8 +79,6 @@ const Art = ({ t }: ArtProps) => (
         <path d="M164 262q6 22 24 28" fill="none" stroke="#fff" stroke-width="5" />
         <path d="M292 298v-50l10-14h28l10 14v50z" fill="#fff" />
         <path d="M292 262h48v20h-48z" fill="#9edcf2" />
-        <ellipse cx="318" cy="292" rx="11" ry="13" fill="#fff" />
-        <ellipse cx="339" cy="295" rx="11" ry="11" fill="#f6dcc0" />
       </g>
       {/* La harina que salta al batir */}
       <g fill="#fff" stroke="#000" stroke-width="1.5">
@@ -138,9 +131,9 @@ const Art = ({ t }: ArtProps) => (
             </g>
           );
         })}
-        <Arm from={[120, 250]} bend={[142, 222]} hand={[150, 186]} />
-        <path d="M134 150l34 24-14 16q-22-8-20-40z" fill="#fff" />
-        <path d="M154 190l18 8-4-22z" fill="#c9b3f7" />
+        <Arm from={[120, 250]} bend={[142, 222]} hand={[156, 200]} />
+        <path transform="translate(6 14)" d="M134 150l34 24-14 16q-22-8-20-40z" fill="#fff" />
+        <path transform="translate(6 14)" d="M154 190l18 8-4-22z" fill="#c9b3f7" />
       </g>
       <g data-anim="ready" opacity="0">
         <Sparkle x={158} y={158} />

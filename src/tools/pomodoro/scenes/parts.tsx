@@ -80,6 +80,7 @@ export const Kitchen = () => (
       <path d="M190 24h160" stroke-width="5" />
       <path d="M200 132h140v10H200z" fill="url(#pomo-wood)" />
       {/* El gato de la ventana: mueve la cola y parpadea */}
+      <g transform="translate(-22 0)">
       <path className="pomo-sway" d="M322 130q24-4 16-34" fill="none" stroke-width="11" />
       <path className="pomo-sway" d="M322 130q24-4 16-34" fill="none" stroke="#f5a65b" stroke-width="6" />
       <path d="M286 132q-4-40 20-40t20 40z" fill="#f5a65b" />
@@ -87,11 +88,12 @@ export const Kitchen = () => (
       <path d="M298 98q8 6 16 0l-2 18q-6 6-12 0z" fill="#fff" stroke="none" />
       <Eyes x={306} y={78} gap={16} />
       <path d="M302 87q4 4 4 0q0 4 4 0M290 86l-14-2M290 91l-13 4M322 86l14-2M322 91l13 4" fill="none" stroke-width="2" />
+      </g>
     </g>
     {/* El reloj de pared */}
     <g {...INK}>
-      <circle cx="180" cy="46" r="19" fill="#fff" />
-      <path d="M180 46V34M180 46l9 5" fill="none" />
+      <circle cx="166" cy="44" r="15" fill="#fff" />
+      <path d="M166 44v-9M166 44l7 4" fill="none" />
     </g>
   </>
 );

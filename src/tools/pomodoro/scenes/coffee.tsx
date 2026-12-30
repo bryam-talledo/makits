@@ -53,16 +53,16 @@ const Art = () => (
       <circle cx="156" cy="248" r="4" fill="#000" />
       <circle cx="204" cy="248" r="4" fill="#000" />
       <path d="M165 266q15 13 30 0" fill="none" />
-      <circle cx="300" cy="328" r="22" fill="#d99a52" />
+      <circle cx="330" cy="328" r="20" fill="#d99a52" />
     </g>
     <g fill="#6f4326">
-      <circle cx="292" cy="320" r="4" />
-      <circle cx="308" cy="326" r="3.5" />
-      <circle cx="296" cy="337" r="3.5" />
+      <circle cx="322" cy="320" r="4" />
+      <circle cx="338" cy="326" r="3.5" />
+      <circle cx="326" cy="337" r="3.5" />
     </g>
     <Steam x={160} y={150} />
     {/* Un mantelito y la cuchara */}
-    <g {...INK} stroke-width="2.5">
+    <g transform="translate(20 -9)" {...INK} stroke-width="2.5">
       <path d="M78 346l62-6" stroke-width="7" />
       <path d="M78 346l62-6" stroke="#d9d3ea" stroke-width="3" />
       <ellipse cx="150" cy="339" rx="14" ry="8" fill="#efeaf7" />

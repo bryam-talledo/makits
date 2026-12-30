@@ -38,7 +38,7 @@ const Art = ({ from, to }: ArtProps) => (
       <Shade id="pomo-wing" from="#d9cbfb" to="#8f6fd6" />
     </defs>
     <rect width="360" height="360" fill="url(#pomo-sea)" />
-    <path className="pomo-wave" d="M28 88q9-7 18 0t18 0M150 180q9-7 18 0t18 0M268 228q9-7 18 0t18 0M92 228q9-7 18 0t18 0M214 62q9-7 18 0t18 0M300 330q9-7 18 0t18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+    <path className="pomo-wave" d="M28 88q9-7 18 0t18 0M110 168q9-7 18 0t18 0M268 228q9-7 18 0t18 0M92 228q9-7 18 0t18 0M214 62q9-7 18 0t18 0M300 330q9-7 18 0t18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7" />
     <Island d="M-14 252q50-34 104-4t40 64-56 62H-14z" />
     <Island d="M374 62q-60-22-100 18t-6 82 72 40l34-10z" />
     <Island d="M186 286q36-24 68 2t-6 46-62-6z" />
@@ -50,17 +50,19 @@ const Art = ({ from, to }: ArtProps) => (
     </g>
     {/* Bosque, faro, una ballena, un globo y la rosa de los vientos */}
     <g fill="#8cc65a" stroke="#000" stroke-width="2">
-      <path d="M58 282a9 9 0 1 1 1 0zM72 294a8 8 0 1 1 1 0zM338 100a10 10 0 1 1 1 0zM352 118a9 9 0 1 1 1 0zM268 130a9 9 0 1 1 1 0z" />
+      <path d="M338 100a10 10 0 1 1 1 0zM352 118a9 9 0 1 1 1 0zM268 130a9 9 0 1 1 1 0z" />
     </g>
     <g {...INK} stroke-width="2.5">
       <path transform="translate(-36 -4)" d="M62 262l4-34h12l4 34z" fill="#fff" />
       <path transform="translate(-36 -4)" d="M64 250h16l1 8H63zM66 236h12l1 7H65z" fill="#ff7a6b" />
       <path transform="translate(-36 -4)" d="M65 228v-9l7-7 7 7v9z" fill="#ffd34d" />
-      <path d="M140 262q4-24 34-20t30 14l14-10q0 16-6 22t-30 8q-36 2-42-14z" fill="#5b7fbf" />
-      <circle cx="156" cy="258" r="3" fill="#000" />
-      <path d="M146 268q10 6 22 2" fill="none" />
-      <g className="pomo-twinkle">
-        <path d="M168 238q-2-16-12-16M168 238q0-18 12-16" fill="none" stroke="#fff" stroke-width="4" />
+      <g transform="translate(52 -16)">
+        <path d="M140 262q4-24 34-20t30 14l14-10q0 16-6 22t-30 8q-36 2-42-14z" fill="#5b7fbf" />
+        <circle cx="156" cy="258" r="3" fill="#000" />
+        <path d="M146 268q10 6 22 2" fill="none" />
+        <g className="pomo-twinkle">
+          <path d="M168 238q-2-16-12-16M168 238q0-18 12-16" fill="none" stroke="#fff" stroke-width="4" />
+        </g>
       </g>
       <g className="pomo-float">
         <path d="M312 262l8 22M340 262l-8 22" fill="none" />
@@ -89,7 +91,7 @@ const Art = ({ from, to }: ArtProps) => (
     <Sign x={120} y={326} name={from} />
     <Sign x={286} y={200} name={to} />
     <Cloud x={46} y={50} size={1.2} />
-    <Cloud x={190} y={150} size={0.9} />
+    <Cloud x={142} y={190} size={0.9} />
     <Cloud x={250} y={24} size={0.7} />
     <g data-anim="vehicle" transform="translate(55 290) rotate(-81)">
       <g className="pomo-bob" {...INK} stroke-width="2.5">
