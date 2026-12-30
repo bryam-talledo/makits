@@ -1,7 +1,10 @@
 import { ArrowRight } from 'lucide-preact';
+import { useLayoutEffect, useRef } from 'preact/compat';
 import { formatBytes, formatPercent } from '../format';
 import type { Locale } from '../i18n';
+import { lessMotion } from '../motion';
 import { difference } from './difference';
+import Press from './Press';
 import { texts } from './texts';
 import './compression.css';
 
@@ -19,14 +22,40 @@ export default function WeightChange({ locale, before, after, progress, unknown 
   const t = texts[locale];
   const known = after !== undefined;
   const change = known ? difference(before, after) : 0;
+  const figure = useRef<HTMLElement>(null);
+  const shown = useRef(before);
+
+  // La cifra cuenta hasta el peso nuevo. Se pinta con CSS desde data-count: el texto ya es el final,
+  // así quien usa un lector de pantalla no oye cada paso.
+  useLayoutEffect(() => {
+    if (after === undefined) return;
+    const element = figure.current!;
+    const from = shown.current;
+    shown.current = after;
+    if (from === after || lessMotion()) return;
+    let frame = 0;
+    const start = performance.now();
+    const count = (now: number) => {
+      const time = Math.max(0, Math.min(1, (now - start - 200) / 450));
+      if (time === 1) return element.removeAttribute('data-count');
+      element.dataset.count = formatBytes(locale, Math.round(from + (after - from) * time));
+      frame = requestAnimationFrame(count);
+    };
+    count(start);
+    return () => {
+      cancelAnimationFrame(frame);
+      element.removeAttribute('data-count');
+    };
+  }, [after]);
 
   return (
     <div className="compress-weight">
+      <Press ratio={known ? after / before : undefined} />
       <p><span>{t.now}</span> <strong>{formatBytes(locale, before)}</strong></p>
       <ArrowRight aria-hidden="true" strokeWidth={3} />
       <p role="status">
         <span>{t.after}</span>{' '}
-        <strong>{known ? formatBytes(locale, after) : unknown ? '?' : '…'}</strong>
+        <strong ref={figure}>{known ? formatBytes(locale, after) : unknown ? '?' : '…'}</strong>
         {known && <em>{change === 0 ? t.same : change < 0 ? t.less(formatPercent(locale, -change)) : t.more(formatPercent(locale, change))}</em>}
         {/* Oculto a los lectores de pantalla: leerían cada avance */}
         {!known && !unknown && <em aria-hidden="true">{t.calculating} {formatPercent(locale, progress)}</em>}

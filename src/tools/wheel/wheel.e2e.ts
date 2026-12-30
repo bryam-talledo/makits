@@ -7,6 +7,8 @@ const result = (page: Page) => page.locator('.wheel-result strong');
 
 /** La pantalla que celebra. */
 const winner = (page: Page) => page.getByRole('dialog', { name: /^Salió/ });
+/** El giro y el salto de la porción tardan más que la espera normal. */
+const SPUN = { timeout: 10_000 };
 
 /** La opción dibujada justo debajo de la flecha. */
 const pointed = (page: Page) =>
@@ -39,7 +41,7 @@ test('el ganador sale a pantalla completa y después vuelve la ruleta', async ({
   await options(page).fill(`${name}\n${name}`);
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
   const win = winner(page);
-  await expect(win).toBeVisible();
+  await expect(win).toBeVisible(SPUN);
   await expect(win.getByRole('heading')).toHaveText(`Salió ${name}`);
   const size = await win.evaluate((element) => {
     const { width, height } = element.getBoundingClientRect();
@@ -58,7 +60,7 @@ test('la pantalla del ganador se puede cerrar antes', async ({ page }) => {
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
   // Con el reloj de las animaciones en pausa, solo la cierra lo que se toca.
   const open = async () => {
-    await expect(winner(page)).toBeVisible();
+    await expect(winner(page)).toBeVisible(SPUN);
     await page.evaluate(() => document.getAnimations().forEach((animation) => animation.pause()));
   };
   await open();
@@ -183,4 +185,11 @@ test('en un celular bajo, al girar se ven la flecha y el resultado', async ({ pa
     return box('.wheel-result').bottom - box('.wheel .action-bar').top;
   });
   expect(covered).toBeLessThanOrEqual(0);
+});
+
+test('tocar la ruleta también la gira', async ({ page }) => {
+  await page.goto('/es/ruleta-para-decidir/');
+  await page.locator('.wheel-drawing').click();
+  await expect(page.getByText('Girando…')).toBeVisible();
+  await expect(winner(page)).toBeVisible(SPUN);
 });

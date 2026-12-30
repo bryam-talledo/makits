@@ -10,14 +10,14 @@ import { noTranslate } from '../../shared/ui/no-translate';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import SoftButton from '../../shared/ui/SoftButton';
 import TextBox from '../../shared/ui/TextBox';
-import Celebration from './Celebration';
+import Celebration, { preloadMascot } from './Celebration';
 import Drawing from './Drawing';
-import { landing, MAX_OPTIONS, readOptions, without } from './processor';
+import { colorOf, landing, MAX_OPTIONS, readOptions, SPIN_AND_SETTLE, spinFrames, without } from './processor';
 import { texts } from './texts';
 import './wheel.css';
 
 const TURNS = 5;
-const DURATION = 3000;
+const POP = 1100;
 
 export default function Wheel({ locale }: { locale: Locale }) {
   const t = texts[locale];
@@ -30,11 +30,15 @@ export default function Wheel({ locale }: { locale: Locale }) {
   /** Lo que salió antes del giro que se ve, se quiten o no de la ruleta. */
   const [past, setPast] = useState<string[]>([]);
   const [spinning, setSpinning] = useState(false);
+  /** La porción ganadora sale y vuelve a su sitio antes de celebrar. */
+  const [popping, setPopping] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
   const [angle, setAngle] = useState({ from: 0, to: 0 });
   const textarea = useRef<HTMLTextAreaElement>(null);
   const disc = useRef<SVGGElement>(null);
   const main = useRef<HTMLDivElement>(null);
+  const pegRing = useRef<SVGGElement>(null);
+  const pointer = useRef<SVGGElement>(null);
 
   const isExample = !text.trim();
   const options = useMemo(() => (isExample ? t.example : readOptions(text)), [text, isExample, t]);
@@ -54,21 +58,50 @@ export default function Wheel({ locale }: { locale: Locale }) {
   // Antes de que se pinte el lugar final: si no, se vería el resultado un instante.
   useLayoutEffect(() => {
     if (!spinning) return;
-    const animation = disc.current!.animate(
-      [{ transform: `rotate(${angle.from}deg)` }, { transform: `rotate(${angle.to}deg)` }],
-      { duration: DURATION, easing: 'cubic-bezier(0.15, 0.6, 0.15, 1)' },
+    const frames = spinFrames(angle.from, angle.to, items.length);
+    const play = (element: SVGGElement, turn: (frame: (typeof frames)[number]) => number) =>
+      element.animate(
+        frames.map((frame) => ({ transform: `rotate(${turn(frame)}deg)` })),
+        { duration: SPIN_AND_SETTLE },
+      );
+    const running = [play(disc.current!, (frame) => frame.wheel), play(pegRing.current!, (frame) => frame.wheel), play(pointer.current!, (frame) => frame.pointer)];
+    running[0]!.onfinish = () => {
+      setSpinning(false);
+      setPopping(true);
+    };
+    return () => running.forEach((animation) => animation.cancel());
+  }, [spinning]);
+
+  useLayoutEffect(() => {
+    if (!popping || place === null) return;
+    // La ganadora es la última que se dibuja.
+    const slice = disc.current!.lastElementChild as SVGGElement;
+    const turn = ((place * 360) / items.length) * (Math.PI / 180);
+    const out = `translate(${(Math.sin(turn) * 12).toFixed(2)}px, ${(-Math.cos(turn) * 12).toFixed(2)}px)`;
+    const animation = slice.animate(
+      [
+        { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+        { transform: `${out} scale(1.09) rotate(0deg)`, offset: 0.25 },
+        { transform: `${out} scale(1.09) rotate(-4deg)`, offset: 0.4 },
+        { transform: `${out} scale(1.09) rotate(3deg)`, offset: 0.55 },
+        { transform: `${out} scale(1.07) rotate(0deg)`, offset: 0.7 },
+        { transform: 'translate(0px, 0px) scale(0.97) rotate(0deg)', offset: 0.88 },
+        { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+      ],
+      { duration: POP, easing: 'ease-in-out' },
     );
     animation.onfinish = () => {
-      setSpinning(false);
+      setPopping(false);
       setCelebrating(true);
     };
     return () => animation.cancel();
-  }, [spinning]);
+  }, [popping]);
 
   function restart() {
     setDrawn([]);
     setPast([]);
     setPlace(null);
+    setPopping(false);
     setCelebrating(false);
     setAngle({ from: 0, to: 0 });
   }
@@ -81,6 +114,7 @@ export default function Wheel({ locale }: { locale: Locale }) {
     // El historial no se toca al editar la lista. Solo se vacía al borrarla o al dejar el ejemplo.
     setPast(isExample || !written.length ? [] : history);
     setPlace(null);
+    setPopping(false);
     setCelebrating(false);
     setAngle({ from: 0, to: 0 });
   }
@@ -96,18 +130,25 @@ export default function Wheel({ locale }: { locale: Locale }) {
     setDrawn(out);
     setPast(history);
     setPlace(index);
+    setPopping(false);
     setCelebrating(false);
     setAngle({ from, to: landing(from, index, left.length, Math.random() * 0.7 - 0.35, TURNS) });
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     setSpinning(!still);
+    if (!still) preloadMascot();
     showAboveBar(main.current!, '.wheel-drawing', '.wheel-result', still ? 'instant' : 'smooth');
   }
 
   return (
     <div className="wheel">
-      {celebrating && winner !== null && <Celebration title={t.result} name={winner} close={t.close} onEnd={() => setCelebrating(false)} />}
+      {celebrating && winner !== null && <Celebration title={t.result} name={winner} color={colorOf(place!, items.length)} close={t.close} onEnd={() => setCelebrating(false)} />}
       <div className="wheel-main" ref={main}>
-        {!tooMany && <Drawing items={items} angle={angle.to} winner={spinning ? null : place} label={t.wheel(items.length)} disc={disc} />}
+        {!tooMany && (
+          // Tocar la ruleta es otro modo de girarla; con teclado, está el botón.
+          <div className="wheel-touch" data-ready={!tooFew && !spinning && items.length > 0 ? '' : undefined} onClick={() => !tooFew && items.length > 0 && spin()}>
+            <Drawing items={items} angle={angle.to} winner={spinning ? null : place} label={t.wheel(items.length)} disc={disc} pegRing={pegRing} pointer={pointer} />
+          </div>
+        )}
         <div className="wheel-result" role="status">
           {spinning ? (
             <p>{t.spinning}</p>
@@ -177,7 +218,8 @@ export default function Wheel({ locale }: { locale: Locale }) {
             setPast(history);
             setDrawn([]);
             setPlace(null);
-            setCelebrating(false);
+            setPopping(false);
+    setCelebrating(false);
             setAngle({ from: 0, to: 0 });
           }}
         >

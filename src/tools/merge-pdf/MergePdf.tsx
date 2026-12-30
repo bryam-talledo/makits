@@ -155,6 +155,7 @@ export default function MergePdf({ locale, initialFiles }: { locale: Locale; ini
             work={(signal, onProgress) => mergeFiles(items.map((item) => item.file), signal, onProgress)}
             request={items.map((item) => item.id).join()}
             steps={items.length + 1}
+            joined={items.length}
             fileName={fileName}
             label={t.merge}
             done={`${t.done}: ${t.pages(pages)}`}

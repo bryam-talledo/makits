@@ -1,5 +1,6 @@
 import type { ReactNode } from 'preact/compat';
 import type { Locale } from '../i18n';
+import DropFace from './DropFace';
 import PointerText from './PointerText';
 import { texts } from '../texts';
 
@@ -20,8 +21,10 @@ export default function DropZone({
 }) {
   return (
     <div className="drop-zone">
-      <p className="drop-zone-title" role={opening === undefined ? undefined : 'status'}>
-        {opening || <PointerText mouse={mouse} touch={touch} />}
+      <DropFace />
+      {/* Con algo encima, el CSS cambia la frase por la de data-release */}
+      <p className="drop-zone-title" role={opening === undefined ? undefined : 'status'} data-release={texts[locale].release}>
+        <span>{opening || <PointerText mouse={mouse} touch={touch} />}</span>
       </p>
       {children}
       <p>{texts[locale].privacy}</p>

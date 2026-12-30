@@ -2,7 +2,9 @@
 .wheel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 
 .wheel-main { scroll-margin-top: 0.75rem; }
-.wheel-drawing { width: min(100%, 27rem, 60svh); min-width: min(100%, 14rem); height: auto; margin-inline: auto; }
+.wheel-drawing { display: block; width: min(100%, 27rem, 60svh); min-width: min(100%, 14rem); height: auto; margin-inline: auto; overflow: visible; }
+.wheel-touch { touch-action: manipulation; }
+.wheel-touch[data-ready] .wheel-back, .wheel-touch[data-ready] .wheel-drawing g { cursor: pointer; }
 .wheel-shadow { fill: var(--sombra); }
 /* Las porciones son claras también en el modo oscuro: su texto y sus líneas van siempre en negro */
 .wheel-slice { fill: var(--porcion); stroke: #000000; stroke-width: 2.6; stroke-linejoin: round; }
@@ -19,6 +21,9 @@
 .is-out .wheel-slice { fill-opacity: 0.3; }
 .wheel-rim, .wheel-center { fill: none; stroke: var(--contorno); stroke-width: 2.6; }
 .wheel-center { fill: var(--fondo); }
+.wheel-peg { fill: var(--fondo); stroke: var(--contorno); stroke-width: 2.2; }
+/* La flecha se dobla desde su borde de arriba */
+.wheel-flap { transform-origin: 0 -112px; }
 .wheel-pointer { fill: var(--tinta); stroke: var(--fondo); stroke-width: 2; stroke-linejoin: round; }
 
 /* Reserva su sitio: el botón no debe saltar cuando sale el resultado. */
@@ -42,21 +47,27 @@
   background: radial-gradient(circle, var(--puntos) 1.5px, #0000 2px) 50% 0 / 1rem 1rem var(--banda); color: var(--tinta); touch-action: none; cursor: pointer;
 }
 .wheel-win[open] { display: grid; place-items: center; }
-.wheel-win h2 { display: grid; justify-items: center; gap: 0.75rem; max-width: 100%; padding-inline: max(var(--borde), env(safe-area-inset-left)); text-align: center; }
-.wheel-win strong {
-  max-width: 100%; padding: 1.25rem 1.75rem 1rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); box-shadow: 6px 6px 0 var(--sombra);
-  overflow-wrap: anywhere; font-size: var(--letra-portada); font-weight: 850; line-height: 1.1;
+.wheel-prize { position: relative; z-index: 1; display: grid; justify-items: center; max-width: 100%; padding-inline: max(var(--borde), env(safe-area-inset-left)); text-align: center; }
+/* Maki va sentado sobre el cartel */
+.wheel-prize img { position: relative; z-index: 1; width: min(11rem, 42vw, 26svh); height: auto; margin-bottom: -1rem; transform-origin: 50% 100%; pointer-events: none; }
+/* El cartel toma el color de la porción que ganó, así que su texto va en negro también en el modo oscuro */
+.wheel-win h2 {
+  display: grid; justify-items: center; max-width: 100%; padding: 1.5rem 1.75rem 1rem; border: var(--trazo); border-radius: var(--mano); background: var(--porcion); box-shadow: 6px 6px 0 var(--sombra); color: #000000;
 }
+.wheel-win h2 span { font-size: var(--letra-texto); }
+.wheel-win strong { max-width: 100%; overflow-wrap: anywhere; font-size: var(--letra-portada); font-weight: 850; line-height: 1.1; }
 .wheel-win .icon-buttons { position: absolute; z-index: 1; top: max(0.75rem, env(safe-area-inset-top)); right: max(0.75rem, env(safe-area-inset-right)); }
 .wheel-confetti { position: absolute; inset: 0; pointer-events: none; }
-.wheel-confetti span { position: absolute; top: 50%; left: 50%; width: 0.875rem; height: 1.125rem; border: 2px solid #000000; border-radius: 0.1875rem; background: var(--porcion); }
+.wheel-confetti span { position: absolute; top: 100%; width: 0.875rem; height: 1.125rem; border: 2px solid #000000; border-radius: 0.1875rem; background: var(--porcion); }
 .wheel-confetti span:nth-child(3n) { height: 0.875rem; border-radius: 50%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .is-out .wheel-slice { transition: fill-opacity 0.3s ease-out; }
   .wheel-win { animation: appear 0.2s ease-out; }
-  .wheel-win strong { animation: win 0.6s ease-out; }
+  .wheel-win h2 { animation: win 0.6s ease-out; }
+  .wheel-prize img { animation: land 0.75s 0.25s var(--curva) backwards; }
   @keyframes win { from { opacity: 0; scale: 0.4; } 45% { opacity: 1; scale: 1.12; rotate: -3deg; } 70% { scale: 0.96; rotate: 2deg; } }
+  @keyframes land { from { opacity: 0; translate: 0 -3rem; scale: 0.6; } 60% { opacity: 1; scale: 1.08 0.92; } 80% { scale: 0.96 1.04; } }
 }
 @container (width >= 52rem) {
   .wheel { grid-template-columns: 21rem minmax(0, 1fr); gap: 3rem; }
