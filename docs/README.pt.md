@@ -181,7 +181,6 @@ scripts/not-found.mjs            deixa cada página 404 onde o Cloudflare a proc
 public/_headers                  cabeçalhos de segurança para o Cloudflare
 public/_redirects                endereços antigos
 public/google….html              prova ao Google Search Console de que o site é nosso: não se apaga nem se muda
-wrangler.jsonc                   como o Cloudflare publica dist/
 ```
 
 Uma ferramenta não importa código de outra, e `shared/` não importa ferramentas. Assim você pode mudar ou

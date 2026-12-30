@@ -181,7 +181,6 @@ scripts/not-found.mjs            legt jede 404-Seite dorthin, wo Cloudflare sie 
 public/_headers                  Sicherheits-Header für Cloudflare
 public/_redirects                alte Adressen
 public/google….html              Nachweis für die Google Search Console, dass die Website uns gehört: nie löschen oder ändern
-wrangler.jsonc                   wie Cloudflare dist/ veröffentlicht
 ```
 
 Ein Werkzeug importiert keinen Code aus einem anderen, und `shared/` importiert keine Werkzeuge. So kannst du eines ändern oder

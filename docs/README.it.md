@@ -181,7 +181,6 @@ scripts/not-found.mjs            mette ogni pagina 404 dove la cerca Cloudflare
 public/_headers                  intestazioni di sicurezza per Cloudflare
 public/_redirects                vecchi indirizzi
 public/google….html              prova per Google Search Console che il sito è nostro: non si cancella né si modifica
-wrangler.jsonc                   come Cloudflare pubblica dist/
 ```
 
 Uno strumento non importa codice da un altro, e `shared/` non importa strumenti. Così puoi modificarne o
