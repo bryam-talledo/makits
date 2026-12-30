@@ -1,6 +1,5 @@
 // Cloudflare muestra, si una dirección no existe, el 404.html de la carpeta más cercana. Astro deja la
 // página de cada idioma en <idioma>/404/index.html, así que aquí se copia donde Cloudflare la busca.
-// `npm run serve` usa en su lugar las reglas de public/_redirects.
 import { copyFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
