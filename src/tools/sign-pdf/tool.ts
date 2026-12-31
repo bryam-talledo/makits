@@ -1,10 +1,10 @@
-import { Signature } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const signPdf: Tool = {
   id: 'sign-pdf',
   category: 'pdf',
-  icon: Signature,
+  icon: Icon,
   es: {
     path: '/es/firmar-pdf/',
     name: 'Firmar PDF',

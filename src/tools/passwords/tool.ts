@@ -1,10 +1,10 @@
-import { KeyRound } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const passwords: Tool = {
   id: 'passwords',
   category: 'utilities',
-  icon: KeyRound,
+  icon: Icon,
   es: {
     path: '/es/generar-contrasenas/',
     name: 'Generar contraseñas',

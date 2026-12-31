@@ -1,10 +1,10 @@
-import { Files } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const mergePdf: Tool = {
   id: 'merge-pdf',
   category: 'pdf',
-  icon: Files,
+  icon: Icon,
   es: {
     path: '/es/unir-pdf/',
     name: 'Unir PDF',

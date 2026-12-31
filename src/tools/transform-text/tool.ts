@@ -1,10 +1,10 @@
-import { CaseSensitive } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const transformText: Tool = {
   id: 'transform-text',
   category: 'text',
-  icon: CaseSensitive,
+  icon: Icon,
   es: {
     path: '/es/transformar-texto/',
     name: 'Transformar texto',

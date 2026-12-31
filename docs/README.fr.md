@@ -122,8 +122,8 @@ outil et tout est écrit en TypeScript. Preact s’écrit comme React et pèse b
 depuis `preact/compat`. Les PDF sont créés avec
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), une suite maintenue de `pdf-lib`, et
 leurs miniatures sont dessinées avec [PDF.js](https://mozilla.github.io/pdf.js/).
-Les textes sont comparés avec [`diff`](https://github.com/kpdecker/jsdiff) et les icônes viennent de
-[Lucide](https://lucide.dev/icons).
+Les textes sont comparés avec [`diff`](https://github.com/kpdecker/jsdiff) et les icônes de l’interface viennent de
+[Lucide](https://lucide.dev/icons). Chaque outil a son propre dessin, avec des yeux, fait avec `ui/FaceIcon.tsx`.
 Le Markdown est lu avec notre propre code, sans bibliothèque : il couvre le plus courant, et le reste est laissé comme texte. La liste
 est au début de `src/tools/convert-markdown/parser.ts`.
 
@@ -135,6 +135,7 @@ src/
 ├── tools/                       un dossier par outil
 │   ├── merge-pdf/
 │   │   ├── tool.ts              fiche : catégorie, icône, et nom, adresse et recherche dans chaque langue
+│   │   ├── icon.tsx             son dessin pour la liste, avec des yeux
 │   │   ├── texts.ts             textes dans chaque langue
 │   │   ├── MergePdf.tsx         interface
 │   │   ├── merge-pdf.css        styles
@@ -192,7 +193,7 @@ supprimer l’un d’eux sans casser le reste. `src/architecture.test.ts` le vé
 
 1. Créez son dossier dans `src/tools/` avec la même forme que les autres. `test-data/` est un bon point de
    départ. Dans sa fiche, mettez comme `id` le nom du dossier et ne le changez plus ensuite : il sert à enregistrer
-   les favoris et les récents. Choisissez aussi une icône de [Lucide](https://lucide.dev/icons) qui raconte ce qu’il fait.
+   les favoris et les récents. Dessinez aussi son `icon.tsx` avec `ui/FaceIcon.tsx`, un dessin qui raconte ce qu’il fait.
    Le `title` est pour Google : écrivez ce que quelqu’un chercherait, en 56 caractères au maximum.
 2. Ajoutez sa fiche à la liste de `src/catalog/tools.ts`. Il apparaîtra dans la liste, les filtres et la recherche.
    Dans `src/catalog/related.ts`, choisissez trois outils semblables pour la fin de sa page.

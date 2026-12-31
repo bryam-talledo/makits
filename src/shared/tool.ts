@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-preact';
+import type { FunctionComponent } from 'preact';
 import type { Locale, Localized } from './i18n';
 
 /** Tipos de herramienta, en el orden en que salen en el listado. Sus nombres están en catalog/texts.ts. */
@@ -11,8 +11,8 @@ export interface Tool extends Localized<ToolTexts> {
   /** El nombre de su carpeta. Con él se guardan favoritos y recientes: no debe cambiar. */
   id: string;
   category: Category;
-  /** De https://lucide.dev/icons: uno que cuente lo que hace la herramienta. */
-  icon: LucideIcon;
+  /** Un dibujo propio que cuente lo que hace la herramienta, hecho con ui/FaceIcon. */
+  icon: FunctionComponent;
 }
 
 interface ToolTexts {

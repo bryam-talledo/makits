@@ -122,8 +122,8 @@ life and everything is written in TypeScript. Preact is written like React and w
 from `preact/compat`. PDFs are created with
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), a maintained continuation of `pdf-lib`, and
 their thumbnails are drawn with [PDF.js](https://mozilla.github.io/pdf.js/).
-Texts are compared with [`diff`](https://github.com/kpdecker/jsdiff) and the icons come from
-[Lucide](https://lucide.dev/icons).
+Texts are compared with [`diff`](https://github.com/kpdecker/jsdiff) and the interface icons come from
+[Lucide](https://lucide.dev/icons). Each tool has its own drawing, with eyes, made with `ui/FaceIcon.tsx`.
 Markdown is read with our own code, without a library: it covers the most common syntax, and anything else stays as text. The list
 is at the top of `src/tools/convert-markdown/parser.ts`.
 
@@ -135,6 +135,7 @@ src/
 ├── tools/                       one folder per tool
 │   ├── merge-pdf/
 │   │   ├── tool.ts              card: category, icon, and name, path and search words in each language
+│   │   ├── icon.tsx             its drawing for the list, with eyes
 │   │   ├── texts.ts             texts in each language
 │   │   ├── MergePdf.tsx         interface
 │   │   ├── merge-pdf.css        styles
@@ -192,7 +193,7 @@ delete one without breaking the rest. `src/architecture.test.ts` checks it.
 
 1. Create its folder in `src/tools/` with the same shape as the others. `test-data/` is a good starting
    point. In its card, use the folder name as the `id` and do not change it later: favorites and recent tools
-   are saved with it. Also choose a [Lucide](https://lucide.dev/icons) icon that tells what it does.
+   are saved with it. Also draw its `icon.tsx` with `ui/FaceIcon.tsx`, a drawing that tells what it does.
    The `title` is for Google: write what someone would search for, in 56 characters at most.
 2. Add its card to the list in `src/catalog/tools.ts`. It will appear in the list, the filters and the search.
    In `src/catalog/related.ts`, choose three similar tools for the end of its page.

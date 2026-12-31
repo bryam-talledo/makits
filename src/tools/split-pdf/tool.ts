@@ -1,10 +1,10 @@
-import { Scissors } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const splitPdf: Tool = {
   id: 'split-pdf',
   category: 'pdf',
-  icon: Scissors,
+  icon: Icon,
   es: {
     path: '/es/separar-pdf/',
     name: 'Separar PDF',

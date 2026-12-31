@@ -1,10 +1,10 @@
-import { QrCode } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const qrCode: Tool = {
   id: 'qr-code',
   category: 'utilities',
-  icon: QrCode,
+  icon: Icon,
   es: {
     path: '/es/codigo-qr/',
     name: 'Código QR',

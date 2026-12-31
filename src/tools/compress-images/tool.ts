@@ -1,10 +1,10 @@
-import { ImageDown } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const compressImages: Tool = {
   id: 'compress-images',
   category: 'images',
-  icon: ImageDown,
+  icon: Icon,
   es: {
     path: '/es/comprimir-imagenes/',
     name: 'Comprimir y convertir imágenes',

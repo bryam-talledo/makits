@@ -122,8 +122,8 @@ herramienta y todo está escrito en TypeScript. Preact se escribe como React y p
 de `preact/compat`. Los PDF se crean con
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), una continuación mantenida de `pdf-lib`, y
 sus miniaturas se dibujan con [PDF.js](https://mozilla.github.io/pdf.js/).
-Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos son de
-[Lucide](https://lucide.dev/icons).
+Los textos se comparan con [`diff`](https://github.com/kpdecker/jsdiff) y los iconos de la interfaz son de
+[Lucide](https://lucide.dev/icons). Cada herramienta tiene su propio dibujo, con ojos, hecho con `ui/FaceIcon.tsx`.
 El Markdown se lee con código propio, sin librería: cubre lo más usado, y lo que no, se queda como texto. La lista
 está al inicio de `src/tools/convert-markdown/parser.ts`.
 
@@ -135,6 +135,7 @@ src/
 ├── tools/                       una carpeta por herramienta
 │   ├── merge-pdf/
 │   │   ├── tool.ts              ficha: categoría, icono, y nombre, ruta y búsqueda en cada idioma
+│   │   ├── icon.tsx             su dibujo para el listado, con ojos
 │   │   ├── texts.ts             textos en cada idioma
 │   │   ├── MergePdf.tsx         interfaz
 │   │   ├── merge-pdf.css        estilos
@@ -192,7 +193,7 @@ borrar una sin romper el resto. Lo comprueba `src/architecture.test.ts`.
 
 1. Crea su carpeta en `src/tools/` con la misma forma que las demás. `test-data/` es un buen punto de
    partida. En su ficha, pon como `id` el nombre de la carpeta y no lo cambies después: con él se guardan
-   los favoritos y las recientes. También elige un icono de [Lucide](https://lucide.dev/icons) que cuente lo que hace.
+   los favoritos y las recientes. También dibuja su `icon.tsx` con `ui/FaceIcon.tsx`, un dibujo que cuente lo que hace.
    El `title` es para Google: escribe lo que alguien buscaría, en 56 caracteres como máximo.
 2. Suma su ficha a la lista de `src/catalog/tools.ts`. Aparecerá en el listado, los filtros y el buscador.
    En `src/catalog/related.ts`, elige tres herramientas parecidas para el final de su página.
