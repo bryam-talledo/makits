@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { along, during, part } from './motion';
 import { Eyes, INK, Kitchen, Shade, Shadow, Sparkle, Steam } from './parts';
 import type { ArtProps, Scene } from './types';
@@ -6,15 +7,26 @@ import type { ArtProps, Scene } from './types';
 const BAKE = 0.34;
 const DECORATE = 0.72;
 
-/** Un brazo doblado: manga blanca y la mano donde trabaja. */
-const Arm = ({ from, bend, hand }: { from: [number, number]; bend: [number, number]; hand: [number, number] }) => {
+type Point = [number, number];
+
+/**
+ * Un brazo doblado: manga blanca y la mano donde trabaja, con lo que sujete.
+ * Con `motion`, el brazo gira y se estira desde el hombro lo mismo que se
+ * desplaza la mano (pomodoro.css), así que no se separan.
+ */
+const Arm = ({ from, bend, hand, motion, holding }: { from: Point; bend: Point; hand: Point; motion?: 'stir' | 'pipe'; holding?: ComponentChildren }) => {
   const path = `M${from}Q${bend} ${hand}`;
   return (
     <g fill="none" stroke-linecap="round">
-      <path d={path} stroke="#000" stroke-width="24" />
-      <path d={path} stroke="#fff" stroke-width="18" />
-      <circle cx={hand[0]} cy={hand[1]} r="11" fill="#f6c7a0" {...INK} />
-      <path d={`M${hand[0] - 5} ${hand[1]}h10M${hand[0] - 4} ${hand[1] + 5}h8`} stroke="#000" stroke-width="2" />
+      <g className={motion && `pomo-arm-${motion}`}>
+        <path d={path} stroke="#000" stroke-width="24" />
+        <path d={path} stroke="#fff" stroke-width="18" />
+      </g>
+      <g className={motion && `pomo-hand-${motion}`}>
+        {holding}
+        <circle cx={hand[0]} cy={hand[1]} r="11" fill="#f6c7a0" {...INK} />
+        <path d={`M${hand[0] - 5} ${hand[1]}h10M${hand[0] - 4} ${hand[1] + 5}h8`} stroke="#000" stroke-width="2" />
+      </g>
     </g>
   );
 };
@@ -68,14 +80,21 @@ const Art = ({ t }: ArtProps) => (
     <g data-anim="mix">
       <Shadow x={212} y={298} width={150} />
       <g {...INK}>
-        <Arm from={[122, 246]} bend={[162, 242]} hand={[205, 214]} />
-        <g className="pomo-stir">
-          <path d="M206 214l6 34" stroke-width="8" />
-          <path d="M212 244q-24 16-4 46M212 244q24 16 12 46M212 244q-4 24 4 50" fill="none" />
-        </g>
+        <Arm
+          from={[122, 246]}
+          bend={[162, 242]}
+          hand={[205, 214]}
+          motion="stir"
+          holding={
+            <g {...INK}>
+              <path d="M202 199l12 51" stroke-width="8" />
+              <path d="M213 246q-24 16-4 46M213 246q24 16 12 46M213 246q-4 24 4 50" fill="none" />
+            </g>
+          }
+        />
         <path d="M150 248h128q-4 52-64 52t-64-52z" fill="url(#pomo-bowl)" />
         <ellipse cx="214" cy="248" rx="64" ry="11" fill="#ffe7a8" />
-        <path d="M180 250q14-9 32-2t34-3" fill="none" stroke="#f0c25e" />
+        <path className="pomo-wave" d="M180 250q14-9 32-2t34-3" fill="none" stroke="#f0c25e" />
         <path d="M164 262q6 22 24 28" fill="none" stroke="#fff" stroke-width="5" />
         <path d="M292 298v-50l10-14h28l10 14v50z" fill="#fff" />
         <path d="M292 262h48v20h-48z" fill="#9edcf2" />
@@ -131,9 +150,18 @@ const Art = ({ t }: ArtProps) => (
             </g>
           );
         })}
-        <Arm from={[120, 250]} bend={[142, 222]} hand={[156, 200]} />
-        <path transform="translate(6 14)" d="M134 150l34 24-14 16q-22-8-20-40z" fill="#fff" />
-        <path transform="translate(6 14)" d="M154 190l18 8-4-22z" fill="#c9b3f7" />
+        <Arm
+          from={[120, 250]}
+          bend={[142, 222]}
+          hand={[156, 200]}
+          motion="pipe"
+          holding={
+            <g transform="translate(6 14)" {...INK}>
+              <path d="M134 150l34 24-14 16q-22-8-20-40z" fill="#fff" />
+              <path d="M154 190l18 8-4-22z" fill="#c9b3f7" />
+            </g>
+          }
+        />
       </g>
       <g data-anim="ready" opacity="0">
         <Sparkle x={158} y={158} />
