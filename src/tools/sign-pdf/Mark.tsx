@@ -1,9 +1,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'preact/compat';
+import { arrowStep } from '../../shared/arrows';
 import type { Place } from './processor';
 import type { Signature } from './signature';
-
-const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-const STEP = 0.01;
 
 /** Una firma o un texto puesto en la página: se arrastra o se mueve con las flechas. */
 export default function Mark({ image, place, label, selected, empty = false, disabled, sheet, onSelect, onMove }: {
@@ -28,10 +26,10 @@ export default function Mark({ image, place, label, selected, empty = false, dis
   }
 
   function nudge(event: KeyboardEvent) {
-    const arrow = ARROWS[event.key];
+    const arrow = arrowStep(event.key);
     if (!arrow) return;
     event.preventDefault();
-    onMove(place.left + arrow[0] * STEP, place.top + arrow[1] * STEP);
+    onMove(place.left + arrow[0], place.top + arrow[1]);
   }
 
   return (

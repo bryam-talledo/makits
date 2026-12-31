@@ -1,10 +1,10 @@
-import { RotateCw } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const rotatePdf: Tool = {
   id: 'rotate-pdf',
   category: 'pdf',
-  icon: RotateCw,
+  icon: Icon,
   es: {
     path: '/es/girar-pdf/',
     name: 'Girar PDF',

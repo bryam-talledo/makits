@@ -64,13 +64,17 @@ const preview = new URL('/compartir.png', Astro.site);
     <Header locale={locale} paths={paths} current={current} />
     <main id="contenido"><slot /></main>
     <footer class="site-footer">
+      {/* Maki se asoma por encima del pie al llegar a él */}
+      <div class="footer-peek" aria-hidden="true">
+        <Image src={maki} alt="" width={256} />
+      </div>
       <div class="wrap">
         {/* Maki cuenta qué es esto con un globo, como el que saluda en la portada */}
         <div class="footer-hello">
-          <Image src={maki} alt="" width={256} />
           <div>
-            <h2>{t.whatIs}</h2>
-            <p>{t.about}</p>
+            <h2>{t.whatIs.split('Makits')[0]}<em>Makits</em>{t.whatIs.split('Makits')[1]}</h2>
+            {/* Palabra por palabra, para que se pinten al bajar (base.css) */}
+            <p class="footer-about">{t.about.split(' ').map((word) => <Fragment><span>{word}</span>{' '}</Fragment>)}</p>
           </div>
         </div>
         <div class="footer-points">
@@ -100,9 +104,14 @@ const preview = new URL('/compartir.png', Astro.site);
       </div>
     </footer>
     <script>
+      import { followWithEyes } from '../look';
       import { openRightPage } from '../page';
 
       openRightPage();
+      followWithEyes();
+
+      // Qué parte del texto del pie va antes de cada palabra. Se pone desde aquí: la CSP no deja el atributo style
+      document.querySelectorAll<HTMLElement>('.footer-about span').forEach((word, index, all) => word.style.setProperty('--antes', String(index / all.length)));
 
       // Solo mueve el foco. Seguir el enlace sumaría un paso al historial, y con un archivo abierto
       // en otra herramienta eso la cerraría (ContinueWith.tsx).

@@ -1,10 +1,10 @@
-import { WholeWord } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const wordCounter: Tool = {
   id: 'word-counter',
   category: 'text',
-  icon: WholeWord,
+  icon: Icon,
   es: {
     path: '/es/contar-palabras/',
     name: 'Contar palabras',

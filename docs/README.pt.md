@@ -122,8 +122,8 @@ ferramenta e tudo é escrito em TypeScript. O Preact se escreve como o React e p
 de `preact/compat`. Os PDFs são criados com
 [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), uma continuação mantida do `pdf-lib`, e
 suas miniaturas são desenhadas com o [PDF.js](https://mozilla.github.io/pdf.js/).
-Os textos são comparados com [`diff`](https://github.com/kpdecker/jsdiff) e os ícones são do
-[Lucide](https://lucide.dev/icons).
+Os textos são comparados com [`diff`](https://github.com/kpdecker/jsdiff) e os ícones da interface são do
+[Lucide](https://lucide.dev/icons). Cada ferramenta tem o seu próprio desenho, com olhos, feito com `ui/FaceIcon.tsx`.
 O Markdown é lido com código próprio, sem biblioteca: cobre o mais usado, e o resto fica como texto. A lista
 está no início de `src/tools/convert-markdown/parser.ts`.
 
@@ -135,6 +135,7 @@ src/
 ├── tools/                       uma pasta por ferramenta
 │   ├── merge-pdf/
 │   │   ├── tool.ts              ficha: categoria, ícone, e nome, endereço e busca em cada idioma
+│   │   ├── icon.tsx             o seu desenho para a lista, com olhos
 │   │   ├── texts.ts             textos em cada idioma
 │   │   ├── MergePdf.tsx         interface
 │   │   ├── merge-pdf.css        estilos
@@ -192,7 +193,7 @@ apagar uma sem quebrar o resto. `src/architecture.test.ts` verifica isso.
 
 1. Crie a pasta dela em `src/tools/` com a mesma forma das demais. `test-data/` é um bom ponto de
    partida. Na ficha, use como `id` o nome da pasta e não o mude depois: com ele se guardam
-   os favoritos e os recentes. Escolha também um ícone do [Lucide](https://lucide.dev/icons) que conte o que ela faz.
+   os favoritos e os recentes. Desenhe também o seu `icon.tsx` com `ui/FaceIcon.tsx`, um desenho que conte o que ela faz.
    O `title` é para o Google: escreva o que alguém buscaria, em 56 caracteres no máximo.
 2. Some a ficha à lista de `src/catalog/tools.ts`. Ela aparecerá na lista, nos filtros e na busca.
    Em `src/catalog/related.ts`, escolha três ferramentas parecidas para o fim da página.

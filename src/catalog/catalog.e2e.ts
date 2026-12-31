@@ -119,12 +119,12 @@ test('en el celular la portada no lleva el botón: las herramientas ya asoman', 
   await expect(page.locator('.tools .catalog li').first()).toBeInViewport();
 });
 
-test('los títulos suben al entrar en la pantalla y los iconos se dibujan', async ({ page }) => {
+test('los títulos suben al entrar en la pantalla y los iconos parpadean', async ({ page }) => {
   await page.goto('/es/');
   const title = page.locator('.tool-group h3').last();
   await expect(title).toHaveClass(/to-reveal/);
   const drawing = page.evaluate(
-    () => new Promise((done) => addEventListener('animationstart', (event) => event.animationName === 'draw' && done(true), true)),
+    () => new Promise((done) => addEventListener('animationstart', (event) => event.animationName === 'blink' && done(true), true)),
   );
   await title.evaluate((heading) => heading.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(title).not.toHaveClass(/to-reveal|revealing/);

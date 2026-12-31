@@ -3,7 +3,7 @@ import { expect, type Download, type Page } from '@playwright/test';
 import { test } from '../../../e2e/helpers';
 import { encodeQr } from './encoder';
 
-const LINK = 'https://makits.netlify.app/';
+const LINK = 'https://makits.pages.dev/';
 
 /** Lee de una imagen qué cuadritos son oscuros, mirando el centro de cada uno. */
 async function modulesIn(page: Page, bytes: Buffer, count: number, margin: number) {

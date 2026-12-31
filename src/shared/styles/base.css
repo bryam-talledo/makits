@@ -116,19 +116,31 @@ html:has(.menu[open]) { overflow: hidden; }
 [data-theme='dark'] .theme-thumb svg:last-child { display: block; }
 
 /* El pie repite la banda de la cabecera, con una línea que lo separa del contenido */
-.site-footer { margin-top: 3.5rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); border-top: var(--trazo); background: var(--banda); }
+/* El margen de arriba deja sitio a Maki, que va fuera del pie */
+.site-footer { position: relative; margin-top: 9.5rem; padding-block: 1.5rem max(2rem, env(safe-area-inset-bottom)); background: radial-gradient(circle, var(--puntos) 1.5px, #0000 2px) 50% 0 / 1rem 1rem var(--banda); }
+/*
+ * Los dientes: el molde del borde de la portada (catalog.css). Los círculos miden y se repiten igual,
+ * así que sus puntas llenan justo los huecos que deja la nube de arriba.
+ */
+.site-footer::before {
+  content: ''; position: absolute; z-index: 1; inset: auto 0 calc(100% - 0.25rem); height: 1.25rem; pointer-events: none;
+  background: radial-gradient(circle at 50% -0.625rem, #0000 calc(1.625rem - 0.5px), var(--contorno) 1.625rem calc(1.625rem + 2.5px), var(--banda) calc(1.625rem + 3px)) 50% 0 / 3rem 100% repeat-x;
+}
+/* Lo que aún no ha subido queda escondido detrás de los dientes, que van por encima. El sitio de la derecha es para el botón de volver arriba */
+.footer-peek { position: absolute; right: calc(var(--borde) + 4rem); bottom: 100%; display: grid; align-items: end; width: 7rem; height: 8.5rem; padding-bottom: 1.75rem; overflow: clip; pointer-events: none; }
+.footer-peek::after { content: ''; position: absolute; inset: auto 1rem 1.25rem; height: 0.5rem; border-radius: 50%; background: var(--sombra); opacity: 0.15; }
+.footer-peek img { position: relative; z-index: 1; width: 100%; height: auto; }
 .site-footer p { max-width: 62ch; }
-.footer-hello { display: grid; gap: 1rem; }
-.footer-hello img { width: 8rem; height: auto; }
 .footer-hello > div { padding: 1.5rem; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
 .footer-hello h2 { margin-bottom: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 800; line-height: 1.2; }
+.footer-about { font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; line-height: 1.4; }
 .footer-points { margin-top: 2rem; }
 .footer-points > div { padding-block: 1rem; border-top: 2.5px dashed var(--contorno); }
 .footer-points h3 { margin-bottom: 0.25rem; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; line-height: 1.2; }
 .footer-points p { font-size: var(--letra-nota); line-height: 1.5; }
 /* A la derecha queda libre la esquina del botón de volver arriba */
 .footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1rem; padding-right: 4rem; font-size: var(--letra-nota); }
-/* El logo de GitHub, dibujado como los iconos de las tarjetas */
+/* El logo de GitHub, dibujado con el trazo de los iconos de las tarjetas */
 a.github { color: inherit; gap: 0.75rem; padding-inline: 0.5rem 1.25rem; font-size: var(--letra-texto); }
 .github-cat { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2.5px solid var(--contorno); border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%; background: #ffdc8c; }
 .github-cat svg { width: 1.625rem; height: 1.625rem; fill: none; stroke: #000000; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -197,45 +209,6 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .text-box.is-result { border-radius: var(--mano-2); background: var(--marca-suave); }
 .text-box.is-result .text-box-head { border-color: var(--apagado-borde); }
 :is(.text-box, .split-side) textarea { display: block; width: 100%; padding: 0.75rem 1rem 1rem; border: 0; border-radius: 0; background: none; outline: none; line-height: 1.6; }
-
-/* Un cuadro partido en dos textos (SplitBox.tsx): uno sobre otro y, con ancho, lado a lado */
-.split { position: relative; }
-.split-box { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; border: var(--trazo); border-radius: var(--mano); background: var(--fondo); }
-.split-box:has(textarea:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
-.split-side { display: grid; grid-template: 'head tools' auto 'body body' minmax(0, 1fr) / minmax(0, 1fr) auto; min-width: 0; }
-.split-side + .split-side { border-top: var(--trazo); }
-.split-side.is-result { background: var(--marca-suave); }
-.split-side.is-dropping { background: var(--marca-suave); }
-.split-head, .split-tools { display: flex; align-items: center; border-bottom: 1px solid var(--linea); }
-.split-head { grid-area: head; justify-content: space-between; gap: 0.5rem; min-height: 3.25rem; padding-left: 1rem; }
-.split-tools { grid-area: tools; padding-inline: 0.25rem 0.5rem; }
-.split-side.is-result > :is(.split-head, .split-tools) { border-color: var(--apagado-borde); }
-/* El texto en el que se escribe se reconoce por su línea oscura */
-.split-side:has(textarea:focus) > :is(.split-head, .split-tools) { border-color: var(--tinta); }
-.split-name { display: grid; min-width: 0; line-height: 1.3; font-weight: 700; }
-.split-name span[title] { overflow: hidden; color: var(--gris); font-size: var(--letra-nota); font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-.split-body { grid-area: body; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
-@container (width >= 42rem) {
-  .split-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .split-side + .split-side { border-top: 0; border-left: var(--trazo); }
-}
-
-/* Campo que se resalta (MirrorField.tsx). La caja se desplaza; dentro, el campo y su calco miden siempre lo mismo */
-.mirror-box { display: grid; overflow: hidden auto; overscroll-behavior: contain; --lado: 1.125rem; }
-.mirror-sheet { position: relative; min-width: 0; }
-/* Todo lo que decide dónde se corta una línea tiene que coincidir en los dos */
-.mirror-text, .mirror-sheet textarea {
-  margin: 0; padding: 0.75rem var(--lado) 0; border: 0; line-height: 1.6; letter-spacing: 0; tab-size: 4; text-align: start;
-  white-space: pre-wrap; overflow-wrap: break-word; font-kerning: none; font-variant-ligatures: none;
-  line-break: auto; -webkit-nbsp-mode: normal; /* Safari en iPhone los cambia solo en el campo */
-}
-/* El renglón de sobra evita saltos al escribir al final */
-.mirror-text { position: relative; padding-bottom: 3.5rem; color: transparent; user-select: none; }
-.mirror-text > div { position: relative; }
-.mirror-sheet textarea {
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; max-height: none; overflow: hidden; resize: none;
-  border-radius: 0; background: none; outline: none;
-}
 
 /*
  * La acción principal, siempre al alcance del pulgar: se queda abajo mientras
@@ -351,23 +324,6 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
   .picker[open] ul { animation: picker 0.14s ease-out; }
   @keyframes picker { from { opacity: 0; scale: 0.96; } }
 }
-/* Botón principal con una flecha para elegir (SplitButton.tsx). La sombra es de los dos juntos; la lista se abre hacia arriba */
-.split-button { position: relative; flex: 1 1 auto; display: flex; min-width: 0; border-radius: 99rem; background: var(--fondo); box-shadow: 3px 3px 0 var(--sombra-marca); }
-.actions .split-button > .button { flex: 1 1 auto; min-width: 0; border-right: 0; border-radius: 99rem 0 0 99rem; box-shadow: none; }
-.split-button > .button:active:not(:disabled) { translate: none; }
-.split-button .picker { position: static; flex: none; display: flex; width: auto; }
-.split-button summary {
-  justify-content: center; width: 3.75rem; margin-left: 2px; padding: 0; border-left: 0; border-radius: 0 99rem 99rem 0; background: var(--tinta); color: var(--fondo); box-shadow: none;
-}
-.split-button summary:active { translate: none; }
-.split-button .picker svg:last-child { margin: 0; }
-.split-button ul { inset-block: auto calc(100% + 0.75rem); max-height: min(24rem, 60svh); }
-.split-button li button { justify-content: space-between; gap: 0.75rem; min-height: 3.25rem; padding-block: 0.5rem; text-align: left; line-height: 1.3; }
-.split-button li small { display: block; font-size: var(--letra-nota); font-weight: 400; }
-.split-button li span:last-child { flex: none; font-variant-numeric: tabular-nums; }
-@media (hover: hover) {
-  .split-button .picker:not([open]) summary:hover { background: var(--marca-suave); color: var(--tinta); }
-}
 /* La ayuda va debajo de lo que explica */
 .help { margin-top: 0.75rem; color: var(--gris); font-size: var(--letra-nota); }
 .help.notice-error { color: var(--error); }
@@ -383,37 +339,6 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 .step-button:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
 .step-button:disabled { border-color: var(--apagado-borde); color: var(--apagado-borde); cursor: not-allowed; }
 .step-button svg { width: 1.125rem; height: 1.125rem; }
-
-/* Recuadro para elegir o soltar archivos (DropZone.tsx) */
-.drop-zone {
-  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; align-content: center; gap: 1.25rem;
-  min-height: 16rem; padding: 2rem 1rem; text-align: center;
-  background: var(--marca-suave); border: 3px dashed var(--contorno); border-radius: var(--mano);
-}
-.drop-zone-title { font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
-.is-dragging .drop-zone-title > span { display: none; }
-.is-dragging .drop-zone-title::after { content: attr(data-release); }
-/* La cara del recuadro (DropFace.tsx). Los ojos son claros también en el modo oscuro */
-.drop-face { width: 6rem; height: auto; overflow: visible; }
-.drop-eye { fill: #ffffff; stroke: #000000; stroke-width: 4; }
-.drop-pupil { fill: #000000; }
-.drop-smile { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linecap: round; }
-.drop-mouth { display: none; fill: #3a1030; stroke: #000000; stroke-width: 4; stroke-linejoin: round; }
-.is-dragging .drop-face .drop-mouth, .drop-face.is-open .drop-mouth { display: inline; }
-.is-dragging .drop-face .drop-smile, .drop-face.is-open .drop-smile { display: none; }
-/* La copia que se come el archivo cuando el recuadro ya no está */
-.drop-gulp { position: fixed; z-index: 20; pointer-events: none; }
-.drop-gulp .drop-face { display: block; width: 100%; }
-.drop-gulp span { position: absolute; top: 55%; left: 50%; width: 1.75rem; height: 2.25rem; border: 3px solid #000000; border-radius: 0.25rem; background: #ffffff; }
-/* Con archivos ya elegidos: igual de ancho, pero bajo, para que la lista quede cerca */
-.drop-zone.drop-more { width: 100%; min-height: 4.5rem; gap: 0.25rem; padding: 0.75rem 1rem; color: inherit; font: inherit; cursor: pointer; }
-.drop-more-label { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--fuente-titulo); font-size: var(--letra-seccion); font-weight: 700; }
-.drop-more svg { flex: none; width: 1.5rem; height: 1.5rem; }
-.is-dragging .drop-zone, .drop-more:active:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
-@media (hover: hover) {
-  .drop-more:hover:not(:disabled) { background: var(--marca); color: var(--sobre-marca); }
-}
-.drop-more:disabled { background: var(--apagado-fondo); color: var(--apagado); border-color: var(--apagado-borde); cursor: not-allowed; }
 
 /* Página de herramienta */
 .tool { container-type: inline-size; padding-top: 0.75rem; }
@@ -504,12 +429,9 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
  */
 @media (forced-colors: active) {
   :is([aria-pressed='true']:not(.sign-mark), [aria-current], label:not(.check):has(:checked)) { forced-color-adjust: none; }
-  /* El sistema pone un fondo detrás de lo escrito, que taparía los subrayados de la copia */
-  .mirror-sheet textarea { forced-color-adjust: none; color: CanvasText; }
 }
 
 @media (width >= 46rem) {
-  .drop-zone { min-height: 19rem; }
   .site-header { padding-block: 1.25rem 0.75rem; }
   .site-logo img { width: 8.5rem; }
   .menu-open { display: none; }
@@ -526,8 +448,8 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
   .site-controls > a svg { width: 1.625rem; height: 1.625rem; }
   .site-nav > [aria-current] { background: var(--tinta); color: var(--fondo); }
   .site-controls > [aria-current] { background: var(--fondo); }
-  .site-footer { margin-top: 5rem; padding-block: 2.5rem; }
-  .footer-hello { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2rem; }
+  .site-footer { margin-top: 11rem; padding-block: 2.5rem; }
+  .footer-peek { width: 8.5rem; height: 10rem; }
   .footer-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2.5px dashed var(--contorno); }
   .footer-points > div { padding: 1.25rem 1.5rem 0; border-top: 0; }
   .footer-points > div:first-child { padding-left: 0; }
@@ -540,4 +462,38 @@ legend, .label { display: block; margin-bottom: 0.75rem; padding: 0; font-weight
 /* La promesa solo sale si sobra sitio: está también en el pie */
 @media (width >= 72rem) {
   .site-header .wrap > p { display: block; font-size: var(--letra-nota); font-weight: 700; }
+}
+
+/* Las pupilas de los iconos, hacia donde mira look.ts */
+.face-icon .pupil { translate: var(--mira-x, 0) var(--mira-y, 0); }
+
+/* La parte de un título que va en color */
+h1 em, .accent, .footer-hello em { color: var(--acento); }
+
+/*
+ * Al llegar al pie, Maki sube desde detrás. Lo mueve el desplazamiento:
+ * si la persona no baja, no se mueve nada. Donde el navegador no sabe hacerlo, se ve ya colocado.
+ */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* Con propiedades sueltas, como en la portada: la forma corta se pierde al compilar */
+    .site-footer { view-timeline-name: --pie; }
+    .footer-peek img { animation-name: peek; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --pie; animation-range: entry 5% entry 60%; }
+    @keyframes peek { from { translate: 0 110%; rotate: -8deg; } 70% { translate: 0 -6%; rotate: 3deg; } }
+  }
+}
+
+/*
+ * El texto del pie se pinta palabra por palabra al bajar. Cada una empieza un poco después que la
+ * anterior, y todas terminan antes de que se acabe la página. Donde no se sabe hacerlo, se ve entero.
+ */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .footer-about { view-timeline-name: --leer; }
+    .footer-about span {
+      animation-name: paint; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --leer;
+      animation-range-start: entry calc(2rem + 10rem * var(--antes, 0)); animation-range-end: entry calc(4rem + 10rem * var(--antes, 0));
+    }
+    @keyframes paint { from { opacity: 0.2; } }
+  }
 }

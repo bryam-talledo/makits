@@ -92,7 +92,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
   function choose(category: Category | null) {
     // Con los filtros ya pegados arriba, lo filtrado se ve desde su principio y no desde la mitad.
     const list = filters.current!.closest('section')!;
-    if (list.getBoundingClientRect().top < 0 && filters.current!.getBoundingClientRect().top < 1) list.scrollIntoView();
+    if (list.getBoundingClientRect().top < 0) list.scrollIntoView();
     setFilter(category);
     const url = new URL(location.href);
     if (category) url.searchParams.set(t.filterParam, slug(t.categories[category]));
@@ -143,8 +143,12 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
 
       <section className="hero">
         <div className="wrap hero-inner">
+          {/* Bolitas de los colores de Maki: cada una sigue el desplazamiento a su paso y da profundidad */}
+          <span className="hero-bit" aria-hidden="true" />
+          <span className="hero-bit" aria-hidden="true" />
+          <span className="hero-bit" aria-hidden="true" />
           <div className="hero-text">
-            <h1>{t.heading}</h1>
+            <h1>{t.heading.slice(0, -t.accent.length)}<em>{t.accent}</em></h1>
             <p className="hero-intro">{t.intro}</p>
             <a className="button button-primary hero-action" href={`#${sharedTexts[locale].toolsAnchor}`}>{t.action}</a>
           </div>
@@ -177,7 +181,7 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
         </div>
 
         <section className="tools" aria-labelledby="tools-title">
-          <h2 id="tools-title"><span>{sharedTexts[locale].tools}</span></h2>
+          <h2 id="tools-title" className="accent"><span>{sharedTexts[locale].tools}</span></h2>
 
           <div className="tools-bar">
             <input

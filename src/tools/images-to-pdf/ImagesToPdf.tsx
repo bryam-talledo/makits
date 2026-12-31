@@ -9,7 +9,7 @@ import { discardWorker, imagesToPdf, prepareWorker } from '../../shared/pdf/clie
 import JobBar from '../../shared/pdf/JobBar';
 import { pageSizes, type PageSize } from '../../shared/pdf/options';
 import { texts as pdfTexts } from '../../shared/pdf/texts';
-import { useSaved } from '../../shared/storage';
+import { oneOf, useSaved } from '../../shared/storage';
 import Checkbox from '../../shared/ui/Checkbox';
 import IconButton from '../../shared/ui/IconButton';
 import RadioChoices from '../../shared/ui/RadioChoices';
@@ -25,7 +25,7 @@ interface Choices {
 const DEFAULTS: Choices = { size: 'a4', margin: true };
 
 const restore = ({ size, margin }: Partial<Choices>): Choices => ({
-  size: pageSizes.find((item) => item === size) ?? DEFAULTS.size,
+  size: oneOf(pageSizes, size, DEFAULTS.size),
   margin: margin !== false,
 });
 

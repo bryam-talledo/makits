@@ -17,7 +17,8 @@ export function unlockSound() {
 export function scheduleChime(delay: number) {
   if (!context) return () => {};
   const audio = context;
-  const at = audio.currentTime + delay / 1000;
+  // La pantalla puede tardar en programarlo, con el bloque ya cumplido: un momento pasado es un error.
+  const at = audio.currentTime + Math.max(0, delay) / 1000;
   const notes = [659.25, 783.99, 1046.5].map((frequency, index) => {
     const from = at + index * 0.18;
     const oscillator = audio.createOscillator();

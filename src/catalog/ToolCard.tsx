@@ -17,7 +17,7 @@ export default function ToolCard({ tool, locale, favorite, onToggle }: Props) {
   return (
     <li data-card={tool.id}>
       <a className="card" data-category={tool.category} href={path}>
-        <tool.icon aria-hidden="true" strokeWidth={2.5} />
+        <tool.icon />
         <strong>{name}</strong>
         <span>{summary}</span>
       </a>

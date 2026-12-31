@@ -1,10 +1,10 @@
-import { UsersRound } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const testData: Tool = {
   id: 'test-data',
   category: 'data',
-  icon: UsersRound,
+  icon: Icon,
   es: {
     path: '/es/datos-de-prueba/',
     name: 'Datos de prueba',

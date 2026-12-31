@@ -14,6 +14,8 @@ const es = {
   pageDescription:
     'Une, firma y comprime PDF, convierte imágenes, compara textos y crea códigos QR o contraseñas. Gratis, en tu navegador y sin subir tus archivos.',
   heading: '¿Qué necesitas hacer hoy?',
+  /** El final del título, que va en color. */
+  accent: 'hacer hoy?',
   intro: 'Herramientas gratis para PDF, imágenes y texto. Funcionan en tu navegador, sin subir tus archivos.',
   action: 'Ver herramientas',
   filterLabel: 'Filtrar por tipo',
@@ -57,6 +59,8 @@ const en: typeof es = {
   pageDescription:
     'Merge, sign and compress PDFs, convert images, compare texts and create QR codes or passwords. Free, in your browser, with no uploads.',
   heading: 'What do you need to do today?',
+  /** El final del título, que va en color. */
+  accent: 'to do today?',
   intro: 'Free tools for PDFs, images and text. They work in your browser, and your files are never uploaded.',
   action: 'See the tools',
   filterLabel: 'Filter by type',
@@ -100,6 +104,8 @@ const pt: typeof es = {
   pageDescription:
     'Junte, assine e comprima PDF, converta imagens, compare textos e crie códigos QR ou senhas. Grátis, no seu navegador e sem enviar seus arquivos.',
   heading: 'O que você precisa fazer hoje?',
+  /** El final del título, que va en color. */
+  accent: 'fazer hoje?',
   intro: 'Ferramentas grátis para PDF, imagens e texto. Funcionam no seu navegador, sem enviar seus arquivos.',
   action: 'Ver ferramentas',
   filterLabel: 'Filtrar por tipo',
@@ -143,6 +149,8 @@ const fr: typeof es = {
   pageDescription:
     'Fusionnez, signez et compressez des PDF, convertissez des images, comparez des textes et créez des codes QR. Gratuit et sans envoyer vos fichiers.',
   heading: 'Que voulez-vous faire aujourd’hui ?',
+  /** El final del título, que va en color. */
+  accent: 'aujourd’hui ?',
   intro: 'Des outils gratuits pour PDF, images et texte. Ils fonctionnent dans votre navigateur, sans envoyer vos fichiers.',
   action: 'Voir les outils',
   filterLabel: 'Filtrer par type',
@@ -186,6 +194,8 @@ const de: typeof es = {
   pageDescription:
     'PDFs verbinden, unterschreiben und komprimieren, Bilder umwandeln, Texte vergleichen und QR-Codes erstellen. Kostenlos und ohne Hochladen.',
   heading: 'Was möchtest du heute erledigen?',
+  /** El final del título, que va en color. */
+  accent: 'heute erledigen?',
   intro: 'Kostenlose Werkzeuge für PDF, Bilder und Text. Sie laufen in deinem Browser, ohne deine Dateien hochzuladen.',
   action: 'Werkzeuge ansehen',
   filterLabel: 'Nach Art filtern',
@@ -229,6 +239,8 @@ const it: typeof es = {
   pageDescription:
     'Unisci, firma e comprimi PDF, converti immagini, confronta testi e crea codici QR o password. Gratis, nel tuo browser e senza caricare i tuoi file.',
   heading: 'Cosa devi fare oggi?',
+  /** El final del título, que va en color. */
+  accent: 'fare oggi?',
   intro: 'Strumenti gratis per PDF, immagini e testo. Funzionano nel tuo browser, senza caricare i tuoi file.',
   action: 'Vedi gli strumenti',
   filterLabel: 'Filtra per tipo',

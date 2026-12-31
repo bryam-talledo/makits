@@ -1,10 +1,10 @@
-import { FileDiff } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const compareTexts: Tool = {
   id: 'compare-texts',
   category: 'text',
-  icon: FileDiff,
+  icon: Icon,
   es: {
     path: '/es/comparar-textos/',
     name: 'Comparar textos',

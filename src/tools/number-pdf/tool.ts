@@ -1,10 +1,10 @@
-import { Hash } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const numberPdf: Tool = {
   id: 'number-pdf',
   category: 'pdf',
-  icon: Hash,
+  icon: Icon,
   es: {
     path: '/es/numerar-pdf/',
     name: 'Numerar PDF',

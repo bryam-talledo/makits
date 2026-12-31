@@ -29,7 +29,7 @@ const guide = guides?.[locale];
           relatedTo(tool).map((item) => (
             <li>
               <a class="card" data-category={item.category} href={item[locale].path}>
-                <item.icon aria-hidden="true" strokeWidth={2.5} />
+                <item.icon />
                 <strong>{item[locale].name}</strong>
                 <span>{item[locale].summary}</span>
               </a>

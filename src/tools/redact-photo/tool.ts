@@ -1,10 +1,10 @@
-import { EyeOff } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const redactPhoto: Tool = {
   id: 'redact-photo',
   category: 'images',
-  icon: EyeOff,
+  icon: Icon,
   es: {
     path: '/es/tapar-datos-de-una-foto/',
     name: 'Tapar datos en una foto',

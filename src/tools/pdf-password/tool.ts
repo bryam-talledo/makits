@@ -1,10 +1,10 @@
-import { LockKeyhole } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const pdfPassword: Tool = {
   id: 'pdf-password',
   category: 'pdf',
-  icon: LockKeyhole,
+  icon: Icon,
   es: {
     path: '/es/contrasena-pdf/',
     name: 'Contraseña de PDF',

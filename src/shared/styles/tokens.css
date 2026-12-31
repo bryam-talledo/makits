@@ -9,6 +9,8 @@
   --marca: #c9b3f7;
   --marca-suave: #efe8fd;
   --sobre-marca: #000000;
+  /* Las palabras de un título que se quieren destacar */
+  --acento: #6a3fc4;
   /* Cabecera y portada */
   --banda: #c9b3f7;
   --fondo: #ffffff;
@@ -35,6 +37,7 @@
   color-scheme: dark;
   --marca: #b19bdf;
   --marca-suave: #322a49;
+  --acento: #c9b3f7;
   --banda: #2e2647;
   --fondo: #1d1928;
   --tinta: #ddd6ea;
@@ -63,6 +66,8 @@
   --mano: 1.75rem 1.25rem 1.875rem 1.375rem / 1.375rem 1.75rem 1.25rem 1.875rem;
   --mano-2: 1.25rem 1.875rem 1.375rem 1.75rem / 1.75rem 1.25rem 1.875rem 1.375rem;
   --fuente-titulo: 'Grandstander Variable', 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
+  /* Para lo que se lee columna a columna: código, contraseñas y comparaciones */
+  --fuente-mono: ui-monospace, Menlo, Consolas, monospace;
   --borde: clamp(1rem, 4vw, 2.5rem);
   /* Lo mínimo para acertar con el dedo */
   --toque: 2.75rem;

@@ -39,8 +39,8 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   }
 
   return (
-    <div className="split">
-      <div className="split-options">
+    <div className="split-pdf">
+      <div className="split-pdf-options">
         <div>
           <TextField
             id="split-pages"
@@ -64,7 +64,7 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         </fieldset>
       </div>
 
-      <div className="split-head">
+      <div className="split-pdf-head">
         <p role="status">{chosen.length ? t.selected(chosen.length) : t.choose}</p>
         <SoftButton
           icon={chosen.length === pdf.pages ? X : CheckCheck}
@@ -76,7 +76,7 @@ function Split({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       <ul className="pdf-pages">
         {numbers.map((page) => (
           <li key={page}>
-            <button type="button" className="split-page" aria-pressed={selected.has(page)} onClick={() => toggle(page)}>
+            <button type="button" className="split-page pdf-card" aria-pressed={selected.has(page)} onClick={() => toggle(page)}>
               <PageThumb preview={pdf.preview} index={page - 1} />
               {pageLabel(page)}
             </button>

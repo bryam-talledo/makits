@@ -1,4 +1,5 @@
 import type { Strength } from '../../shared/compression/levels';
+import { oneOf } from '../../shared/storage';
 
 export const formats = ['same', 'jpeg', 'png', 'webp'] as const;
 export type Format = (typeof formats)[number];
@@ -27,7 +28,6 @@ export const WEIGHT = [10, 20_000] as const;
 /** La calidad de cada nivel. Se guarda la calidad, no el nivel: así también vale la que se elige deslizando. */
 export const QUALITIES: Record<Strength, number> = { light: 90, medium: DEFAULTS.quality, strong: 50 };
 
-const oneOf = <T extends string>(list: readonly T[], value: unknown, normal: T) => list.find((item) => item === value) ?? normal;
 
 /** Lo guardado puede ser de una versión anterior: lo que no se reconozca vuelve a lo normal. */
 export const restoreOptions = (saved: Partial<Options>): Options => ({

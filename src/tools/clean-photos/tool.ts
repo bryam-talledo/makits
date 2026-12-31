@@ -1,10 +1,10 @@
-import { MapPinOff } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const cleanPhotos: Tool = {
   id: 'clean-photos',
   category: 'images',
-  icon: MapPinOff,
+  icon: Icon,
   es: {
     path: '/es/quitar-datos-de-fotos/',
     name: 'Quitar datos de fotos',

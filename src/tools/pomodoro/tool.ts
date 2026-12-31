@@ -1,10 +1,10 @@
-import { Timer } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const pomodoro: Tool = {
   id: 'pomodoro',
   category: 'utilities',
-  icon: Timer,
+  icon: Icon,
   es: {
     path: '/es/temporizador-pomodoro/',
     name: 'Pomodoro',

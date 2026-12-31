@@ -1,10 +1,10 @@
-import { FileOutput } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const convertMarkdown: Tool = {
   id: 'convert-markdown',
   category: 'text',
-  icon: FileOutput,
+  icon: Icon,
   es: {
     path: '/es/convertir-markdown/',
     name: 'Convertir Markdown',

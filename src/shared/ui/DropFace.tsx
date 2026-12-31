@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/compat';
 import { lessMotion } from '../motion';
+import './drop.css';
 
 /** Lo más que se mueven las pupilas, en unidades del dibujo. */
 const LOOK = 5;
@@ -58,18 +59,25 @@ export default function DropFace() {
   );
 }
 
-/** Una copia de la cara, suelta sobre la página: una hoja le entra en la boca, mastica y se va. */
+/**
+ * Una copia del recuadro, suelta sobre la página donde estaba: la herramienta ya cambió debajo, pero el
+ * recuadro no desaparece de golpe. Una hoja le entra en la boca, mastica y entonces se recoge.
+ */
 function gulp(face: SVGSVGElement) {
+  const zone = face.closest('.drop-zone')!.getBoundingClientRect();
   const box = face.getBoundingClientRect();
   if (!box.width) return;
   const ghost = document.createElement('div');
   ghost.className = 'drop-gulp';
   ghost.setAttribute('aria-hidden', 'true');
-  ghost.style.cssText = `left: ${box.x}px; top: ${box.y}px; width: ${box.width}px`;
+  ghost.style.cssText = `left: ${zone.x}px; top: ${zone.y}px; width: ${zone.width}px; height: ${zone.height}px`;
+  const mouth = document.createElement('div');
+  mouth.style.cssText = `left: ${box.x - zone.x}px; top: ${box.y - zone.y}px; width: ${box.width}px`;
   const copy = face.cloneNode(true) as SVGSVGElement;
   const sheet = document.createElement('span');
   copy.classList.add('is-open');
-  ghost.append(copy, sheet);
+  mouth.append(copy, sheet);
+  ghost.append(mouth);
   document.body.append(ghost);
 
   sheet.animate(
@@ -78,19 +86,18 @@ function gulp(face: SVGSVGElement) {
       { transform: 'translate(-50%, 0) rotate(20deg) scale(0.5)', opacity: 1, offset: 0.8 },
       { transform: 'translate(-50%, 0.5rem) rotate(40deg) scale(0)', opacity: 0 },
     ],
-    { duration: 350, easing: 'ease-in', fill: 'both' },
+    { duration: 450, easing: 'ease-in', fill: 'both' },
   );
-  [350, 480, 610].forEach((delay, bite) => setTimeout(() => copy.classList.toggle('is-open', bite % 2 === 1), delay));
+  [450, 580, 710].forEach((delay, bite) => setTimeout(() => copy.classList.toggle('is-open', bite % 2 === 1), delay));
+  mouth.animate(
+    [{ scale: '1' }, { scale: '1.12 0.9', offset: 0.35 }, { scale: '0.95 1.05', offset: 0.65 }, { scale: '1' }],
+    { delay: 450, duration: 450 },
+  );
+  // Ya tragado, el recuadro se recoge hacia arriba y deja ver lo que hay debajo.
   void ghost
     .animate(
-      [
-        { transform: 'scale(1)', opacity: 1 },
-        { transform: 'scale(1.12, 0.9)', opacity: 1, offset: 0.5 },
-        { transform: 'scale(0.95, 1.05)', opacity: 1, offset: 0.7 },
-        { transform: 'scale(1)', opacity: 1, offset: 0.85 },
-        { transform: 'scale(0.8)', opacity: 0 },
-      ],
-      { duration: 950, fill: 'forwards' },
+      [{ clipPath: 'inset(0 0 0 0 round 1.5rem)', opacity: 1 }, { clipPath: 'inset(0 0 70% 0 round 1.5rem)', opacity: 0 }],
+      { delay: 1100, duration: 350, easing: 'ease-in-out', fill: 'forwards' },
     )
     .finished.then(() => ghost.remove());
 }

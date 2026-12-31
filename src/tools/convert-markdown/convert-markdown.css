@@ -2,7 +2,7 @@
 .markdown-result .split-body { grid-template-rows: auto minmax(0, 1fr); }
 .markdown-views { padding: 0.75rem 1rem 0.25rem; }
 .markdown > .help { margin-top: 0.75rem; }
-.markdown textarea.is-html { font: 400 var(--letra-nota)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.markdown textarea.is-html { font: 400 var(--letra-nota)/1.6 var(--fuente-mono); }
 .markdown-page { min-height: 11rem; padding: 0.75rem 1rem 1rem; overflow: auto; line-height: 1.6; overflow-wrap: break-word; }
 .markdown-page:focus-visible { outline-offset: -4px; }
 .markdown-page.is-empty { color: var(--gris); }
@@ -23,7 +23,7 @@
 .markdown-page li > input { width: 1rem; height: 1rem; margin: 0 0.25rem 0 -1.25rem; vertical-align: -0.125rem; accent-color: var(--marca); }
 .markdown-page a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .markdown-page blockquote { padding-left: 1rem; border-left: 4px solid var(--marca); }
-.markdown-page code { padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--marca-suave); font: 400 var(--letra-nota)/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.markdown-page code { padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--marca-suave); font: 400 var(--letra-nota)/1.5 var(--fuente-mono); }
 .markdown-page pre { padding: 0.75rem 1rem; overflow-x: auto; border: 1px solid var(--linea); border-radius: 0.75rem; background: var(--marca-suave); }
 .markdown-page pre code { padding: 0; background: none; }
 .markdown-page table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
