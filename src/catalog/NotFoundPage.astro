@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import maki from '../assets/maki.png';
+import maki from '../assets/maki.svg';
 import { localize, type Locale } from '../shared/i18n';
 import Base from '../shared/layouts/Base.astro';
 import { texts as sharedTexts } from '../shared/texts';
@@ -23,7 +22,7 @@ const { home, toolsAnchor } = sharedTexts[locale];
   hidden
 >
   <div class="wrap tool not-found">
-    <Image src={maki} alt="" width={440} loading="eager" />
+    <img src={maki.src} alt="" width="440" height="440" />
     <h1>{notFound}</h1>
     <p class="tool-summary">{notFoundHelp}</p>
     <a class="button button-primary" href={`${home}#${toolsAnchor}`}>{action}</a>

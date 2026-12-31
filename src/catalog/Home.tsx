@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/compat';
 import { continueWith } from '../shared/continue';
 import { isImage, isMarkdown, isPdf, isPlainText } from '../shared/files';
@@ -23,7 +24,7 @@ import './catalog.css';
 /** Las secciones del listado completo. Datos tiene muy pocas herramientas y va junto con Utilidades. */
 const groups: Category[][] = [['text'], ['data', 'utilities'], ['images'], ['pdf']];
 
-export default function Home({ mascot, locale }: { mascot: string; locale: Locale }) {
+export default function Home({ mascot, locale }: { mascot?: ComponentChildren; locale: Locale }) {
   const t = texts[locale];
   /** Sin tildes, para que la dirección se lea bien. Al abrirla se admite de las dos formas. */
   const slug = (text: string) => withoutAccents(text.toLowerCase());
@@ -152,8 +153,8 @@ export default function Home({ mascot, locale }: { mascot: string; locale: Local
             <p className="hero-intro">{t.intro}</p>
             <a className="button button-primary hero-action" href={`#${sharedTexts[locale].toolsAnchor}`}>{t.action}</a>
           </div>
-          {/* Oculta en móvil, donde el logo ya muestra a Maki; con lazy tampoco se descarga */}
-          <img src={mascot} alt="" width="340" height="340" loading="lazy" />
+          {/* Lo dibuja Astro (Maki.astro). Oculto en móvil, donde el logo ya muestra a Maki */}
+          {mascot}
         </div>
       </section>
 
