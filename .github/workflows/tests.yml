@@ -32,7 +32,7 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  # Repartidas en tres equipos a la vez, para no esperar tanto. Usan el Chrome estable que ya trae el equipo, el
+  # Repartidas en tres equipos a la vez, con cuatro pruebas a la vez en cada uno, para no esperar tanto. Usan el Chrome estable que ya trae el equipo, el
   # mismo que tiene la gente: el de Playwright va por delante, y el 161 tarda un minuto con textos de 40,000 líneas.
   navegador:
     name: Navegador (${{ matrix.parte }} de 3)
@@ -52,9 +52,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: google-chrome --version
-      - run: npm run test:e2e -- --shard=${{ matrix.parte }}/3 --forbid-only --reporter=github,list
+      - run: npm run test:e2e -- --shard=${{ matrix.parte }}/3 --workers=4 --forbid-only --reporter=github,list
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
+          # Cuántas pruebas van a cada parte, para que las tres tarden parecido: las de en medio recorren toda la
+          # web y son mucho más lentas. Son proporciones, así que siempre se corren todas. La variable no está
+          # documentada: si al actualizar Playwright las partes vuelven a quedar desparejas, mirar aquí.
+          PWTEST_SHARD_WEIGHTS: '282:130:270'
 
   # Un solo resultado que GitHub puede exigir para unir, aunque cambie el reparto de arriba.
   listo:
