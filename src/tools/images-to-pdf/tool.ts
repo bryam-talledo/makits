@@ -1,10 +1,10 @@
-import { Images } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const imagesToPdf: Tool = {
   id: 'images-to-pdf',
   category: 'pdf',
-  icon: Images,
+  icon: Icon,
   es: {
     path: '/es/imagenes-a-pdf/',
     name: 'Imágenes a PDF',

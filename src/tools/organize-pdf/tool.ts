@@ -1,10 +1,10 @@
-import { ArrowUpDown } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const organizePdf: Tool = {
   id: 'organize-pdf',
   category: 'pdf',
-  icon: ArrowUpDown,
+  icon: Icon,
   es: {
     path: '/es/ordenar-pdf/',
     name: 'Ordenar PDF',

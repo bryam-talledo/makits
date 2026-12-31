@@ -1,10 +1,10 @@
-import { Palette } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const colors: Tool = {
   id: 'colors',
   category: 'utilities',
-  icon: Palette,
+  icon: Icon,
   es: {
     path: '/es/convertir-colores/',
     name: 'Convertir colores',

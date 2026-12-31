@@ -30,6 +30,8 @@ const longName = `${'nombre-larguisimo'.repeat(8)}.pdf`;
 // Cada idioma por separado: los textos tienen otro largo, y así las pruebas corren a la vez.
 for (const locale of locales) {
   test(`en ${localeNames[locale]} todo lo que se toca mide al menos 44 px y nada se desborda`, async ({ page }) => {
+    // Recorre todas las páginas del idioma: con cuatro a la vez en GitHub roza los 30 s de una prueba normal.
+    test.slow();
     for (const path of pagesIn(locale)) {
       await page.goto(path, { waitUntil: 'networkidle' });
       await openFiles(page, path, [await pdf(longName, [100, 200, 300]), await pdf('b.pdf', [1])]);

@@ -1,10 +1,10 @@
-import { Pipette } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const photoColors: Tool = {
   id: 'photo-colors',
   category: 'images',
-  icon: Pipette,
+  icon: Icon,
   es: {
     path: '/es/colores-de-una-foto/',
     name: 'Colores de una foto',

@@ -1,10 +1,10 @@
-import { LoaderPinwheel } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const wheel: Tool = {
   id: 'wheel',
   category: 'utilities',
-  icon: LoaderPinwheel,
+  icon: Icon,
   es: {
     path: '/es/ruleta-para-decidir/',
     name: 'Ruleta para decidir',

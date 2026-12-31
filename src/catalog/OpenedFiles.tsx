@@ -123,7 +123,7 @@ export default function OpenedFiles({
           {options.map((option) => (
             <li key={option.id}>
               <button type="button" className="card" data-category={option.category} onClick={() => onChoose(option)}>
-                <option.icon aria-hidden="true" strokeWidth={2.5} />
+                <option.icon />
                 <strong>{option[locale].name}</strong>
                 <span>{option[locale].summary}</span>
               </button>

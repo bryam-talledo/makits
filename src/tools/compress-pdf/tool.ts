@@ -1,10 +1,10 @@
-import { Shrink } from 'lucide-preact';
 import type { Tool } from '../../shared/tool';
+import Icon from './icon';
 
 export const compressPdf: Tool = {
   id: 'compress-pdf',
   category: 'pdf',
-  icon: Shrink,
+  icon: Icon,
   es: {
     path: '/es/comprimir-pdf/',
     name: 'Comprimir PDF',

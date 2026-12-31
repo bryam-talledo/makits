@@ -60,3 +60,24 @@ test('al bajar la portada se mueve con la página, y al llegar al pie Maki queda
   await expect.poll(air).toBeGreaterThan(20);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('las pupilas de los iconos miran hacia donde se apunta', async ({ page }) => {
+  await page.goto('/es/', { waitUntil: 'networkidle' });
+  const pupil = page.locator('.tools .face-icon .pupil').first();
+  const look = () => pupil.evaluate((circle) => getComputedStyle(circle).translate);
+  await page.mouse.move(0, 0);
+  await expect.poll(look).toMatch(/^-/);
+  await page.mouse.move(page.viewportSize()!.width - 1, 0);
+  await expect.poll(look).toMatch(/^[\d.]+px/);
+});
+
+test('el texto del pie se pinta al bajar y termina entero, también en una pantalla alta', async ({ page }) => {
+  for (const height of [700, 1400]) {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto('/es/unir-pdf/', { waitUntil: 'networkidle' });
+    const last = page.locator('.footer-about span').last();
+    const opacity = () => last.evaluate((word) => Number(getComputedStyle(word).opacity));
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(opacity).toBe(1);
+  }
+});
