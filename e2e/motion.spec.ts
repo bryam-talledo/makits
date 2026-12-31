@@ -81,3 +81,16 @@ test('el texto del pie se pinta al bajar y termina entero, también en una panta
     await expect.poll(opacity).toBe(1);
   }
 });
+
+test('Maki abre los ojos al acercarse al logo, y las letras se aclaran en oscuro', async ({ page }) => {
+  await page.goto('/es/', { waitUntil: 'networkidle' });
+  const logo = page.locator('.site-logo');
+  const open = logo.locator('.open');
+  await expect(open).toHaveCSS('opacity', '0');
+  await logo.hover();
+  await expect(open).toHaveCSS('opacity', '1');
+  const letters = logo.locator('.logo-letters');
+  await expect(letters).toHaveCSS('fill', 'rgb(0, 0, 0)');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await expect(letters).toHaveCSS('fill', 'rgb(245, 241, 255)');
+});

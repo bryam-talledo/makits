@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="../src/assets/maki.png" alt="" width="140">
+<img src="../src/assets/maki.svg" alt="" width="140">
 
 # Makits
 

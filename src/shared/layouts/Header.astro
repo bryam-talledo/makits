@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import { History, LayoutGrid, Menu, Settings, X } from 'lucide-preact';
-import logo from '../../assets/makits.png';
-import logoDark from '../../assets/makits-oscuro.png';
+import letters from '../../assets/makits-letras.svg?raw';
 import type { Locale, Localized } from '../i18n';
+import Maki from '../Maki.astro';
 import { texts } from '../texts';
 import ThemeSwitch from '../theme/ThemeSwitch.astro';
 import LanguagePicker from './LanguagePicker.astro';
@@ -22,6 +21,8 @@ const links = [
   { id: 'recents', href: t.recentsPath, name: t.recents, icon: History },
   { id: 'settings', href: t.settingsPath, name: t.settings, icon: Settings },
 ];
+// Las letras del logo; el Maki que las acompaña es el mismo dibujo de la portada.
+const wordmark = letters.slice(letters.indexOf('>') + 1, letters.lastIndexOf('</svg>'));
 // Configuración ya tiene su propio apartado de idioma.
 const showLanguage = current !== 'settings';
 ---
@@ -29,8 +30,10 @@ const showLanguage = current !== 'settings';
 <header class="site-header">
   <div class="wrap">
     <a class="site-logo" href={t.home} aria-label={t.logo}>
-      <Image class="logo-light" src={logo} alt="" width={440} loading="eager" />
-      <Image class="logo-dark" src={logoDark} alt="" width={440} loading="eager" />
+      <svg viewBox="0 0 880 293" aria-hidden="true">
+        <Maki group transform="scale(.406)" />
+        <Fragment set:html={wordmark} />
+      </svg>
     </a>
 
     {/* Con sitio, todo a la vista. Herramientas solo sale en el menú: en la portada ya está su botón, y en las demás, «Volver» */}

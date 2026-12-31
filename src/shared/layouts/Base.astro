@@ -3,9 +3,8 @@ import '@fontsource-variable/grandstander/wght.css';
 import '@fontsource/m-plus-rounded-1c/latin-400.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-900.css';
-import { Image } from 'astro:assets';
 import { version } from '../../../package.json';
-import maki from '../../assets/maki.png';
+import maki from '../../assets/maki.svg';
 import { fallbackLocale, locales } from '../i18n';
 import languageScript from '../language.js?raw';
 import prefetchRules from '../prefetch.json?raw';
@@ -66,7 +65,7 @@ const preview = new URL('/compartir.png', Astro.site);
     <footer class="site-footer">
       {/* Maki se asoma por encima del pie al llegar a él */}
       <div class="footer-peek" aria-hidden="true">
-        <Image src={maki} alt="" width={256} />
+        <img src={maki.src} alt="" width="256" height="256" loading="lazy" />
       </div>
       <div class="wrap">
         {/* Maki cuenta qué es esto con un globo, como el que saluda en la portada */}

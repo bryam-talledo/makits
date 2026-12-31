@@ -143,7 +143,7 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
   await page.goto('/es/');
   for (const [width, visible] of [[390, false], [735, false], [736, true], [1280, true]] as const) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(page.locator('.hero img')).toBeVisible({ visible });
+    await expect(page.locator('.hero-maki')).toBeVisible({ visible });
   }
 });
 

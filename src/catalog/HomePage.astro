@@ -1,8 +1,7 @@
 ---
-import { getImage } from 'astro:assets';
-import maki from '../assets/maki.png';
 import { localize, type Locale } from '../shared/i18n';
 import Base from '../shared/layouts/Base.astro';
+import Maki from '../shared/Maki.astro';
 import { texts as sharedTexts } from '../shared/texts';
 import ContinueWith from './ContinueWith';
 import earlyFavorites from './early-favorites.js?raw';
@@ -18,13 +17,14 @@ const { pageTitle, pageDescription } = texts[locale];
 const paths = localize((item) => sharedTexts[item].home);
 // El nombre que Google muestra encima de cada resultado. Es un dato, no código: no se ejecuta.
 const site = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Makits', url: Astro.site });
-const mascot = await getImage({ src: maki, width: 680 });
 ---
 
 <Base locale={locale} paths={paths} current="tools" title={pageTitle} description={pageDescription}>
   <script is:inline slot="head" type="application/ld+json" set:html={site} />
   <script is:inline set:html={earlyWait} />
-  <Home client:load locale={locale} mascot={mascot.src} />
+  <Home client:load locale={locale}>
+    <Maki slot="mascot" class="hero-maki" />
+  </Home>
   <script is:inline set:html={earlyFavorites} />
   <ContinueWith client:load locale={locale} />
 </Base>
