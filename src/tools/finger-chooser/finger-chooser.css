@@ -14,6 +14,8 @@
   content: ''; position: absolute; bottom: 100%; right: 0.875rem; width: 0.75rem; height: 0.75rem;
   border: solid var(--contorno); border-width: 3px 0 0 3px; background: var(--fondo); translate: 0 50%; rotate: 45deg;
 }
+.chooser-bubble .choices:not(.choices-main) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chooser-bubble .choices:not(.choices-main) label { justify-content: center; padding-inline: 0.5rem; text-align: center; font-size: var(--letra-nota); line-height: 1.2; }
 .chooser-bubble .choices-main { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; padding: 0; }
 .chooser-bubble .choices-main label { flex-direction: row; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.25rem 0.5rem; border-width: 2.5px; border-radius: 99rem; box-shadow: none; translate: none; font-size: var(--letra-nota); }
 .chooser-bubble .choices-main svg { width: 1rem; height: 1rem; }
@@ -37,7 +39,7 @@
 .chooser-stage { position: relative; min-width: 0; }
 .chooser-stage.is-full { position: fixed; inset: 0; z-index: 100; background: var(--fondo); }
 .is-full .chooser-area { height: 100%; border: 0; border-radius: 0; }
-.chooser-exit { position: absolute; top: max(0.5rem, env(safe-area-inset-top)); right: max(0.5rem, env(safe-area-inset-right)); }
+.chooser-exit { position: absolute; z-index: 3; top: max(0.5rem, env(safe-area-inset-top)); right: max(0.5rem, env(safe-area-inset-right)); display: flex; gap: 0.5rem; }
 .chooser > button { justify-self: center; }
 
 /* El aviso: una etiqueta separada del borde, que no tapan ni el contorno ni la esquina */
@@ -45,10 +47,12 @@
 .chooser-status { margin: 0; max-width: 100%; padding: 0.5rem 1.25rem; border: var(--trazo); border-radius: 99rem; background: var(--fondo); }
 .chooser-message.is-empty { inset: 0; align-items: center; padding: 1.5rem; }
 .is-empty .chooser-status { max-width: 16rem; padding: 0; border: 0; background: none; text-wrap: balance; }
-.is-full .chooser-message:not(.is-empty) { top: max(1.25rem, env(safe-area-inset-top)); inset-inline: 4.5rem; }
+.is-full .chooser-message:not(.is-empty) { top: calc(max(0.5rem, env(safe-area-inset-top)) + var(--toque) + 0.5rem); }
+/* El resultado se lee un momento y se quita, para no tapar a nadie. Sigue ahí para los lectores de pantalla */
+.chooser-message.is-done { animation: chooser-away 0s 1.5s forwards; }
 /* Sobre el color del ganador, la etiqueta es blanca con letras negras, también en el modo oscuro */
 .is-flooded .chooser-status { border-color: #000000; background: #ffffff; color: #000000; }
-.is-flooded + .chooser-exit button { color: #000000; }
+.is-flooded + .chooser-exit > .icon-buttons button, .is-flooded + .chooser-exit > .chooser-menu > .icon-buttons button:not([aria-expanded='true']) { color: #000000; }
 
 /* El color del ganador: un círculo que crece desde su dedo. Escalarlo es lo que va fluido en todos los equipos */
 .chooser-flood { position: absolute; border-radius: 50%; background: var(--porcion); pointer-events: none; }
@@ -60,6 +64,7 @@
 .chooser-ring svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; }
 /* El número del equipo va por encima del dedo, que tapa el centro */
 .chooser-ring b { position: absolute; bottom: 100%; width: 100%; margin-bottom: 1rem; text-align: center; font-family: var(--fuente-titulo); font-size: var(--letra-cifra); line-height: 1; }
+.chooser-ring b.is-below { top: 100%; bottom: auto; margin: 1rem 0 0; }
 .chooser-edge { stroke: var(--contorno); stroke-width: 15; }
 .chooser-track { stroke: var(--fondo); stroke-width: 11; }
 .chooser-arc { stroke: var(--porcion); stroke-width: 11; stroke-linecap: round; }
@@ -81,9 +86,18 @@
   .chooser-ring { animation: chooser-in 300ms var(--curva); transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 250ms ease-out; }
   /* La cuenta: el aro se llena a velocidad pareja */
   .chooser-arc.is-filling { animation: chooser-fill var(--time) linear both; }
+  .chooser-message.is-done { animation: chooser-away 300ms 1.2s ease-in forwards; }
   .chooser-bubble { animation: chooser-in 200ms var(--curva); }
   .chooser-flood { animation: chooser-flood 700ms var(--curva) both; }
 }
+@keyframes chooser-away { to { opacity: 0; } }
 @keyframes chooser-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes chooser-fill { from { stroke-dashoffset: var(--length); } to { stroke-dashoffset: 0; } }
 @keyframes chooser-flood { from { transform: scale(0); } }
+
+@media (any-pointer: coarse) {
+  .chooser-no-touch { display: none; }
+}
+@media not (any-pointer: coarse) {
+  .chooser > :not(.chooser-no-touch) { display: none; }
+}

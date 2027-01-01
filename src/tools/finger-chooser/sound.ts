@@ -4,6 +4,10 @@ let context: AudioContext | undefined;
 /** Los navegadores solo dejan sonar tras un gesto: se llama al tocar. */
 export function unlockSound() {
   try {
+    // Sin esto, el iPhone calla los sonidos de una web si tiene puesto el modo silencio. Quien marca
+    // «Con sonido» quiere oírlos. Solo existe en Safari 16.4 o posterior.
+    const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+    if (audioSession) audioSession.type = 'playback';
     context ??= new AudioContext();
     void context.resume();
   } catch {}

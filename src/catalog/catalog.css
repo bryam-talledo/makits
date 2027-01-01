@@ -242,3 +242,8 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
   :is(.tools, .tools-favorites) { padding-top: 3.5rem; }
   .tools-favorites::after { margin-block: 3.75rem 1.25rem; }
 }
+
+/* Lo que solo funciona con el dedo no se ofrece en computadoras. Va en CSS para que no llegue a verse */
+@media not (any-pointer: coarse) {
+  li[data-touch-only] { display: none; }
+}

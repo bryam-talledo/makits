@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { openMenu, pagesIn, pdf, test } from './helpers';
 
+// «Elegir con el dedo» solo se usa con pantalla táctil: así también se prueba en escritorio.
+test.use({ hasTouch: true });
+
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/es/datos-de-prueba/', { waitUntil: 'networkidle' });
   await page.getByLabel('JSON').check();

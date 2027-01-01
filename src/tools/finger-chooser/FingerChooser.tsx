@@ -28,6 +28,9 @@ interface Options {
 
 const SHAPE_ICONS = { circle: Circle, triangle: Triangle, square: Square, star: Star };
 
+/** Lo que hay que bajar desde el borde de arriba para que el número del equipo quepa encima. */
+const NUMBER_ROOM = 120;
+
 const DEFAULTS: Options = { shape: 'circle', sound: false };
 
 const restore = ({ shape, sound }: Partial<Options>): Options => ({ shape: oneOf(SHAPES, shape, DEFAULTS.shape), sound: sound === true });
@@ -70,7 +73,6 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   const [fingers, setFingers] = useState<Finger[]>([]);
   /** El grupo de cada dedo, en el orden de `fingers`. Sin valor, todavía no se eligió. */
   const [groups, setGroups] = useState<number[] | null>(null);
-  const [touch, setTouch] = useState(true);
   const [full, setFull] = useState(false);
   /** El alto que ocupaba la zona: se reserva mientras está a pantalla completa, para que la página no salte. */
   const height = useRef(0);
@@ -82,7 +84,6 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   chosen.current = groups !== null;
 
   useEffect(() => {
-    setTouch(matchMedia('(any-pointer: coarse)').matches);
     // Sin esto, mantener varios dedos abre menús o gestos del sistema. Tiene que ser un oyente no pasivo.
     const stop = (event: Event) => event.preventDefault();
     const element = area.current!;
@@ -93,7 +94,7 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   // Con Escape o con el gesto de «atrás», el navegador sale por su cuenta: la zona tiene que volver.
   useEffect(() => {
     if (!full) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && leave();
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && !open && leave();
     const onChange = () => !document.fullscreenElement && setFull(false);
     document.addEventListener('keydown', onKey);
     document.addEventListener('fullscreenchange', onChange);
@@ -101,7 +102,7 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('fullscreenchange', onChange);
     };
-  }, [full]);
+  }, [full, open]);
 
   /**
    * La zona tapa la ventana en todos los equipos. Donde se puede, además se ocultan las barras del
@@ -115,6 +116,7 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   }
 
   function leave() {
+    setOpen(false);
     setFull(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
@@ -191,35 +193,42 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   const reach = winner ? Math.hypot(innerWidth, innerHeight) : 0;
   const counting = !groups && fingers.length >= MIN_FINGERS;
 
+  const settings = (
+    <div className="chooser-menu" ref={menu}>
+      <div className="icon-buttons">
+        <IconButton icon={Settings} label={t.options} title={t.options} aria-expanded={open} onClick={() => setOpen(!open)} />
+      </div>
+      {open && (
+        <div className="chooser-bubble" role="group" aria-label={t.options}>
+          {/* A pantalla completa no se ven los botones de arriba: el modo va aquí */}
+          {full && <RadioChoices name="chooser-mode-full" options={MODES} value={mode} label={(option) => t.modes[option]} onChange={choose} />}
+          <p>{t.shape}</p>
+          <RadioChoices name="chooser-shape" options={SHAPES} value={shape} label={(option) => t.shapes[option]} icon={(option) => SHAPE_ICONS[option]} onChange={(next) => setOptions({ ...options, shape: next })} />
+          <Checkbox
+            checked={sound}
+            onChange={(checked) => {
+              if (checked) {
+                unlockSound();
+                playResult();
+              }
+              setOptions({ ...options, sound: checked });
+            }}
+          >
+            {t.sound}
+          </Checkbox>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="chooser">
       <div className="chooser-top">
         <RadioChoices name="chooser-mode" options={MODES} value={mode} label={(option) => t.modes[option]} onChange={choose} />
-        <div className="chooser-menu" ref={menu}>
-          <div className="icon-buttons">
-            <IconButton icon={Settings} label={t.options} title={t.options} aria-expanded={open} onClick={() => setOpen(!open)} />
-          </div>
-          {open && (
-            <div className="chooser-bubble" role="group" aria-label={t.options}>
-              <p>{t.shape}</p>
-              <RadioChoices name="chooser-shape" options={SHAPES} value={shape} label={(option) => t.shapes[option]} icon={(option) => SHAPE_ICONS[option]} onChange={(next) => setOptions({ ...options, shape: next })} />
-              <Checkbox
-                checked={sound}
-                onChange={(checked) => {
-                  if (checked) {
-                    unlockSound();
-                    playTouch();
-                  }
-                  setOptions({ ...options, sound: checked });
-                }}
-              >
-                {t.sound}
-              </Checkbox>
-            </div>
-          )}
-        </div>
+        {!full && settings}
       </div>
-      {!touch && <p className="notice">{t.noTouch}</p>}
+      {/* Con ratón solo se ve esto (finger-chooser.css) */}
+      <p className="notice chooser-no-touch">{t.noTouch}</p>
       <div style={full ? { height: `${height.current}px` } : undefined}>
         <div className={full ? 'chooser-stage is-full' : 'chooser-stage'} ref={stage}>
           <div
@@ -242,7 +251,7 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
               />
             )}
             {/* Sin nadie tocando, el aviso va al centro; con dedos, arriba, para dejarles el sitio */}
-            <div className={fingers.length ? 'chooser-message' : 'chooser-message is-empty'}>
+            <div className={groups ? 'chooser-message is-done' : fingers.length ? 'chooser-message' : 'chooser-message is-empty'}>
               <p className="chooser-status" role="status">{status}</p>
             </div>
             {fingers.map((finger, index) => {
@@ -272,15 +281,19 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
                         style={{ '--length': outline.length, '--time': `${COUNTDOWN}s` }}
                       />
                     </svg>
-                    {team !== null && <b>{team}</b>}
+                    {/* Arriba del todo no cabe el número: va debajo */}
+                    {team !== null && <b className={finger.y < NUMBER_ROOM ? 'is-below' : undefined}>{team}</b>}
                   </span>
                 </span>
               );
             })}
           </div>
           {full && (
-            <div className="icon-buttons chooser-exit">
-              <IconButton icon={X} label={t.exit} title={t.exit} onClick={leave} />
+            <div className="chooser-exit">
+              {settings}
+              <div className="icon-buttons">
+                <IconButton icon={X} label={t.exit} title={t.exit} onClick={leave} />
+              </div>
             </div>
           )}
         </div>

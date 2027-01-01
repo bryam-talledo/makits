@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from '../../../e2e/helpers';
 
+// También en el proyecto de escritorio se prueba como en una pantalla táctil.
+test.use({ hasTouch: true });
+
 const area = (page: Page) => page.getByRole('application', { name: 'Zona para los dedos' });
 const circles = (page: Page) => page.locator('.chooser-finger');
 const status = (page: Page) => page.locator('.chooser-status');
@@ -108,4 +111,40 @@ test('la burbuja de opciones se cierra al tocar fuera o con Escape', async ({ pa
   await page.keyboard.press('Escape');
   await expect(bubble).toHaveCount(0);
   await expect(gear).toBeFocused();
+});
+
+test('el resultado se quita solo para no tapar los números', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByText('Dos equipos').click();
+  await finger(page, 'pointerdown', 1);
+  await finger(page, 'pointerdown', 2);
+  await expect(status(page)).toHaveText('¡Equipos listos!', { timeout: 10_000 });
+  await expect(page.locator('.chooser-message')).toHaveCSS('opacity', '0');
+});
+
+test('a pantalla completa se cambian el modo y la forma sin salir', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByRole('button', { name: 'Pantalla completa', exact: true }).click();
+  await page.getByRole('button', { name: 'Forma y sonido' }).click();
+  const bubble = page.getByRole('group', { name: 'Forma y sonido' });
+  await bubble.getByText('Dos equipos').click();
+  await bubble.getByText('Cuadrado').click();
+  await expect(bubble.getByLabel('Dos equipos')).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(bubble).toHaveCount(0);
+  await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();
+  await expect(page.getByLabel('Dos equipos')).toBeChecked();
+});
+
+test.describe('en una computadora', () => {
+  test.use({ hasTouch: false, isMobile: false });
+
+  test('no sale en el listado y su página dice que se abra en el celular', async ({ page }) => {
+    await page.goto('/es/');
+    await expect(page.getByRole('button', { name: 'Todas 23' })).toBeVisible();
+    await expect(page.locator('.tools a[href="/es/elegir-con-el-dedo/"]')).toBeHidden();
+    await page.goto('/es/elegir-con-el-dedo/');
+    await expect(page.getByText('Hace falta una pantalla táctil')).toBeVisible();
+    await expect(area(page)).toBeHidden();
+  });
 });

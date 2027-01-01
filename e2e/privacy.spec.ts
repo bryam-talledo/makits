@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Request } from '@playwright/test';
 import { pdf, test, widthsOf } from './helpers';
 
+// «Elegir con el dedo» solo se usa con pantalla táctil: así también se prueba en escritorio.
+test.use({ hasTouch: true });
+
 const SECRET = 'secreto-9f3a';
 
 test('usar las herramientas no envía contenido, nombres ni peticiones externas', async ({ page, context, baseURL }) => {
