@@ -109,3 +109,26 @@ test('la burbuja de opciones se cierra al tocar fuera o con Escape', async ({ pa
   await expect(bubble).toHaveCount(0);
   await expect(gear).toBeFocused();
 });
+
+test('el resultado se quita solo para no tapar los números', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByText('Dos equipos').click();
+  await finger(page, 'pointerdown', 1);
+  await finger(page, 'pointerdown', 2);
+  await expect(status(page)).toHaveText('¡Equipos listos!', { timeout: 10_000 });
+  await expect(page.locator('.chooser-message')).toHaveCSS('opacity', '0');
+});
+
+test('a pantalla completa se cambian el modo y la forma sin salir', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByRole('button', { name: 'Pantalla completa', exact: true }).click();
+  await page.getByRole('button', { name: 'Forma y sonido' }).click();
+  const bubble = page.getByRole('group', { name: 'Forma y sonido' });
+  await bubble.getByText('Dos equipos').click();
+  await bubble.getByText('Cuadrado').click();
+  await expect(bubble.getByLabel('Dos equipos')).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(bubble).toHaveCount(0);
+  await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();
+  await expect(page.getByLabel('Dos equipos')).toBeChecked();
+});
