@@ -95,3 +95,17 @@ test('la ruedita cambia la forma y el sonido, y se recuerdan', async ({ page }) 
   await expect(page.getByLabel('Con sonido')).toBeChecked();
   expect(errors).toEqual([]);
 });
+
+test('la burbuja de opciones se cierra al tocar fuera o con Escape', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  const gear = page.getByRole('button', { name: 'Forma y sonido' });
+  const bubble = page.getByRole('group', { name: 'Forma y sonido' });
+  await gear.click();
+  await expect(bubble).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(bubble).toHaveCount(0);
+  await gear.click();
+  await page.keyboard.press('Escape');
+  await expect(bubble).toHaveCount(0);
+  await expect(gear).toBeFocused();
+});
