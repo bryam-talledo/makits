@@ -55,5 +55,5 @@ export const OUTLINES: Record<Shape, { path: string; length: number }> = {
   triangle: polygon([0, 1, 2].map((index) => corner(index, 3, 64))),
   // Empieza a la mitad del lado de arriba.
   square: polygon([[50, 12], [88, 12], [88, 88], [12, 88], [12, 12]]),
-  star: polygon(Array.from({ length: 10 }, (_, index) => corner(index, 10, index % 2 ? 36 : 64))),
+  star: polygon(Array.from({ length: 10 }, (_, index) => corner(index, 10, index % 2 ? 31 : 53))),
 };
