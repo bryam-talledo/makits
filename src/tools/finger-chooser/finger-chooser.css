@@ -6,7 +6,7 @@
 .chooser-menu { position: relative; flex: none; }
 .chooser-menu [aria-expanded='true'] { background: var(--marca); color: var(--sobre-marca); }
 .chooser-bubble {
-  position: absolute; top: calc(100% + 0.75rem); right: 0; z-index: 5; display: grid; gap: 0.75rem; width: min(18rem, 100vw - 2rem); padding: 1rem;
+  position: absolute; top: calc(100% + 0.75rem); right: 0; z-index: 5; display: grid; gap: 0.75rem; width: min(17rem, 100vw - 2rem); padding: 1rem;
   border: var(--trazo); border-radius: var(--mano-2); background: var(--fondo); box-shadow: 4px 4px 0 var(--sombra); transform-origin: calc(100% - 1.25rem) 0;
 }
 /* El pico que señala la ruedita */
@@ -14,8 +14,9 @@
   content: ''; position: absolute; bottom: 100%; right: 0.875rem; width: 0.75rem; height: 0.75rem;
   border: solid var(--contorno); border-width: 3px 0 0 3px; background: var(--fondo); translate: 0 50%; rotate: 45deg;
 }
-.chooser-bubble .choices-main { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.chooser-bubble .choices-main label { flex-direction: column; justify-content: center; gap: 0.25rem; padding: 0.5rem 0.25rem; }
+.chooser-bubble .choices-main { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; padding: 0; }
+.chooser-bubble .choices-main label { flex-direction: row; justify-content: center; gap: 0.5rem; min-height: var(--toque); padding: 0.25rem 0.5rem; border-width: 2.5px; border-radius: 99rem; box-shadow: none; translate: none; font-size: var(--letra-nota); }
+.chooser-bubble .choices-main svg { width: 1rem; height: 1rem; }
 
 /* Dentro de la zona la pantalla no se desliza ni se amplía, y no se selecciona nada */
 .chooser-area {
@@ -42,8 +43,7 @@
 /* El aviso: una etiqueta separada del borde, que no tapan ni el contorno ni la esquina */
 .chooser-message { position: absolute; top: 1.5rem; inset-inline: 1rem; z-index: 2; display: flex; justify-content: center; text-align: center; font-weight: 700; pointer-events: none; }
 .chooser-status { margin: 0; max-width: 100%; padding: 0.5rem 1.25rem; border: var(--trazo); border-radius: 99rem; background: var(--fondo); }
-.chooser-message.is-empty { inset: 0; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem; }
-.is-empty .face-icon { width: 6rem; height: 6rem; }
+.chooser-message.is-empty { inset: 0; align-items: center; padding: 1.5rem; }
 .is-empty .chooser-status { max-width: 16rem; padding: 0; border: 0; background: none; text-wrap: balance; }
 .is-full .chooser-message:not(.is-empty) { top: max(1.25rem, env(safe-area-inset-top)); inset-inline: 4.5rem; }
 /* Sobre el color del ganador, la etiqueta es blanca con letras negras, también en el modo oscuro */
@@ -56,7 +56,7 @@
 /* El sitio de cada dedo: un punto que lo sigue */
 .chooser-finger, .chooser-ghost { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
 .chooser-finger.is-winner { z-index: 1; }
-.chooser-ring { position: absolute; display: block; width: 8rem; height: 8rem; margin: -4rem 0 0 -4rem; }
+.chooser-ring { position: absolute; display: block; width: 6.5rem; height: 6.5rem; margin: -3.25rem 0 0 -3.25rem; }
 .chooser-ring svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; }
 /* El número del equipo va por encima del dedo, que tapa el centro */
 .chooser-ring b { position: absolute; bottom: 100%; width: 100%; margin-bottom: 1rem; text-align: center; font-family: var(--fuente-titulo); font-size: var(--letra-cifra); line-height: 1; }

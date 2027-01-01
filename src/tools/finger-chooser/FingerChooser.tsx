@@ -8,7 +8,6 @@ import Checkbox from '../../shared/ui/Checkbox';
 import IconButton from '../../shared/ui/IconButton';
 import RadioChoices from '../../shared/ui/RadioChoices';
 import SoftButton from '../../shared/ui/SoftButton';
-import Icon from './icon';
 import { COUNTDOWN, draw, freeColor, MIN_FINGERS, OUTLINES, SHAPES, type Mode, type Shape } from './processor';
 import { playCountdown, playResult, playTouch, unlockSound } from './sound';
 import { texts } from './texts';
@@ -244,7 +243,6 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
             )}
             {/* Sin nadie tocando, el aviso va al centro; con dedos, arriba, para dejarles el sitio */}
             <div className={fingers.length ? 'chooser-message' : 'chooser-message is-empty'}>
-              {!fingers.length && <Icon />}
               <p className="chooser-status" role="status">{status}</p>
             </div>
             {fingers.map((finger, index) => {
