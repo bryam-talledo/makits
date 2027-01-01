@@ -14,6 +14,8 @@ test('pone una contraseña, y con ella se puede quitar', async ({ page }) => {
   let event = page.waitForEvent('download');
   await protect.click();
   expect((await event).suggestedFilename()).toBe('contrato-protegido.pdf');
+  await expect(protect).toHaveClass(/is-arrived/);
+  await expect(protect).not.toHaveClass(/is-arrived/);
   const buffer = await readFile(await (await event).path());
   await expect(PDFDocument.load(buffer)).rejects.toThrow(/encrypted/);
 
@@ -22,8 +24,10 @@ test('pone una contraseña, y con ella se puede quitar', async ({ page }) => {
   const unlock = page.getByRole('button', { name: 'Quitar contraseña y descargar' });
   await unlock.click();
   await expect(page.getByRole('alert')).toHaveText('Esa no es la contraseña de este PDF.');
+  await expect(page.getByLabel('Contraseña del PDF')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Contraseña del PDF').fill('cláve 1');
   await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByLabel('Contraseña del PDF')).not.toHaveAttribute('aria-invalid');
   event = page.waitForEvent('download');
   await unlock.click();
   expect((await event).suggestedFilename()).toBe('contrato-sin-contrasena.pdf');

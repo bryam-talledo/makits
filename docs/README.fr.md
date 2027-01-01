@@ -212,6 +212,7 @@ elle change dans tous les outils. Avant d’écrire quelque chose de commun, reg
 | Pour | Utilisez |
 | --- | --- |
 | Un bouton ; avec `primary`, celui de l’action principale | `ui/Button.tsx` |
+| Le bouton principal qui remet un fichier : il se réduit en une coche | `ui/DownloadButton.tsx` |
 | Le bouton principal, avec une flèche pour choisir comment faire | `ui/SplitButton.tsx` |
 | Un bouton secondaire, comme effacer ou changer de fichier | `ui/SoftButton.tsx` |
 | Un bouton qui n’a qu’une icône | `ui/IconButton.tsx`, dans `.icon-buttons` |

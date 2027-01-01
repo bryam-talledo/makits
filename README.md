@@ -212,6 +212,7 @@ it changes in every tool. Before writing something common, check whether it is a
 | For | Use |
 | --- | --- |
 | A button; with `primary`, the one for the main action | `ui/Button.tsx` |
+| The main button when it hands over a file: it shrinks into a check | `ui/DownloadButton.tsx` |
 | The main button, with an arrow to choose how to do it | `ui/SplitButton.tsx` |
 | A secondary button, such as deleting or changing the file | `ui/SoftButton.tsx` |
 | A button with only an icon | `ui/IconButton.tsx`, inside `.icon-buttons` |

@@ -177,6 +177,9 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 @container (width < 21rem) {
   .actions .button { padding-inline: 0.5rem; }
 }
+/* Recién descargado: el botón principal es un círculo con un check */
+.actions .button.is-arrived { display: inline-grid; place-items: center; flex: none; width: 3rem; padding: 0; margin-inline: auto; }
+.button.is-arrived svg { width: 1.5rem; height: 1.5rem; }
 
 /* Botones que son solo un icono */
 .icon-buttons { display: flex; }
