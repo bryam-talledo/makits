@@ -1,0 +1,65 @@
+import { expect, type Page } from '@playwright/test';
+import { test } from '../../../e2e/helpers';
+
+const area = (page: Page) => page.getByRole('application', { name: 'Zona para los dedos' });
+const circles = (page: Page) => page.locator('.chooser-finger');
+const status = (page: Page) => page.locator('.chooser-status');
+
+/** Un navegador de prueba no tiene varios dedos: se mandan los avisos que mandaría la pantalla. */
+async function finger(page: Page, type: 'pointerdown' | 'pointerup', id: number) {
+  const box = (await area(page).boundingBox())!;
+  await area(page).dispatchEvent(type, { pointerId: id, pointerType: 'touch', clientX: box.x + 60 + (id % 2) * 120, clientY: box.y + 80 + id * 60 });
+}
+
+test('con varios dedos quietos elige uno y deja el resultado a la vista', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await finger(page, 'pointerdown', 1);
+  await expect(status(page)).toHaveText('Falta al menos un dedo más.');
+  await finger(page, 'pointerdown', 2);
+  await finger(page, 'pointerdown', 3);
+  await expect(status(page)).toHaveText(/^Quietos…/);
+  await expect(status(page)).toHaveText('¡Ya hay elegido!', { timeout: 10_000 });
+  for (const id of [1, 2, 3]) await finger(page, 'pointerup', id);
+  await expect(circles(page)).toHaveCount(3);
+  await expect(page.locator('.chooser-finger.is-winner')).toHaveCount(1);
+  // Volver a tocar empieza otra ronda.
+  await finger(page, 'pointerdown', 4);
+  await expect(circles(page)).toHaveCount(1);
+});
+
+test('reparte los dedos en dos equipos', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByText('Dos equipos').click();
+  for (const id of [1, 2, 3, 4]) await finger(page, 'pointerdown', id);
+  await expect(status(page)).toHaveText('¡Equipos listos!', { timeout: 10_000 });
+  await expect(circles(page).filter({ hasText: '1' })).toHaveCount(2);
+  await expect(circles(page).filter({ hasText: '2' })).toHaveCount(2);
+});
+
+test('si se levantan los dedos antes de tiempo no elige nada', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await finger(page, 'pointerdown', 1);
+  await finger(page, 'pointerdown', 2);
+  await finger(page, 'pointerup', 2);
+  await finger(page, 'pointerup', 1);
+  await expect(circles(page)).toHaveCount(0);
+  await expect(status(page)).toHaveText('Pongan un dedo cada uno aquí y no lo levanten.');
+});
+
+test('la pantalla completa tapa la ventana y se cierra', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  const open = page.getByRole('button', { name: 'Pantalla completa', exact: true });
+  await open.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await open.click();
+  const size = () => area(page).evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return [Math.round(width - document.documentElement.clientWidth), Math.round(height - innerHeight)];
+  });
+  await expect.poll(size).toEqual([0, 0]);
+  await finger(page, 'pointerdown', 1);
+  await expect(circles(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();
+  await expect(page.getByRole('button', { name: 'Salir de pantalla completa' })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
+});
