@@ -1,14 +1,16 @@
-import { FaceIcon, Eyes, Smile } from '../../shared/ui/FaceIcon';
+import { Face, FaceIcon, Shine } from '../../shared/ui/FaceIcon';
 
 /** La marca de un mapa, que se quita: la foto ya no dice dónde fue. */
 export default function Icon() {
   return (
     <FaceIcon>
-      <path d="M32 60C20 46 13 36 13 25a19 19 0 0 1 38 0c0 11-7 21-19 35z" />
-      <Eyes x={32} y={22} />
-      <Smile x={32} y={32} />
-      <circle cx="47" cy="47" r="12" fill="#000" />
-      <path d="M43 43l8 8M51 43l-8 8" stroke="#fff" />
+      <path d="M29 61C17 47 9 37 9 25a20 20 0 0 1 40 0c0 12-8 22-20 36z" fill="#e0523c" stroke="none" />
+      <path d="M29 55C19 43 12 34 12 25a17 17 0 0 1 34 0c0 9-7 18-17 30z" fill="#ff7a62" stroke="none" />
+      <path d="M29 61C17 47 9 37 9 25a20 20 0 0 1 40 0c0 12-8 22-20 36z" fill="none" />
+      <Shine d="M17 20q2-6 8-8" />
+      <Face x={29} y={25} />
+      <circle cx="49" cy="48" r="11.5" fill="#fff" />
+      <path d="M45 44l8 8M53 44l-8 8" fill="none" stroke-width="3.4" />
     </FaceIcon>
   );
 }

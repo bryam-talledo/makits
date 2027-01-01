@@ -1,13 +1,13 @@
-import { FaceIcon, Eyes, Smile, Sheet } from '../../shared/ui/FaceIcon';
+import { Face, FaceIcon, Sheet } from '../../shared/ui/FaceIcon';
 
 /** Una hoja que sube o baja de sitio. */
 export default function Icon() {
   return (
     <FaceIcon>
-      <Sheet x={6} y={10} w={34} h={46} />
-      <Eyes x={22} y={30} />
-      <Smile x={22} y={40} />
-      <path d="M51 30V10M44 17l7-7 7 7M51 36v20M44 49l7 7 7-7" fill="none" stroke-width="4" />
+      <Sheet x={4} y={8} w={36} h={50} fold="#fcab22" />
+      <Face x={22} y={30} />
+      <path d="M52 5l9 11h-5v12h-8V16h-5z" fill="#9bc93a" />
+      <path d="M52 61l9-11h-5V38h-8v12h-5z" fill="#ff7a62" />
     </FaceIcon>
   );
 }

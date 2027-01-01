@@ -1,15 +1,14 @@
-import { FaceIcon, Eyes, Smile, Sheet } from '../../shared/ui/FaceIcon';
+import { Face, FaceIcon, Sheet } from '../../shared/ui/FaceIcon';
 
 /** Una hoja que da la vuelta. */
 export default function Icon() {
   return (
     <FaceIcon>
-      <g transform="rotate(-14 27 38)">
-        <Sheet x={12} y={18} w={30} h={40} />
-        <Eyes x={27} y={36} />
-        <Smile x={27} y={46} />
+      <g transform="rotate(-13 27 38)">
+        <Sheet x={9} y={15} w={36} fold="#fcab22" />
+        <Face x={27} y={36} />
       </g>
-      <path d="M36 6c12 0 21 8 21 20M50 20l7 7 6-8" fill="none" stroke-width="4" />
+      <path d="M34 3c13-1 23 8 24 20l5 0-9 11-9-11h5c-1-7-7-12-15-12z" fill="#9bc93a" />
     </FaceIcon>
   );
 }
