@@ -121,7 +121,7 @@ for (const path of ['/es/', '/es/configuracion/']) {
 test('en inglés, el listado busca, filtra y no sale del idioma', async ({ page }) => {
   await page.goto('/?type=pdf', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'PDF 9' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'All 23' }).click();
+  await page.getByRole('button', { name: 'All 24' }).click();
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('sentences');
   await page.getByRole('link', { name: 'Word counter' }).click();
   await expect(page).toHaveURL('/word-counter/');
