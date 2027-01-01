@@ -19,7 +19,9 @@ test('el botón de la portada lleva al listado', async ({ page }) => {
   expect(Math.abs((await heading.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
-test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({ page }) => {
+test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({ page, isMobile }) => {
+    // En computadora no sale lo que necesita pantalla táctil.
+    const total = isMobile ? 24 : 23;
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/');
   const up = page.getByRole('button', { name: 'Volver arriba' });
@@ -36,7 +38,7 @@ test('al bajar, los filtros siguen a mano y un botón devuelve arriba', async ({
   await page.getByRole('button', { name: 'Texto 4' }).click();
   await expect(page.locator('.catalog li').first()).toBeInViewport();
 
-  await page.getByRole('button', { name: 'Todas 24' }).click();
+  await page.getByRole('button', { name: `Todas ${total}` }).click();
   await page.mouse.wheel(0, 1500);
   await up.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
@@ -76,39 +78,43 @@ for (const [size, width, height] of [['móvil', 390, 640], ['escritorio', 1280, 
   });
 }
 
-test('el listado completo va por secciones y, al filtrar o buscar, en una sola lista', async ({ page }) => {
+test('el listado completo va por secciones y, al filtrar o buscar, en una sola lista', async ({ page, isMobile }) => {
+    // En computadora no sale lo que necesita pantalla táctil.
+    const total = isMobile ? 24 : 23;
   await page.goto('/es/', { waitUntil: 'networkidle' });
   const headings = page.locator('.tools .tool-group h3');
   await expect(headings).toHaveText(['Texto', 'Datos y utilidades', 'Imágenes', 'PDF']);
   await page.getByRole('button', { name: 'PDF 9' }).click();
   await expect(headings).toHaveCount(0);
-  await page.getByRole('button', { name: 'Todas 24' }).click();
+  await page.getByRole('button', { name: `Todas ${total}` }).click();
   await page.getByRole('searchbox').fill('pdf');
   await expect(headings).toHaveCount(0);
 });
 
 for (const [size, width, height] of [['móvil', 390, 700], ['escritorio', 1280, 800]] as const) {
-  test(`al bajar, se marca el filtro de la sección que se ve, en ${size}`, async ({ page }) => {
+  test(`al bajar, se marca el filtro de la sección que se ve, en ${size}`, async ({ page, isMobile }) => {
+    // En computadora no sale lo que necesita pantalla táctil.
+    const total = isMobile ? 24 : 23;
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/es/', { waitUntil: 'networkidle' });
     const marked = page.locator('.filters [data-marked="true"]');
-    await expect(marked).toHaveText(['Todas 24']);
+    await expect(marked).toHaveText([`Todas ${total}`]);
     const show = (group: string) =>
       page.locator(`.tool-group[data-group="${group}"]`).evaluate((section) => scrollTo({ top: section.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
     await show('text');
     await expect(marked).toHaveText(['Texto 4']);
     await show('data');
-    await expect(marked).toHaveText(['Datos 1', 'Utilidades 6']);
+    await expect(marked).toHaveText(['Datos 1', `Utilidades ${total - 18}`]);
     // No hasta el final de la página: pasado el listado, los filtros se van con él y queda el pie.
     await show('pdf');
     await expect(marked).toHaveText(['PDF 9']);
     await expect(marked).toBeInViewport();
     // Solo se marca: el listado sigue completo.
-    await expect(page.locator('.tools .catalog li')).toHaveCount(24);
-    await expect(page.getByRole('button', { name: 'Todas 24' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tools .catalog li')).toHaveCount(total);
+    await expect(page.getByRole('button', { name: `Todas ${total}` })).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await expect(marked).toHaveText(['Todas 24']);
+    await expect(marked).toHaveText([`Todas ${total}`]);
   });
 }
 
@@ -147,9 +153,11 @@ test('el Maki grande solo sale cuando hay sitio', async ({ page }) => {
   }
 });
 
-test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
+test('los filtros por tipo se conservan al volver atrás', async ({ page, isMobile }) => {
+    // En computadora no sale lo que necesita pantalla táctil.
+    const total = isMobile ? 24 : 23;
   await page.goto('/es/', { waitUntil: 'networkidle' });
-  await expect(page.locator('.catalog li')).toHaveCount(24);
+  await expect(page.locator('.catalog li')).toHaveCount(total);
   await page.getByRole('button', { name: 'PDF 9' }).click();
   await expect(page.locator('.catalog li')).toHaveCount(9);
   await expect(page).toHaveURL(/tipo=pdf/);
@@ -160,18 +168,20 @@ test('los filtros por tipo se conservan al volver atrás', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'PDF 9' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.catalog li')).toHaveCount(9);
 
-  await page.getByRole('button', { name: 'Todas 24' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(24);
+  await page.getByRole('button', { name: `Todas ${total}` }).click();
+  await expect(page.locator('.catalog li')).toHaveCount(total);
   await expect(page).not.toHaveURL(/tipo=/);
 });
 
-test('el buscador se combina con el filtro y ofrece salida si no hay resultados', async ({ page }) => {
+test('el buscador se combina con el filtro y ofrece salida si no hay resultados', async ({ page, isMobile }) => {
+    // En computadora no sale lo que necesita pantalla táctil.
+    const total = isMobile ? 24 : 23;
   await page.goto('/es/?tipo=pdf', { waitUntil: 'networkidle' });
   const search = page.getByRole('searchbox');
   await search.fill('caracteres');
   await expect(page.getByText('No encontramos «caracteres» en PDF.')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todas las herramientas' }).click();
-  await expect(page.locator('.catalog li')).toHaveCount(24);
+  await expect(page.locator('.catalog li')).toHaveCount(total);
   await expect(search).toBeFocused();
 
   await search.fill('contar caracteres');

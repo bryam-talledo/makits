@@ -42,7 +42,10 @@ export default function Home({ mascot, locale }: { mascot?: ComponentChildren; l
   const pressed = useRef<{ star: HTMLElement; top: number } | null>(null);
   /** El lugar de la estrella recién quitada en la sección de favoritos. */
   const removed = useRef<number | null>(null);
-  const matches = searchTools(query, locale);
+  /** Hasta saberlo se cuentan todas, como en el HTML ya hecho; las de solo táctil las esconde el CSS. */
+  const [touch, setTouch] = useState(true);
+  useEffect(() => setTouch(matchMedia('(any-pointer: coarse)').matches), []);
+  const matches = searchTools(query, locale).filter((tool) => touch || !tool.touchOnly);
   const results = filter ? matches.filter((tool) => tool.category === filter) : matches;
   // Al filtrar o buscar, lo encontrado va en una sola lista.
   const grouped = !filter && !query.trim();

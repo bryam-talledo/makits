@@ -5,6 +5,7 @@ export const fingerChooser: Tool = {
   id: 'finger-chooser',
   category: 'utilities',
   icon: Icon,
+  touchOnly: true,
   es: {
     path: '/es/elegir-con-el-dedo/',
     name: 'Elegir con el dedo',

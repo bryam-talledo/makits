@@ -13,6 +13,8 @@ export interface Tool extends Localized<ToolTexts> {
   category: Category;
   /** Un dibujo propio que cuente lo que hace la herramienta, hecho con ui/FaceIcon. */
   icon: FunctionComponent;
+  /** Solo funciona con pantalla táctil: en computadoras no sale en los listados (catalog.css). */
+  touchOnly?: boolean;
 }
 
 interface ToolTexts {

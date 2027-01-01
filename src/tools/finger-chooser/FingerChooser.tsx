@@ -73,7 +73,6 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   const [fingers, setFingers] = useState<Finger[]>([]);
   /** El grupo de cada dedo, en el orden de `fingers`. Sin valor, todavía no se eligió. */
   const [groups, setGroups] = useState<number[] | null>(null);
-  const [touch, setTouch] = useState(true);
   const [full, setFull] = useState(false);
   /** El alto que ocupaba la zona: se reserva mientras está a pantalla completa, para que la página no salte. */
   const height = useRef(0);
@@ -85,7 +84,6 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   chosen.current = groups !== null;
 
   useEffect(() => {
-    setTouch(matchMedia('(any-pointer: coarse)').matches);
     // Sin esto, mantener varios dedos abre menús o gestos del sistema. Tiene que ser un oyente no pasivo.
     const stop = (event: Event) => event.preventDefault();
     const element = area.current!;
@@ -229,7 +227,8 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
         <RadioChoices name="chooser-mode" options={MODES} value={mode} label={(option) => t.modes[option]} onChange={choose} />
         {!full && settings}
       </div>
-      {!touch && <p className="notice">{t.noTouch}</p>}
+      {/* Con ratón solo se ve esto (finger-chooser.css) */}
+      <p className="notice chooser-no-touch">{t.noTouch}</p>
       <div style={full ? { height: `${height.current}px` } : undefined}>
         <div className={full ? 'chooser-stage is-full' : 'chooser-stage'} ref={stage}>
           <div

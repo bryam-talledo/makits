@@ -94,3 +94,10 @@
 @keyframes chooser-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes chooser-fill { from { stroke-dashoffset: var(--length); } to { stroke-dashoffset: 0; } }
 @keyframes chooser-flood { from { transform: scale(0); } }
+
+@media (any-pointer: coarse) {
+  .chooser-no-touch { display: none; }
+}
+@media not (any-pointer: coarse) {
+  .chooser > :not(.chooser-no-touch) { display: none; }
+}

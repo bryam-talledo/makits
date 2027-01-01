@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from '../../../e2e/helpers';
 
+// También en el proyecto de escritorio se prueba como en una pantalla táctil.
+test.use({ hasTouch: true });
+
 const area = (page: Page) => page.getByRole('application', { name: 'Zona para los dedos' });
 const circles = (page: Page) => page.locator('.chooser-finger');
 const status = (page: Page) => page.locator('.chooser-status');
@@ -131,4 +134,17 @@ test('a pantalla completa se cambian el modo y la forma sin salir', async ({ pag
   await expect(bubble).toHaveCount(0);
   await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();
   await expect(page.getByLabel('Dos equipos')).toBeChecked();
+});
+
+test.describe('en una computadora', () => {
+  test.use({ hasTouch: false, isMobile: false });
+
+  test('no sale en el listado y su página dice que se abra en el celular', async ({ page }) => {
+    await page.goto('/es/');
+    await expect(page.getByRole('button', { name: 'Todas 23' })).toBeVisible();
+    await expect(page.locator('.tools a[href="/es/elegir-con-el-dedo/"]')).toBeHidden();
+    await page.goto('/es/elegir-con-el-dedo/');
+    await expect(page.getByText('Hace falta una pantalla táctil')).toBeVisible();
+    await expect(area(page)).toBeHidden();
+  });
 });

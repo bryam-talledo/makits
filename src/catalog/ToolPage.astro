@@ -27,7 +27,7 @@ const guide = guides?.[locale];
       <ul class="catalog">
         {
           relatedTo(tool).map((item) => (
-            <li>
+            <li data-touch-only={item.touchOnly}>
               <a class="card" data-category={item.category} href={item[locale].path}>
                 <item.icon />
                 <strong>{item[locale].name}</strong>
