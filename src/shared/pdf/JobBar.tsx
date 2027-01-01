@@ -4,6 +4,7 @@ import { toFiles } from '../result-files';
 import ResultActions from '../ResultActions';
 import StackUp from '../StackUp';
 import Button from '../ui/Button';
+import DownloadButton, { useArrived } from '../ui/DownloadButton';
 import { ErrorNotice } from '../ui/Notices';
 import Downloaded from './Downloaded';
 import { texts } from './texts';
@@ -54,6 +55,7 @@ export default function JobBar({
   const t = texts[locale];
   const { progress, result, downloaded, make, download, cancel, discard } = useJob();
   const [error, setError] = useState('');
+  const [arrived, arrive] = useArrived();
   const latest = useRef(request);
   latest.current = request;
 
@@ -79,7 +81,9 @@ export default function JobBar({
 
   async function createAndDownload() {
     const blob = await create();
-    if (blob) download(blob, fileName);
+    if (!blob) return;
+    download(blob, fileName);
+    arrive();
   }
 
   async function getFiles() {
@@ -92,7 +96,7 @@ export default function JobBar({
       {result && joined > 1 && <StackUp count={joined} />}
       <div className="actions">
         {progress === null ? (
-          <Button primary disabled={disabled} onClick={() => void createAndDownload()}>{label}</Button>
+          <DownloadButton arrived={arrived} disabled={disabled} onClick={() => void createAndDownload()}>{label}</DownloadButton>
         ) : (
           <Button onClick={cancel}>{t.cancel}</Button>
         )}

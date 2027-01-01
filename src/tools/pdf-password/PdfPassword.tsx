@@ -23,6 +23,8 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
   const t = texts[locale];
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
+  /** La última contraseña probada no abrió el PDF: el campo se sacude. */
+  const [wrong, setWrong] = useState(false);
   const mode = pdf.locked ? t.unlock : t.protect;
 
   return (
@@ -37,7 +39,8 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
         autoCapitalize="none"
         spellcheck={false}
         value={password}
-        onChange={setPassword}
+        onChange={(value) => { setPassword(value); setWrong(false); }}
+        aria-invalid={wrong || undefined}
       >
         <Checkbox checked={visible} onChange={setVisible}>{t.show}</Checkbox>
       </TextField>
@@ -45,14 +48,21 @@ function Password({ pdf, locale }: { pdf: OpenedPdf; locale: Locale }) {
       <JobBar
         locale={locale}
         request={password}
-        work={(signal) => (pdf.locked ? unlockFile : protectFile)(pdf.file, password, signal)}
+        work={(signal) => {
+          setWrong(false);
+          return (pdf.locked ? unlockFile : protectFile)(pdf.file, password, signal);
+        }}
         fileName={`${pdf.name}-${mode.suffix}.pdf`}
         label={mode.action}
         done={mode.done}
         disabled={!password}
         // Con contraseña, las demás herramientas no podrían abrirlo.
         continues={pdf.locked}
-        explain={(error) => (error instanceof PdfError && error.problem === 'password' ? pdfTexts[locale].password : undefined)}
+        explain={(error) => {
+          if (!(error instanceof PdfError && error.problem === 'password')) return undefined;
+          setWrong(true);
+          return pdfTexts[locale].password;
+        }}
       />
     </div>
   );

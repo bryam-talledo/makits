@@ -8,6 +8,7 @@ import { toFiles } from '../../shared/result-files';
 import ResultActions from '../../shared/ResultActions';
 import { oneOf, useSaved } from '../../shared/storage';
 import Button from '../../shared/ui/Button';
+import DownloadButton, { useArrived } from '../../shared/ui/DownloadButton';
 import { ErrorNotice } from '../../shared/ui/Notices';
 import { texts } from './texts';
 import { useLevels } from './useLevels';
@@ -38,6 +39,8 @@ function Compress({ pdf: { file, name }, locale }: { pdf: OpenedPdf; locale: Loc
   const others = Object.values(levels).some((item) => item instanceof Blob);
   const fileName = `${name}-${t.suffix}.pdf`;
 
+  const [arrived, arrive] = useArrived();
+
   /** Lo que quedaría: si no merece la pena, el original. */
   function weightOf(item: Strength) {
     const known = levels[item];
@@ -63,7 +66,7 @@ function Compress({ pdf: { file, name }, locale }: { pdf: OpenedPdf; locale: Loc
           {level === 'failed' ? (
             <Button primary onClick={retry}>{t.retry}</Button>
           ) : (
-            <Button primary disabled={!result} onClick={() => downloadBlob(result!, fileName)}>{t.download}</Button>
+            <DownloadButton arrived={arrived} disabled={!result} onClick={() => { downloadBlob(result!, fileName); arrive(); }}>{t.download}</DownloadButton>
           )}
         </div>
         <ResultActions locale={locale} getFiles={() => toFiles(result!, fileName)} disabled={!result} hidden={level === 'tight' || level === 'failed'} />
