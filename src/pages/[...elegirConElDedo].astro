@@ -1,0 +1,12 @@
+---
+import ToolPage from '../catalog/ToolPage.astro';
+import { localizedPaths, type Locale } from '../shared/i18n';
+import FingerChooser from '../tools/finger-chooser/FingerChooser';
+import { fingerChooser } from '../tools/finger-chooser/tool';
+
+export const getStaticPaths = () => localizedPaths('elegirConElDedo', (locale) => fingerChooser[locale].path);
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<ToolPage tool={fingerChooser} locale={locale}><FingerChooser client:load locale={locale} /></ToolPage>

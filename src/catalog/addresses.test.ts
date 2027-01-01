@@ -30,6 +30,10 @@ const published: Record<string, string[]> = {
     '/test-data/', '/es/datos-de-prueba/', '/pt/dados-de-teste/',
     '/fr/donnees-de-test/', '/de/testdaten/', '/it/dati-di-prova/',
   ],
+  'finger-chooser': [
+    '/finger-chooser/', '/es/elegir-con-el-dedo/', '/pt/escolher-com-o-dedo/',
+    '/fr/choisir-avec-le-doigt/', '/de/finger-auslosen/', '/it/scegliere-con-il-dito/',
+  ],
   'passwords': [
     '/password-generator/', '/es/generar-contrasenas/', '/pt/gerador-de-senhas/',
     '/fr/generateur-mots-de-passe/', '/de/passwort-generator/', '/it/generatore-password/',
@@ -111,7 +115,8 @@ it('las herramientas publicadas conservan su id y sus direcciones', () => {
 it('las direcciones de cuando el español iba sin prefijo llevan a las de ahora', () => {
   const lines = readFileSync('public/_redirects', 'utf8').split('\n').map((line) => line.split(/\s+/));
   const moved = Object.fromEntries(lines.filter(([, , status]) => status === '301').map(([from, to]) => [from, to]));
-  for (const [english, spanish] of Object.values(published)) {
+  // Las nacidas después del cambio nunca tuvieron una dirección sin prefijo.
+  for (const [english, spanish] of Object.entries(published).filter(([id]) => id !== 'finger-chooser').map(([, paths]) => paths)) {
     expect(moved[`/en${english}`]).toBe(english);
     expect(moved[spanish!.replace('/es/', '/')]).toBe(spanish);
   }
