@@ -190,15 +190,8 @@ li:nth-child(even) > .card { border-radius: var(--mano-2); }
 .recents-waiting i:nth-child(2) { align-self: center; width: 60%; height: 1rem; }
 .recents-waiting i:last-child { width: 90%; height: 1rem; margin-block: 0.25rem 2rem; }
 .card:active { --caida: 0; translate: 4px 4px; background: var(--marca-suave); }
-/* Los iconos con ojos, sobre una mancha del color de su tipo de herramienta */
-.card .face-icon {
-  --relleno: #ff9d87;
-  grid-row: span 2; width: 3.25rem; height: 3.25rem; overflow: visible; background: radial-gradient(closest-side, var(--relleno) 80%, #0000 82%);
-}
-.card[data-category='data'] .face-icon { --relleno: #ffdc8c; }
-.card[data-category='utilities'] .face-icon { --relleno: #bfe07a; }
-.card[data-category='images'] .face-icon { --relleno: #9edcf2; }
-.card[data-category='pdf'] .face-icon { --relleno: #ffbe5c; }
+/* El icono ya trae su color: va sin fondo detrás */
+.card .face-icon { grid-row: span 2; width: 3.25rem; height: 3.25rem; overflow: visible; }
 .card strong { align-self: center; font-family: var(--fuente-titulo); font-size: var(--letra-nombre); font-weight: 800; letter-spacing: -0.005em; line-height: 1.2; }
 @media (hover: hover) {
   .filters button[data-marked='false']:hover { background: var(--marca-suave); }

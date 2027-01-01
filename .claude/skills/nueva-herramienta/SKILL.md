@@ -9,7 +9,7 @@ description: Pasos para agregar una herramienta nueva a Makits, de la ficha a la
 2. Lee la herramienta que más se parezca, no todas: `word-counter` (texto), `test-data` (opciones y descarga), `photo-colors` (abrir una imagen), `split-pdf` (PDF). Lee también la tabla «Antes de escribir algo común» de `docs/README.es.md`.
 3. Crea `src/tools/<id>/`, con el `id` en inglés y con guiones:
    - `tool.ts`: ficha con categoría, su icono y nombre, título para Google, dirección, resumen y búsqueda en cada idioma. No importa el código de la herramienta.
-   - `icon.tsx`: su dibujo, hecho con `shared/ui/FaceIcon` (contorno negro y ojos), distinto de los demás.
+   - `icon.tsx`: su dibujo, hecho con las piezas de `shared/ui/FaceIcon` (contorno negro, color con sombra y cara), distinto de los demás.
    - `processor.ts` y `processor.test.ts`: lógica sin interfaz y su prueba.
    - `texts.ts`, `<Nombre>.tsx` y `<id>.css`.
    - `<id>.e2e.ts`: el uso normal, un error y lo que se copia o descarga. Importa `test` de `e2e/helpers`, que espera a que la página responda.

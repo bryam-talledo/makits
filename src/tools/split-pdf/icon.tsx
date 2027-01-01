@@ -1,13 +1,15 @@
-import { FaceIcon, Eyes } from '../../shared/ui/FaceIcon';
+import { Eyes, FaceIcon, Smile } from '../../shared/ui/FaceIcon';
 
 /** Una hoja partida en dos. */
 export default function Icon() {
   return (
     <FaceIcon>
-      <path d="M8 10h19l-6 9 8 9-8 9 6 8v9H8z" />
-      <path d="M37 10h19v44H35v-9l-6-8 8-9-8-9z" />
-      <Eyes x={16.5} y={28} gap={7.4} r={3.3} />
-      <Eyes x={46.5} y={28} gap={7.4} r={3.3} />
+      <path d="M4 9h23l-7 11 9 11-9 11 7 9v5H8q-4 0-4-4z" fill="#fffdf7" />
+      <path d="M37 9h19q4 0 4 4v38q0 4-4 4H35v-5l7-9-9-11 9-11z" fill="#fbe0aa" />
+      <Eyes x={14} y={28} gap={9} r={3} />
+      <Smile x={14} y={37} />
+      <Eyes x={50} y={28} gap={9} r={3} />
+      <Smile x={50} y={37} />
     </FaceIcon>
   );
 }

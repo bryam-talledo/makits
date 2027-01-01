@@ -1,14 +1,15 @@
-import { FaceIcon, Eyes, Smile } from '../../shared/ui/FaceIcon';
+import { Face, FaceIcon } from '../../shared/ui/FaceIcon';
 
 /** Un dedo que toca la pantalla, con su aro. */
 export default function Icon() {
   return (
     <FaceIcon>
-      <ellipse cx="32" cy="50" rx="25" ry="10" fill="#c9b3f7" />
-      <path d="M21 48V17a11 11 0 0 1 22 0v31q-11 7-22 0z" />
-      <path d="M27 14q5-5 10 0" fill="none" stroke-width="2.4" />
-      <Eyes x={32} y={28} />
-      <Smile x={32} y={37} />
+      <path d="M7 50a25 10 0 1 0 50 0a25 10 0 1 0 -50 0z" fill="#c9b3f7" />
+      <path d="M20 49V17a12 12 0 0 1 24 0v32q-12 7-24 0z" fill="#fbe0aa" />
+      <path d="M38 10q4 3 4 9v28q-2 2-5 3V19q0-6-3-10z" fill="#f0c981" stroke="none" />
+      <path d="M20 49V17a12 12 0 0 1 24 0v32q-12 7-24 0z" fill="none" />
+      <path d="M26 15q0-7 6-7t6 7q-6 3-12 0z" fill="#fffdf7" stroke-width="2.4" />
+      <Face x={31} y={29} gap={10} r={3.4} />
     </FaceIcon>
   );
 }
