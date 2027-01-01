@@ -211,7 +211,7 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
             onChange={(checked) => {
               if (checked) {
                 unlockSound();
-                playTouch();
+                playResult();
               }
               setOptions({ ...options, sound: checked });
             }}
