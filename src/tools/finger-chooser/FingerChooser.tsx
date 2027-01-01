@@ -1,5 +1,5 @@
-import { Maximize, Settings, X } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/compat';
+import { Circle, Maximize, Settings, Square, Star, Triangle, X } from 'lucide-preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/compat';
 import type { Locale } from '../../shared/i18n';
 import { lessMotion } from '../../shared/motion';
 import { randomInt } from '../../shared/random';
@@ -26,6 +26,8 @@ interface Options {
   sound: boolean;
 }
 
+const SHAPE_ICONS = { circle: Circle, triangle: Triangle, square: Square, star: Star };
+
 const DEFAULTS: Options = { shape: 'circle', sound: false };
 
 const restore = ({ shape, sound }: Partial<Options>): Options => ({ shape: oneOf(SHAPES, shape, DEFAULTS.shape), sound: sound === true });
@@ -46,6 +48,25 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
   const { shape, sound } = options;
   const outline = OUTLINES[shape];
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // La burbuja se cierra como cualquier desplegable: al tocar fuera o con Escape.
+  // De diseño: así escucha desde que se ve, no un momento después.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => !menu.current!.contains(event.target as Node) && setOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      menu.current!.querySelector('button')!.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
   const [fingers, setFingers] = useState<Finger[]>([]);
   /** El grupo de cada dedo, en el orden de `fingers`. Sin valor, todavía no se eligió. */
   const [groups, setGroups] = useState<number[] | null>(null);
@@ -174,28 +195,30 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
     <div className="chooser">
       <div className="chooser-top">
         <RadioChoices name="chooser-mode" options={MODES} value={mode} label={(option) => t.modes[option]} onChange={choose} />
-        <div className="icon-buttons">
-          <IconButton icon={Settings} label={t.options} title={t.options} aria-expanded={open} onClick={() => setOpen(!open)} />
+        <div className="chooser-menu" ref={menu}>
+          <div className="icon-buttons">
+            <IconButton icon={Settings} label={t.options} title={t.options} aria-expanded={open} onClick={() => setOpen(!open)} />
+          </div>
+          {open && (
+            <div className="chooser-bubble" role="group" aria-label={t.options}>
+              <p>{t.shape}</p>
+              <RadioChoices name="chooser-shape" options={SHAPES} value={shape} label={(option) => t.shapes[option]} icon={(option) => SHAPE_ICONS[option]} onChange={(next) => setOptions({ ...options, shape: next })} />
+              <Checkbox
+                checked={sound}
+                onChange={(checked) => {
+                  if (checked) {
+                    unlockSound();
+                    playTouch();
+                  }
+                  setOptions({ ...options, sound: checked });
+                }}
+              >
+                {t.sound}
+              </Checkbox>
+            </div>
+          )}
         </div>
       </div>
-      {open && (
-        <div className="chooser-options">
-          <p>{t.shape}</p>
-          <RadioChoices name="chooser-shape" options={SHAPES} value={shape} label={(option) => t.shapes[option]} onChange={(next) => setOptions({ ...options, shape: next })} />
-          <Checkbox
-            checked={sound}
-            onChange={(checked) => {
-              if (checked) {
-                unlockSound();
-                playTouch();
-              }
-              setOptions({ ...options, sound: checked });
-            }}
-          >
-            {t.sound}
-          </Checkbox>
-        </div>
-      )}
       {!touch && <p className="notice">{t.noTouch}</p>}
       <div style={full ? { height: `${height.current}px` } : undefined}>
         <div className={full ? 'chooser-stage is-full' : 'chooser-stage'} ref={stage}>
@@ -218,7 +241,10 @@ export default function FingerChooser({ locale }: { locale: Locale }) {
                 aria-hidden="true"
               />
             )}
-            <p className="chooser-status" role="status">{status}</p>
+            {/* Sin nadie tocando, el aviso va al centro; con dedos, arriba, para dejarles el sitio */}
+            <div className={fingers.length ? 'chooser-message' : 'chooser-message is-empty'}>
+              <p className="chooser-status" role="status">{status}</p>
+            </div>
             {fingers.map((finger, index) => {
               const group = groups?.[index];
               const won = mode === 'winner' && group === 0;
