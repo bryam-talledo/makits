@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLORS, draw, freeColor } from './processor';
+import { COLORS, draw, freeColor, OUTLINES } from './processor';
 
 const size = (groups: number[], group: number) => groups.filter((item) => item === group).length;
 
@@ -19,6 +19,11 @@ describe('elegir con el dedo', () => {
     expect(size(draw(6, 'teams', () => 0), 0)).toBe(3);
     expect(size(draw(5, 'teams', () => 0), 0)).toBe(2);
     expect(size(draw(5, 'teams', (max) => max - 1), 0)).toBe(3);
+  });
+
+  it('sabe cuánto mide cada contorno', () => {
+    expect(OUTLINES.square.length).toBe(304);
+    expect(OUTLINES.triangle.length).toBeCloseTo(3 * 64 * Math.sqrt(3), 1);
   });
 
   it('da un color libre a cada dedo', () => {

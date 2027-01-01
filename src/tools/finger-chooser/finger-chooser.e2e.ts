@@ -18,10 +18,12 @@ test('con varios dedos quietos elige uno y deja el resultado a la vista', async 
   await finger(page, 'pointerdown', 2);
   await finger(page, 'pointerdown', 3);
   await expect(status(page)).toHaveText(/^Quietos…/);
-  await expect(status(page)).toHaveText('¡Ya hay elegido!', { timeout: 10_000 });
+  await expect(status(page)).toHaveText('¡Te tocó!', { timeout: 10_000 });
   for (const id of [1, 2, 3]) await finger(page, 'pointerup', id);
   await expect(circles(page)).toHaveCount(3);
   await expect(page.locator('.chooser-finger.is-winner')).toHaveCount(1);
+  // El color del ganador cubre toda la zona.
+  await expect(page.locator('.chooser-flood')).toHaveCount(1);
   // Volver a tocar empieza otra ronda.
   await finger(page, 'pointerdown', 4);
   await expect(circles(page)).toHaveCount(1);
@@ -62,4 +64,34 @@ test('la pantalla completa tapa la ventana y se cierra', async ({ page }) => {
   await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();
   await expect(page.getByRole('button', { name: 'Salir de pantalla completa' })).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
+});
+
+test('el aro de cada dedo se llena y vuelve a empezar si entra otro', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await finger(page, 'pointerdown', 1);
+  await expect(page.locator('.chooser-arc.is-filling')).toHaveCount(0);
+  await finger(page, 'pointerdown', 2);
+  await expect(page.locator('.chooser-arc.is-filling')).toHaveCount(2);
+  const elapsed = () => page.locator('.chooser-arc').first().evaluate((arc) => Number(arc.getAnimations()[0]!.currentTime));
+  await expect.poll(elapsed).toBeGreaterThan(600);
+  await finger(page, 'pointerdown', 3);
+  expect(await elapsed()).toBeLessThan(600);
+});
+
+test('la ruedita cambia la forma y el sonido, y se recuerdan', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/es/elegir-con-el-dedo/');
+  const gear = page.getByRole('button', { name: 'Forma y sonido' });
+  await gear.click();
+  await page.getByText('Estrella').click();
+  await page.getByLabel('Con sonido').check();
+  await finger(page, 'pointerdown', 1);
+  await finger(page, 'pointerdown', 2);
+  await expect(status(page)).toHaveText('¡Te tocó!', { timeout: 10_000 });
+  await page.reload();
+  await gear.click();
+  await expect(page.getByLabel('Estrella')).toBeChecked();
+  await expect(page.getByLabel('Con sonido')).toBeChecked();
+  expect(errors).toEqual([]);
 });
