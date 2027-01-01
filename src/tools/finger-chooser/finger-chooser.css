@@ -1,5 +1,8 @@
 .chooser { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 
+.chooser-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.chooser-options { display: grid; gap: 0.75rem; justify-items: start; }
+
 /* Dentro de la zona la pantalla no se desliza ni se amplía, y no se selecciona nada */
 .chooser-area {
   position: relative;
@@ -20,27 +23,27 @@
 .chooser-stage.is-full { position: fixed; inset: 0; z-index: 100; background: var(--fondo); }
 .is-full .chooser-area { height: 100%; border: 0; border-radius: 0; }
 .chooser-exit { position: absolute; top: max(0.5rem, env(safe-area-inset-top)); right: max(0.5rem, env(safe-area-inset-right)); }
-.is-full .chooser-status { top: max(4rem, env(safe-area-inset-top)); }
-.chooser > button { justify-self: center; }
+.is-full .chooser-status { position: absolute; inset: 1rem 1rem auto; z-index: 2; text-align: center; font-weight: 700; pointer-events: none; }
+/* Con el color encima, que es claro, las letras van en negro también en el modo oscuro */
+.is-flooded .chooser-status, .is-flooded + .chooser-exit button { color: #000000; }
 
-.chooser-status { position: absolute; inset: 1rem 1rem auto; text-align: center; font-weight: 700; pointer-events: none; }
+/* El color del ganador: un círculo que crece desde su dedo. Escalarlo es lo que va fluido en todos los equipos */
+.chooser-flood { position: absolute; border-radius: 50%; background: var(--porcion); pointer-events: none; }
 
-.chooser-finger {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
-  margin: -3.5rem 0 0 -3.5rem;
-  border: 0.75rem solid var(--porcion);
-  border-radius: 50%;
-  outline: var(--trazo);
-  pointer-events: none;
-}
+/* El sitio de cada dedo: un punto que lo sigue */
+.chooser-finger, .chooser-ghost { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
+.chooser-finger.is-winner { z-index: 1; }
+.chooser-ring { position: absolute; display: block; width: 8rem; height: 8rem; margin: -4rem 0 0 -4rem; }
+.chooser-ring svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; }
 /* El número del equipo va por encima del dedo, que tapa el centro */
-.chooser-finger b { position: absolute; bottom: 100%; font-family: var(--fuente-titulo); font-size: var(--letra-xl); }
-.chooser-finger.is-winner { background: var(--porcion); scale: 1.4; z-index: 1; }
-.chooser-finger.is-out { opacity: 0.25; }
+.chooser-ring b { position: absolute; bottom: 100%; width: 100%; margin-bottom: 1rem; text-align: center; font-family: var(--fuente-titulo); font-size: var(--letra-cifra); line-height: 1; }
+.chooser-edge { stroke: var(--contorno); stroke-width: 15; }
+.chooser-track { stroke: var(--fondo); stroke-width: 11; }
+.chooser-arc { stroke: var(--porcion); stroke-width: 11; stroke-linecap: round; }
+.is-winner .chooser-ring { scale: 1.3; }
+.is-winner .chooser-edge { stroke: #000000; }
+.is-winner :is(.chooser-track, .chooser-arc) { stroke: #ffffff; }
+.is-out .chooser-ring { opacity: 0; scale: 0.6; }
 
 .chooser [data-color='0'] { --porcion: #c9b3f7; }
 .chooser [data-color='1'] { --porcion: #ffbe5c; }
@@ -52,6 +55,11 @@
 .chooser-note { color: var(--gris); text-align: center; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chooser-finger { animation: chooser-in 250ms var(--curva); transition: scale 250ms var(--curva), opacity 250ms; }
+  .chooser-ring { animation: chooser-in 300ms var(--curva); transition: scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 250ms ease-out; }
+  /* La cuenta: el aro se llena a velocidad pareja */
+  .chooser-arc.is-filling { animation: chooser-fill var(--time) linear both; }
+  .chooser-flood { animation: chooser-flood 700ms var(--curva) both; }
 }
-@keyframes chooser-in { from { scale: 0.4; } }
+@keyframes chooser-in { from { opacity: 0; transform: scale(0.4); } }
+@keyframes chooser-fill { from { stroke-dashoffset: var(--length); } to { stroke-dashoffset: 0; } }
+@keyframes chooser-flood { from { transform: scale(0); } }
