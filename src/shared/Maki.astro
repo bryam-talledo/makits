@@ -1,0 +1,18 @@
+---
+// El dibujo de Maki metido en la página, para que sus ojos se puedan abrir y mirar (base.css y look.ts).
+// Donde solo hace falta verlo, se usa assets/maki.svg como imagen.
+import art from '../assets/maki.svg?raw';
+
+interface Props {
+  /** Como `<g>`, para meterlo dentro de otro dibujo. */
+  group?: boolean;
+  class?: string;
+  transform?: string;
+}
+const { group = false, class: extra, transform } = Astro.props;
+const inner = art.slice(art.indexOf('>') + 1, art.lastIndexOf('</svg>'));
+---
+
+{group
+  ? <g class:list={['maki', extra]} transform={transform} set:html={inner} />
+  : <svg class:list={['maki', extra]} viewBox="0 0 736 736" aria-hidden="true" set:html={inner} />}

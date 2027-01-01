@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/assets/maki.png" alt="" width="140">
+<img src="src/assets/maki.svg" alt="" width="140">
 
 # Makits
 
@@ -27,6 +27,7 @@
 | **Color converter** | Converts a color between HEX, RGB and HSL, and says whether a text is readable on a background, following WCAG 2.2. |
 | **QR code** | Turns a link, a text or a wifi network into a QR code, either plain or as a 3D city whose rooftops form the code when seen from above. |
 | **Decision wheel** | Picks at random from the options you write, up to 100. It can remove the ones already picked, to draw turns or names without repeating. It keeps a history of what came out. |
+| **Finger chooser** | Everyone puts a finger on a touch screen and it picks one winner or splits them into two teams. |
 | **Pomodoro** | Times your work and breaks with a different animated scene for each length: a cake in the oven (up to 25 minutes), a road trip (up to 60), a flight (up to 3 hours) and a cup of coffee for breaks. It rings at the end and shows the time on the tab. |
 | **Compress and convert images** | Reduces the weight or size of several images at once and turns them into JPG, PNG or WebP. You choose the quality or a maximum weight. |
 | **Redact a photo** | Covers an ID number, an address or a face with solid boxes. What is covered cannot be recovered from the downloaded copy, which also carries no hidden data. |
@@ -146,6 +147,7 @@ src/
 │   ├── compress-images/
 │   ├── compress-pdf/
 │   ├── convert-markdown/
+│   ├── finger-chooser/
 │   ├── images-to-pdf/
 │   ├── number-pdf/
 │   ├── organize-pdf/

@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { openMenu, pagesIn, pdf, test } from './helpers';
 
+// «Elegir con el dedo» solo se usa con pantalla táctil: así también se prueba en escritorio.
+test.use({ hasTouch: true });
+
 test('cada herramienta recuerda sus opciones y se pueden borrar todas', async ({ page }) => {
   await page.goto('/es/datos-de-prueba/', { waitUntil: 'networkidle' });
   await page.getByLabel('JSON').check();
@@ -70,6 +73,7 @@ const savedToday = {
   'makits-contrast-color': '"#1b2f8f"',
   'makits-compare-texts': '{"list":false}',
   'makits-pomodoro': '{"work":45,"short":10,"long":20,"sound":false,"auto":true,"awake":false}',
+  'makits-finger-chooser': '{"shape":"star","sound":true}',
 };
 const keep = (page: Page, items: Record<string, string>) =>
   page.addInitScript((data) => Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value)), items);
@@ -91,6 +95,10 @@ test('lo que la gente ya tiene guardado se sigue leyendo', async ({ page }) => {
   await expect(page.locator('.password-value')).toHaveText(/^\d{20}$/);
   await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
   await expect(page.locator('.password-history li')).toContainText('clave-guardada');
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByRole('button', { name: 'Forma y sonido' }).click();
+  await expect(page.getByLabel('Estrella')).toBeChecked();
+  await expect(page.getByLabel('Con sonido')).toBeChecked();
   await page.goto('/es/datos-de-prueba/');
   await expect(page.getByLabel('JSON')).toBeChecked();
   await expect(page.getByLabel('Cantidad de personas')).toHaveValue('25');

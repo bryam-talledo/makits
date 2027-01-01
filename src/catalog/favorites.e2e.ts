@@ -4,7 +4,9 @@ import { test } from '../../e2e/helpers';
 const favorites = (page: Page) => page.getByRole('region', { name: 'Favoritos' });
 const list = (page: Page) => page.getByRole('region', { name: 'Herramientas' });
 
-test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma', async ({ page }) => {
+test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma', async ({ page, isMobile }) => {
+    // En computadora no sale lo que necesita pantalla táctil.
+    const total = isMobile ? 24 : 23;
   await page.goto('/es/', { waitUntil: 'networkidle' });
   await expect(favorites(page)).toBeHidden();
 
@@ -12,7 +14,7 @@ test('la estrella agrega y quita favoritos, y se recuerdan en cualquier idioma',
   await list(page).getByRole('button', { name: 'Agregar Contar palabras a favoritos' }).click();
   await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF', 'Contar palabras']);
   // Siguen en el listado completo
-  await expect(list(page).locator('.card')).toHaveCount(23);
+  await expect(list(page).locator('.card')).toHaveCount(total);
 
   // Viniendo de una página en inglés, la portada sigue en inglés.
   await page.goto('/recent/');

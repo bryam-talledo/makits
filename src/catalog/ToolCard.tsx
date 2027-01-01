@@ -15,7 +15,7 @@ export default function ToolCard({ tool, locale, favorite, onToggle }: Props) {
   const t = texts[locale];
   const { path, name, summary } = tool[locale];
   return (
-    <li data-card={tool.id}>
+    <li data-card={tool.id} data-touch-only={tool.touchOnly}>
       <a className="card" data-category={tool.category} href={path}>
         <tool.icon />
         <strong>{name}</strong>

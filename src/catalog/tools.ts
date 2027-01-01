@@ -7,6 +7,7 @@ import { compareTexts } from '../tools/compare-texts/tool';
 import { compressImages } from '../tools/compress-images/tool';
 import { compressPdf } from '../tools/compress-pdf/tool';
 import { convertMarkdown } from '../tools/convert-markdown/tool';
+import { fingerChooser } from '../tools/finger-chooser/tool';
 import { imagesToPdf } from '../tools/images-to-pdf/tool';
 import { mergePdf } from '../tools/merge-pdf/tool';
 import { numberPdf } from '../tools/number-pdf/tool';
@@ -37,6 +38,7 @@ export const tools: Tool[] = [
   colors,
   qrCode,
   wheel,
+  fingerChooser,
   pomodoro,
   compressImages,
   redactPhoto,

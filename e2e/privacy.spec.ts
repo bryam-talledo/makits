@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Request } from '@playwright/test';
 import { pdf, test, widthsOf } from './helpers';
 
+// «Elegir con el dedo» solo se usa con pantalla táctil: así también se prueba en escritorio.
+test.use({ hasTouch: true });
+
 const SECRET = 'secreto-9f3a';
 
 test('usar las herramientas no envía contenido, nombres ni peticiones externas', async ({ page, context, baseURL }) => {
@@ -67,7 +70,11 @@ test('usar las herramientas no envía contenido, nombres ni peticiones externas'
   await page.getByLabel('Opciones, una por línea').fill(`${SECRET}\n${SECRET}`);
   await page.getByLabel('Quitar la que salga').check();
   await page.getByRole('button', { name: 'Girar', exact: true }).click();
-  await expect(page.locator('.wheel-result strong')).toHaveText(SECRET);
+  // El giro dura 4,5 s: con el plazo normal de 5 s, en un equipo cargado no llegaba
+  await expect(page.locator('.wheel-result strong')).toHaveText(SECRET, { timeout: 15_000 });
+
+  await page.goto('/es/elegir-con-el-dedo/');
+  await page.getByText('Dos equipos').click();
 
   await page.goto('/es/temporizador-pomodoro/');
   await page.getByRole('button', { name: 'Empezar', exact: true }).click();
