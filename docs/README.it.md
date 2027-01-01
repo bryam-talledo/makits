@@ -212,6 +212,7 @@ cambia in tutti gli strumenti. Prima di scrivere qualcosa di comune, guarda se �
 | Per | Usa |
 | --- | --- |
 | Un pulsante; con `primary`, quello dell’azione principale | `ui/Button.tsx` |
+| Il pulsante principale che consegna un file: si riduce a una spunta | `ui/DownloadButton.tsx` |
 | Il pulsante principale, con una freccia per scegliere come farlo | `ui/SplitButton.tsx` |
 | Un pulsante secondario, come cancellare o cambiare file | `ui/SoftButton.tsx` |
 | Un pulsante che ha solo un’icona | `ui/IconButton.tsx`, dentro `.icon-buttons` |

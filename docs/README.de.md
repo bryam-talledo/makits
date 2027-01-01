@@ -212,6 +212,7 @@ Knöpfe, Felder und die übrigen Teile, die man sieht und berührt, liegen in `s
 | Für | Nimm |
 | --- | --- |
 | Einen Knopf; mit `primary` den der Hauptaktion | `ui/Button.tsx` |
+| Der Hauptknopf, der eine Datei liefert: er schrumpft zu einem Häkchen | `ui/DownloadButton.tsx` |
 | Der Hauptknopf, mit einem Pfeil für die Auswahl, wie es geschieht | `ui/SplitButton.tsx` |
 | Einen Nebenknopf, etwa zum Löschen oder Wechseln der Datei | `ui/SoftButton.tsx` |
 | Einen Knopf nur mit Symbol | `ui/IconButton.tsx`, innerhalb von `.icon-buttons` |

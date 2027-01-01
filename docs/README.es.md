@@ -212,6 +212,7 @@ cambia en todas las herramientas. Antes de escribir algo común, mira si ya est�
 | Para | Usa |
 | --- | --- |
 | Un botón; con `primary`, el de la acción principal | `ui/Button.tsx` |
+| El botón principal que entrega un archivo: se encoge hasta un check | `ui/DownloadButton.tsx` |
 | El botón principal, con una flecha para elegir cómo hacerlo | `ui/SplitButton.tsx` |
 | Un botón secundario, como borrar o cambiar de archivo | `ui/SoftButton.tsx` |
 | Un botón que solo lleva un icono | `ui/IconButton.tsx`, dentro de `.icon-buttons` |
