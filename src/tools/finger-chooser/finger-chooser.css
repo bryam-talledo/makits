@@ -89,11 +89,14 @@
   .chooser-message.is-done { animation: chooser-away 300ms 1.2s ease-in forwards; }
   .chooser-bubble { animation: chooser-in 200ms var(--curva); }
   .chooser-flood { animation: chooser-flood 700ms var(--curva) both; }
+  /* Cada figura late mientras está en juego; la del ganador se queda quieta. Late el dibujo, no el número */
+  .chooser-finger:not(.is-winner) .chooser-ring svg { animation: chooser-beat 900ms ease-in-out infinite; }
 }
 @keyframes chooser-away { to { opacity: 0; } }
 @keyframes chooser-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes chooser-fill { from { stroke-dashoffset: var(--length); } to { stroke-dashoffset: 0; } }
 @keyframes chooser-flood { from { transform: scale(0); } }
+@keyframes chooser-beat { 50% { transform: scale(1.08); } }
 
 @media (any-pointer: coarse) {
   .chooser-no-touch { display: none; }
