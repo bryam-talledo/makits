@@ -81,6 +81,16 @@ test('el aro de cada dedo se llena y vuelve a empezar si entra otro', async ({ p
   expect(await elapsed()).toBeLessThan(600);
 });
 
+test('cada figura late y la del ganador se queda quieta', async ({ page }) => {
+  await page.goto('/es/elegir-con-el-dedo/');
+  await finger(page, 'pointerdown', 1);
+  const beating = () => page.locator('.chooser-finger:not(.is-out) .chooser-ring svg').first().evaluate((drawing) => getComputedStyle(drawing).animationName);
+  expect(await beating()).toBe('chooser-beat');
+  await finger(page, 'pointerdown', 2);
+  await expect(status(page)).toHaveText('¡Te tocó!', { timeout: 10_000 });
+  expect(await beating()).toBe('none');
+});
+
 test('la ruedita cambia la forma y el sonido, y se recuerdan', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
