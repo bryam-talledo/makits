@@ -231,3 +231,22 @@ test('genera un PIN, lo copia y explica dónde usarlo', async ({ page, context }
   await expect(page.getByText('PIN copiado')).toBeAttached();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator(value).textContent());
 });
+
+test('la contraseña que se quita del historial se va hacia la izquierda', async ({ page }) => {
+  await page.goto('/es/generar-contrasenas/', { waitUntil: 'networkidle' });
+  await page.getByLabel(historyBox).check();
+  await page.getByRole('button', { name: 'Generar otra' }).click();
+  await page.getByRole('button', { name: 'Generar otra' }).click();
+  const rows = page.locator('.password-history ul:not([inert]) li');
+  await expect(rows).toHaveCount(2);
+  const place = (await rows.first().boundingBox())!;
+
+  await rows.first().getByRole('button', { name: 'Borrar contraseña' }).click();
+  // Se quita al momento; lo que se va es una copia, que empieza donde estaba y solo se mueve a la izquierda.
+  const ghost = page.locator('.password-history ul[inert] li');
+  await expect(rows).toHaveCount(1);
+  const leaving = (await ghost.boundingBox())!;
+  expect(leaving.x).toBeLessThanOrEqual(place.x);
+  expect(Math.abs(leaving.y - place.y)).toBeLessThan(2);
+  await expect(ghost).toHaveCount(0);
+});

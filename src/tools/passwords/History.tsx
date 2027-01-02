@@ -5,6 +5,7 @@ import { formatDate } from '../../shared/format';
 import type { Locale } from '../../shared/i18n';
 import { texts as sharedTexts } from '../../shared/texts';
 import Checkbox from '../../shared/ui/Checkbox';
+import { useDragToReorder } from '../../shared/reorder';
 import ConfirmButton from '../../shared/ui/ConfirmButton';
 import IconButton from '../../shared/ui/IconButton';
 import { noTranslate } from '../../shared/ui/no-translate';
@@ -25,6 +26,8 @@ export default function History({
   /** Van ocultas: alguien puede estar mirando la pantalla. */
   const [visible, setVisible] = useState<string | null>(null);
   const { copied, failed, copy } = useCopy();
+  // Aquí no se ordena: de la lista solo se usa que la fila quitada se vaya y las demás cierren el hueco.
+  const rows = useDragToReorder<HTMLUListElement>(true, () => {});
 
   return (
     <section className="password-history" aria-labelledby="password-history">
@@ -41,8 +44,8 @@ export default function History({
       {enabled && items.length === 0 && <p className="notice">{t.historyEmpty}</p>}
       {items.length > 0 && (
         <>
-          <ul>
-            {items.map(({ password, time }) => {
+          <ul ref={rows.list}>
+            {items.map(({ password, time }, index) => {
               const shown = visible === password;
               return (
                 <li key={password}>
@@ -56,7 +59,7 @@ export default function History({
                     <IconButton
                       icon={X}
                       label={t.removeItem}
-                      onClick={() => onChange({ enabled, items: items.filter((item) => item.password !== password) })}
+                      onClick={() => rows.leave(index, () => onChange({ enabled, items: items.filter((item) => item.password !== password) }))}
                     />
                   </div>
                 </li>

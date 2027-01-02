@@ -85,8 +85,8 @@ export function useDragToReorder<T extends HTMLElement = HTMLOListElement>(
     ghost.setAttribute('aria-hidden', 'true');
     Object.assign(ghost.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${width}px`, margin: '0', border: '0', display: 'block' });
     from.after(ghost);
-    // En una columna se va hacia un lado; en una cuadrícula, se encoge.
-    const gone = row.offsetWidth === from.clientWidth ? { translate: '3rem 0' } : { scale: 0.6 };
+    // En una columna se va hacia la izquierda, como al borrar en el celular; en una cuadrícula, se encoge.
+    const gone = row.offsetWidth === from.clientWidth ? { translate: '-60% 0' } : { scale: 0.6 };
     void ghost.animate([{}, { opacity: 0, ...gone }], { duration: DURATION, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ghost.remove());
     // Las demás esperan a que la copia casi no se vea, para no pasarle por encima.
     animate(DURATION / 2);

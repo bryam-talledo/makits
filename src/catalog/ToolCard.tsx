@@ -1,6 +1,7 @@
 import { Star } from 'lucide-preact';
 import type { Locale } from '../shared/i18n';
 import type { Tool } from '../shared/tool';
+import { burst } from './burst';
 import { texts } from './texts';
 
 interface Props {
@@ -26,7 +27,11 @@ export default function ToolCard({ tool, locale, favorite, onToggle }: Props) {
         className="star"
         data-favorite={favorite}
         aria-label={favorite ? t.removeFavorite(name) : t.addFavorite(name)}
-        onClick={(event) => onToggle(event.currentTarget)}
+        onClick={(event) => {
+          // Solo al marcar: quitar de favoritos no se celebra.
+          if (!favorite) burst(event.currentTarget);
+          onToggle(event.currentTarget);
+        }}
       >
         <Star aria-hidden="true" strokeWidth={2.5} />
       </button>
