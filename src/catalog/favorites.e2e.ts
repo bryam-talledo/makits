@@ -56,3 +56,18 @@ test('lo que se marca en una pestaña aparece en la otra', async ({ page, contex
   await list(other).getByRole('button', { name: 'Agregar Unir PDF a favoritos' }).click();
   await expect(favorites(page).locator('strong')).toHaveText(['Unir PDF']);
 });
+
+test('al marcar un favorito salen chispas y se borran solas; al quitarlo o con menos movimiento, no', async ({ page }) => {
+  await page.goto('/es/', { waitUntil: 'networkidle' });
+  const star = list(page).getByRole('button', { name: /Unir PDF (a|de) favoritos/ });
+  await star.click();
+  await expect(star.locator('.spark')).toHaveCount(8);
+  await expect(star.locator('.spark')).toHaveCount(0);
+  await star.click();
+  expect(await star.locator('.spark').count()).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await star.click();
+  await expect(star).toHaveAttribute('data-favorite', 'true');
+  expect(await star.locator('.spark').count()).toBe(0);
+});
